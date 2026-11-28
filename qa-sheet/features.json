@@ -1,10 +1,25 @@
 {
- "generatedAt": "2026-11-28T15:20:09.474Z",
+ "generatedAt": "2026-11-28T18:24:05.320Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
   "scope": "Dealer CRM: leads, customers, appointments, Desk Log, tasks, AI messages, campaigns, reports, forms, DMS data, dealership admin, and the AutoPulse super admin portal.",
-  "testStore": "Test only in the test dealership the lead developer gives you (or a local copy). Never message, book or change a real dealer's customer."
+  "testStore": "Test ONLY in the Rapidsai test dealership. Never open, message, book or change anything in Victory Cars Central or Pristine Mitsubishi (or any other real dealership): those are real customers.",
+  "testStoreName": "Rapidsai",
+  "avoid": [
+   "Victory Cars Central",
+   "Pristine Mitsubishi"
+  ],
+  "finalSay": "Aizaz",
+  "beforeYouStart": [
+   "Sign in at https://www.autopulse.ai/dealer with the Rapidsai login from the lead developer.",
+   "Check the store name in the top bar says Rapidsai. If it says Victory Cars Central or Pristine Mitsubishi: stop → click the store name → pick Rapidsai.",
+   "Use only Rapidsai's test leads and customers. Never type a real customer's phone or email.",
+   "Type your name at the top right of this sheet (results are saved under it).",
+   "Each test: Go to (click the address) → Steps (in order) → Expected. Different from Expected = Fail + what you saw + a screenshot (click the test, Ctrl+V). Cannot test = Blocked + why.",
+   "\"Super admin only\" tests: https://www.autopulse.ai/admin → super admin login → Dealers → Rapidsai → Login as.",
+   "Bugs: your Fail opens it → the developer fixes it and marks Fixed → only Aizaz re-tests and closes it. Failing again reopens it."
+  ]
  },
  "areas": [
   {
@@ -40,11 +55,11 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-11-28T15:20:09.404Z",
+ "inventoryAt": "2026-11-28T18:24:05.170Z",
  "totals": {
   "sections": 81,
-  "features": 225,
-  "buttons": 851,
+  "features": 226,
+  "buttons": 844,
   "fields": 325
  },
  "sections": [
@@ -55,6 +70,7 @@
    "open": "Any dealer page: left menu and top bar",
    "who": "Every dealer user (items depend on role)",
    "access": null,
+   "go": null,
    "autoScreen": "UI-dealer/_menu",
    "landed": null,
    "skipped": null,
@@ -67,6 +83,19 @@
       "Use the browser Back button after each one."
      ],
      "expect": "Each item opens its page in the same tab; the open item is highlighted; Back returns to the page before.",
+     "stepParts": [
+      [
+       "Open each item of the left menu in turn (open the Sales, Service and Admin groups first)"
+      ],
+      [
+       "Use the browser Back button after each one"
+      ]
+     ],
+     "expectList": [
+      "Each item opens its page in the same tab",
+      "the open item is highlighted",
+      "Back returns to the page before"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -82,6 +111,24 @@
       "Open Service Appointments, then look at the menu again."
      ],
      "expect": "Sales holds Sales Dashboard, Desk Log, Tasks, Leads, Customers, Appointments, AI Messages, AI Insights; Service holds Service Dashboard, Service Customers, Service Appointments, Parts Inventory; Campaigns and Sold Customers are on their own; Report Scheduling is only under Admin; the group of the page on screen is open.",
+     "stepParts": [
+      [
+       "Look at the menu"
+      ],
+      [
+       "Close and open Sales, then Service"
+      ],
+      [
+       "Open Service Appointments, then look at the menu again"
+      ]
+     ],
+     "expectList": [
+      "Sales holds Sales Dashboard, Desk Log, Tasks, Leads, Customers, Appointments, AI Messages, AI Insights",
+      "Service holds Service Dashboard, Service Customers, Service Appointments, Parts Inventory",
+      "Campaigns and Sold Customers are on their own",
+      "Report Scheduling is only under Admin",
+      "the group of the page on screen is open"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -96,6 +143,22 @@
       "Press Back to my account."
      ],
      "expect": "A blue bar says whose view it is and that nothing can be changed; the change is refused; Back returns to your own account on Employee Management.",
+     "stepParts": [
+      [
+       "From Admin → Employee Management press the eye on a test employee"
+      ],
+      [
+       "Try to change anything (a lead's status)"
+      ],
+      [
+       "Press Back to my account"
+      ]
+     ],
+     "expectList": [
+      "A blue bar says whose view it is and that nothing can be changed",
+      "the change is refused",
+      "Back returns to your own account on Employee Management"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -108,6 +171,15 @@
       "Press Menu in the top bar twice."
      ],
      "expect": "The menu narrows to icons, then shows names again; the page stays usable.",
+     "stepParts": [
+      [
+       "Press Menu in the top bar twice"
+      ]
+     ],
+     "expectList": [
+      "The menu narrows to icons, then shows names again",
+      "the page stays usable"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -122,6 +194,18 @@
       "Pick another store you may use."
      ],
      "expect": "Every page now shows the picked store's data; the store name in the top bar changes.",
+     "stepParts": [
+      [
+       "Open the store menu in the top bar"
+      ],
+      [
+       "Pick another store you may use"
+      ]
+     ],
+     "expectList": [
+      "Every page now shows the picked store's data",
+      "the store name in the top bar changes"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -135,6 +219,19 @@
       "Press See all."
      ],
      "expect": "The newest notifications list; See all opens the full list; opening one marks it read.",
+     "stepParts": [
+      [
+       "Press the bell"
+      ],
+      [
+       "Press See all"
+      ]
+     ],
+     "expectList": [
+      "The newest notifications list",
+      "See all opens the full list",
+      "opening one marks it read"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -147,6 +244,14 @@
       "Press Sales → Sales Dashboard, then Service → Service Dashboard."
      ],
      "expect": "The Dashboard opens filtered to that department (the address ends with ?department=sales / service).",
+     "stepParts": [
+      [
+       "Press Sales → Sales Dashboard, then Service → Service Dashboard"
+      ]
+     ],
+     "expectList": [
+      "The Dashboard opens filtered to that department (the address ends with ?department=sales / service)"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -160,6 +265,18 @@
       "Press it."
      ],
      "expect": "The red number is the count of customers waiting on us; it opens Tasks on its Tasks tab.",
+     "stepParts": [
+      [
+       "Look at the Tasks item"
+      ],
+      [
+       "Press it"
+      ]
+     ],
+     "expectList": [
+      "The red number is the count of customers waiting on us",
+      "it opens Tasks on its Tasks tab"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -181,10 +298,10 @@
      "code": "DMA-B01"
     },
     {
-     "id": "dealer/_menu.b.x.react-aria2687123070-r-2",
+     "id": "dealer/_menu.b.x.react-aria1622377939-r-2",
      "label": "Switch store",
      "kind": "button",
-     "el": "#react-aria2687123070-_r_2_",
+     "el": "#react-aria1622377939-_r_2_",
      "href": null,
      "panel": "",
      "about": "Switch store.",
@@ -194,10 +311,10 @@
      "code": "DMA-B02"
     },
     {
-     "id": "dealer/_menu.b.x.react-aria2687123070-r-0",
+     "id": "dealer/_menu.b.x.react-aria1622377939-r-0",
      "label": "Notifications",
      "kind": "button",
-     "el": "#react-aria2687123070-_r_0_",
+     "el": "#react-aria1622377939-_r_0_",
      "href": null,
      "panel": "",
      "about": "Opens the notifications list.",
@@ -520,97 +637,6 @@
      "code": "DMA-B27"
     },
     {
-     "id": "dealer/_menu.b.x.administration.dealer-admin",
-     "label": "Administration",
-     "kind": "link",
-     "el": null,
-     "href": "/dealer/admin",
-     "panel": "",
-     "about": "Goes to /dealer/admin.",
-     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
-     "status": "live",
-     "access": null,
-     "code": "DMA-B28"
-    },
-    {
-     "id": "dealer/_menu.b.x.employee-roles.dealer-roles",
-     "label": "Employee Roles",
-     "kind": "link",
-     "el": null,
-     "href": "/dealer/roles",
-     "panel": "",
-     "about": "Goes to /dealer/roles.",
-     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
-     "status": "live",
-     "access": null,
-     "code": "DMA-B29"
-    },
-    {
-     "id": "dealer/_menu.b.x.employee-management.dealer-staff",
-     "label": "Employee Management",
-     "kind": "link",
-     "el": null,
-     "href": "/dealer/staff",
-     "panel": "",
-     "about": "Goes to /dealer/staff.",
-     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
-     "status": "live",
-     "access": null,
-     "code": "DMA-B30"
-    },
-    {
-     "id": "dealer/_menu.b.x.email-setup.dealer-email-accounts",
-     "label": "Email Setup",
-     "kind": "link",
-     "el": null,
-     "href": "/dealer/email-accounts",
-     "panel": "",
-     "about": "Goes to /dealer/email-accounts.",
-     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
-     "status": "live",
-     "access": null,
-     "code": "DMA-B31"
-    },
-    {
-     "id": "dealer/_menu.b.x.settings.dealer-settings",
-     "label": "Settings",
-     "kind": "link",
-     "el": null,
-     "href": "/dealer/settings",
-     "panel": "",
-     "about": "Goes to /dealer/settings.",
-     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
-     "status": "live",
-     "access": null,
-     "code": "DMA-B32"
-    },
-    {
-     "id": "dealer/_menu.b.x.forms-library.dealer-forms",
-     "label": "Forms Library",
-     "kind": "link",
-     "el": null,
-     "href": "/dealer/forms",
-     "panel": "",
-     "about": "Goes to /dealer/forms.",
-     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
-     "status": "live",
-     "access": null,
-     "code": "DMA-B33"
-    },
-    {
-     "id": "dealer/_menu.b.x.report-scheduling.dealer-report-schedule",
-     "label": "Report Scheduling",
-     "kind": "link",
-     "el": null,
-     "href": "/dealer/report-schedule",
-     "panel": "",
-     "about": "Goes to /dealer/report-schedule.",
-     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
-     "status": "live",
-     "access": null,
-     "code": "DMA-B34"
-    },
-    {
      "id": "dealer/_menu.b.in-the-window-menu-that-switch-store-opens.autopulse-demo-motorsspringfield",
      "label": "Autopulse Demo MotorsSpringfield",
      "kind": "link",
@@ -621,7 +647,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B35"
+     "code": "DMA-B28"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-switch-store-opens.sign-up-test",
@@ -634,7 +660,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B36"
+     "code": "DMA-B29"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.see-all.dealer-leads-assignment-unassigned",
@@ -647,7 +673,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B37"
+     "code": "DMA-B30"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.update-profile",
@@ -660,7 +686,7 @@
      "expect": "Saves; a success message shows and the value stays after a refresh; a wrong value is refused with a message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B38"
+     "code": "DMA-B31"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.change-password",
@@ -673,7 +699,7 @@
      "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
      "status": "live",
      "access": null,
-     "code": "DMA-B39"
+     "code": "DMA-B32"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.dealer-setup",
@@ -686,7 +712,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B40"
+     "code": "DMA-B33"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.email-branding-setup",
@@ -699,7 +725,7 @@
      "expect": "Only to a test contact: it is sent once, shows in the conversation, in the customer's language.",
      "status": "live",
      "access": null,
-     "code": "DMA-B41"
+     "code": "DMA-B34"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.logout",
@@ -712,7 +738,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B42"
+     "code": "DMA-B35"
     }
    ],
    "fields": [
@@ -753,6 +779,7 @@
    "open": "Any /admin page",
    "who": "AutoPulse super admins",
    "access": null,
+   "go": null,
    "autoScreen": "UI-admin/_menu",
    "landed": null,
    "skipped": null,
@@ -764,6 +791,14 @@
       "Open each item of the admin menu in turn."
      ],
      "expect": "Each opens its page in the same tab with no error.",
+     "stepParts": [
+      [
+       "Open each item of the admin menu in turn"
+      ]
+     ],
+     "expectList": [
+      "Each opens its page in the same tab with no error"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -1142,6 +1177,10 @@
    "open": "Menu → Sales → Sales Dashboard (or Service → Service Dashboard)",
    "who": "Everyone in the dealership",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/dashboard",
+    "how": null
+   },
    "autoScreen": "UI-dealer/dashboard",
    "landed": null,
    "skipped": null,
@@ -1155,6 +1194,23 @@
       "Click each card (Total Leads, Customer Replied, Messages Delivered, Dealer Action Required, Appointments made / for today / showed / sold)."
      ],
      "expect": "Each card's number changes with the dates; clicking a card opens the Leads (or Appointments / Tasks) page filtered to exactly those records, in the same tab; Back returns to the Dashboard; the list count equals the card number.",
+     "stepParts": [
+      [
+       "Open the Dashboard"
+      ],
+      [
+       "Pick Today, then This month in the date picker"
+      ],
+      [
+       "Click each card (Total Leads, Customer Replied, Messages Delivered, Dealer Action Required, Appointments made / for today / showed / sold)"
+      ]
+     ],
+     "expectList": [
+      "Each card's number changes with the dates",
+      "clicking a card opens the Leads (or Appointments / Tasks) page filtered to exactly those records, in the same tab",
+      "Back returns to the Dashboard",
+      "the list count equals the card number"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -1169,6 +1225,19 @@
       "Pick each preset, then a custom range of two days."
      ],
      "expect": "The label shows the picked range; every card and chart reloads for it; the range survives a page refresh.",
+     "stepParts": [
+      [
+       "Open the date picker"
+      ],
+      [
+       "Pick each preset, then a custom range of two days"
+      ]
+     ],
+     "expectList": [
+      "The label shows the picked range",
+      "every card and chart reloads for it",
+      "the range survives a page refresh"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -1181,6 +1250,14 @@
       "Change Department."
      ],
      "expect": "Cards and charts count only that department's leads.",
+     "stepParts": [
+      [
+       "Change Department"
+      ]
+     ],
+     "expectList": [
+      "Cards and charts count only that department's leads"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -1193,6 +1270,18 @@
       "Hover each chart; press Emails / SMS (Visible / Hidden) on the messages chart; click a bar or slice."
      ],
      "expect": "Hover shows the numbers; Emails / SMS toggles hide and show their series; a click opens the matching Leads list.",
+     "stepParts": [
+      [
+       "Hover each chart",
+       "press Emails / SMS (Visible / Hidden) on the messages chart",
+       "click a bar or slice"
+      ]
+     ],
+     "expectList": [
+      "Hover shows the numbers",
+      "Emails / SMS toggles hide and show their series",
+      "a click opens the matching Leads list"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -1208,6 +1297,22 @@
       "Click a number, then View customers and its CSV."
      ],
      "expect": "The age buckets add up as shown; every number opens its customers; the CSV has the same rows.",
+     "stepParts": [
+      [
+       "Pick a date range (not All time)"
+      ],
+      [
+       "Read Replied from Today's Leads / Past Leads and the age cards"
+      ],
+      [
+       "Click a number, then View customers and its CSV"
+      ]
+     ],
+     "expectList": [
+      "The age buckets add up as shown",
+      "every number opens its customers",
+      "the CSV has the same rows"
+     ],
      "status": "live",
      "auto": [],
      "code": "DAS-05"
@@ -1224,6 +1329,23 @@
       "Click a count."
      ],
      "expect": "One row per car with a lead: stock #, year make model, days in stock, number of leads in the dates picked; cars no longer in stock are not listed; the count opens the Leads list with exactly those leads.",
+     "stepParts": [
+      [
+       "Press the Lead sources tag"
+      ],
+      [
+       "Read the chart Leads by car in stock",
+       "press Show all numbers and find the table Leads by car in stock"
+      ],
+      [
+       "Click a count"
+      ]
+     ],
+     "expectList": [
+      "One row per car with a lead: stock #, year make model, days in stock, number of leads in the dates picked",
+      "cars no longer in stock are not listed",
+      "the count opens the Leads list with exactly those leads"
+     ],
      "status": "live",
      "auto": [],
      "code": "DAS-06"
@@ -1236,10 +1358,29 @@
      "steps": [
       "Press each tag: Lead sources, Leads & appointments, AI & staff, Sales & profit, Service, Data health, How numbers are counted.",
       "Press Hide.",
-      "Use the In timeframe / From current leads switch.",
+      "Flip the In timeframe / From current leads switch.",
       "Download report → PDF, then CSV."
      ],
      "expect": "Only the pressed section loads; each number opens its Leads list; the PDF and CSV download with the same numbers as on screen.",
+     "stepParts": [
+      [
+       "Press each tag: Lead sources, Leads & appointments, AI & staff, Sales & profit, Service, Data health, How numbers are counted"
+      ],
+      [
+       "Press Hide"
+      ],
+      [
+       "Flip the In timeframe / From current leads switch"
+      ],
+      [
+       "Download report → PDF, then CSV"
+      ]
+     ],
+     "expectList": [
+      "Only the pressed section loads",
+      "each number opens its Leads list",
+      "the PDF and CSV download with the same numbers as on screen"
+     ],
      "status": "live",
      "auto": [],
      "code": "DAS-07"
@@ -1252,6 +1393,18 @@
       "Click a day with appointments."
      ],
      "expect": "The day's appointments open; each opens its lead.",
+     "stepParts": [
+      [
+       "Scroll to the calendar"
+      ],
+      [
+       "Click a day with appointments"
+      ]
+     ],
+     "expectList": [
+      "The day's appointments open",
+      "each opens its lead"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -1385,10 +1538,10 @@
      "code": "DAS-B01"
     },
     {
-     "id": "dealer/dashboard.b.x.react-aria4353062776-r-3",
+     "id": "dealer/dashboard.b.x.react-aria9009329077-r-5",
      "label": "Download report",
      "kind": "button",
-     "el": "#react-aria4353062776-_r_3_",
+     "el": "#react-aria9009329077-_r_5_",
      "href": null,
      "panel": "Leads Dashboard",
      "about": "Download report.",
@@ -1801,10 +1954,10 @@
      "code": "DAS-B33"
     },
     {
-     "id": "dealer/dashboard.b.after-pressing-lead-sources.react-aria3176300042-r-4",
+     "id": "dealer/dashboard.b.after-pressing-lead-sources.react-aria8248524107-r-4",
      "label": "Download",
      "kind": "button",
-     "el": "#react-aria3176300042-_r_4_",
+     "el": "#react-aria8248524107-_r_4_",
      "href": null,
      "panel": "Where leads come from · after pressing 'Lead sources'",
      "about": "Download. (after pressing 'Lead sources')",
@@ -2519,6 +2672,10 @@
    "open": "Menu → Sales → Leads",
    "who": "Everyone (Mine / All depends on role)",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/leads",
+    "how": null
+   },
    "autoScreen": "UI-dealer/leads",
    "landed": null,
    "skipped": null,
@@ -2527,13 +2684,37 @@
      "id": "dealer/leads.f.list",
      "title": "Lead list, search and filters",
      "steps": [
-      "Use All / Mine / Unassigned.",
-      "Use All departments / Sales / Service / Parts.",
+      "Click All, then Mine, then Unassigned (above the list).",
+      "In the department filter pick Sales, Service, Parts, then All departments.",
       "Type a name, email or phone and press Search; press Clear.",
-      "Use each filter select (status, lead source, source, messages).",
+      "Pick one value in each filter: Status, Lead source, Source, Messages.",
       "Change the date range."
      ],
      "expect": "The list shows only matching leads; the count and pages update; Clear brings back the full list; filters stay after a refresh (they are in the address).",
+     "stepParts": [
+      [
+       "Click All, then Mine, then Unassigned (above the list)"
+      ],
+      [
+       "In the department filter pick Sales, Service, Parts, then All departments"
+      ],
+      [
+       "Type a name, email or phone and press Search",
+       "press Clear"
+      ],
+      [
+       "Pick one value in each filter: Status, Lead source, Source, Messages"
+      ],
+      [
+       "Change the date range"
+      ]
+     ],
+     "expectList": [
+      "The list shows only matching leads",
+      "the count and pages update",
+      "Clear brings back the full list",
+      "filters stay after a refresh (they are in the address)"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -2548,6 +2729,21 @@
       "Clear it; type a customer's name; then an email; then a stock number of a car in stock."
      ],
      "expect": "The cursor stays in the box while typing and nothing you typed is lost; each search lists the matching leads (by stock #: the leads about that car).",
+     "stepParts": [
+      [
+       "Type a full phone number slowly, digit by digit, in the search box (e.g. 718-555-0101)"
+      ],
+      [
+       "Clear it",
+       "type a customer's name",
+       "then an email",
+       "then a stock number of a car in stock"
+      ]
+     ],
+     "expectList": [
+      "The cursor stays in the box while typing and nothing you typed is lost",
+      "each search lists the matching leads (by stock #: the leads about that car)"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -2561,6 +2757,18 @@
       "Actions → Select leads → All leads matching your filters → Reassign to another test user."
      ],
      "expect": "Only that person's leads list; the reassignment moves them all and is in Bulk history with Undo.",
+     "stepParts": [
+      [
+       "Pick a person in Anyone (assigned to)"
+      ],
+      [
+       "Actions → Select leads → All leads matching your filters → Reassign to another test user"
+      ]
+     ],
+     "expectList": [
+      "Only that person's leads list",
+      "the reassignment moves them all and is in Bulk history with Undo"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -2574,10 +2782,64 @@
       "Select two leads."
      ],
      "expect": "Reassign is not offered for several leads (one lead can still be reassigned on its card); with the permission ticked in Employee Roles it is.",
+     "stepParts": [
+      [
+       "Sign in as a test user whose role has Assign Leads but not Bulk Reassign Leads"
+      ],
+      [
+       "Select two leads"
+      ]
+     ],
+     "expectList": [
+      "Reassign is not offered for several leads (one lead can still be reassigned on its card)",
+      "with the permission ticked in Employee Roles it is"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
      "code": "LEA-04"
+    },
+    {
+     "id": "dealer/leads.f.details-row",
+     "title": "The lead's details and other actions on the lead (no longer only in Lead settings)",
+     "about": "28 Nov 2026: staff could not find Edit, View ADF, Manager override or the vehicle; Bibi: where is the vehicle info?",
+     "steps": [
+      "Open a test lead.",
+      "Read the row under Next step.",
+      "Press Edit; change and put back a field.",
+      "Press More: Print a document, Print work notes, Change lead type, View ADF, View audit log, Add customer to campaign.",
+      "Press Manager override (manager) and cancel.",
+      "Press AI Assistant in the button row."
+     ],
+     "expect": "Under the next step, one row: Edit, More, VEHICLE (year make model, VIN), LEAD DATE, HOT when set, Owner with Manager override and Undo. The button row: Call, Add note, Update status, View ADF, Customer profile, AI Assistant (it slides out with the AI Assistant and the booking details).",
+     "stepParts": [
+      [
+       "Open a test lead"
+      ],
+      [
+       "Read the row under Next step"
+      ],
+      [
+       "Press Edit",
+       "change and put back a field"
+      ],
+      [
+       "Press More: Print a document, Print work notes, Change lead type, View ADF, View audit log, Add customer to campaign"
+      ],
+      [
+       "Press Manager override (manager) and cancel"
+      ],
+      [
+       "Press AI Assistant in the button row"
+      ]
+     ],
+     "expectList": [
+      "Under the next step, one row: Edit, More, VEHICLE (year make model, VIN), LEAD DATE, HOT when set, Owner with Manager override and Undo. The button row: Call, Add note, Update status, View ADF, Customer profile, AI Assistant (it slides out with the AI Assistant and the booking details)"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LEA-05"
     },
     {
      "id": "dealer/leads.f.view-adf-row",
@@ -2585,13 +2847,25 @@
      "about": "Betsy, 28 Nov 2026: where is the raw lead?",
      "steps": [
       "Open a test lead.",
-      "Press View ADF in the row with Call, Add note, Update status."
+      "Press View ADF in the row with Call, Add note, Update status (no Check in there: it is on the customer's profile)."
      ],
-     "expect": "The lead as it came in (ADF) opens in a window; a lead that came in as a plain email says so. It is also still in Lead settings > ... > View ADF.",
+     "expect": "The lead as it came in (ADF) opens in a window; a lead that came in as a plain email says so. It is also in More, in the details row.",
+     "stepParts": [
+      [
+       "Open a test lead"
+      ],
+      [
+       "Press View ADF in the row with Call, Add note, Update status (no Check in there: it is on the customer's profile)"
+      ]
+     ],
+     "expectList": [
+      "The lead as it came in (ADF) opens in a window",
+      "a lead that came in as a plain email says so. It is also in More, in the details row"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-05"
+     "code": "LEA-06"
     },
     {
      "id": "dealer/leads.f.lead-tabs",
@@ -2603,10 +2877,31 @@
       "Press Lead settings; edit something; use the ... menu (View ADF); Manager override; close it."
      ],
      "expect": "Two columns: the lead list with all its filters, and the inbox. The top band shows status, up type, department, source, sub-source, owner, phone, email, the next step with AI type and vehicle wanted, the actions in this order - Call, Add note, Update status, Check in, Customer profile, Lead settings - and the journey bar after them at the right; Text / Email are in the message box. Lead settings opens from the right with Edit, the ... menu, vehicle, lead date, owner, Manager override, booking and the AI Assistant; windows it opens show on top of it.",
+     "stepParts": [
+      [
+       "Open a test lead"
+      ],
+      [
+       "Read the top band",
+       "use Call, Add note, Update status, Check in, Customer profile"
+      ],
+      [
+       "Press Lead settings",
+       "edit something",
+       "use the ... menu (View ADF)",
+       "Manager override",
+       "close it"
+      ]
+     ],
+     "expectList": [
+      "Two columns: the lead list with all its filters, and the inbox. The top band shows status, up type, department, source, sub-source, owner, phone, email, the next step with AI type and vehicle wanted, the actions in this order - Call, Add note, Update status, Check in, Customer profile, Lead settings - and the journey bar after them at the right",
+      "Text / Email are in the message box. Lead settings opens from the right with Edit, the ... menu, vehicle, lead date, owner, Manager override, booking and the AI Assistant",
+      "windows it opens show on top of it"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-06"
+     "code": "LEA-07"
     },
     {
      "id": "dealer/leads.f.chat-reply",
@@ -2617,24 +2912,63 @@
       "Scroll up; press Load older messages at the top if shown."
      ],
      "expect": "It opens at the newest message above the message box; a day chip (e.g. Thu, Nov 26, 2026) starts each day; the customer's messages are white bubbles on the left, the AI's green and staff's blue on the right, each with the sender on top and the time with ✓ / ✓✓ (delivered) or a red Failed at the bottom right; a status change is one small line in the middle (old → new status, by whom, why, time); notes are small yellow cards with a pencil to edit; From / To show on hover.",
+     "stepParts": [
+      [
+       "Open a test lead with several messages over several days"
+      ],
+      [
+       "Scroll up",
+       "press Load older messages at the top if shown"
+      ]
+     ],
+     "expectList": [
+      "It opens at the newest message above the message box",
+      "a day chip (e.g. Thu, Nov 26, 2026) starts each day",
+      "the customer's messages are white bubbles on the left, the AI's green and staff's blue on the right, each with the sender on top and the time with ✓ / ✓✓ (delivered) or a red Failed at the bottom right",
+      "a status change is one small line in the middle (old → new status, by whom, why, time)",
+      "notes are small yellow cards with a pencil to edit",
+      "From / To show on hover"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-07"
+     "code": "LEA-08"
     },
     {
      "id": "dealer/leads.f.inbox-list",
      "title": "Lead list as an inbox",
      "steps": [
-      "Look at the list beside the conversation and its filters.",
+      "Look at the lead list on the left and its filter button.",
       "Press a lead's ⋮.",
-      "Use the page arrows at the bottom of the list."
+      "Click ‹ and › at the bottom of the list."
      ],
      "expect": "The filters (status, lead source, department, source type, dates, Search / Clear) are hidden until the filter button is pressed (it shows how many are on); each lead has a coloured round icon with its initials (a green robot dot when the AI wrote last, an orange dot when the customer did), and the open lead is highlighted; each lead shows initials, name, the last message (AI: / You: when it was ours, an envelope for email, a red mark when it failed), its time and a green count of unread customer messages; ⋮ opens a small box under the row with Assigned to and Delete; the bottom always shows ‹ Page N of M › with the number of leads (also when there is only one page); on a desktop or laptop the list fills its column down to the pager - a page holds as many leads as fit (fewer on a small laptop, more on a big screen; no big empty gap above the pager); hovering a row shows a hand cursor and a light tint, and clicking or dragging over rows never selects their text; a lead the customer is waiting on (customer wrote last, 5+ minutes unanswered) shows an orange ⏳ badge with how long (e.g. 8m, 2h, 1d); a lead marked hot shows 🔥 next to the name.",
+     "stepParts": [
+      [
+       "Look at the lead list on the left and its filter button"
+      ],
+      [
+       "Press a lead's ⋮"
+      ],
+      [
+       "Click ‹ and › at the bottom of the list"
+      ]
+     ],
+     "expectList": [
+      "The filters (status, lead source, department, source type, dates, Search / Clear) are hidden until the filter button is pressed (it shows how many are on)",
+      "each lead has a coloured round icon with its initials (a green robot dot when the AI wrote last, an orange dot when the customer did), and the open lead is highlighted",
+      "each lead shows initials, name, the last message (AI: / You: when it was ours, an envelope for email, a red mark when it failed), its time and a green count of unread customer messages",
+      "⋮ opens a small box under the row with Assigned to and Delete",
+      "the bottom always shows ‹ Page N of M › with the number of leads (also when there is only one page)",
+      "on a desktop or laptop the list fills its column down to the pager - a page holds as many leads as fit (fewer on a small laptop, more on a big screen; no big empty gap above the pager)",
+      "hovering a row shows a hand cursor and a light tint, and clicking or dragging over rows never selects their text",
+      "a lead the customer is waiting on (customer wrote last, 5+ minutes unanswered) shows an orange ⏳ badge with how long (e.g. 8m, 2h, 1d)",
+      "a lead marked hot shows 🔥 next to the name"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-08"
+     "code": "LEA-09"
     },
     {
      "id": "dealer/leads.f.inbox-bulk",
@@ -2643,14 +2977,40 @@
       "Open a test lead.",
       "Press the Select button (checklist icon) between the filter button and the search box.",
       "Untick some rows (click a row or its box); pick All matching / This page / How many; press Review.",
-      "Use Reassign, Change status, Department, Lead details, Add note, Call task or Export on test leads.",
+      "Tick 2 test leads → Actions → Reassign, Change status, Department, Lead details, Add note, Call task, Export (one at a time).",
       "Press ✕ or Select again."
      ],
      "expect": "Tick boxes appear on every row with the page ticked first; clicking a row ticks it instead of opening it; the bulk bar and its side panels work exactly as on the full Leads list (Bulk history keeps Undo); ✕ leaves select mode; staff who cannot assign or manage leads do not see Select.",
+     "stepParts": [
+      [
+       "Open a test lead"
+      ],
+      [
+       "Press the Select button (checklist icon) between the filter button and the search box"
+      ],
+      [
+       "Untick some rows (click a row or its box)",
+       "pick All matching / This page / How many",
+       "press Review"
+      ],
+      [
+       "Tick 2 test leads → Actions → Reassign, Change status, Department, Lead details, Add note, Call task, Export (one at a time)"
+      ],
+      [
+       "Press ✕ or Select again"
+      ]
+     ],
+     "expectList": [
+      "Tick boxes appear on every row with the page ticked first",
+      "clicking a row ticks it instead of opening it",
+      "the bulk bar and its side panels work exactly as on the full Leads list (Bulk history keeps Undo)",
+      "✕ leaves select mode",
+      "staff who cannot assign or manage leads do not see Select"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-09"
+     "code": "LEA-10"
     },
     {
      "id": "dealer/leads.f.what-we-know",
@@ -2663,10 +3023,30 @@
       "Open a brand-new lead with no conversation."
      ],
      "expect": "Chips show what is known, in plain words (this week, not this_week): Here for, Wants, Monthly, Budget, Timeline, Service, Trade-in (with miles), Payoff, Drives, Appointment, Best time, Prefers - the same values as Vehicle wanted on the top band; AI summary shows the AI's summary of a long conversation; a lead with nothing known shows no strip.",
+     "stepParts": [
+      [
+       "Open a test lead the AI has talked to (it knows the car, payment or trade-in)"
+      ],
+      [
+       "Read the strip above the conversation",
+       "scroll it sideways if it is longer than the screen"
+      ],
+      [
+       "Press AI summary, then Hide summary"
+      ],
+      [
+       "Open a brand-new lead with no conversation"
+      ]
+     ],
+     "expectList": [
+      "Chips show what is known, in plain words (this week, not this_week): Here for, Wants, Monthly, Budget, Timeline, Service, Trade-in (with miles), Payoff, Drives, Appointment, Best time, Prefers - the same values as Vehicle wanted on the top band",
+      "AI summary shows the AI's summary of a long conversation",
+      "a lead with nothing known shows no strip"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-10"
+     "code": "LEA-11"
     },
     {
      "id": "dealer/leads.f.ai-working",
@@ -2676,10 +3056,22 @@
       "Watch the bottom of the conversation."
      ],
      "expect": "Within the 3 minutes after the customer's message, three moving dots with \"AI is working on a reply\" show at the bottom until the reply arrives; with the AI off or paused for that lead they never show.",
+     "stepParts": [
+      [
+       "With the AI on for a test lead, text it from your test phone"
+      ],
+      [
+       "Watch the bottom of the conversation"
+      ]
+     ],
+     "expectList": [
+      "Within the 3 minutes after the customer's message, three moving dots with \"AI is working on a reply\" show at the bottom until the reply arrives",
+      "with the AI off or paused for that lead they never show"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-11"
+     "code": "LEA-12"
     },
     {
      "id": "dealer/leads.f.grouped-bubbles",
@@ -2688,10 +3080,19 @@
       "Open a test lead where the customer sent two texts within 2 minutes."
      ],
      "expect": "The second bubble sits right under the first without repeating the sender line; clicking it still shows From / To / language.",
+     "stepParts": [
+      [
+       "Open a test lead where the customer sent two texts within 2 minutes"
+      ]
+     ],
+     "expectList": [
+      "The second bubble sits right under the first without repeating the sender line",
+      "clicking it still shows From / To / language"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-12"
+     "code": "LEA-13"
     },
     {
      "id": "dealer/leads.f.responsive",
@@ -2700,10 +3101,20 @@
       "Open a test lead on a large desktop screen, a laptop, a tablet (or narrow the browser to about 800 px) and a phone (about 390 px)."
      ],
      "expect": "Desktop / laptop: the lead list and the conversation fill the screen down to the bottom - the list scrolls inside with its pager at the bottom, the chat grows down to the message box, no empty space below; on a short laptop the page scrolls a little rather than squeezing the chat. Tablet / phone: the lead list opens with the Lead List button and slides in; the lead's band, actions (journey on its own line) and chat stack down the page with no sideways scrolling.",
+     "stepParts": [
+      [
+       "Open a test lead on a large desktop screen, a laptop, a tablet (or narrow the browser to about 800 px) and a phone (about 390 px)"
+      ]
+     ],
+     "expectList": [
+      "Desktop / laptop: the lead list and the conversation fill the screen down to the bottom - the list scrolls inside with its pager at the bottom, the chat grows down to the message box, no empty space below",
+      "on a short laptop the page scrolls a little rather than squeezing the chat. Tablet / phone: the lead list opens with the Lead List button and slides in",
+      "the lead's band, actions (journey on its own line) and chat stack down the page with no sideways scrolling"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-13"
+     "code": "LEA-14"
     },
     {
      "id": "dealer/leads.f.chat-plus",
@@ -2714,10 +3125,27 @@
       "Open + again: Attach a car, Send a link, Template, Write with AI, Add note, Call, Update status."
      ],
      "expect": "Each opens its tool; an attached photo arrives as a picture message (by email: a link); Add note / Call / Update status open the same windows as the buttons on the lead card.",
+     "stepParts": [
+      [
+       "Press + in the message box"
+      ],
+      [
+       "Attach a photo from your computer",
+       "send the text to your test phone"
+      ],
+      [
+       "Open + again: Attach a car, Send a link, Template, Write with AI, Add note, Call, Update status"
+      ]
+     ],
+     "expectList": [
+      "Each opens its tool",
+      "an attached photo arrives as a picture message (by email: a link)",
+      "Add note / Call / Update status open the same windows as the buttons on the lead card"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-14"
+     "code": "LEA-15"
     },
     {
      "id": "dealer/leads.f.vehicle-photos",
@@ -2728,10 +3156,28 @@
       "Send to your own test phone."
      ],
      "expect": "The car's photos show; the clicked facts are added as lines to the message; the text arrives with the two photos as a picture message (by email: photo links under the message).",
+     "stepParts": [
+      [
+       "+ → Attach a car",
+       "search a stock # and pick the car"
+      ],
+      [
+       "Tick two photos",
+       "click Miles, Drivetrain and Vehicle page"
+      ],
+      [
+       "Send to your own test phone"
+      ]
+     ],
+     "expectList": [
+      "The car's photos show",
+      "the clicked facts are added as lines to the message",
+      "the text arrives with the two photos as a picture message (by email: photo links under the message)"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-15"
+     "code": "LEA-16"
     },
     {
      "id": "dealer/leads.f.dealer-links",
@@ -2740,10 +3186,20 @@
       "+ → Send a link; press Full Credit Application (or another link shown)."
      ],
      "expect": "The link is added to the message as a line; only links set in Settings → AI → Links are shown.",
+     "stepParts": [
+      [
+       "+ → Send a link",
+       "press Full Credit Application (or another link shown)"
+      ]
+     ],
+     "expectList": [
+      "The link is added to the message as a line",
+      "only links set in Settings → AI → Links are shown"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-16"
+     "code": "LEA-17"
     },
     {
      "id": "dealer/leads.f.open-lead",
@@ -2751,13 +3207,29 @@
      "steps": [
       "Click View on a lead row.",
       "Read the lead card: contact, vehicle, source, status, owner, conversation.",
-      "Use Prev / Next."
+      "Click Prev, then Next."
      ],
      "expect": "The lead opens beside the list; Prev / Next walk the list in its order; the address holds the lead so a refresh keeps it open.",
+     "stepParts": [
+      [
+       "Click View on a lead row"
+      ],
+      [
+       "Read the lead card: contact, vehicle, source, status, owner, conversation"
+      ],
+      [
+       "Click Prev, then Next"
+      ]
+     ],
+     "expectList": [
+      "The lead opens beside the list",
+      "Prev / Next walk the list in its order",
+      "the address holds the lead so a refresh keeps it open"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-17"
+     "code": "LEA-18"
     },
     {
      "id": "dealer/leads.f.reply",
@@ -2766,10 +3238,20 @@
       "Open a test lead; type in the box at the bottom of the conversation (Text or Email picked beside it) and press Enter (text) or the send arrow."
      ],
      "expect": "The message is added at the bottom of the conversation, tagged as staff, and reaches your test phone / inbox in the customer's language; there is no separate Reply button on the Leads page.",
+     "stepParts": [
+      [
+       "Open a test lead",
+       "type in the box at the bottom of the conversation (Text or Email picked beside it) and press Enter (text) or the send arrow"
+      ]
+     ],
+     "expectList": [
+      "The message is added at the bottom of the conversation, tagged as staff, and reaches your test phone / inbox in the customer's language",
+      "there is no separate Reply button on the Leads page"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-18"
+     "code": "LEA-19"
     },
     {
      "id": "dealer/leads.f.edit-lead",
@@ -2779,10 +3261,22 @@
       "Open the same lead in a second browser."
      ],
      "expect": "Each change saves without a Save button and shows in the other browser within about 30 seconds; the change is in the lead's history.",
+     "stepParts": [
+      [
+       "Change status, owner, source and a contact field of a test lead"
+      ],
+      [
+       "Open the same lead in a second browser"
+      ]
+     ],
+     "expectList": [
+      "Each change saves without a Save button and shows in the other browser within about 30 seconds",
+      "the change is in the lead's history"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-19"
+     "code": "LEA-20"
     },
     {
      "id": "dealer/leads.f.actions-menu",
@@ -2794,10 +3288,29 @@
       "Actions → Bulk history."
      ],
      "expect": "The new lead appears at the top; the CSV holds the filtered rows; the bulk change applies to the ticked leads only and is listed in Bulk history with Undo for reassignments.",
+     "stepParts": [
+      [
+       "Actions → Add lead: fill a test lead (pick Lead Source; try Edit list), save"
+      ],
+      [
+       "Actions → Export CSV"
+      ],
+      [
+       "Actions → Select leads: tick two test leads, Change status to …, confirm"
+      ],
+      [
+       "Actions → Bulk history"
+      ]
+     ],
+     "expectList": [
+      "The new lead appears at the top",
+      "the CSV holds the filtered rows",
+      "the bulk change applies to the ticked leads only and is listed in Bulk history with Undo for reassignments"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-20"
+     "code": "LEA-21"
     },
     {
      "id": "dealer/leads.f.staff-opted-out",
@@ -2805,14 +3318,30 @@
      "about": "The user, 27 Nov 2026.",
      "steps": [
       "On a test lead choose Update Status → Opted Out.",
-      "Try to reply by text and by email.",
+      "Reply once by text and once by email.",
       "Text the lead's number from the test phone."
      ],
      "expect": "Both replies are refused with 'set to Opted Out by staff'; the AI sends nothing on any channel and does not move the lead off Opted Out when the customer writes; a customer's own STOP still stops only texts.",
+     "stepParts": [
+      [
+       "On a test lead choose Update Status → Opted Out"
+      ],
+      [
+       "Reply once by text and once by email"
+      ],
+      [
+       "Text the lead's number from the test phone"
+      ]
+     ],
+     "expectList": [
+      "Both replies are refused with 'set to Opted Out by staff'",
+      "the AI sends nothing on any channel and does not move the lead off Opted Out when the customer writes",
+      "a customer's own STOP still stops only texts"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-21"
+     "code": "LEA-22"
     },
     {
      "id": "dealer/leads.f.stopped",
@@ -2821,10 +3350,18 @@
       "Press Stopped."
      ],
      "expect": "Only leads whose AI messages are paused (staff took over, opted out, handed off) are listed.",
+     "stepParts": [
+      [
+       "Press Stopped"
+      ]
+     ],
+     "expectList": [
+      "Only leads whose AI messages are paused (staff took over, opted out, handed off) are listed"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-22"
+     "code": "LEA-23"
     },
     {
      "id": "dealer/leads.t.G-006",
@@ -2838,7 +3375,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-23"
+     "code": "LEA-24"
     },
     {
      "id": "dealer/leads.t.G-009",
@@ -2852,7 +3389,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-24"
+     "code": "LEA-25"
     },
     {
      "id": "dealer/leads.t.G-010",
@@ -2866,7 +3403,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-25"
+     "code": "LEA-26"
     },
     {
      "id": "dealer/leads.t.G-027",
@@ -2880,7 +3417,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-26"
+     "code": "LEA-27"
     },
     {
      "id": "dealer/leads.t.G-082",
@@ -2894,7 +3431,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-27"
+     "code": "LEA-28"
     },
     {
      "id": "dealer/leads.t.G-083",
@@ -2908,7 +3445,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-28"
+     "code": "LEA-29"
     },
     {
      "id": "dealer/leads.t.M25-03",
@@ -2922,7 +3459,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-29"
+     "code": "LEA-30"
     },
     {
      "id": "dealer/leads.t.M25-07",
@@ -2936,7 +3473,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-30"
+     "code": "LEA-31"
     },
     {
      "id": "dealer/leads.t.M25-10",
@@ -2950,7 +3487,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-31"
+     "code": "LEA-32"
     },
     {
      "id": "dealer/leads.t.M25-11",
@@ -2964,7 +3501,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-32"
+     "code": "LEA-33"
     },
     {
      "id": "dealer/leads.t.M25-12",
@@ -2978,7 +3515,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-33"
+     "code": "LEA-34"
     },
     {
      "id": "dealer/leads.t.M25-16",
@@ -2992,7 +3529,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-34"
+     "code": "LEA-35"
     },
     {
      "id": "dealer/leads.t.M25-17",
@@ -3006,7 +3543,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-35"
+     "code": "LEA-36"
     },
     {
      "id": "dealer/leads.t.M25-18",
@@ -3020,7 +3557,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-36"
+     "code": "LEA-37"
     },
     {
      "id": "dealer/leads.t.M25-31",
@@ -3034,7 +3571,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-37"
+     "code": "LEA-38"
     },
     {
      "id": "dealer/leads.t.M25-32",
@@ -3048,7 +3585,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-38"
+     "code": "LEA-39"
     },
     {
      "id": "dealer/leads.t.M25-33",
@@ -3062,7 +3599,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-39"
+     "code": "LEA-40"
     },
     {
      "id": "dealer/leads.t.M25-34",
@@ -3076,7 +3613,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-40"
+     "code": "LEA-41"
     }
    ],
    "buttons": [
@@ -3501,6 +4038,10 @@
    "open": "Leads → Actions → Bulk history",
    "who": "Managers",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/leads/bulk-history",
+    "how": null
+   },
    "autoScreen": "UI-dealer/leads/bulk-history",
    "landed": null,
    "skipped": null,
@@ -3514,6 +4055,22 @@
       "Undo a test reassignment."
      ],
      "expect": "Each change shows when, who, what and how many; its leads show before → after and why one failed; Undo puts the owners back and is itself listed.",
+     "stepParts": [
+      [
+       "Filter by date and person"
+      ],
+      [
+       "Open one change"
+      ],
+      [
+       "Undo a test reassignment"
+      ]
+     ],
+     "expectList": [
+      "Each change shows when, who, what and how many",
+      "its leads show before → after and why one failed",
+      "Undo puts the owners back and is itself listed"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -3679,6 +4236,10 @@
    "open": "Menu → Sales → Customers",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/customers",
+    "how": null
+   },
    "autoScreen": "UI-dealer/customers",
    "landed": null,
    "skipped": null,
@@ -3691,6 +4252,18 @@
       "Open a customer."
      ],
      "expect": "Matching customers list; the profile opens.",
+     "stepParts": [
+      [
+       "Search by name, phone and email"
+      ],
+      [
+       "Open a customer"
+      ]
+     ],
+     "expectList": [
+      "Matching customers list",
+      "the profile opens"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -3703,6 +4276,14 @@
       "Press Possible duplicates."
      ],
      "expect": "The duplicates page opens.",
+     "stepParts": [
+      [
+       "Press Possible duplicates"
+      ]
+     ],
+     "expectList": [
+      "The duplicates page opens"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -4071,6 +4652,10 @@
    "open": "Customers → click a customer",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/customers",
+    "how": "click any test customer's name"
+   },
    "autoScreen": "UI-dealer/customers/[id]",
    "landed": null,
    "skipped": null,
@@ -4085,6 +4670,25 @@
       "Open each tab: Overview, Leads & Communications, Sales, Service, Appointments, Vehicles, Trade In."
      ],
      "expect": "A plain card: name (pencil to edit), origin badge, Assigned to; Export to form, Print, Merge and Search Google / Facebook / LinkedIn; then one aligned grid - Preferred contact, Follow-up preference, Language, Customer since, Last activity, Total sales, Total service (all-pay), Total service (customer-pay); then Emails, Phones, Addresses (each email and phone once, with its edit buttons); More details. Open tasks below it, then the tab row with counts. Each tab shows that customer's data only; Previous / Next at the top walk the customer list.",
+     "stepParts": [
+      [
+       "Open a customer"
+      ],
+      [
+       "Read the card at the top"
+      ],
+      [
+       "Open each tab: Overview, Leads & Communications, Sales, Service, Appointments, Vehicles, Trade In"
+      ]
+     ],
+     "expectList": [
+      "A plain card: name (pencil to edit), origin badge, Assigned to",
+      "Export to form, Print, Merge and Search Google / Facebook / LinkedIn",
+      "then one aligned grid - Preferred contact, Follow-up preference, Language, Customer since, Last activity, Total sales, Total service (all-pay), Total service (customer-pay)",
+      "then Emails, Phones, Addresses (each email and phone once, with its edit buttons)",
+      "More details. Open tasks below it, then the tab row with counts. Each tab shows that customer's data only",
+      "Previous / Next at the top walk the customer list"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -4097,11 +4701,46 @@
       "Open Leads & Communications; the newest lead opens by itself; click another lead's row.",
       "Press View ADF.",
       "Press Edit beside the lead's name; use the ... menu.",
-      "Use Appointment, Reminder, Phone call, Store visit, Other task, Call.",
+      "Click Appointment, Reminder, Phone call, Other task (cancel each); then Call, Add Note, Update Status on the lead card.",
+      "Press Check in at the top of the profile (Desk Log users).",
       "Add a vehicle of interest; mark Hot.",
       "Send a test text and a test email from the message box; Add Note; Update Status."
      ],
-     "expect": "Each lead is a row (name, source, status, contact, date) that opens underneath. On the open lead, without any menu: the car and View ADF, the opportunity (number, owner, Hot, age), up type / department / source / sub-source, the action buttons (Reminder, Appointment, Phone call, Store visit, Other task, Call), vehicles of interest with search, the milestones (Received, First response, Customer replied, Appointment set, Showroom visit, Sold), showroom visits, the lead card with Edit, next step, journey, phone, email, owner, Manager override, Call / Add Note / Update Status, the AI Assistant, and the conversation with notes. View ADF shows the lead as it came in, or says it came in as a plain email.",
+     "expect": "Each lead is a row (name, source, status, contact, date) that opens underneath. Check in is at the top of the profile, for the customer (Bibi, 28 Nov), and opens the Desk Log check-in with the customer picked; it is not on the lead. On the open lead, without any menu: the car and View ADF, the opportunity (number, owner, Hot, age), up type / department / source / sub-source, the action buttons (Reminder, Appointment, Phone call, Other task), vehicles of interest with search, the milestones (Received, First response, Customer replied, Appointment set, Showroom visit, Sold), showroom visits, the lead card with Edit, next step, journey, phone, email, owner, Manager override, Call / Add Note / Update Status (each once), the AI Assistant, and the conversation with notes. View ADF shows the lead as it came in, or says it came in as a plain email.",
+     "stepParts": [
+      [
+       "Open Leads & Communications",
+       "the newest lead opens by itself",
+       "click another lead's row"
+      ],
+      [
+       "Press View ADF"
+      ],
+      [
+       "Press Edit beside the lead's name",
+       "use the ... menu"
+      ],
+      [
+       "Click Appointment, Reminder, Phone call, Other task (cancel each)",
+       "then Call, Add Note, Update Status on the lead card"
+      ],
+      [
+       "Press Check in at the top of the profile (Desk Log users)"
+      ],
+      [
+       "Add a vehicle of interest",
+       "mark Hot"
+      ],
+      [
+       "Send a test text and a test email from the message box",
+       "Add Note",
+       "Update Status"
+      ]
+     ],
+     "expectList": [
+      "Each lead is a row (name, source, status, contact, date) that opens underneath. Check in is at the top of the profile, for the customer (Bibi, 28 Nov), and opens the Desk Log check-in with the customer picked",
+      "it is not on the lead. On the open lead, without any menu: the car and View ADF, the opportunity (number, owner, Hot, age), up type / department / source / sub-source, the action buttons (Reminder, Appointment, Phone call, Other task), vehicles of interest with search, the milestones (Received, First response, Customer replied, Appointment set, Showroom visit, Sold), showroom visits, the lead card with Edit, next step, journey, phone, email, owner, Manager override, Call / Add Note / Update Status (each once), the AI Assistant, and the conversation with notes. View ADF shows the lead as it came in, or says it came in as a plain email"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -4114,6 +4753,15 @@
       "Edit a test customer's phone, add a second email, mark one primary."
      ],
      "expect": "Saves by itself; the old value is kept in Change History.",
+     "stepParts": [
+      [
+       "Edit a test customer's phone, add a second email, mark one primary"
+      ]
+     ],
+     "expectList": [
+      "Saves by itself",
+      "the old value is kept in Change History"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -4127,6 +4775,19 @@
       "On a test customer with no lead: press Call and Send SMS at the top."
      ],
      "expect": "Call and Send SMS show at the top only for a customer with no lead (a lead has its own); Call opens the phone; the message appears in Recent Activity.",
+     "stepParts": [
+      [
+       "On a test customer with a lead: use Call and the message box on the lead (Leads & Communications)"
+      ],
+      [
+       "On a test customer with no lead: press Call and Send SMS at the top"
+      ]
+     ],
+     "expectList": [
+      "Call and Send SMS show at the top only for a customer with no lead (a lead has its own)",
+      "Call opens the phone",
+      "the message appears in Recent Activity"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -4142,6 +4803,23 @@
       "Press Review match."
      ],
      "expect": "The lead has its own customer; a yellow Possible match bar names the sales / service customer; nothing from that customer's sales shows on the new one; Review match opens Possible duplicates where Merge links them.",
+     "stepParts": [
+      [
+       "Send a test lead with the phone and email of a test customer who has a DealerVault sale"
+      ],
+      [
+       "Open the new lead's customer (as a manager)"
+      ],
+      [
+       "Press Review match"
+      ]
+     ],
+     "expectList": [
+      "The lead has its own customer",
+      "a yellow Possible match bar names the sales / service customer",
+      "nothing from that customer's sales shows on the new one",
+      "Review match opens Possible duplicates where Merge links them"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -4155,6 +4833,19 @@
       "Press Print."
      ],
      "expect": "The form fills with the customer's data; the export is logged in Documents; Print opens the browser print view.",
+     "stepParts": [
+      [
+       "Press Export to form, pick a form, preview"
+      ],
+      [
+       "Press Print"
+      ]
+     ],
+     "expectList": [
+      "The form fills with the customer's data",
+      "the export is logged in Documents",
+      "Print opens the browser print view"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -4598,17 +5289,30 @@
      "code": "CUP-B21"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria4472145545-r-3",
+     "id": "dealer/customers/[id].b.x.check-in.dealer-desk-log-check-in-id",
+     "label": "Check in",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/desk-log?check_in=:id",
+     "panel": "Customer Details",
+     "about": "Goes to /dealer/desk-log?check_in=:id.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B22"
+    },
+    {
+     "id": "dealer/customers/[id].b.x.react-aria363091559-r-3",
      "label": "Export to form",
      "kind": "button",
-     "el": "#react-aria4472145545-_r_3_",
+     "el": "#react-aria363091559-_r_3_",
      "href": null,
      "panel": "Customer Details",
      "about": "Export to form.",
      "expect": "A file downloads with the same data as on screen.",
      "status": "live",
      "access": null,
-     "code": "CUP-B22"
+     "code": "CUP-B23"
     },
     {
      "id": "dealer/customers/[id].b.x.print",
@@ -4621,7 +5325,7 @@
      "expect": "The print preview shows the page's data without menus.",
      "status": "live",
      "access": null,
-     "code": "CUP-B23"
+     "code": "CUP-B24"
     },
     {
      "id": "dealer/customers/[id].b.x.merge",
@@ -4634,7 +5338,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B24"
+     "code": "CUP-B25"
     },
     {
      "id": "dealer/customers/[id].b.x.google.https-www-google-com-search-q-carla-20reyes",
@@ -4647,7 +5351,7 @@
      "expect": "The page opens (in a new tab for outside sites).",
      "status": "live",
      "access": null,
-     "code": "CUP-B25"
+     "code": "CUP-B26"
     },
     {
      "id": "dealer/customers/[id].b.x.facebook.https-www-facebook-com-search-top-q-carla-20reyes",
@@ -4660,7 +5364,7 @@
      "expect": "The page opens (in a new tab for outside sites).",
      "status": "live",
      "access": null,
-     "code": "CUP-B26"
+     "code": "CUP-B27"
     },
     {
      "id": "dealer/customers/[id].b.x.linkedin.https-www-linkedin-com-search-results-all-keywords-carla-20r",
@@ -4673,7 +5377,7 @@
      "expect": "The page opens (in a new tab for outside sites).",
      "status": "live",
      "access": null,
-     "code": "CUP-B27"
+     "code": "CUP-B28"
     },
     {
      "id": "dealer/customers/[id].b.x.edit-name",
@@ -4686,7 +5390,7 @@
      "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
      "status": "live",
      "access": null,
-     "code": "CUP-B28"
+     "code": "CUP-B29"
     },
     {
      "id": "dealer/customers/[id].b.x.add-an-email",
@@ -4699,7 +5403,7 @@
      "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
-     "code": "CUP-B29"
+     "code": "CUP-B30"
     },
     {
      "id": "dealer/customers/[id].b.x.change-217-555-8045",
@@ -4712,7 +5416,7 @@
      "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
      "status": "live",
      "access": null,
-     "code": "CUP-B30"
+     "code": "CUP-B31"
     },
     {
      "id": "dealer/customers/[id].b.x.remove-217-555-8045",
@@ -4725,7 +5429,7 @@
      "expect": "Asks to confirm first; confirming removes it; cancelling keeps it. Test on test data only.",
      "status": "live",
      "access": null,
-     "code": "CUP-B31"
+     "code": "CUP-B32"
     },
     {
      "id": "dealer/customers/[id].b.x.add-a-phone",
@@ -4738,7 +5442,7 @@
      "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
-     "code": "CUP-B32"
+     "code": "CUP-B33"
     },
     {
      "id": "dealer/customers/[id].b.x.add-an-address",
@@ -4751,7 +5455,7 @@
      "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
-     "code": "CUP-B33"
+     "code": "CUP-B34"
     },
     {
      "id": "dealer/customers/[id].b.x.more-details",
@@ -4764,7 +5468,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B34"
+     "code": "CUP-B35"
     },
     {
      "id": "dealer/customers/[id].b.x.add-task",
@@ -4777,98 +5481,98 @@
      "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
-     "code": "CUP-B35"
+     "code": "CUP-B36"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria4472145545-r-4-tab-overview",
+     "id": "dealer/customers/[id].b.x.react-aria363091559-r-4-tab-overview",
      "label": "Overview",
      "kind": "tab",
-     "el": "#react-aria4472145545-_r_4_-tab-overview",
+     "el": "#react-aria363091559-_r_4_-tab-overview",
      "href": null,
      "panel": "Customer Details",
      "about": "Tab: shows the 'Overview' part of Customer profile (Customer 360).",
      "expect": "That part shows; the other tabs' contents hide; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B36"
+     "code": "CUP-B37"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria4472145545-r-4-tab-leads",
+     "id": "dealer/customers/[id].b.x.react-aria363091559-r-4-tab-leads",
      "label": "Leads & Communications (1)",
      "kind": "tab",
-     "el": "#react-aria4472145545-_r_4_-tab-leads",
+     "el": "#react-aria363091559-_r_4_-tab-leads",
      "href": null,
      "panel": "Customer Details",
      "about": "Tab: shows the 'Leads & Communications (1)' part of Customer profile (Customer 360).",
      "expect": "That part shows; the other tabs' contents hide; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B37"
+     "code": "CUP-B38"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria4472145545-r-4-tab-sales",
+     "id": "dealer/customers/[id].b.x.react-aria363091559-r-4-tab-sales",
      "label": "Sales",
      "kind": "tab",
-     "el": "#react-aria4472145545-_r_4_-tab-sales",
+     "el": "#react-aria363091559-_r_4_-tab-sales",
      "href": null,
      "panel": "Customer Details",
      "about": "Tab: shows the 'Sales' part of Customer profile (Customer 360).",
      "expect": "That part shows; the other tabs' contents hide; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B38"
+     "code": "CUP-B39"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria4472145545-r-4-tab-service",
+     "id": "dealer/customers/[id].b.x.react-aria363091559-r-4-tab-service",
      "label": "Service",
      "kind": "tab",
-     "el": "#react-aria4472145545-_r_4_-tab-service",
+     "el": "#react-aria363091559-_r_4_-tab-service",
      "href": null,
      "panel": "Customer Details",
      "about": "Tab: shows the 'Service' part of Customer profile (Customer 360).",
      "expect": "That part shows; the other tabs' contents hide; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B39"
+     "code": "CUP-B40"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria4472145545-r-4-tab-appointments",
+     "id": "dealer/customers/[id].b.x.react-aria363091559-r-4-tab-appointments",
      "label": "Appointments",
      "kind": "tab",
-     "el": "#react-aria4472145545-_r_4_-tab-appointments",
+     "el": "#react-aria363091559-_r_4_-tab-appointments",
      "href": null,
      "panel": "Customer Details",
      "about": "Tab: shows the 'Appointments' part of Customer profile (Customer 360).",
      "expect": "That part shows; the other tabs' contents hide; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B40"
+     "code": "CUP-B41"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria4472145545-r-4-tab-vehicles",
+     "id": "dealer/customers/[id].b.x.react-aria363091559-r-4-tab-vehicles",
      "label": "Vehicles",
      "kind": "tab",
-     "el": "#react-aria4472145545-_r_4_-tab-vehicles",
+     "el": "#react-aria363091559-_r_4_-tab-vehicles",
      "href": null,
      "panel": "Customer Details",
      "about": "Tab: shows the 'Vehicles' part of Customer profile (Customer 360).",
      "expect": "That part shows; the other tabs' contents hide; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B41"
+     "code": "CUP-B42"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria4472145545-r-4-tab-tradeins",
+     "id": "dealer/customers/[id].b.x.react-aria363091559-r-4-tab-tradeins",
      "label": "Trade In",
      "kind": "tab",
-     "el": "#react-aria4472145545-_r_4_-tab-tradeins",
+     "el": "#react-aria363091559-_r_4_-tab-tradeins",
      "href": null,
      "panel": "Customer Details",
      "about": "Tab: shows the 'Trade In' part of Customer profile (Customer 360).",
      "expect": "That part shows; the other tabs' contents hide; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B42"
+     "code": "CUP-B43"
     },
     {
      "id": "dealer/customers/[id].b.x.all",
@@ -4881,7 +5585,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B43"
+     "code": "CUP-B44"
     },
     {
      "id": "dealer/customers/[id].b.x.staff",
@@ -4894,7 +5598,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B44"
+     "code": "CUP-B45"
     },
     {
      "id": "dealer/customers/[id].b.x.ai",
@@ -4907,7 +5611,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B45"
+     "code": "CUP-B46"
     },
     {
      "id": "dealer/customers/[id].b.x.customer",
@@ -4920,7 +5624,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B46"
+     "code": "CUP-B47"
     },
     {
      "id": "dealer/customers/[id].b.x.texts",
@@ -4933,7 +5637,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B47"
+     "code": "CUP-B48"
     },
     {
      "id": "dealer/customers/[id].b.x.notes",
@@ -4946,7 +5650,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B48"
+     "code": "CUP-B49"
     },
     {
      "id": "dealer/customers/[id].b.x.status",
@@ -4959,7 +5663,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B49"
+     "code": "CUP-B50"
     },
     {
      "id": "dealer/customers/[id].b.x.owner",
@@ -4972,7 +5676,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B50"
+     "code": "CUP-B51"
     },
     {
      "id": "dealer/customers/[id].b.x.leads",
@@ -4985,7 +5689,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B51"
+     "code": "CUP-B52"
     },
     {
      "id": "dealer/customers/[id].b.x.other",
@@ -4998,7 +5702,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B52"
+     "code": "CUP-B53"
     },
     {
      "id": "dealer/customers/[id].b.x.owner-changed-reassigned-the-lead-from-maya-manager-to-sam-s",
@@ -5011,7 +5715,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B53"
+     "code": "CUP-B54"
     },
     {
      "id": "dealer/customers/[id].b.x.internal-note-reassignment-undone-by-autopulse-demo-motors-b",
@@ -5024,7 +5728,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B54"
+     "code": "CUP-B55"
     },
     {
      "id": "dealer/customers/[id].b.x.owner-changed-reassigned-the-lead-from-sam-sales-to-maya-man",
@@ -5037,7 +5741,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B55"
+     "code": "CUP-B56"
     },
     {
      "id": "dealer/customers/[id].b.x.internal-note-reassigned-from-sam-sales-to-maya-manager-by-a",
@@ -5050,7 +5754,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B56"
+     "code": "CUP-B57"
     },
     {
      "id": "dealer/customers/[id].b.x.owner-changed-reassigned-the-lead-to-sam-sales-capital-one-a",
@@ -5063,7 +5767,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B57"
+     "code": "CUP-B58"
     },
     {
      "id": "dealer/customers/[id].b.x.internal-note-reassigned-from-unassigned-to-sam-sales-by-aut",
@@ -5076,7 +5780,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B58"
+     "code": "CUP-B59"
     },
     {
      "id": "dealer/customers/[id].b.x.customer-merged-away-merged-this-customer-into-carla-reyes-a",
@@ -5089,7 +5793,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B59"
+     "code": "CUP-B60"
     },
     {
      "id": "dealer/customers/[id].b.x.task-done",
@@ -5102,7 +5806,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B60"
+     "code": "CUP-B61"
     },
     {
      "id": "dealer/customers/[id].b.x.text-received-around-11am-works-for-me-capital-one-auto-navi",
@@ -5115,7 +5819,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B61"
+     "code": "CUP-B62"
     },
     {
      "id": "dealer/customers/[id].b.x.text-received-is-the-rav4-still-there-can-i-come-saturday-ca",
@@ -5128,7 +5832,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B62"
+     "code": "CUP-B63"
     },
     {
      "id": "dealer/customers/[id].b.x.text-sent-failed-composer-test-from-the-new-box-capital-one-",
@@ -5141,7 +5845,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B63"
+     "code": "CUP-B64"
     },
     {
      "id": "dealer/customers/[id].b.x.text-sent-failed-local-smoke-test-reply-capital-one-auto-nav",
@@ -5154,7 +5858,7 @@
      "expect": "Only to a test contact: it is sent once, shows in the conversation, in the customer's language.",
      "status": "live",
      "access": null,
-     "code": "CUP-B64"
+     "code": "CUP-B65"
     },
     {
      "id": "dealer/customers/[id].b.x.internal-note-status-changed-from-new-lead-to-contact-made-n",
@@ -5167,7 +5871,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B65"
+     "code": "CUP-B66"
     },
     {
      "id": "dealer/customers/[id].b.x.status-changed-changed-the-status-from-lead-to-contacted-no-",
@@ -5180,7 +5884,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B66"
+     "code": "CUP-B67"
     },
     {
      "id": "dealer/customers/[id].b.x.new-web-lead-capital-one-auto-navigator-capital-one-auto-nav",
@@ -5193,7 +5897,7 @@
      "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
-     "code": "CUP-B67"
+     "code": "CUP-B68"
     },
     {
      "id": "dealer/customers/[id].b.x.text-received-pre-qualified-with-capital-one-looking-at-the-",
@@ -5206,7 +5910,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B68"
+     "code": "CUP-B69"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.all",
@@ -5219,7 +5923,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B69"
+     "code": "CUP-B70"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.staff",
@@ -5232,7 +5936,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B70"
+     "code": "CUP-B71"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.ai",
@@ -5245,7 +5949,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B71"
+     "code": "CUP-B72"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.customer",
@@ -5258,7 +5962,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B72"
+     "code": "CUP-B73"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.texts",
@@ -5271,7 +5975,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B73"
+     "code": "CUP-B74"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.notes",
@@ -5284,7 +5988,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B74"
+     "code": "CUP-B75"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.status",
@@ -5297,7 +6001,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B75"
+     "code": "CUP-B76"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.owner",
@@ -5310,7 +6014,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B76"
+     "code": "CUP-B77"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.leads",
@@ -5323,7 +6027,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B77"
+     "code": "CUP-B78"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.other",
@@ -5336,7 +6040,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B78"
+     "code": "CUP-B79"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.owner-changed-reassigned-the-lead-from-maya-manager-to-sam-s",
@@ -5349,7 +6053,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B79"
+     "code": "CUP-B80"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.internal-note-reassignment-undone-by-autopulse-demo-motors-b",
@@ -5362,7 +6066,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B80"
+     "code": "CUP-B81"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.owner-changed-reassigned-the-lead-from-sam-sales-to-maya-man",
@@ -5375,7 +6079,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B81"
+     "code": "CUP-B82"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.internal-note-reassigned-from-sam-sales-to-maya-manager-by-a",
@@ -5388,7 +6092,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B82"
+     "code": "CUP-B83"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.owner-changed-reassigned-the-lead-to-sam-sales-capital-one-a",
@@ -5401,7 +6105,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B83"
+     "code": "CUP-B84"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.internal-note-reassigned-from-unassigned-to-sam-sales-by-aut",
@@ -5414,7 +6118,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B84"
+     "code": "CUP-B85"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.customer-merged-away-merged-this-customer-into-carla-reyes-a",
@@ -5427,7 +6131,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B85"
+     "code": "CUP-B86"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.task-done",
@@ -5440,7 +6144,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B86"
+     "code": "CUP-B87"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.text-received-around-11am-works-for-me-capital-one-auto-navi",
@@ -5453,7 +6157,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B87"
+     "code": "CUP-B88"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.text-received-is-the-rav4-still-there-can-i-come-saturday-ca",
@@ -5466,7 +6170,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B88"
+     "code": "CUP-B89"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.text-sent-failed-composer-test-from-the-new-box-capital-one-",
@@ -5479,7 +6183,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B89"
+     "code": "CUP-B90"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.text-sent-failed-local-smoke-test-reply-capital-one-auto-nav",
@@ -5492,7 +6196,7 @@
      "expect": "Only to a test contact: it is sent once, shows in the conversation, in the customer's language.",
      "status": "live",
      "access": null,
-     "code": "CUP-B90"
+     "code": "CUP-B91"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.internal-note-status-changed-from-new-lead-to-contact-made-n",
@@ -5505,7 +6209,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B91"
+     "code": "CUP-B92"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.status-changed-changed-the-status-from-lead-to-contacted-no-",
@@ -5518,7 +6222,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B92"
+     "code": "CUP-B93"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.new-web-lead-capital-one-auto-navigator-capital-one-auto-nav",
@@ -5531,7 +6235,7 @@
      "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
-     "code": "CUP-B93"
+     "code": "CUP-B94"
     },
     {
      "id": "dealer/customers/[id].b.on-the-overview-tab.text-received-pre-qualified-with-capital-one-looking-at-the-",
@@ -5544,7 +6248,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B94"
+     "code": "CUP-B95"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.new-lead-for-this-customer",
@@ -5557,7 +6261,7 @@
      "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
-     "code": "CUP-B95"
+     "code": "CUP-B96"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.carla-reyes-capital-one-auto-navigator-contact-made-no-next-",
@@ -5570,7 +6274,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B96"
+     "code": "CUP-B97"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.view-adf",
@@ -5583,7 +6287,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B97"
+     "code": "CUP-B98"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.hot",
@@ -5596,7 +6300,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B98"
+     "code": "CUP-B99"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.reminder",
@@ -5609,7 +6313,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B99"
+     "code": "CUP-B100"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.appointment.dealer-booking",
@@ -5622,7 +6326,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "CUP-B100"
+     "code": "CUP-B101"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.phone-call",
@@ -5633,19 +6337,6 @@
      "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
      "about": "Phone call. (on the 'Leads & Communications (1)' tab)",
      "expect": "Opens the phone / dialler for the number; nothing is logged until the outcome is recorded.",
-     "status": "live",
-     "access": null,
-     "code": "CUP-B101"
-    },
-    {
-     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.store-visit.dealer-desk-log-check-in-id",
-     "label": "Store visit",
-     "kind": "link",
-     "el": null,
-     "href": "/dealer/desk-log?check_in=:id",
-     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
-     "about": "Goes to /dealer/desk-log?check_in=:id. (on the 'Leads & Communications (1)' tab)",
-     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
      "code": "CUP-B102"
@@ -5664,19 +6355,6 @@
      "code": "CUP-B103"
     },
     {
-     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.call-12175558045.tel-12175558045",
-     "label": "Call +12175558045",
-     "kind": "link",
-     "el": null,
-     "href": "tel:+12175558045",
-     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
-     "about": "Goes to tel:+12175558045. (on the 'Leads & Communications (1)' tab)",
-     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
-     "status": "live",
-     "access": null,
-     "code": "CUP-B104"
-    },
-    {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.type-one-in",
      "label": "Type one in",
      "kind": "button",
@@ -5687,7 +6365,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B105"
+     "code": "CUP-B104"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.edit",
@@ -5700,7 +6378,7 @@
      "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
      "status": "live",
      "access": null,
-     "code": "CUP-B106"
+     "code": "CUP-B105"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.more-actions",
@@ -5713,7 +6391,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B107"
+     "code": "CUP-B106"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.contact-made-no-next-action",
@@ -5726,7 +6404,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B108"
+     "code": "CUP-B107"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.manager-override",
@@ -5739,7 +6417,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B109"
+     "code": "CUP-B108"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.undo",
@@ -5750,6 +6428,19 @@
      "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
      "about": "Undo. (on the 'Leads & Communications (1)' tab)",
      "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B109"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.call-12175558045.tel-12175558045",
+     "label": "Call +12175558045",
+     "kind": "link",
+     "el": null,
+     "href": "tel:+12175558045",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
+     "about": "Goes to tel:+12175558045. (on the 'Leads & Communications (1)' tab)",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
      "code": "CUP-B110"
@@ -5781,19 +6472,6 @@
      "code": "CUP-B112"
     },
     {
-     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.check-in.dealer-desk-log-check-in-id",
-     "label": "Check in",
-     "kind": "link",
-     "el": null,
-     "href": "/dealer/desk-log?check_in=:id",
-     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
-     "about": "Goes to /dealer/desk-log?check_in=:id. (on the 'Leads & Communications (1)' tab)",
-     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
-     "status": "live",
-     "access": null,
-     "code": "CUP-B113"
-    },
-    {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.refresh",
      "label": "Refresh",
      "kind": "button",
@@ -5804,7 +6482,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B114"
+     "code": "CUP-B113"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.date-range",
@@ -5817,7 +6495,7 @@
      "expect": "The list / numbers reload for the picked dates; the label shows the range.",
      "status": "live",
      "access": null,
-     "code": "CUP-B115"
+     "code": "CUP-B114"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.sms-conversation5",
@@ -5830,7 +6508,7 @@
      "expect": "That part shows; the other tabs' contents hide; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B116"
+     "code": "CUP-B115"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.email-conversation0",
@@ -5843,7 +6521,7 @@
      "expect": "That part shows; the other tabs' contents hide; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B117"
+     "code": "CUP-B116"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.edit-note",
@@ -5856,7 +6534,7 @@
      "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
      "status": "live",
      "access": null,
-     "code": "CUP-B118"
+     "code": "CUP-B117"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.more-attach-car-links-templates-note-call-status",
@@ -5869,7 +6547,7 @@
      "expect": "Opens the phone / dialler for the number; nothing is logged until the outcome is recorded.",
      "status": "live",
      "access": null,
-     "code": "CUP-B119"
+     "code": "CUP-B118"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.text",
@@ -5882,7 +6560,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B120"
+     "code": "CUP-B119"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.email",
@@ -5895,7 +6573,7 @@
      "expect": "Only to a test contact: it is sent once, shows in the conversation, in the customer's language.",
      "status": "live",
      "access": null,
-     "code": "CUP-B121"
+     "code": "CUP-B120"
     },
     {
      "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.send",
@@ -5908,7 +6586,7 @@
      "expect": "Only to a test contact: it is sent once, shows in the conversation, in the customer's language.",
      "status": "live",
      "access": null,
-     "code": "CUP-B122"
+     "code": "CUP-B121"
     },
     {
      "id": "dealer/customers/[id].b.on-the-trade-in-tab.add-trade-in",
@@ -5921,7 +6599,7 @@
      "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
-     "code": "CUP-B123"
+     "code": "CUP-B122"
     },
     {
      "id": "dealer/customers/[id].b.after-pressing-more-details.add-trade-in",
@@ -5934,7 +6612,7 @@
      "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
-     "code": "CUP-B124"
+     "code": "CUP-B123"
     },
     {
      "id": "dealer/customers/[id].b.in-the-window-menu-that-add-task-opens.close",
@@ -5947,7 +6625,7 @@
      "expect": "The window closes without saving anything.",
      "status": "live",
      "access": null,
-     "code": "CUP-B125"
+     "code": "CUP-B124"
     },
     {
      "id": "dealer/customers/[id].b.in-the-window-menu-that-add-task-opens.cancel",
@@ -5960,7 +6638,7 @@
      "expect": "The window closes without saving anything.",
      "status": "live",
      "access": null,
-     "code": "CUP-B126"
+     "code": "CUP-B125"
     },
     {
      "id": "dealer/customers/[id].b.in-the-window-menu-that-add-task-opens.add-task",
@@ -5973,7 +6651,7 @@
      "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
-     "code": "CUP-B127"
+     "code": "CUP-B126"
     }
    ],
    "fields": [
@@ -6106,7 +6784,7 @@
     {
      "key": "dealer/customers/[id]#tab:Leads & Communications (1)",
      "via": "Tab 'Leads & Communications (1)'",
-     "buttons": 28,
+     "buttons": 26,
      "fields": 5
     },
     {
@@ -6161,6 +6839,10 @@
    "open": "Customers → Possible duplicates",
    "who": "Managers",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/customers/duplicates",
+    "how": null
+   },
    "autoScreen": "UI-dealer/customers/duplicates",
    "landed": null,
    "skipped": null,
@@ -6173,6 +6855,19 @@
       "Merge a test pair; read Recent merges."
      ],
      "expect": "The badge marks customers with DealerVault sales or service; Recent merges shows By (the user who merged) and Undo.",
+     "stepParts": [
+      [
+       "Find a pair with a Sales / service customer badge"
+      ],
+      [
+       "Merge a test pair",
+       "read Recent merges"
+      ]
+     ],
+     "expectList": [
+      "The badge marks customers with DealerVault sales or service",
+      "Recent merges shows By (the user who merged) and Undo"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -6188,6 +6883,26 @@
       "On another pair press Not the same person."
      ],
      "expect": "Nothing merges without Confirm; the merge moves leads and history to the kept customer; Undo restores both; a pair marked not the same is not listed again.",
+     "stepParts": [
+      [
+       "Open a test pair"
+      ],
+      [
+       "Pick the customer to keep → Preview → Confirm"
+      ],
+      [
+       "Undo from Recent merges"
+      ],
+      [
+       "On another pair press Not the same person"
+      ]
+     ],
+     "expectList": [
+      "Nothing merges without Confirm",
+      "the merge moves leads and history to the kept customer",
+      "Undo restores both",
+      "a pair marked not the same is not listed again"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -6265,6 +6980,10 @@
    "open": "Menu → Sales → Appointments",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/booking",
+    "how": null
+   },
    "autoScreen": "UI-dealer/booking",
    "landed": null,
    "skipped": null,
@@ -6278,6 +6997,22 @@
       "Press the clock icon (history)."
      ],
      "expect": "Only matching appointments list; the lead opens in full; history shows booked / moved / cancelled with who and when.",
+     "stepParts": [
+      [
+       "Filter Sales / Service, date range, status"
+      ],
+      [
+       "Open an appointment's lead"
+      ],
+      [
+       "Press the clock icon (history)"
+      ]
+     ],
+     "expectList": [
+      "Only matching appointments list",
+      "the lead opens in full",
+      "history shows booked / moved / cancelled with who and when"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -6292,6 +7027,22 @@
       "Cancel it."
      ],
      "expect": "One appointment only (moving never makes a second); the customer gets one confirmation in their language; the history lists each step.",
+     "stepParts": [
+      [
+       "Book a test lead for tomorrow"
+      ],
+      [
+       "Move it to another time"
+      ],
+      [
+       "Cancel it"
+      ]
+     ],
+     "expectList": [
+      "One appointment only (moving never makes a second)",
+      "the customer gets one confirmation in their language",
+      "the history lists each step"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -6562,6 +7313,10 @@
    "open": "Appointments → Calendar",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/booking/calendar",
+    "how": null
+   },
    "autoScreen": "UI-dealer/booking/calendar",
    "landed": null,
    "skipped": null,
@@ -6574,6 +7329,19 @@
       "Click an appointment."
      ],
      "expect": "Appointments sit on their dealer-local time; clicking one opens its lead.",
+     "stepParts": [
+      [
+       "Switch month, week, day",
+       "go to next and previous"
+      ],
+      [
+       "Click an appointment"
+      ]
+     ],
+     "expectList": [
+      "Appointments sit on their dealer-local time",
+      "clicking one opens its lead"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -6662,6 +7430,10 @@
    "open": "Menu → Sales → Desk Log",
    "who": "Managers and sales staff",
    "access": "admin",
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/desk-log",
+    "how": null
+   },
    "autoScreen": "UI-dealer/desk-log",
    "landed": null,
    "skipped": null,
@@ -6674,6 +7446,18 @@
       "Press each view (still open, stalled, no next step, unsold to follow up)."
      ],
      "expect": "Counts match the rows shown; each view lists only its visits.",
+     "stepParts": [
+      [
+       "Read the cards"
+      ],
+      [
+       "Press each view (still open, stalled, no next step, unsold to follow up)"
+      ]
+     ],
+     "expectList": [
+      "Counts match the rows shown",
+      "each view lists only its visits"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -6686,6 +7470,14 @@
       "Customer Check-in → pick a test customer or one of today's appointments → check in."
      ],
      "expect": "A visit row appears at the top with time, salesperson and stage.",
+     "stepParts": [
+      [
+       "Customer Check-in → pick a test customer or one of today's appointments → check in"
+      ]
+     ],
+     "expectList": [
+      "A visit row appears at the top with time, salesperson and stage"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -6699,6 +7491,19 @@
       "Set an UNSOLD outcome (e.g. Price/Payment, Future F/U with a date)."
      ],
      "expect": "Saves by itself; UNSOLD reasons start their follow-up (AI Studio → Cadences → Unsold); a DND customer shows Do not contact and has no Call / Message buttons.",
+     "stepParts": [
+      [
+       "Change a test visit's stage (incl. Appraisal), salesperson, manager"
+      ],
+      [
+       "Set an UNSOLD outcome (e.g. Price/Payment, Future F/U with a date)"
+      ]
+     ],
+     "expectList": [
+      "Saves by itself",
+      "UNSOLD reasons start their follow-up (AI Studio → Cadences → Unsold)",
+      "a DND customer shows Do not contact and has no Call / Message buttons"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -6711,6 +7516,15 @@
       "Check in a test customer who told the AI about a trade (e.g. 'I have a 2019 GMC Terrain') and has no trade-in record."
      ],
      "expect": "The Trade column shows the car with 'from the conversation' under it; a trade-in record, once added, is shown instead.",
+     "stepParts": [
+      [
+       "Check in a test customer who told the AI about a trade (e.g. 'I have a 2019 GMC Terrain') and has no trade-in record"
+      ]
+     ],
+     "expectList": [
+      "The Trade column shows the car with 'from the conversation' under it",
+      "a trade-in record, once added, is shown instead"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -6724,6 +7538,15 @@
       "Open All Lead Types."
      ],
      "expect": "The choices are Internet, Phone Up, Walk-In, Campaign and Not set (a lead whose type staff have not picked); there is no Other.",
+     "stepParts": [
+      [
+       "Open All Lead Types"
+      ]
+     ],
+     "expectList": [
+      "The choices are Internet, Phone Up, Walk-In, Campaign and Not set (a lead whose type staff have not picked)",
+      "there is no Other"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -6737,6 +7560,20 @@
       "Press Print."
      ],
      "expect": "Rows narrow as filtered and paging restarts at page 1; Print shows the filtered list.",
+     "stepParts": [
+      [
+       "Filter by Stage, Outcome, Lead Sources, dates",
+       "search",
+       "go to page 2"
+      ],
+      [
+       "Press Print"
+      ]
+     ],
+     "expectList": [
+      "Rows narrow as filtered and paging restarts at page 1",
+      "Print shows the filtered list"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -6952,10 +7789,10 @@
      "code": "DEL-B03"
     },
     {
-     "id": "dealer/desk-log.b.x.react-aria7860135920-r-2",
+     "id": "dealer/desk-log.b.x.react-aria3020640888-r-2",
      "label": "More: check in, today's appointments, settings",
      "kind": "button",
-     "el": "#react-aria7860135920-_r_2_",
+     "el": "#react-aria3020640888-_r_2_",
      "href": null,
      "panel": "Desk Log",
      "about": "Filter: More: check in, today's appointments, settings.",
@@ -7188,6 +8025,10 @@
    "open": "Menu → Sales → Tasks",
    "who": "Everyone (Team board: managers)",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/ai/actions",
+    "how": null
+   },
    "autoScreen": "UI-dealer/ai/actions",
    "landed": null,
    "skipped": null,
@@ -7201,6 +8042,22 @@
       "Open a test alert's lead; press Mark handled."
      ],
      "expect": "Alerts the AI raised (handoffs, call requests, bought elsewhere …); Mark handled removes it from the list for everyone without a refresh.",
+     "stepParts": [
+      [
+       "Open the tab"
+      ],
+      [
+       "Filter by type"
+      ],
+      [
+       "Open a test alert's lead",
+       "press Mark handled"
+      ]
+     ],
+     "expectList": [
+      "Alerts the AI raised (handoffs, call requests, bought elsewhere …)",
+      "Mark handled removes it from the list for everyone without a refresh"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -7215,6 +8072,21 @@
       "Dismiss a task with a reason (only if your role may)."
      ],
      "expect": "A task closes only after its outcome is recorded; dismissing needs the permission and a reason.",
+     "stepParts": [
+      [
+       "Switch status views"
+      ],
+      [
+       "Call a test task, record the call outcome"
+      ],
+      [
+       "Dismiss a task with a reason (only if your role may)"
+      ]
+     ],
+     "expectList": [
+      "A task closes only after its outcome is recorded",
+      "dismissing needs the permission and a reason"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -7227,6 +8099,15 @@
       "Assign an owner or add a next step on a test lead."
      ],
      "expect": "The lead leaves the stuck list; no customer is messaged.",
+     "stepParts": [
+      [
+       "Assign an owner or add a next step on a test lead"
+      ]
+     ],
+     "expectList": [
+      "The lead leaves the stuck list",
+      "no customer is messaged"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -7239,6 +8120,14 @@
       "Open Team board."
      ],
      "expect": "Each person with the items they are responsible for.",
+     "stepParts": [
+      [
+       "Open Team board"
+      ]
+     ],
+     "expectList": [
+      "Each person with the items they are responsible for"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -7484,14 +8373,14 @@
      "code": "TAS-B15"
     },
     {
-     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-9-nobody-is-moving-these.row-assign",
-     "label": "Row: Assign",
+     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-9-nobody-is-moving-these.row-add-task",
+     "label": "Row: Add task",
      "kind": "button",
      "el": null,
      "href": null,
      "panel": "Tasks · after pressing 'Stuck leads 9 Nobody is moving these'",
-     "about": "Assign for that row only. (after pressing 'Stuck leads 9 Nobody is moving these')",
-     "expect": "Works; no error message.",
+     "about": "Add task. (after pressing 'Stuck leads 9 Nobody is moving these')",
+     "expect": "A form opens; required fields are checked; Save adds it for that row only and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
      "code": "TAS-B16"
@@ -7508,6 +8397,19 @@
      "status": "live",
      "access": null,
      "code": "TAS-B17"
+    },
+    {
+     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-9-nobody-is-moving-these.row-assign",
+     "label": "Row: Assign",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Tasks · after pressing 'Stuck leads 9 Nobody is moving these'",
+     "about": "Assign for that row only. (after pressing 'Stuck leads 9 Nobody is moving these')",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "TAS-B18"
     }
    ],
    "fields": [
@@ -7585,7 +8487,7 @@
     {
      "key": "dealer/ai/actions~Stuck leads 9 Nobody is moving these",
      "via": "Show 'Stuck leads 9 Nobody is moving these'",
-     "buttons": 5,
+     "buttons": 6,
      "fields": 2
     }
    ],
@@ -7598,6 +8500,10 @@
    "open": "Old link /dealer/ai/alerts",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/ai/alerts",
+    "how": null
+   },
    "autoScreen": "UI-dealer/ai/alerts",
    "landed": null,
    "skipped": null,
@@ -7610,6 +8516,18 @@
       "Open ?all=1 for handled ones."
      ],
      "expect": "Open alerts first; handled ones only on the handled view.",
+     "stepParts": [
+      [
+       "Search, page and switch to grid view"
+      ],
+      [
+       "Open ?all=1 for handled ones"
+      ]
+     ],
+     "expectList": [
+      "Open alerts first",
+      "handled ones only on the handled view"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -7690,6 +8608,10 @@
    "open": "Old link /dealer/ai/call-tasks",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/ai/call-tasks",
+    "how": null
+   },
    "autoScreen": "UI-dealer/ai/call-tasks",
    "landed": null,
    "skipped": null,
@@ -7702,6 +8624,18 @@
       "Call a test task and record the outcome."
      ],
      "expect": "Each view lists only its tasks; the outcome is required before the task closes.",
+     "stepParts": [
+      [
+       "Open each view"
+      ],
+      [
+       "Call a test task and record the outcome"
+      ]
+     ],
+     "expectList": [
+      "Each view lists only its tasks",
+      "the outcome is required before the task closes"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -7828,6 +8762,10 @@
    "open": "Menu → Sales → AI Messages",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/ai/messages",
+    "how": null
+   },
    "autoScreen": "UI-dealer/ai/messages",
    "landed": null,
    "skipped": null,
@@ -7841,6 +8779,22 @@
       "Read a long email (it folds)."
      ],
      "expect": "AI messages are tagged; opening a conversation clears its red count; it opens on the channel the customer used last.",
+     "stepParts": [
+      [
+       "Open a test customer"
+      ],
+      [
+       "Switch Messages / Emails"
+      ],
+      [
+       "Read a long email (it folds)"
+      ]
+     ],
+     "expectList": [
+      "AI messages are tagged",
+      "opening a conversation clears its red count",
+      "it opens on the channel the customer used last"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -7862,65 +8816,65 @@
      "code": "AIM-B01"
     },
     {
-     "id": "dealer/ai/messages.b.x.cr-carla-reyes-12-hours-ago-around-11am-works-for-me-2-5-121",
-     "label": "CR Carla Reyes 12 hours ago Around 11am works for me 2 5 +12175558045",
+     "id": "dealer/ai/messages.b.x.cr-carla-reyes-2-days-ago-around-11am-works-for-me-5-1217555",
+     "label": "CR Carla Reyes 2 days ago Around 11am works for me 5 +12175558045",
      "kind": "button",
      "el": null,
      "href": null,
      "panel": "AI Messages",
-     "about": "CR Carla Reyes 12 hours ago Around 11am works for me 2 5 +12175558045.",
+     "about": "CR Carla Reyes 2 days ago Around 11am works for me 5 +12175558045.",
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "AIM-B02"
     },
     {
-     "id": "dealer/ai/messages.b.x.rl-roberto-lazu-2-days-ago-trade-in-question-1-1-19142241002",
-     "label": "RL Roberto Lazu 2 days ago Trade-in question 1 1 +19142241002",
+     "id": "dealer/ai/messages.b.x.rl-roberto-lazu-3-days-ago-trade-in-question-1-1-19142241002",
+     "label": "RL Roberto Lazu 3 days ago Trade-in question 1 1 +19142241002",
      "kind": "button",
      "el": null,
      "href": null,
      "panel": "AI Messages",
-     "about": "RL Roberto Lazu 2 days ago Trade-in question 1 1 +19142241002.",
+     "about": "RL Roberto Lazu 3 days ago Trade-in question 1 1 +19142241002.",
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "AIM-B03"
     },
     {
-     "id": "dealer/ai/messages.b.x.vs-victor-stone-18-days-ago-my-camry-needs-its-30k-service-c",
-     "label": "VS Victor Stone 18 days ago My Camry needs its 30k service, can I book it? 1 +12",
+     "id": "dealer/ai/messages.b.x.vs-victor-stone-19-days-ago-my-camry-needs-its-30k-service-c",
+     "label": "VS Victor Stone 19 days ago My Camry needs its 30k service, can I book it? 1 +12",
      "kind": "button",
      "el": null,
      "href": null,
      "panel": "AI Messages",
-     "about": "Filter: VS Victor Stone 18 days ago My Camry needs its 30k service, can I book it? 1 +12.",
+     "about": "Filter: VS Victor Stone 19 days ago My Camry needs its 30k service, can I book it? 1 +12.",
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
      "code": "AIM-B04"
     },
     {
-     "id": "dealer/ai/messages.b.x.lc-lily-chen-18-days-ago-looking-for-a-family-minivan-under-",
-     "label": "LC Lily Chen 18 days ago Looking for a family minivan under $32k. 1 +12175553844",
+     "id": "dealer/ai/messages.b.x.lc-lily-chen-19-days-ago-looking-for-a-family-minivan-under-",
+     "label": "LC Lily Chen 19 days ago Looking for a family minivan under $32k. 1 +12175553844",
      "kind": "button",
      "el": null,
      "href": null,
      "panel": "AI Messages",
-     "about": "LC Lily Chen 18 days ago Looking for a family minivan under $32k. 1 +12175553844.",
+     "about": "LC Lily Chen 19 days ago Looking for a family minivan under $32k. 1 +12175553844.",
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "AIM-B05"
     },
     {
-     "id": "dealer/ai/messages.b.x.gk-grace-kim-18-days-ago-is-the-2023-tacoma-sr5-still-availa",
-     "label": "GK Grace Kim 18 days ago Is the 2023 Tacoma SR5 still available? 1 +12175554343",
+     "id": "dealer/ai/messages.b.x.gk-grace-kim-19-days-ago-is-the-2023-tacoma-sr5-still-availa",
+     "label": "GK Grace Kim 19 days ago Is the 2023 Tacoma SR5 still available? 1 +12175554343",
      "kind": "button",
      "el": null,
      "href": null,
      "panel": "AI Messages",
-     "about": "GK Grace Kim 18 days ago Is the 2023 Tacoma SR5 still available? 1 +12175554343.",
+     "about": "GK Grace Kim 19 days ago Is the 2023 Tacoma SR5 still available? 1 +12175554343.",
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
@@ -7948,6 +8902,10 @@
    "open": "/dealer/ai/settings",
    "who": "—",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/ai/settings",
+    "how": null
+   },
    "autoScreen": "UI-dealer/ai/settings",
    "landed": "/dealer/settings?tab=ai",
    "skipped": null,
@@ -7959,6 +8917,14 @@
       "Open /dealer/ai/settings."
      ],
      "expect": "Settings opens on its AI tab (one Settings page since 8 Oct 2026).",
+     "stepParts": [
+      [
+       "Open /dealer/ai/settings"
+      ]
+     ],
+     "expectList": [
+      "Settings opens on its AI tab (one Settings page since 8 Oct 2026)"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -8178,6 +9144,10 @@
    "open": "Menu → Sales → AI Insights",
    "who": "Managers",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/ai/insights",
+    "how": null
+   },
    "autoScreen": "UI-dealer/ai/insights",
    "landed": null,
    "skipped": null,
@@ -8190,6 +9160,18 @@
       "Read results by bucket, source, angle and send time."
      ],
      "expect": "Rates show with their sample sizes; no error when a group has no data.",
+     "stepParts": [
+      [
+       "Change the period"
+      ],
+      [
+       "Read results by bucket, source, angle and send time"
+      ]
+     ],
+     "expectList": [
+      "Rates show with their sample sizes",
+      "no error when a group has no data"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -8218,6 +9200,10 @@
    "open": "Menu → Campaigns",
    "who": "Managers",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/campaigns",
+    "how": null
+   },
    "autoScreen": "UI-dealer/campaigns",
    "landed": null,
    "skipped": null,
@@ -8229,6 +9215,14 @@
       "Open a campaign's report."
      ],
      "expect": "The report opens with reach, engagement and top links.",
+     "stepParts": [
+      [
+       "Open a campaign's report"
+      ]
+     ],
+     "expectList": [
+      "The report opens with reach, engagement and top links"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -8277,6 +9271,10 @@
    "open": "Campaigns → a campaign → Report",
    "who": "Managers",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/campaigns",
+    "how": "open one of the records in the list"
+   },
    "autoScreen": "UI-dealer/campaigns/[id]/report",
    "landed": null,
    "skipped": "no example record linked from its list page",
@@ -8288,6 +9286,16 @@
       "Read every block; change dates if shown."
      ],
      "expect": "Numbers add up (sent ≥ delivered ≥ opened); no error.",
+     "stepParts": [
+      [
+       "Read every block",
+       "change dates if shown"
+      ]
+     ],
+     "expectList": [
+      "Numbers add up (sent ≥ delivered ≥ opened)",
+      "no error"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -8307,6 +9315,10 @@
    "open": "/dealer/conversations",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/conversations",
+    "how": null
+   },
    "autoScreen": "UI-dealer/conversations",
    "landed": null,
    "skipped": null,
@@ -8318,6 +9330,16 @@
       "Search by sender / recipient / text; clear."
      ],
      "expect": "Matching conversations list; the search stays in the address.",
+     "stepParts": [
+      [
+       "Search by sender / recipient / text",
+       "clear"
+      ]
+     ],
+     "expectList": [
+      "Matching conversations list",
+      "the search stays in the address"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -8483,6 +9505,10 @@
    "open": "Menu → Admin → Report Scheduling",
    "who": "Managers",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/report-schedule",
+    "how": null
+   },
    "autoScreen": "UI-dealer/report-schedule",
    "landed": null,
    "skipped": null,
@@ -8496,6 +9522,21 @@
       "Enter a wrong email."
      ],
      "expect": "Saved schedule shows after a refresh; a wrong email is refused with a message.",
+     "stepParts": [
+      [
+       "Add your own email as recipient"
+      ],
+      [
+       "Pick days and time, save"
+      ],
+      [
+       "Enter a wrong email"
+      ]
+     ],
+     "expectList": [
+      "Saved schedule shows after a refresh",
+      "a wrong email is refused with a message"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -8595,6 +9636,10 @@
    "open": "/dealer/reports",
    "who": "—",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/reports",
+    "how": null
+   },
    "autoScreen": "UI-dealer/reports",
    "landed": "/dealer/dashboard",
    "skipped": null,
@@ -8606,6 +9651,14 @@
       "Open /dealer/reports."
      ],
      "expect": "The Dashboard opens (reports are Dashboard sections now).",
+     "stepParts": [
+      [
+       "Open /dealer/reports"
+      ]
+     ],
+     "expectList": [
+      "The Dashboard opens (reports are Dashboard sections now)"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -8627,10 +9680,10 @@
      "code": "REP-B01"
     },
     {
-     "id": "dealer/reports.b.x.react-aria6473581665-r-3",
+     "id": "dealer/reports.b.x.react-aria9335330980-r-3",
      "label": "Download report",
      "kind": "button",
-     "el": "#react-aria6473581665-_r_3_",
+     "el": "#react-aria9335330980-_r_3_",
      "href": null,
      "panel": "Leads Dashboard",
      "about": "Download report.",
@@ -9305,6 +10358,10 @@
    "open": "Menu → Sold Customers",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/sales",
+    "how": null
+   },
    "autoScreen": "UI-dealer/sales",
    "landed": null,
    "skipped": null,
@@ -9316,6 +10373,15 @@
       "Search, filter, open a deal."
      ],
      "expect": "Deals from the DMS feed; the detail page opens.",
+     "stepParts": [
+      [
+       "Search, filter, open a deal"
+      ]
+     ],
+     "expectList": [
+      "Deals from the DMS feed",
+      "the detail page opens"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -9352,6 +10418,10 @@
    "open": "Sales → a deal",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/sales",
+    "how": "open one of the records in the list"
+   },
    "autoScreen": "UI-dealer/sales/[id]",
    "landed": null,
    "skipped": null,
@@ -9400,6 +10470,10 @@
    "open": "Menu → Service → Service Customers",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/service",
+    "how": null
+   },
    "autoScreen": "UI-dealer/service",
    "landed": null,
    "skipped": null,
@@ -9411,6 +10485,15 @@
       "Search, filter, open a repair order."
      ],
      "expect": "Repair orders from the DMS feed; the detail opens.",
+     "stepParts": [
+      [
+       "Search, filter, open a repair order"
+      ]
+     ],
+     "expectList": [
+      "Repair orders from the DMS feed",
+      "the detail opens"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -9433,6 +10516,10 @@
    "open": "Service → a repair order",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/service",
+    "how": "open one of the records in the list"
+   },
    "autoScreen": "UI-dealer/service/[id]",
    "landed": null,
    "skipped": "no example record linked from its list page",
@@ -9464,6 +10551,10 @@
    "open": "Menu → Service → Service Appointments",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/service-appointments",
+    "how": null
+   },
    "autoScreen": "UI-dealer/service-appointments",
    "landed": null,
    "skipped": null,
@@ -9538,6 +10629,10 @@
    "open": "Service Appointments → one",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/service-appointments",
+    "how": "open one of the records in the list"
+   },
    "autoScreen": "UI-dealer/service-appointments/[id]",
    "landed": null,
    "skipped": null,
@@ -9586,6 +10681,10 @@
    "open": "Menu → Service → Parts Inventory",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/parts-inventory",
+    "how": null
+   },
    "autoScreen": "UI-dealer/parts-inventory",
    "landed": null,
    "skipped": null,
@@ -9620,6 +10719,10 @@
    "open": "Parts Inventory → a part",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/parts-inventory",
+    "how": "open one of the records in the list"
+   },
    "autoScreen": "UI-dealer/parts-inventory/[id]",
    "landed": null,
    "skipped": "no example record linked from its list page",
@@ -9651,6 +10754,10 @@
    "open": "Menu → Manage Vehicle",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/vehicle",
+    "how": null
+   },
    "autoScreen": "UI-dealer/vehicle",
    "landed": null,
    "skipped": null,
@@ -9662,6 +10769,16 @@
       "Search by make / model / stock number; open a vehicle."
      ],
      "expect": "The dealer's inventory; details open.",
+     "stepParts": [
+      [
+       "Search by make / model / stock number",
+       "open a vehicle"
+      ]
+     ],
+     "expectList": [
+      "The dealer's inventory",
+      "details open"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -9788,6 +10905,10 @@
    "open": "/dealer/upsell",
    "who": "Managers",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/upsell",
+    "how": null
+   },
    "autoScreen": "UI-dealer/upsell",
    "landed": null,
    "skipped": null,
@@ -9821,6 +10942,10 @@
    "open": "Menu → Admin → Administration",
    "who": "Dealer account and managers",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/admin",
+    "how": null
+   },
    "autoScreen": "UI-dealer/admin",
    "landed": null,
    "skipped": null,
@@ -9832,6 +10957,15 @@
       "Press each link on the page."
      ],
      "expect": "Each opens its setup page; only what this person may use is shown.",
+     "stepParts": [
+      [
+       "Press each link on the page"
+      ]
+     ],
+     "expectList": [
+      "Each opens its setup page",
+      "only what this person may use is shown"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -10194,6 +11328,10 @@
    "open": "Menu → Admin → Settings",
    "who": "Dealers view; super admins edit",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/settings",
+    "how": null
+   },
    "autoScreen": "UI-dealer/settings",
    "landed": null,
    "skipped": null,
@@ -10205,6 +11343,16 @@
       "Open each tab."
      ],
      "expect": "Dealers see the settings read-only; a super admin (Login as) can edit and save; other users' saves are refused.",
+     "stepParts": [
+      [
+       "Open each tab"
+      ]
+     ],
+     "expectList": [
+      "Dealers see the settings read-only",
+      "a super admin (Login as) can edit and save",
+      "other users' saves are refused"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -10218,6 +11366,15 @@
       "Set a test fact, save, refresh."
      ],
      "expect": "The value stays after a refresh; Not configured is the default.",
+     "stepParts": [
+      [
+       "Set a test fact, save, refresh"
+      ]
+     ],
+     "expectList": [
+      "The value stays after a refresh",
+      "Not configured is the default"
+     ],
      "status": "live",
      "auto": [],
      "code": "SET-02"
@@ -10360,6 +11517,10 @@
    "open": "/dealer/settings/reminder-settings",
    "who": "—",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/settings/reminder-settings",
+    "how": null
+   },
    "autoScreen": "UI-dealer/settings/reminder-settings",
    "landed": "/dealer/settings?tab=reminders",
    "skipped": null,
@@ -10542,6 +11703,10 @@
    "open": "Menu → Admin → Forms Library",
    "who": "Dealer account and managers",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/forms",
+    "how": null
+   },
    "autoScreen": "UI-dealer/forms",
    "landed": null,
    "skipped": null,
@@ -10555,6 +11720,23 @@
       "Rename, switch off / on, upload a new version, delete."
      ],
      "expect": "Every blank is found and matched to customer data; corrections stay; a switched-off form is not offered in Export to form.",
+     "stepParts": [
+      [
+       "Upload a test PDF form, then a phone photo of a paper form"
+      ],
+      [
+       "Open it: check What fills each field",
+       "correct one blank"
+      ],
+      [
+       "Rename, switch off / on, upload a new version, delete"
+      ]
+     ],
+     "expectList": [
+      "Every blank is found and matched to customer data",
+      "corrections stay",
+      "a switched-off form is not offered in Export to form"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -10619,10 +11801,10 @@
    ],
    "buttons": [
     {
-     "id": "dealer/forms.b.x.react-aria7334771725-r-3",
+     "id": "dealer/forms.b.x.react-aria9992495879-r-3",
      "label": "Add a standard form",
      "kind": "button",
-     "el": "#react-aria7334771725-_r_3_",
+     "el": "#react-aria9992495879-_r_3_",
      "href": null,
      "panel": "Forms Library",
      "about": "Add a standard form.",
@@ -10802,6 +11984,10 @@
    "open": "Menu → Admin → Employee Management",
    "who": "Dealer account and managers",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/staff",
+    "how": null
+   },
    "autoScreen": "UI-dealer/staff",
    "landed": null,
    "skipped": null,
@@ -10814,6 +12000,18 @@
       "Edit, then deactivate them."
      ],
      "expect": "The user can sign in with the role's menu only; a deactivated user cannot sign in.",
+     "stepParts": [
+      [
+       "Add a test user with a role and department"
+      ],
+      [
+       "Edit, then deactivate them"
+      ]
+     ],
+     "expectList": [
+      "The user can sign in with the role's menu only",
+      "a deactivated user cannot sign in"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -10829,6 +12027,24 @@
       "Press Back to my account."
      ],
      "expect": "The CRM shows exactly that employee's menu and data with a blue View as bar; every change is refused; Back returns to your own account. Only the dealership account and staff who manage employees have the eye; only for their own staff.",
+     "stepParts": [
+      [
+       "Press the eye on a test employee"
+      ],
+      [
+       "Open the pages in the menu",
+       "try to change a lead's status"
+      ],
+      [
+       "Press Back to my account"
+      ]
+     ],
+     "expectList": [
+      "The CRM shows exactly that employee's menu and data with a blue View as bar",
+      "every change is refused",
+      "Back returns to your own account. Only the dealership account and staff who manage employees have the eye",
+      "only for their own staff"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -11044,6 +12260,10 @@
    "open": "Menu → Admin → Employee Roles",
    "who": "Dealer account",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/roles",
+    "how": null
+   },
    "autoScreen": "UI-dealer/roles",
    "landed": null,
    "skipped": null,
@@ -11056,6 +12276,17 @@
       "Edit a test role's permissions."
      ],
      "expect": "Users with the role see only what it allows (e.g. dismiss a task).",
+     "stepParts": [
+      [
+       "Add standard roles"
+      ],
+      [
+       "Edit a test role's permissions"
+      ]
+     ],
+     "expectList": [
+      "Users with the role see only what it allows (e.g. dismiss a task)"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -11068,6 +12299,15 @@
       "Open Rooftop Admin and Sales Manager; open a BDC role."
      ],
      "expect": "Bulk Reassign Leads is ticked for Rooftop Admin and Sales Manager, not for other roles until an admin ticks it.",
+     "stepParts": [
+      [
+       "Open Rooftop Admin and Sales Manager",
+       "open a BDC role"
+      ]
+     ],
+     "expectList": [
+      "Bulk Reassign Leads is ticked for Rooftop Admin and Sales Manager, not for other roles until an admin ticks it"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -11274,6 +12514,10 @@
    "open": "Menu → Admin → Email Setup",
    "who": "Dealer account",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/email-accounts",
+    "how": null
+   },
    "autoScreen": "UI-dealer/email-accounts",
    "landed": null,
    "skipped": null,
@@ -11334,6 +12578,10 @@
    "open": "Administration → Email domain validation",
    "who": "Dealer account",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/email-domains",
+    "how": null
+   },
    "autoScreen": "UI-dealer/email-domains",
    "landed": null,
    "skipped": null,
@@ -11345,6 +12593,15 @@
       "Open the page."
      ],
      "expect": "Each domain shows its records and what is missing; nothing can be changed here.",
+     "stepParts": [
+      [
+       "Open the page"
+      ]
+     ],
+     "expectList": [
+      "Each domain shows its records and what is missing",
+      "nothing can be changed here"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -11400,6 +12657,10 @@
    "open": "Administration → IP restriction",
    "who": "Dealer account; super admin switches blocking on",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/ip-restriction",
+    "how": null
+   },
    "autoScreen": "UI-dealer/ip-restriction",
    "landed": null,
    "skipped": null,
@@ -11411,6 +12672,15 @@
       "Add a test IP range; use Check an IP."
      ],
      "expect": "Test mode blocks no one and lists sign-ins from outside the list.",
+     "stepParts": [
+      [
+       "Add a test IP range",
+       "use Check an IP"
+      ]
+     ],
+     "expectList": [
+      "Test mode blocks no one and lists sign-ins from outside the list"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -11492,6 +12762,10 @@
    "open": "Administration → Do-Not-Contact list",
    "who": "Everyone sees; managers change",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/do-not-contact",
+    "how": null
+   },
    "autoScreen": "UI-dealer/do-not-contact",
    "landed": null,
    "skipped": null,
@@ -11503,6 +12777,17 @@
       "Add a test phone and email; remove one."
      ],
      "expect": "Entries list with who added them; removing keeps the history; the AI never messages a listed contact.",
+     "stepParts": [
+      [
+       "Add a test phone and email",
+       "remove one"
+      ]
+     ],
+     "expectList": [
+      "Entries list with who added them",
+      "removing keeps the history",
+      "the AI never messages a listed contact"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -11590,6 +12875,10 @@
    "open": "Administration → Lead sources",
    "who": "Managers",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/lead-sources",
+    "how": null
+   },
    "autoScreen": "UI-dealer/lead-sources",
    "landed": null,
    "skipped": null,
@@ -11601,6 +12890,15 @@
       "Add a test source, rename it, remove it."
      ],
      "expect": "Changes show in Leads → Add lead → Lead Source; history is kept.",
+     "stepParts": [
+      [
+       "Add a test source, rename it, remove it"
+      ]
+     ],
+     "expectList": [
+      "Changes show in Leads → Add lead → Lead Source",
+      "history is kept"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -11722,6 +13020,10 @@
    "open": "Menu → My Subscription",
    "who": "Dealer account",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/subscribe",
+    "how": null
+   },
    "autoScreen": "UI-dealer/subscribe",
    "landed": null,
    "skipped": null,
@@ -11742,10 +13044,10 @@
    ],
    "buttons": [
     {
-     "id": "dealer/subscribe.b.x.react-aria7206961540-r-2-tab-currentplan",
+     "id": "dealer/subscribe.b.x.react-aria2823742503-r-2-tab-currentplan",
      "label": "My Current Plan",
      "kind": "tab",
-     "el": "#react-aria7206961540-_r_2_-tab-currentplan",
+     "el": "#react-aria2823742503-_r_2_-tab-currentplan",
      "href": null,
      "panel": "My Subscription",
      "about": "Tab: shows the 'My Current Plan' part of My subscription.",
@@ -11755,10 +13057,10 @@
      "code": "MYS-B01"
     },
     {
-     "id": "dealer/subscribe.b.x.react-aria7206961540-r-2-tab-subscriptionplan",
+     "id": "dealer/subscribe.b.x.react-aria2823742503-r-2-tab-subscriptionplan",
      "label": "Subscription Plans",
      "kind": "tab",
-     "el": "#react-aria7206961540-_r_2_-tab-subscriptionplan",
+     "el": "#react-aria2823742503-_r_2_-tab-subscriptionplan",
      "href": null,
      "panel": "My Subscription",
      "about": "Tab: shows the 'Subscription Plans' part of My subscription.",
@@ -11887,6 +13189,10 @@
    "open": "/dealer/subscriptions",
    "who": "Dealer account",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/subscriptions",
+    "how": null
+   },
    "autoScreen": "UI-dealer/subscriptions",
    "landed": null,
    "skipped": null,
@@ -11935,6 +13241,10 @@
    "open": "After paying",
    "who": "Dealer account",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/subscribe/success",
+    "how": null
+   },
    "autoScreen": "UI-dealer/subscribe/success",
    "landed": null,
    "skipped": null,
@@ -11983,6 +13293,10 @@
    "open": "Menu → Support Ticket",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/support",
+    "how": null
+   },
    "autoScreen": "UI-dealer/support",
    "landed": null,
    "skipped": null,
@@ -11994,6 +13308,15 @@
       "Open a test ticket and reply to it."
      ],
      "expect": "The ticket lists with its status; the reply shows.",
+     "stepParts": [
+      [
+       "Open a test ticket and reply to it"
+      ]
+     ],
+     "expectList": [
+      "The ticket lists with its status",
+      "the reply shows"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -12082,6 +13405,10 @@
    "open": "/dealer/vendors",
    "who": "Dealer account",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/vendors",
+    "how": null
+   },
    "autoScreen": "UI-dealer/vendors",
    "landed": null,
    "skipped": null,
@@ -12176,6 +13503,10 @@
    "open": "Admin → Dashboard",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/dashboard",
+    "how": null
+   },
    "autoScreen": "UI-admin/dashboard",
    "landed": null,
    "skipped": null,
@@ -12385,6 +13716,10 @@
    "open": "Admin → Dealers",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/dealers",
+    "how": null
+   },
    "autoScreen": "UI-admin/dealers",
    "landed": null,
    "skipped": null,
@@ -12400,6 +13735,30 @@
       "... → Reactivate dealership; sign in again."
      ],
      "expect": "A reason is required; the row shows Paused; its users cannot sign in and see that the account is paused; Login as still opens it; while paused no text or email goes out for it (staff reply, campaign, AI, alerts, daily report are all stopped) and new leads are still saved; after Reactivate they sign in again and messages go again.",
+     "stepParts": [
+      [
+       "On the TEST dealer: ... menu → Pause dealership",
+       "try without a reason, then with one"
+      ],
+      [
+       "Try to sign in as one of its users (not Login as)"
+      ],
+      [
+       "Login as the dealer from here"
+      ],
+      [
+       "... → Reactivate dealership",
+       "sign in again"
+      ]
+     ],
+     "expectList": [
+      "A reason is required",
+      "the row shows Paused",
+      "its users cannot sign in and see that the account is paused",
+      "Login as still opens it",
+      "while paused no text or email goes out for it (staff reply, campaign, AI, alerts, daily report are all stopped) and new leads are still saved",
+      "after Reactivate they sign in again and messages go again"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -12413,6 +13772,19 @@
       "Login as the test dealer."
      ],
      "expect": "The dealer's CRM opens as that dealer, with the super-admin-only parts visible; switching back returns to the admin portal.",
+     "stepParts": [
+      [
+       "Filter by dates and status",
+       "export"
+      ],
+      [
+       "Login as the test dealer"
+      ]
+     ],
+     "expectList": [
+      "The dealer's CRM opens as that dealer, with the super-admin-only parts visible",
+      "switching back returns to the admin portal"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -12674,6 +14046,10 @@
    "open": "Admin → AI Studio",
    "who": "Only Betsy edits (others look only)",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/ai-studio",
+    "how": null
+   },
    "autoScreen": "UI-admin/ai-studio",
    "landed": null,
    "skipped": null,
@@ -12685,6 +14061,14 @@
       "Open each section and an item's history. Do not save, publish or revert."
      ],
      "expect": "Every section lists its items with versions. Never edit here: only Betsy changes AI Studio.",
+     "stepParts": [
+      [
+       "Open each section and an item's history. Do not save, publish or revert"
+      ]
+     ],
+     "expectList": [
+      "Every section lists its items with versions. Never edit here: only Betsy changes AI Studio"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -12940,10 +14324,10 @@
      "code": "AAI-B19"
     },
     {
-     "id": "admin/ai-studio.b.x.react-aria2947655062-r-1-tab-edit",
+     "id": "admin/ai-studio.b.x.react-aria2490535534-r-1-tab-edit",
      "label": "Edit",
      "kind": "tab",
-     "el": "#react-aria2947655062-_r_1_-tab-edit",
+     "el": "#react-aria2490535534-_r_1_-tab-edit",
      "href": null,
      "panel": "Buyer's order: if the customer insists Live v1 · published N",
      "about": "Tab: shows the 'Edit' part of AI Studio.",
@@ -12953,10 +14337,10 @@
      "code": "AAI-B20"
     },
     {
-     "id": "admin/ai-studio.b.x.react-aria2947655062-r-1-tab-live",
+     "id": "admin/ai-studio.b.x.react-aria2490535534-r-1-tab-live",
      "label": "Live (v1)",
      "kind": "tab",
-     "el": "#react-aria2947655062-_r_1_-tab-live",
+     "el": "#react-aria2490535534-_r_1_-tab-live",
      "href": null,
      "panel": "Buyer's order: if the customer insists Live v1 · published N",
      "about": "Tab: shows the 'Live (v1)' part of AI Studio.",
@@ -12966,10 +14350,10 @@
      "code": "AAI-B21"
     },
     {
-     "id": "admin/ai-studio.b.x.react-aria2947655062-r-1-tab-history",
+     "id": "admin/ai-studio.b.x.react-aria2490535534-r-1-tab-history",
      "label": "History (1)",
      "kind": "tab",
-     "el": "#react-aria2947655062-_r_1_-tab-history",
+     "el": "#react-aria2490535534-_r_1_-tab-history",
      "href": null,
      "panel": "Buyer's order: if the customer insists Live v1 · published N",
      "about": "Tab: shows the 'History (1)' part of AI Studio.",
@@ -14208,6 +15592,10 @@
    "open": "Admin → DMS feed",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/dms-feed",
+    "how": null
+   },
    "autoScreen": "UI-admin/dms-feed",
    "landed": null,
    "skipped": null,
@@ -14220,6 +15608,21 @@
       "Press Rules."
      ],
      "expect": "Every number opens what it counts; a record opens in a side panel with its field history; the view stays after Back / refresh.",
+     "stepParts": [
+      [
+       "Pick a store",
+       "open each tab",
+       "open a record"
+      ],
+      [
+       "Press Rules"
+      ]
+     ],
+     "expectList": [
+      "Every number opens what it counts",
+      "a record opens in a side panel with its field history",
+      "the view stays after Back / refresh"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -14492,6 +15895,10 @@
    "open": "Admin → Integration health",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/integration-health",
+    "how": null
+   },
    "autoScreen": "UI-admin/integration-health",
    "landed": null,
    "skipped": null,
@@ -14503,6 +15910,16 @@
       "Read the list; open a store with a problem."
      ],
      "expect": "Problems first; last good time in UTC with the dealer's time beside it.",
+     "stepParts": [
+      [
+       "Read the list",
+       "open a store with a problem"
+      ]
+     ],
+     "expectList": [
+      "Problems first",
+      "last good time in UTC with the dealer's time beside it"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -14559,6 +15976,10 @@
    "open": "Admin → Contact compliance",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/contact-compliance",
+    "how": null
+   },
    "autoScreen": "UI-admin/contact-compliance",
    "landed": null,
    "skipped": null,
@@ -14570,6 +15991,14 @@
       "Open Choose a dealer."
      ],
      "expect": "Only dealerships are listed, no employees.",
+     "stepParts": [
+      [
+       "Open Choose a dealer"
+      ]
+     ],
+     "expectList": [
+      "Only dealerships are listed, no employees"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -14582,6 +16011,18 @@
       "Pick the test dealer; read decisions; add / remove a DNC entry; download."
      ],
      "expect": "Each text / email shows allowed / would block / needs review with reasons; the national DNC and reassigned-number checks show Not connected.",
+     "stepParts": [
+      [
+       "Pick the test dealer",
+       "read decisions",
+       "add / remove a DNC entry",
+       "download"
+      ]
+     ],
+     "expectList": [
+      "Each text / email shows allowed / would block / needs review with reasons",
+      "the national DNC and reassigned-number checks show Not connected"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -14680,6 +16121,10 @@
    "open": "Admin → Report Cron Service",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/cron",
+    "how": null
+   },
    "autoScreen": "UI-admin/cron",
    "landed": null,
    "skipped": null,
@@ -14693,6 +16138,19 @@
       "Press Preview (it never sends)."
      ],
      "expect": "The preview shows the branded email; the log lists deliveries; Live is never switched on for a real dealer while testing.",
+     "stepParts": [
+      [
+       "Set the test dealer to Internal"
+      ],
+      [
+       "Press Preview (it never sends)"
+      ]
+     ],
+     "expectList": [
+      "The preview shows the branded email",
+      "the log lists deliveries",
+      "Live is never switched on for a real dealer while testing"
+     ],
      "status": "live",
      "auto": [],
      "code": "ARC-01"
@@ -14811,6 +16269,10 @@
    "open": "Admin → Employee Management",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/staff",
+    "how": null
+   },
    "autoScreen": "UI-admin/staff",
    "landed": null,
    "skipped": null,
@@ -14974,6 +16436,10 @@
    "open": "Admin → Roles",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/roles",
+    "how": null
+   },
    "autoScreen": "UI-admin/roles",
    "landed": null,
    "skipped": null,
@@ -15129,6 +16595,10 @@
    "open": "Admin → Agencies",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/vendors",
+    "how": null
+   },
    "autoScreen": "UI-admin/vendors",
    "landed": null,
    "skipped": null,
@@ -15388,6 +16858,10 @@
    "open": "Admin → Packages",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/package",
+    "how": null
+   },
    "autoScreen": "UI-admin/package",
    "landed": null,
    "skipped": null,
@@ -15473,10 +16947,10 @@
      "code": "APA-B05"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria7683026599-r-1-tab-general",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria5044239572-r-1-tab-general",
      "label": "General",
      "kind": "tab",
-     "el": "#react-aria7683026599-_r_1_-tab-general",
+     "el": "#react-aria5044239572-_r_1_-tab-general",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'General' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -15486,10 +16960,10 @@
      "code": "APA-B06"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria7683026599-r-1-tab-features",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria5044239572-r-1-tab-features",
      "label": "Features",
      "kind": "tab",
-     "el": "#react-aria7683026599-_r_1_-tab-features",
+     "el": "#react-aria5044239572-_r_1_-tab-features",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'Features' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -15576,6 +17050,10 @@
    "open": "Admin → Subscription requests",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/subscription",
+    "how": null
+   },
    "autoScreen": "UI-admin/subscription",
    "landed": null,
    "skipped": null,
@@ -15610,6 +17088,10 @@
    "open": "Admin → Support",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/support",
+    "how": null
+   },
    "autoScreen": "UI-admin/support",
    "landed": null,
    "skipped": null,
@@ -15749,6 +17231,10 @@
    "open": "Admin → Contact",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/contact",
+    "how": null
+   },
    "autoScreen": "UI-admin/contact",
    "landed": null,
    "skipped": null,
@@ -15894,6 +17380,10 @@
    "open": "Admin → Demo requests",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/demo",
+    "how": null
+   },
    "autoScreen": "UI-admin/demo",
    "landed": null,
    "skipped": null,
@@ -16032,6 +17522,10 @@
    "open": "Admin → Vehicles",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/vehicle",
+    "how": null
+   },
    "autoScreen": "UI-admin/vehicle",
    "landed": null,
    "skipped": null,
@@ -16182,6 +17676,10 @@
    "open": "Admin → Menu",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/menu",
+    "how": null
+   },
    "autoScreen": "UI-admin/menu",
    "landed": null,
    "skipped": null,
@@ -16398,6 +17896,10 @@
    "open": "Admin → Pages",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/pages",
+    "how": null
+   },
    "autoScreen": "UI-admin/pages",
    "landed": null,
    "skipped": null,
@@ -16625,6 +18127,10 @@
    "open": "Admin → Pages → Edit",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/pages",
+    "how": "press Edit on any page"
+   },
    "autoScreen": "UI-admin/pages/[id]/edit",
    "landed": null,
    "skipped": "no example record linked from its list page",
@@ -16656,6 +18162,10 @@
    "open": "/admin/pages-vvveb",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/pages-vvveb",
+    "how": null
+   },
    "autoScreen": "UI-admin/pages-vvveb",
    "landed": null,
    "skipped": null,
@@ -16701,6 +18211,10 @@
    "open": "Admin → Site settings",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin/site-settings",
+    "how": null
+   },
    "autoScreen": "UI-admin/site-settings",
    "landed": null,
    "skipped": null,
@@ -16839,6 +18353,10 @@
    "open": "https://www.autopulse.ai/dealer",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer",
+    "how": null
+   },
    "autoScreen": "UI-dealer",
    "landed": null,
    "skipped": null,
@@ -16851,6 +18369,19 @@
       "Try a wrong code several times."
      ],
      "expect": "The code arrives by email (never shown in the browser); after too many wrong codes the code stops working; Remember device skips the code next time.",
+     "stepParts": [
+      [
+       "Sign in with a test user: password, then the emailed code"
+      ],
+      [
+       "Try a wrong code several times"
+      ]
+     ],
+     "expectList": [
+      "The code arrives by email (never shown in the browser)",
+      "after too many wrong codes the code stops working",
+      "Remember device skips the code next time"
+     ],
      "status": "live",
      "auto": [],
      "access": null,
@@ -16946,6 +18477,10 @@
    "open": "Dealer sign-in → Forgot password",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/forgot-password",
+    "how": null
+   },
    "autoScreen": "UI-dealer/forgot-password",
    "landed": null,
    "skipped": null,
@@ -17013,6 +18548,10 @@
    "open": "Link in the reset email",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/reset",
+    "how": null
+   },
    "autoScreen": "UI-dealer/reset",
    "landed": "/agency/forgot-password",
    "skipped": null,
@@ -17080,6 +18619,10 @@
    "open": "/dealer/register",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/register",
+    "how": null
+   },
    "autoScreen": "UI-dealer/register",
    "landed": null,
    "skipped": null,
@@ -17184,6 +18727,10 @@
    "open": "After the dealer password",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/two-factor-verification",
+    "how": null
+   },
    "autoScreen": "UI-dealer/two-factor-verification",
    "landed": null,
    "skipped": null,
@@ -17238,6 +18785,10 @@
    "open": "https://www.autopulse.ai/admin",
    "who": "Super admins",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/admin",
+    "how": null
+   },
    "autoScreen": "UI-admin",
    "landed": null,
    "skipped": null,
@@ -17299,6 +18850,10 @@
    "open": "https://www.autopulse.ai",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/",
+    "how": null
+   },
    "autoScreen": "UI-home",
    "landed": null,
    "skipped": null,
@@ -17588,6 +19143,10 @@
    "open": "/privacy-policy",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/privacy-policy",
+    "how": null
+   },
    "autoScreen": "UI-privacy-policy",
    "landed": null,
    "skipped": null,
@@ -17763,6 +19322,10 @@
    "open": "/terms-and-conditions",
    "who": "Everyone",
    "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/terms-and-conditions",
+    "how": null
+   },
    "autoScreen": "UI-terms-and-conditions",
    "landed": null,
    "skipped": null,
@@ -17939,6 +19502,7 @@
    "open": "/<page>",
    "who": "Everyone",
    "access": null,
+   "go": null,
    "autoScreen": "UI-[slug]",
    "landed": null,
    "skipped": null,
@@ -18341,6 +19905,7 @@
    "open": "Link in a customer message",
    "who": "Customers",
    "access": null,
+   "go": null,
    "autoScreen": "UI-booking/[dealerId]/[leadId]",
    "landed": null,
    "skipped": "no example record linked from its list page",
@@ -18372,6 +19937,7 @@
    "open": "Embedded lead view",
    "who": "Integrations",
    "access": null,
+   "go": null,
    "autoScreen": "UI-iframe/lead/[leadId]",
    "landed": null,
    "skipped": "no example record linked from its list page",

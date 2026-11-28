@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { APP, AREAS, SECTIONS, BUTTONS, guess } from "./catalog.mjs";
+import { AVOID, BEFORE_YOU_START, FINAL_SAY, TEST_STORE, TEST_STORE_TEXT, bullets, pageAddress } from "./guide.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (f) => JSON.parse(fs.readFileSync(path.join(here, f), "utf8"));
@@ -86,13 +87,15 @@ for (const s of [...SECTIONS, ...extra]) {
   // Tabs found on the page are also buttons to test (once).
   const fields = [...(main?.fields || []).map((f) => ({ f })), ...subs.flatMap((sub) => sub.fields.map((f) => ({ f, sub })))];
   const features = [];
-  for (const f of s.features || []) features.push({ ...f, id: `${s.id}.f.${f.id}`, steps: f.steps || [], status: f.status || "live", auto: f.auto || [], access: f.access || null });
+  // Steps and expected results as bullets (guide.mjs): a step with several actions ("a; b") gets one sub-bullet each.
+  for (const f of s.features || []) features.push({ ...f, id: `${s.id}.f.${f.id}`, steps: f.steps || [], stepParts: (f.steps || []).map(bullets),
+    expectList: bullets(f.expect), status: f.status || "live", auto: f.auto || [], access: f.access || null });
   for (const id of s.tracker || []) features.push(trackerFeature(s.id, id));
   const missing = !main;
   if (!features.length) features.push({ id: `${s.id}.f.opens`, title: `${s.title} opens and shows its data`, about: "", steps: [`Open ${s.open}.`, "Use each button and field below on test data."], expect: "The page opens with no error message; lists, filters and buttons work as their rows below say.", status: "live", auto: [] });
   if (missing) features.unshift({ id: `${s.id}.f.page`, title: "The page exists and opens", about: "The UI check could not open this page (no page at this address, a sign-in redirect, or no example record).", steps: [`Open ${s.open}.`], expect: "The page opens; if it shows 'not found', report it as a Fail.", status: "live", auto: [] });
   sections.push({
-    id: s.id, area: s.area, title: s.title, open: s.open, who: s.who, access: s.access || null,
+    id: s.id, area: s.area, title: s.title, open: s.open, who: s.who, access: s.access || null, go: pageAddress(s.id),
     autoScreen: main ? `UI-${s.id}` : null, landed: main?.landed || null, skipped: main?.skipped || null,
     features, buttons: buttonRows(s, btns), fields: fieldRows(fields), panels: main?.panels || [],
     parts: subs.map((x) => ({ key: x.key, via: x.via, buttons: x.buttons.length, fields: x.fields.length })),
@@ -134,7 +137,8 @@ for (const sec of sections) {
 
 const count = (k) => sections.reduce((n, s) => n + s[k].length, 0);
 const out = {
-  generatedAt: new Date().toISOString(), app: APP, areas: AREAS, inventoryAt: inventory.crawledAt,
+  generatedAt: new Date().toISOString(),
+  app: { ...APP, testStore: TEST_STORE_TEXT, testStoreName: TEST_STORE, avoid: AVOID, finalSay: FINAL_SAY, beforeYouStart: BEFORE_YOU_START }, areas: AREAS, inventoryAt: inventory.crawledAt,
   totals: { sections: sections.length, features: count("features"), buttons: count("buttons"), fields: count("fields") },
   sections,
 };
