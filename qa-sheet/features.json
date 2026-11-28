@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-27T13:30:18.811Z",
+ "generatedAt": "2026-11-28T15:20:09.474Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -40,12 +40,12 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-11-27T13:30:18.740Z",
+ "inventoryAt": "2026-11-28T15:20:09.404Z",
  "totals": {
   "sections": 81,
-  "features": 223,
-  "buttons": 787,
-  "fields": 319
+  "features": 225,
+  "buttons": 851,
+  "fields": 325
  },
  "sections": [
   {
@@ -181,10 +181,10 @@
      "code": "DMA-B01"
     },
     {
-     "id": "dealer/_menu.b.x.react-aria6064960235-r-2",
+     "id": "dealer/_menu.b.x.react-aria2687123070-r-2",
      "label": "Switch store",
      "kind": "button",
-     "el": "#react-aria6064960235-_r_2_",
+     "el": "#react-aria2687123070-_r_2_",
      "href": null,
      "panel": "",
      "about": "Switch store.",
@@ -194,10 +194,10 @@
      "code": "DMA-B02"
     },
     {
-     "id": "dealer/_menu.b.x.react-aria6064960235-r-0",
+     "id": "dealer/_menu.b.x.react-aria2687123070-r-0",
      "label": "Notifications",
      "kind": "button",
-     "el": "#react-aria6064960235-_r_0_",
+     "el": "#react-aria2687123070-_r_0_",
      "href": null,
      "panel": "",
      "about": "Opens the notifications list.",
@@ -520,6 +520,97 @@
      "code": "DMA-B27"
     },
     {
+     "id": "dealer/_menu.b.x.administration.dealer-admin",
+     "label": "Administration",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/admin",
+     "panel": "",
+     "about": "Goes to /dealer/admin.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "DMA-B28"
+    },
+    {
+     "id": "dealer/_menu.b.x.employee-roles.dealer-roles",
+     "label": "Employee Roles",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/roles",
+     "panel": "",
+     "about": "Goes to /dealer/roles.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "DMA-B29"
+    },
+    {
+     "id": "dealer/_menu.b.x.employee-management.dealer-staff",
+     "label": "Employee Management",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/staff",
+     "panel": "",
+     "about": "Goes to /dealer/staff.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "DMA-B30"
+    },
+    {
+     "id": "dealer/_menu.b.x.email-setup.dealer-email-accounts",
+     "label": "Email Setup",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/email-accounts",
+     "panel": "",
+     "about": "Goes to /dealer/email-accounts.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "DMA-B31"
+    },
+    {
+     "id": "dealer/_menu.b.x.settings.dealer-settings",
+     "label": "Settings",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/settings",
+     "panel": "",
+     "about": "Goes to /dealer/settings.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "DMA-B32"
+    },
+    {
+     "id": "dealer/_menu.b.x.forms-library.dealer-forms",
+     "label": "Forms Library",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/forms",
+     "panel": "",
+     "about": "Goes to /dealer/forms.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "DMA-B33"
+    },
+    {
+     "id": "dealer/_menu.b.x.report-scheduling.dealer-report-schedule",
+     "label": "Report Scheduling",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/report-schedule",
+     "panel": "",
+     "about": "Goes to /dealer/report-schedule.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "DMA-B34"
+    },
+    {
      "id": "dealer/_menu.b.in-the-window-menu-that-switch-store-opens.autopulse-demo-motorsspringfield",
      "label": "Autopulse Demo MotorsSpringfield",
      "kind": "link",
@@ -530,7 +621,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B28"
+     "code": "DMA-B35"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-switch-store-opens.sign-up-test",
@@ -543,7 +634,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B29"
+     "code": "DMA-B36"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.see-all.dealer-leads-assignment-unassigned",
@@ -556,7 +647,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B30"
+     "code": "DMA-B37"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.update-profile",
@@ -569,7 +660,7 @@
      "expect": "Saves; a success message shows and the value stays after a refresh; a wrong value is refused with a message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B31"
+     "code": "DMA-B38"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.change-password",
@@ -582,7 +673,7 @@
      "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
      "status": "live",
      "access": null,
-     "code": "DMA-B32"
+     "code": "DMA-B39"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.dealer-setup",
@@ -595,7 +686,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B33"
+     "code": "DMA-B40"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.email-branding-setup",
@@ -608,7 +699,7 @@
      "expect": "Only to a test contact: it is sent once, shows in the conversation, in the customer's language.",
      "status": "live",
      "access": null,
-     "code": "DMA-B34"
+     "code": "DMA-B41"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.logout",
@@ -621,7 +712,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B35"
+     "code": "DMA-B42"
     }
    ],
    "fields": [
@@ -2489,6 +2580,20 @@
      "code": "LEA-04"
     },
     {
+     "id": "dealer/leads.f.view-adf-row",
+     "title": "View ADF on the lead's button row",
+     "about": "Betsy, 28 Nov 2026: where is the raw lead?",
+     "steps": [
+      "Open a test lead.",
+      "Press View ADF in the row with Call, Add note, Update status."
+     ],
+     "expect": "The lead as it came in (ADF) opens in a window; a lead that came in as a plain email says so. It is also still in Lead settings > ... > View ADF.",
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LEA-05"
+    },
+    {
      "id": "dealer/leads.f.lead-tabs",
      "title": "Open lead: lead list + inbox; Lead settings (gear) slides out",
      "about": "The user, 27 Nov 2026.",
@@ -2501,7 +2606,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-05"
+     "code": "LEA-06"
     },
     {
      "id": "dealer/leads.f.chat-reply",
@@ -2515,7 +2620,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-06"
+     "code": "LEA-07"
     },
     {
      "id": "dealer/leads.f.inbox-list",
@@ -2529,7 +2634,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-07"
+     "code": "LEA-08"
     },
     {
      "id": "dealer/leads.f.inbox-bulk",
@@ -2545,7 +2650,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-08"
+     "code": "LEA-09"
     },
     {
      "id": "dealer/leads.f.what-we-know",
@@ -2561,7 +2666,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-09"
+     "code": "LEA-10"
     },
     {
      "id": "dealer/leads.f.ai-working",
@@ -2574,7 +2679,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-10"
+     "code": "LEA-11"
     },
     {
      "id": "dealer/leads.f.grouped-bubbles",
@@ -2586,7 +2691,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-11"
+     "code": "LEA-12"
     },
     {
      "id": "dealer/leads.f.responsive",
@@ -2598,7 +2703,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-12"
+     "code": "LEA-13"
     },
     {
      "id": "dealer/leads.f.chat-plus",
@@ -2612,7 +2717,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-13"
+     "code": "LEA-14"
     },
     {
      "id": "dealer/leads.f.vehicle-photos",
@@ -2626,7 +2731,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-14"
+     "code": "LEA-15"
     },
     {
      "id": "dealer/leads.f.dealer-links",
@@ -2638,7 +2743,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-15"
+     "code": "LEA-16"
     },
     {
      "id": "dealer/leads.f.open-lead",
@@ -2652,7 +2757,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-16"
+     "code": "LEA-17"
     },
     {
      "id": "dealer/leads.f.reply",
@@ -2664,7 +2769,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-17"
+     "code": "LEA-18"
     },
     {
      "id": "dealer/leads.f.edit-lead",
@@ -2677,7 +2782,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-18"
+     "code": "LEA-19"
     },
     {
      "id": "dealer/leads.f.actions-menu",
@@ -2692,7 +2797,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-19"
+     "code": "LEA-20"
     },
     {
      "id": "dealer/leads.f.staff-opted-out",
@@ -2707,7 +2812,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-20"
+     "code": "LEA-21"
     },
     {
      "id": "dealer/leads.f.stopped",
@@ -2719,7 +2824,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-21"
+     "code": "LEA-22"
     },
     {
      "id": "dealer/leads.t.G-006",
@@ -2733,7 +2838,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-22"
+     "code": "LEA-23"
     },
     {
      "id": "dealer/leads.t.G-009",
@@ -2747,7 +2852,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-23"
+     "code": "LEA-24"
     },
     {
      "id": "dealer/leads.t.G-010",
@@ -2761,7 +2866,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-24"
+     "code": "LEA-25"
     },
     {
      "id": "dealer/leads.t.G-027",
@@ -2775,7 +2880,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-25"
+     "code": "LEA-26"
     },
     {
      "id": "dealer/leads.t.G-082",
@@ -2789,7 +2894,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-26"
+     "code": "LEA-27"
     },
     {
      "id": "dealer/leads.t.G-083",
@@ -2803,7 +2908,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-27"
+     "code": "LEA-28"
     },
     {
      "id": "dealer/leads.t.M25-03",
@@ -2817,7 +2922,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-28"
+     "code": "LEA-29"
     },
     {
      "id": "dealer/leads.t.M25-07",
@@ -2831,7 +2936,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-29"
+     "code": "LEA-30"
     },
     {
      "id": "dealer/leads.t.M25-10",
@@ -2845,7 +2950,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-30"
+     "code": "LEA-31"
     },
     {
      "id": "dealer/leads.t.M25-11",
@@ -2859,7 +2964,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-31"
+     "code": "LEA-32"
     },
     {
      "id": "dealer/leads.t.M25-12",
@@ -2873,7 +2978,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-32"
+     "code": "LEA-33"
     },
     {
      "id": "dealer/leads.t.M25-16",
@@ -2887,7 +2992,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-33"
+     "code": "LEA-34"
     },
     {
      "id": "dealer/leads.t.M25-17",
@@ -2901,7 +3006,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-34"
+     "code": "LEA-35"
     },
     {
      "id": "dealer/leads.t.M25-18",
@@ -2915,7 +3020,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-35"
+     "code": "LEA-36"
     },
     {
      "id": "dealer/leads.t.M25-31",
@@ -2929,7 +3034,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-36"
+     "code": "LEA-37"
     },
     {
      "id": "dealer/leads.t.M25-32",
@@ -2943,7 +3048,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-37"
+     "code": "LEA-38"
     },
     {
      "id": "dealer/leads.t.M25-33",
@@ -2957,7 +3062,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-38"
+     "code": "LEA-39"
     },
     {
      "id": "dealer/leads.t.M25-34",
@@ -2971,7 +3076,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-39"
+     "code": "LEA-40"
     }
    ],
    "buttons": [
@@ -3971,16 +4076,36 @@
    "skipped": null,
    "features": [
     {
-     "id": "dealer/customers/[id].f.tabs",
-     "title": "Every tab of the profile",
+     "id": "dealer/customers/[id].f.layout",
+     "title": "The profile as originally laid out",
+     "about": "28 Nov 2026: back to the original layout at the client's request, keeping the features asked for since.",
      "steps": [
-      "Open each tab: Overview, Leads, Trade In, Documents, Wish List, Value and the others shown."
+      "Open a customer.",
+      "Read the card at the top.",
+      "Open each tab: Overview, Leads & Communications, Sales, Service, Appointments, Vehicles, Trade In."
      ],
-     "expect": "Each tab shows that customer's data only; no error; Previous / Next at the top walk the customer list.",
+     "expect": "A plain card: name (pencil to edit), origin badge, Assigned to; Export to form, Print, Merge and Search Google / Facebook / LinkedIn; then one aligned grid - Preferred contact, Follow-up preference, Language, Customer since, Last activity, Total sales, Total service (all-pay), Total service (customer-pay); then Emails, Phones, Addresses (each email and phone once, with its edit buttons); More details. Open tasks below it, then the tab row with counts. Each tab shows that customer's data only; Previous / Next at the top walk the customer list.",
      "status": "live",
      "auto": [],
      "access": null,
      "code": "CUP-01"
+    },
+    {
+     "id": "dealer/customers/[id].f.lead-open",
+     "title": "A lead on Leads & Communications: everything on screen",
+     "steps": [
+      "Open Leads & Communications; the newest lead opens by itself; click another lead's row.",
+      "Press View ADF.",
+      "Press Edit beside the lead's name; use the ... menu.",
+      "Use Appointment, Reminder, Phone call, Store visit, Other task, Call.",
+      "Add a vehicle of interest; mark Hot.",
+      "Send a test text and a test email from the message box; Add Note; Update Status."
+     ],
+     "expect": "Each lead is a row (name, source, status, contact, date) that opens underneath. On the open lead, without any menu: the car and View ADF, the opportunity (number, owner, Hot, age), up type / department / source / sub-source, the action buttons (Reminder, Appointment, Phone call, Store visit, Other task, Call), vehicles of interest with search, the milestones (Received, First response, Customer replied, Appointment set, Showroom visit, Sold), showroom visits, the lead card with Edit, next step, journey, phone, email, owner, Manager override, Call / Add Note / Update Status, the AI Assistant, and the conversation with notes. View ADF shows the lead as it came in, or says it came in as a plain email.",
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "CUP-02"
     },
     {
      "id": "dealer/customers/[id].f.edit",
@@ -3992,20 +4117,20 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUP-02"
+     "code": "CUP-03"
     },
     {
      "id": "dealer/customers/[id].f.call-text",
-     "title": "Call and message from the profile",
+     "title": "Call and message",
      "steps": [
-      "Press Call (on a test customer).",
-      "Send a test SMS / email."
+      "On a test customer with a lead: use Call and the message box on the lead (Leads & Communications).",
+      "On a test customer with no lead: press Call and Send SMS at the top."
      ],
-     "expect": "Call opens the phone; the message appears in Recent Activity.",
+     "expect": "Call and Send SMS show at the top only for a customer with no lead (a lead has its own); Call opens the phone; the message appears in Recent Activity.",
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUP-03"
+     "code": "CUP-04"
     },
     {
      "id": "dealer/customers/[id].f.possible-match",
@@ -4020,7 +4145,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUP-04"
+     "code": "CUP-05"
     },
     {
      "id": "dealer/customers/[id].f.export-form",
@@ -4033,7 +4158,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUP-05"
+     "code": "CUP-06"
     },
     {
      "id": "dealer/customers/[id].t.G-005",
@@ -4047,7 +4172,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-06"
+     "code": "CUP-07"
     },
     {
      "id": "dealer/customers/[id].t.G-007",
@@ -4061,7 +4186,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-07"
+     "code": "CUP-08"
     },
     {
      "id": "dealer/customers/[id].t.G-026",
@@ -4075,7 +4200,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-08"
+     "code": "CUP-09"
     },
     {
      "id": "dealer/customers/[id].t.G-059",
@@ -4089,7 +4214,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-09"
+     "code": "CUP-10"
     },
     {
      "id": "dealer/customers/[id].t.G-061",
@@ -4103,7 +4228,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-10"
+     "code": "CUP-11"
     },
     {
      "id": "dealer/customers/[id].t.G-062",
@@ -4117,7 +4242,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-11"
+     "code": "CUP-12"
     },
     {
      "id": "dealer/customers/[id].t.G-063",
@@ -4131,7 +4256,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-12"
+     "code": "CUP-13"
     },
     {
      "id": "dealer/customers/[id].t.G-066",
@@ -4145,7 +4270,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-13"
+     "code": "CUP-14"
     },
     {
      "id": "dealer/customers/[id].t.M-10.8",
@@ -4156,7 +4281,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-14"
+     "code": "CUP-15"
     },
     {
      "id": "dealer/customers/[id].t.M-10.9",
@@ -4167,7 +4292,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-15"
+     "code": "CUP-16"
     },
     {
      "id": "dealer/customers/[id].t.M25-01",
@@ -4181,7 +4306,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-16"
+     "code": "CUP-17"
     },
     {
      "id": "dealer/customers/[id].t.M25-02",
@@ -4195,7 +4320,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-17"
+     "code": "CUP-18"
     }
    ],
    "buttons": [
@@ -4226,6 +4351,19 @@
      "code": "CUP-B02"
     },
     {
+     "id": "dealer/customers/[id].b.x.rc-reyes-carla-2175558045",
+     "label": "RC Reyes, Carla 2175558045",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Customer Details",
+     "about": "RC Reyes, Carla 2175558045.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B03"
+    },
+    {
      "id": "dealer/customers/[id].b.x.aa-aguilar-alma-19142241000",
      "label": "AA Aguilar, Alma +19142241000",
      "kind": "button",
@@ -4236,7 +4374,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B03"
+     "code": "CUP-B04"
     },
     {
      "id": "dealer/customers/[id].b.x.pm-pipitone-michael-19142241001",
@@ -4249,7 +4387,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B04"
+     "code": "CUP-B05"
     },
     {
      "id": "dealer/customers/[id].b.x.lr-lazu-roberto-19142241002",
@@ -4262,7 +4400,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B05"
+     "code": "CUP-B06"
     },
     {
      "id": "dealer/customers/[id].b.x.lg-lopreato-gregory-19142241003",
@@ -4275,7 +4413,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B06"
+     "code": "CUP-B07"
     },
     {
      "id": "dealer/customers/[id].b.x.ks-kave-shannikai-19142241004",
@@ -4288,7 +4426,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B07"
+     "code": "CUP-B08"
     },
     {
      "id": "dealer/customers/[id].b.x.om-osias-mercedes-19142241005",
@@ -4301,7 +4439,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B08"
+     "code": "CUP-B09"
     },
     {
      "id": "dealer/customers/[id].b.x.hp-hill-phillip-19142241006",
@@ -4314,7 +4452,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B09"
+     "code": "CUP-B10"
     },
     {
      "id": "dealer/customers/[id].b.x.tm-taylor-monique-19142241007",
@@ -4327,7 +4465,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B10"
+     "code": "CUP-B11"
     },
     {
      "id": "dealer/customers/[id].b.x.bd-brooks-dana-19142241008",
@@ -4340,7 +4478,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B11"
+     "code": "CUP-B12"
     },
     {
      "id": "dealer/customers/[id].b.x.ol-ortega-luis-19142241009",
@@ -4353,7 +4491,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B12"
+     "code": "CUP-B13"
     },
     {
      "id": "dealer/customers/[id].b.x.np-nair-priya-19142241010",
@@ -4366,7 +4504,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B13"
+     "code": "CUP-B14"
     },
     {
      "id": "dealer/customers/[id].b.x.fo-fitz-owen-19142241011",
@@ -4379,7 +4517,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B14"
+     "code": "CUP-B15"
     },
     {
      "id": "dealer/customers/[id].b.x.mk-mills-kara-19142241012",
@@ -4392,7 +4530,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B15"
+     "code": "CUP-B16"
     },
     {
      "id": "dealer/customers/[id].b.x.rt-reyes-tom-19142241013",
@@ -4402,19 +4540,6 @@
      "href": null,
      "panel": "Customer Details",
      "about": "RT Reyes, Tom +19142241013.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "CUP-B16"
-    },
-    {
-     "id": "dealer/customers/[id].b.x.ci-chen-ivy-19142241014",
-     "label": "CI Chen, Ivy +19142241014",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Customer Details",
-     "about": "CI Chen, Ivy +19142241014.",
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
@@ -4473,43 +4598,17 @@
      "code": "CUP-B21"
     },
     {
-     "id": "dealer/customers/[id].b.x.call-19142241000.tel-19142241000",
-     "label": "Call +19142241000",
-     "kind": "link",
-     "el": null,
-     "href": "tel:+19142241000",
+     "id": "dealer/customers/[id].b.x.react-aria4472145545-r-3",
+     "label": "Export to form",
+     "kind": "button",
+     "el": "#react-aria4472145545-_r_3_",
+     "href": null,
      "panel": "Customer Details",
-     "about": "Goes to tel:+19142241000.",
-     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "about": "Export to form.",
+     "expect": "A file downloads with the same data as on screen.",
      "status": "live",
      "access": null,
      "code": "CUP-B22"
-    },
-    {
-     "id": "dealer/customers/[id].b.x.text",
-     "label": "Text",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Customer Details",
-     "about": "Text.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "CUP-B23"
-    },
-    {
-     "id": "dealer/customers/[id].b.x.react-aria9996607002-r-5",
-     "label": "Forms",
-     "kind": "button",
-     "el": "#react-aria9996607002-_r_5_",
-     "href": null,
-     "panel": "Customer Details",
-     "about": "Forms.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "CUP-B24"
     },
     {
      "id": "dealer/customers/[id].b.x.print",
@@ -4522,176 +4621,150 @@
      "expect": "The print preview shows the page's data without menus.",
      "status": "live",
      "access": null,
-     "code": "CUP-B25"
+     "code": "CUP-B23"
     },
     {
-     "id": "dealer/customers/[id].b.x.google.https-www-google-com-search-q-alma-20aguilar",
+     "id": "dealer/customers/[id].b.x.merge",
+     "label": "Merge",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Customer Details",
+     "about": "Merge.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B24"
+    },
+    {
+     "id": "dealer/customers/[id].b.x.google.https-www-google-com-search-q-carla-20reyes",
      "label": "Google",
      "kind": "link",
      "el": null,
-     "href": "https://www.google.com/search?q=Alma%20Aguilar",
+     "href": "https://www.google.com/search?q=Carla%20Reyes",
      "panel": "Customer Details",
-     "about": "Opens https://www.google.com/search?q=Alma%20Aguilar.",
+     "about": "Opens https://www.google.com/search?q=Carla%20Reyes.",
+     "expect": "The page opens (in a new tab for outside sites).",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B25"
+    },
+    {
+     "id": "dealer/customers/[id].b.x.facebook.https-www-facebook-com-search-top-q-carla-20reyes",
+     "label": "Facebook",
+     "kind": "link",
+     "el": null,
+     "href": "https://www.facebook.com/search/top?q=Carla%20Reyes",
+     "panel": "Customer Details",
+     "about": "Opens https://www.facebook.com/search/top?q=Carla%20Reyes.",
      "expect": "The page opens (in a new tab for outside sites).",
      "status": "live",
      "access": null,
      "code": "CUP-B26"
     },
     {
-     "id": "dealer/customers/[id].b.x.facebook.https-www-facebook-com-search-top-q-alma-20aguilar",
-     "label": "Facebook",
+     "id": "dealer/customers/[id].b.x.linkedin.https-www-linkedin-com-search-results-all-keywords-carla-20r",
+     "label": "LinkedIn",
      "kind": "link",
      "el": null,
-     "href": "https://www.facebook.com/search/top?q=Alma%20Aguilar",
+     "href": "https://www.linkedin.com/search/results/all/?keywords=Carla%20Reyes",
      "panel": "Customer Details",
-     "about": "Opens https://www.facebook.com/search/top?q=Alma%20Aguilar.",
+     "about": "Opens https://www.linkedin.com/search/results/all/?keywords=Carla%20Reyes.",
      "expect": "The page opens (in a new tab for outside sites).",
      "status": "live",
      "access": null,
      "code": "CUP-B27"
     },
     {
-     "id": "dealer/customers/[id].b.x.linkedin.https-www-linkedin-com-search-results-all-keywords-alma-20ag",
-     "label": "LinkedIn",
-     "kind": "link",
+     "id": "dealer/customers/[id].b.x.edit-name",
+     "label": "Edit name",
+     "kind": "button",
      "el": null,
-     "href": "https://www.linkedin.com/search/results/all/?keywords=Alma%20Aguilar",
+     "href": null,
      "panel": "Customer Details",
-     "about": "Opens https://www.linkedin.com/search/results/all/?keywords=Alma%20Aguilar.",
-     "expect": "The page opens (in a new tab for outside sites).",
+     "about": "Edit name.",
+     "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
      "status": "live",
      "access": null,
      "code": "CUP-B28"
     },
     {
-     "id": "dealer/customers/[id].b.x.overview",
-     "label": "Overview",
-     "kind": "tab",
+     "id": "dealer/customers/[id].b.x.add-an-email",
+     "label": "Add an email",
+     "kind": "button",
      "el": null,
      "href": null,
      "panel": "Customer Details",
-     "about": "Tab: shows the 'Overview' part of Customer profile (Customer 360).",
-     "expect": "That part shows; the other tabs' contents hide; no error message.",
+     "about": "Add an email.",
+     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
      "code": "CUP-B29"
     },
     {
-     "id": "dealer/customers/[id].b.x.leads",
-     "label": "Leads",
-     "kind": "tab",
+     "id": "dealer/customers/[id].b.x.change-217-555-8045",
+     "label": "Change (217) 555-8045",
+     "kind": "button",
      "el": null,
      "href": null,
      "panel": "Customer Details",
-     "about": "Tab: shows the 'Leads' part of Customer profile (Customer 360).",
-     "expect": "That part shows; the other tabs' contents hide; no error message.",
+     "about": "Change (217) 555-8045.",
+     "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
      "status": "live",
      "access": null,
      "code": "CUP-B30"
     },
     {
-     "id": "dealer/customers/[id].b.x.appts",
-     "label": "Appts",
-     "kind": "tab",
+     "id": "dealer/customers/[id].b.x.remove-217-555-8045",
+     "label": "Remove (217) 555-8045",
+     "kind": "button",
      "el": null,
      "href": null,
      "panel": "Customer Details",
-     "about": "Tab: shows the 'Appts' part of Customer profile (Customer 360).",
-     "expect": "That part shows; the other tabs' contents hide; no error message.",
+     "about": "Remove (217) 555-8045.",
+     "expect": "Asks to confirm first; confirming removes it; cancelling keeps it. Test on test data only.",
      "status": "live",
      "access": null,
      "code": "CUP-B31"
     },
     {
-     "id": "dealer/customers/[id].b.x.sales",
-     "label": "Sales",
-     "kind": "tab",
+     "id": "dealer/customers/[id].b.x.add-a-phone",
+     "label": "Add a phone",
+     "kind": "button",
      "el": null,
      "href": null,
      "panel": "Customer Details",
-     "about": "Tab: shows the 'Sales' part of Customer profile (Customer 360).",
-     "expect": "That part shows; the other tabs' contents hide; no error message.",
+     "about": "Add a phone.",
+     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
      "code": "CUP-B32"
     },
     {
-     "id": "dealer/customers/[id].b.x.service",
-     "label": "Service",
-     "kind": "tab",
+     "id": "dealer/customers/[id].b.x.add-an-address",
+     "label": "Add an address",
+     "kind": "button",
      "el": null,
      "href": null,
      "panel": "Customer Details",
-     "about": "Tab: shows the 'Service' part of Customer profile (Customer 360).",
-     "expect": "That part shows; the other tabs' contents hide; no error message.",
+     "about": "Add an address.",
+     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
      "code": "CUP-B33"
     },
     {
-     "id": "dealer/customers/[id].b.x.vehicles",
-     "label": "Vehicles",
-     "kind": "tab",
+     "id": "dealer/customers/[id].b.x.more-details",
+     "label": "More details",
+     "kind": "button",
      "el": null,
      "href": null,
      "panel": "Customer Details",
-     "about": "Tab: shows the 'Vehicles' part of Customer profile (Customer 360).",
-     "expect": "That part shows; the other tabs' contents hide; no error message.",
+     "about": "More details.",
+     "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "CUP-B34"
-    },
-    {
-     "id": "dealer/customers/[id].b.x.trade-in",
-     "label": "Trade-in",
-     "kind": "tab",
-     "el": null,
-     "href": null,
-     "panel": "Customer Details",
-     "about": "Tab: shows the 'Trade-in' part of Customer profile (Customer 360).",
-     "expect": "That part shows; the other tabs' contents hide; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "CUP-B35"
-    },
-    {
-     "id": "dealer/customers/[id].b.x.contact",
-     "label": "CONTACT",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Customer Details",
-     "about": "CONTACT.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "CUP-B36"
-    },
-    {
-     "id": "dealer/customers/[id].b.x.preferences",
-     "label": "PREFERENCES",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "CONTACT +19142241000 · alma@example.com",
-     "about": "PREFERENCES.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "CUP-B37"
-    },
-    {
-     "id": "dealer/customers/[id].b.x.customer-value",
-     "label": "CUSTOMER VALUE",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "PREFERENCES Contact: Not set · Follow-up: Not set · Language",
-     "about": "CUSTOMER VALUE.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "CUP-B38"
     },
     {
      "id": "dealer/customers/[id].b.x.add-task",
@@ -4699,12 +4772,103 @@
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "CUSTOMER VALUE Sales $0.00 · Service $0.00",
+     "panel": "Customer Details",
      "about": "Add task.",
      "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
+     "code": "CUP-B35"
+    },
+    {
+     "id": "dealer/customers/[id].b.x.react-aria4472145545-r-4-tab-overview",
+     "label": "Overview",
+     "kind": "tab",
+     "el": "#react-aria4472145545-_r_4_-tab-overview",
+     "href": null,
+     "panel": "Customer Details",
+     "about": "Tab: shows the 'Overview' part of Customer profile (Customer 360).",
+     "expect": "That part shows; the other tabs' contents hide; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B36"
+    },
+    {
+     "id": "dealer/customers/[id].b.x.react-aria4472145545-r-4-tab-leads",
+     "label": "Leads & Communications (1)",
+     "kind": "tab",
+     "el": "#react-aria4472145545-_r_4_-tab-leads",
+     "href": null,
+     "panel": "Customer Details",
+     "about": "Tab: shows the 'Leads & Communications (1)' part of Customer profile (Customer 360).",
+     "expect": "That part shows; the other tabs' contents hide; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B37"
+    },
+    {
+     "id": "dealer/customers/[id].b.x.react-aria4472145545-r-4-tab-sales",
+     "label": "Sales",
+     "kind": "tab",
+     "el": "#react-aria4472145545-_r_4_-tab-sales",
+     "href": null,
+     "panel": "Customer Details",
+     "about": "Tab: shows the 'Sales' part of Customer profile (Customer 360).",
+     "expect": "That part shows; the other tabs' contents hide; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B38"
+    },
+    {
+     "id": "dealer/customers/[id].b.x.react-aria4472145545-r-4-tab-service",
+     "label": "Service",
+     "kind": "tab",
+     "el": "#react-aria4472145545-_r_4_-tab-service",
+     "href": null,
+     "panel": "Customer Details",
+     "about": "Tab: shows the 'Service' part of Customer profile (Customer 360).",
+     "expect": "That part shows; the other tabs' contents hide; no error message.",
+     "status": "live",
+     "access": null,
      "code": "CUP-B39"
+    },
+    {
+     "id": "dealer/customers/[id].b.x.react-aria4472145545-r-4-tab-appointments",
+     "label": "Appointments",
+     "kind": "tab",
+     "el": "#react-aria4472145545-_r_4_-tab-appointments",
+     "href": null,
+     "panel": "Customer Details",
+     "about": "Tab: shows the 'Appointments' part of Customer profile (Customer 360).",
+     "expect": "That part shows; the other tabs' contents hide; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B40"
+    },
+    {
+     "id": "dealer/customers/[id].b.x.react-aria4472145545-r-4-tab-vehicles",
+     "label": "Vehicles",
+     "kind": "tab",
+     "el": "#react-aria4472145545-_r_4_-tab-vehicles",
+     "href": null,
+     "panel": "Customer Details",
+     "about": "Tab: shows the 'Vehicles' part of Customer profile (Customer 360).",
+     "expect": "That part shows; the other tabs' contents hide; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B41"
+    },
+    {
+     "id": "dealer/customers/[id].b.x.react-aria4472145545-r-4-tab-tradeins",
+     "label": "Trade In",
+     "kind": "tab",
+     "el": "#react-aria4472145545-_r_4_-tab-tradeins",
+     "href": null,
+     "panel": "Customer Details",
+     "about": "Tab: shows the 'Trade In' part of Customer profile (Customer 360).",
+     "expect": "That part shows; the other tabs' contents hide; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B42"
     },
     {
      "id": "dealer/customers/[id].b.x.all",
@@ -4717,7 +4881,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "CUP-B40"
+     "code": "CUP-B43"
     },
     {
      "id": "dealer/customers/[id].b.x.staff",
@@ -4730,7 +4894,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B41"
+     "code": "CUP-B44"
     },
     {
      "id": "dealer/customers/[id].b.x.ai",
@@ -4743,7 +4907,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B42"
+     "code": "CUP-B45"
     },
     {
      "id": "dealer/customers/[id].b.x.customer",
@@ -4756,319 +4920,1021 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "CUP-B43"
-    },
-    {
-     "id": "dealer/customers/[id].b.after-pressing-contact.change-19142241000",
-     "label": "Change +19142241000",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "CONTACT · after pressing 'CONTACT'",
-     "about": "Change +19142241000. (after pressing 'CONTACT')",
-     "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
-     "status": "live",
-     "access": null,
-     "code": "CUP-B44"
-    },
-    {
-     "id": "dealer/customers/[id].b.after-pressing-contact.remove-19142241000",
-     "label": "Remove +19142241000",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "CONTACT · after pressing 'CONTACT'",
-     "about": "Remove +19142241000. (after pressing 'CONTACT')",
-     "expect": "Asks to confirm first; confirming removes it; cancelling keeps it. Test on test data only.",
-     "status": "live",
-     "access": null,
-     "code": "CUP-B45"
-    },
-    {
-     "id": "dealer/customers/[id].b.after-pressing-contact.add-a-phone",
-     "label": "Add a phone",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "CONTACT · after pressing 'CONTACT'",
-     "about": "Add a phone. (after pressing 'CONTACT')",
-     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
-     "status": "live",
-     "access": null,
      "code": "CUP-B46"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-contact.add-an-email",
-     "label": "Add an email",
+     "id": "dealer/customers/[id].b.x.texts",
+     "label": "Texts",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "CONTACT · after pressing 'CONTACT'",
-     "about": "Add an email. (after pressing 'CONTACT')",
-     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "panel": "Recent Activity",
+     "about": "Texts.",
+     "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "CUP-B47"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-contact.add-an-address",
-     "label": "Add an address",
+     "id": "dealer/customers/[id].b.x.notes",
+     "label": "Notes",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "CONTACT · after pressing 'CONTACT'",
-     "about": "Add an address. (after pressing 'CONTACT')",
-     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "panel": "Recent Activity",
+     "about": "Notes.",
+     "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "CUP-B48"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-contact.add-trade-in",
-     "label": "Add Trade In",
+     "id": "dealer/customers/[id].b.x.status",
+     "label": "Status",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "Trade In · after pressing 'CONTACT'",
-     "about": "Add Trade In. (after pressing 'CONTACT')",
-     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "panel": "Recent Activity",
+     "about": "Filter: Status.",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
      "code": "CUP-B49"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-preferences.change-19142241000",
-     "label": "Change +19142241000",
+     "id": "dealer/customers/[id].b.x.owner",
+     "label": "Owner",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "CONTACT · after pressing 'PREFERENCES'",
-     "about": "Change +19142241000. (after pressing 'PREFERENCES')",
-     "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
+     "panel": "Recent Activity",
+     "about": "Owner.",
+     "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "CUP-B50"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-preferences.remove-19142241000",
-     "label": "Remove +19142241000",
+     "id": "dealer/customers/[id].b.x.leads",
+     "label": "Leads",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "CONTACT · after pressing 'PREFERENCES'",
-     "about": "Remove +19142241000. (after pressing 'PREFERENCES')",
-     "expect": "Asks to confirm first; confirming removes it; cancelling keeps it. Test on test data only.",
+     "panel": "Recent Activity",
+     "about": "Leads.",
+     "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "CUP-B51"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-preferences.add-a-phone",
-     "label": "Add a phone",
+     "id": "dealer/customers/[id].b.x.other",
+     "label": "Other",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "CONTACT · after pressing 'PREFERENCES'",
-     "about": "Add a phone. (after pressing 'PREFERENCES')",
-     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "panel": "Recent Activity",
+     "about": "Other.",
+     "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "CUP-B52"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-preferences.add-an-email",
-     "label": "Add an email",
+     "id": "dealer/customers/[id].b.x.owner-changed-reassigned-the-lead-from-maya-manager-to-sam-s",
+     "label": "Owner changed Reassigned the lead from Maya Manager to Sam Sales (undo) Capital",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "CONTACT · after pressing 'PREFERENCES'",
-     "about": "Add an email. (after pressing 'PREFERENCES')",
-     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "panel": "Recent Activity",
+     "about": "Filter: Owner changed Reassigned the lead from Maya Manager to Sam Sales (undo) Capital.",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
      "code": "CUP-B53"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-preferences.add-an-address",
-     "label": "Add an address",
+     "id": "dealer/customers/[id].b.x.internal-note-reassignment-undone-by-autopulse-demo-motors-b",
+     "label": "Internal note Reassignment undone by Autopulse Demo Motors: back to Sam Sales (w",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "CONTACT · after pressing 'PREFERENCES'",
-     "about": "Add an address. (after pressing 'PREFERENCES')",
-     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "panel": "Recent Activity",
+     "about": "Filter: Internal note Reassignment undone by Autopulse Demo Motors: back to Sam Sales (w.",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
      "code": "CUP-B54"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-preferences.edit-preferred-contact",
-     "label": "Edit Preferred contact",
+     "id": "dealer/customers/[id].b.x.owner-changed-reassigned-the-lead-from-sam-sales-to-maya-man",
+     "label": "Owner changed Reassigned the lead from Sam Sales to Maya Manager Capital One Aut",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "PREFERENCES · after pressing 'PREFERENCES'",
-     "about": "Edit Preferred contact. (after pressing 'PREFERENCES')",
-     "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
+     "panel": "Recent Activity",
+     "about": "Filter: Owner changed Reassigned the lead from Sam Sales to Maya Manager Capital One Aut.",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
      "code": "CUP-B55"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-preferences.edit-follow-up-by",
-     "label": "Edit Follow-up by",
+     "id": "dealer/customers/[id].b.x.internal-note-reassigned-from-sam-sales-to-maya-manager-by-a",
+     "label": "Internal note Reassigned from Sam Sales to Maya Manager by Autopulse Demo Motors",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "PREFERENCES · after pressing 'PREFERENCES'",
-     "about": "Edit Follow-up by. (after pressing 'PREFERENCES')",
-     "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
+     "panel": "Recent Activity",
+     "about": "Filter: Internal note Reassigned from Sam Sales to Maya Manager by Autopulse Demo Motors.",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
      "code": "CUP-B56"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-preferences.edit-language",
-     "label": "Edit Language",
+     "id": "dealer/customers/[id].b.x.owner-changed-reassigned-the-lead-to-sam-sales-capital-one-a",
+     "label": "Owner changed Reassigned the lead to Sam Sales Capital One Auto Navigator Autopu",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "PREFERENCES · after pressing 'PREFERENCES'",
-     "about": "Edit Language. (after pressing 'PREFERENCES')",
-     "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
+     "panel": "Recent Activity",
+     "about": "Filter: Owner changed Reassigned the lead to Sam Sales Capital One Auto Navigator Autopu.",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
      "code": "CUP-B57"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-preferences.more-details",
-     "label": "MORE DETAILS",
+     "id": "dealer/customers/[id].b.x.internal-note-reassigned-from-unassigned-to-sam-sales-by-aut",
+     "label": "Internal note Reassigned from Unassigned to Sam Sales by Autopulse Demo Motors.",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "PREFERENCES · after pressing 'PREFERENCES'",
-     "about": "MORE DETAILS. (after pressing 'PREFERENCES')",
-     "expect": "Works; no error message.",
+     "panel": "Recent Activity",
+     "about": "Filter: Internal note Reassigned from Unassigned to Sam Sales by Autopulse Demo Motors..",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
      "code": "CUP-B58"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-customer-value.change-19142241000",
-     "label": "Change +19142241000",
+     "id": "dealer/customers/[id].b.x.customer-merged-away-merged-this-customer-into-carla-reyes-a",
+     "label": "Customer merged away Merged this customer into Carla Reyes Autopulse Demo Motors",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "CONTACT · after pressing 'CUSTOMER VALUE'",
-     "about": "Change +19142241000. (after pressing 'CUSTOMER VALUE')",
-     "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
+     "panel": "Recent Activity",
+     "about": "Customer merged away Merged this customer into Carla Reyes Autopulse Demo Motors.",
+     "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "CUP-B59"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-customer-value.remove-19142241000",
-     "label": "Remove +19142241000",
+     "id": "dealer/customers/[id].b.x.task-done",
+     "label": "Task done",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "CONTACT · after pressing 'CUSTOMER VALUE'",
-     "about": "Remove +19142241000. (after pressing 'CUSTOMER VALUE')",
-     "expect": "Asks to confirm first; confirming removes it; cancelling keeps it. Test on test data only.",
+     "panel": "Recent Activity",
+     "about": "Task done.",
+     "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "CUP-B60"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-customer-value.add-a-phone",
-     "label": "Add a phone",
+     "id": "dealer/customers/[id].b.x.text-received-around-11am-works-for-me-capital-one-auto-navi",
+     "label": "Text received Around 11am works for me Capital One Auto Navigator Customer 6:42",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "CONTACT · after pressing 'CUSTOMER VALUE'",
-     "about": "Add a phone. (after pressing 'CUSTOMER VALUE')",
-     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "panel": "Recent Activity",
+     "about": "Text received Around 11am works for me Capital One Auto Navigator Customer 6:42.",
+     "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "CUP-B61"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-customer-value.add-an-email",
-     "label": "Add an email",
+     "id": "dealer/customers/[id].b.x.text-received-is-the-rav4-still-there-can-i-come-saturday-ca",
+     "label": "Text received Is the RAV4 still there? Can I come Saturday? Capital One Auto Nav",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "CONTACT · after pressing 'CUSTOMER VALUE'",
-     "about": "Add an email. (after pressing 'CUSTOMER VALUE')",
-     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "panel": "Recent Activity",
+     "about": "Text received Is the RAV4 still there? Can I come Saturday? Capital One Auto Nav.",
+     "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "CUP-B62"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-customer-value.add-an-address",
-     "label": "Add an address",
+     "id": "dealer/customers/[id].b.x.text-sent-failed-composer-test-from-the-new-box-capital-one-",
+     "label": "Text sent (failed) Composer test from the new box Capital One Auto Navigator Sta",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "CONTACT · after pressing 'CUSTOMER VALUE'",
-     "about": "Add an address. (after pressing 'CUSTOMER VALUE')",
-     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "panel": "Recent Activity",
+     "about": "Text sent (failed) Composer test from the new box Capital One Auto Navigator Sta.",
+     "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "CUP-B63"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-customer-value.edit-preferred-contact",
-     "label": "Edit Preferred contact",
+     "id": "dealer/customers/[id].b.x.text-sent-failed-local-smoke-test-reply-capital-one-auto-nav",
+     "label": "Text sent (failed) local smoke test reply Capital One Auto Navigator Staff 3:30",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "PREFERENCES · after pressing 'CUSTOMER VALUE'",
-     "about": "Edit Preferred contact. (after pressing 'CUSTOMER VALUE')",
-     "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
+     "panel": "Recent Activity",
+     "about": "Text sent (failed) local smoke test reply Capital One Auto Navigator Staff 3:30.",
+     "expect": "Only to a test contact: it is sent once, shows in the conversation, in the customer's language.",
      "status": "live",
      "access": null,
      "code": "CUP-B64"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-customer-value.edit-follow-up-by",
-     "label": "Edit Follow-up by",
+     "id": "dealer/customers/[id].b.x.internal-note-status-changed-from-new-lead-to-contact-made-n",
+     "label": "Internal note Status changed from New Lead to Contact Made - No Next Action by A",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "PREFERENCES · after pressing 'CUSTOMER VALUE'",
-     "about": "Edit Follow-up by. (after pressing 'CUSTOMER VALUE')",
-     "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
+     "panel": "Recent Activity",
+     "about": "Filter: Internal note Status changed from New Lead to Contact Made - No Next Action by A.",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
      "code": "CUP-B65"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-customer-value.edit-language",
-     "label": "Edit Language",
+     "id": "dealer/customers/[id].b.x.status-changed-changed-the-status-from-lead-to-contacted-no-",
+     "label": "Status changed Changed the status from Lead to Contacted - No Next Action Capita",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "PREFERENCES · after pressing 'CUSTOMER VALUE'",
-     "about": "Edit Language. (after pressing 'CUSTOMER VALUE')",
-     "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
+     "panel": "Recent Activity",
+     "about": "Filter: Status changed Changed the status from Lead to Contacted - No Next Action Capita.",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
      "code": "CUP-B66"
     },
     {
-     "id": "dealer/customers/[id].b.after-pressing-customer-value.more-details",
-     "label": "MORE DETAILS",
+     "id": "dealer/customers/[id].b.x.new-web-lead-capital-one-auto-navigator-capital-one-auto-nav",
+     "label": "New web lead Capital One Auto Navigator Capital One Auto Navigator System 8:19 P",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "PREFERENCES · after pressing 'CUSTOMER VALUE'",
-     "about": "MORE DETAILS. (after pressing 'CUSTOMER VALUE')",
-     "expect": "Works; no error message.",
+     "panel": "Recent Activity",
+     "about": "New web lead Capital One Auto Navigator Capital One Auto Navigator System 8:19 P.",
+     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
      "code": "CUP-B67"
+    },
+    {
+     "id": "dealer/customers/[id].b.x.text-received-pre-qualified-with-capital-one-looking-at-the-",
+     "label": "Text received Pre-qualified with Capital One, looking at the 2022 RAV4 XLE. Capi",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity",
+     "about": "Text received Pre-qualified with Capital One, looking at the 2022 RAV4 XLE. Capi.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B68"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.all",
+     "label": "All",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Filter: All. (on the 'Overview' tab)",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B69"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.staff",
+     "label": "Staff",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Staff. (on the 'Overview' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B70"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.ai",
+     "label": "AI",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "AI. (on the 'Overview' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B71"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.customer",
+     "label": "Customer",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Customer. (on the 'Overview' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B72"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.texts",
+     "label": "Texts",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Texts. (on the 'Overview' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B73"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.notes",
+     "label": "Notes",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Notes. (on the 'Overview' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B74"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.status",
+     "label": "Status",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Filter: Status. (on the 'Overview' tab)",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B75"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.owner",
+     "label": "Owner",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Owner. (on the 'Overview' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B76"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.leads",
+     "label": "Leads",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Leads. (on the 'Overview' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B77"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.other",
+     "label": "Other",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Other. (on the 'Overview' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B78"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.owner-changed-reassigned-the-lead-from-maya-manager-to-sam-s",
+     "label": "Owner changed Reassigned the lead from Maya Manager to Sam Sales (undo) Capital",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Filter: Owner changed Reassigned the lead from Maya Manager to Sam Sales (undo) Capital. (on the 'Overview' tab)",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B79"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.internal-note-reassignment-undone-by-autopulse-demo-motors-b",
+     "label": "Internal note Reassignment undone by Autopulse Demo Motors: back to Sam Sales (w",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Filter: Internal note Reassignment undone by Autopulse Demo Motors: back to Sam Sales (w. (on the 'Overview' tab)",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B80"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.owner-changed-reassigned-the-lead-from-sam-sales-to-maya-man",
+     "label": "Owner changed Reassigned the lead from Sam Sales to Maya Manager Capital One Aut",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Filter: Owner changed Reassigned the lead from Sam Sales to Maya Manager Capital One Aut. (on the 'Overview' tab)",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B81"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.internal-note-reassigned-from-sam-sales-to-maya-manager-by-a",
+     "label": "Internal note Reassigned from Sam Sales to Maya Manager by Autopulse Demo Motors",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Filter: Internal note Reassigned from Sam Sales to Maya Manager by Autopulse Demo Motors. (on the 'Overview' tab)",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B82"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.owner-changed-reassigned-the-lead-to-sam-sales-capital-one-a",
+     "label": "Owner changed Reassigned the lead to Sam Sales Capital One Auto Navigator Autopu",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Filter: Owner changed Reassigned the lead to Sam Sales Capital One Auto Navigator Autopu. (on the 'Overview' tab)",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B83"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.internal-note-reassigned-from-unassigned-to-sam-sales-by-aut",
+     "label": "Internal note Reassigned from Unassigned to Sam Sales by Autopulse Demo Motors.",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Filter: Internal note Reassigned from Unassigned to Sam Sales by Autopulse Demo Motors.. (on the 'Overview' tab)",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B84"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.customer-merged-away-merged-this-customer-into-carla-reyes-a",
+     "label": "Customer merged away Merged this customer into Carla Reyes Autopulse Demo Motors",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Customer merged away Merged this customer into Carla Reyes Autopulse Demo Motors. (on the 'Overview' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B85"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.task-done",
+     "label": "Task done",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Task done. (on the 'Overview' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B86"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.text-received-around-11am-works-for-me-capital-one-auto-navi",
+     "label": "Text received Around 11am works for me Capital One Auto Navigator Customer 6:42",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Text received Around 11am works for me Capital One Auto Navigator Customer 6:42. (on the 'Overview' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B87"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.text-received-is-the-rav4-still-there-can-i-come-saturday-ca",
+     "label": "Text received Is the RAV4 still there? Can I come Saturday? Capital One Auto Nav",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Text received Is the RAV4 still there? Can I come Saturday? Capital One Auto Nav. (on the 'Overview' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B88"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.text-sent-failed-composer-test-from-the-new-box-capital-one-",
+     "label": "Text sent (failed) Composer test from the new box Capital One Auto Navigator Sta",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Text sent (failed) Composer test from the new box Capital One Auto Navigator Sta. (on the 'Overview' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B89"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.text-sent-failed-local-smoke-test-reply-capital-one-auto-nav",
+     "label": "Text sent (failed) local smoke test reply Capital One Auto Navigator Staff 3:30",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Text sent (failed) local smoke test reply Capital One Auto Navigator Staff 3:30. (on the 'Overview' tab)",
+     "expect": "Only to a test contact: it is sent once, shows in the conversation, in the customer's language.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B90"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.internal-note-status-changed-from-new-lead-to-contact-made-n",
+     "label": "Internal note Status changed from New Lead to Contact Made - No Next Action by A",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Filter: Internal note Status changed from New Lead to Contact Made - No Next Action by A. (on the 'Overview' tab)",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B91"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.status-changed-changed-the-status-from-lead-to-contacted-no-",
+     "label": "Status changed Changed the status from Lead to Contacted - No Next Action Capita",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Filter: Status changed Changed the status from Lead to Contacted - No Next Action Capita. (on the 'Overview' tab)",
+     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B92"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.new-web-lead-capital-one-auto-navigator-capital-one-auto-nav",
+     "label": "New web lead Capital One Auto Navigator Capital One Auto Navigator System 8:19 P",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "New web lead Capital One Auto Navigator Capital One Auto Navigator System 8:19 P. (on the 'Overview' tab)",
+     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B93"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-overview-tab.text-received-pre-qualified-with-capital-one-looking-at-the-",
+     "label": "Text received Pre-qualified with Capital One, looking at the 2022 RAV4 XLE. Capi",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Recent Activity · on the 'Overview' tab",
+     "about": "Text received Pre-qualified with Capital One, looking at the 2022 RAV4 XLE. Capi. (on the 'Overview' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B94"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.new-lead-for-this-customer",
+     "label": "New lead for this customer",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Leads · on the 'Leads & Communications (1)' tab",
+     "about": "New lead for this customer. (on the 'Leads & Communications (1)' tab)",
+     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B95"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.carla-reyes-capital-one-auto-navigator-contact-made-no-next-",
+     "label": "Carla Reyes Capital One Auto Navigator Contact Made - No Next Action carla.reyes",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Leads · on the 'Leads & Communications (1)' tab",
+     "about": "Carla Reyes Capital One Auto Navigator Contact Made - No Next Action carla.reyes. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B96"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.view-adf",
+     "label": "View ADF",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
+     "about": "View ADF. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B97"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.hot",
+     "label": "HOT",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
+     "about": "HOT. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B98"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.reminder",
+     "label": "Reminder",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
+     "about": "Reminder. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B99"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.appointment.dealer-booking",
+     "label": "Appointment",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/booking",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
+     "about": "Goes to /dealer/booking. (on the 'Leads & Communications (1)' tab)",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B100"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.phone-call",
+     "label": "Phone call",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
+     "about": "Phone call. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Opens the phone / dialler for the number; nothing is logged until the outcome is recorded.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B101"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.store-visit.dealer-desk-log-check-in-id",
+     "label": "Store visit",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/desk-log?check_in=:id",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
+     "about": "Goes to /dealer/desk-log?check_in=:id. (on the 'Leads & Communications (1)' tab)",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B102"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.other-task",
+     "label": "Other task",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
+     "about": "Other task. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B103"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.call-12175558045.tel-12175558045",
+     "label": "Call +12175558045",
+     "kind": "link",
+     "el": null,
+     "href": "tel:+12175558045",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
+     "about": "Goes to tel:+12175558045. (on the 'Leads & Communications (1)' tab)",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B104"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.type-one-in",
+     "label": "Type one in",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
+     "about": "Type one in. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B105"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.edit",
+     "label": "Edit",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "on the 'Leads & Communications (1)' tab",
+     "about": "Edit. (on the 'Leads & Communications (1)' tab)",
+     "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B106"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.more-actions",
+     "label": "More actions",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "on the 'Leads & Communications (1)' tab",
+     "about": "More actions. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B107"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.contact-made-no-next-action",
+     "label": "Contact Made - No Next Action",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
+     "about": "Contact Made - No Next Action. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B108"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.manager-override",
+     "label": "Manager override",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
+     "about": "Manager override. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B109"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.undo",
+     "label": "Undo",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
+     "about": "Undo. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B110"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.add-note",
+     "label": "Add Note",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
+     "about": "Add Note. (on the 'Leads & Communications (1)' tab)",
+     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B111"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.update-status",
+     "label": "Update Status",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
+     "about": "Update Status. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Saves; a success message shows and the value stays after a refresh; a wrong value is refused with a message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B112"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.check-in.dealer-desk-log-check-in-id",
+     "label": "Check in",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/desk-log?check_in=:id",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
+     "about": "Goes to /dealer/desk-log?check_in=:id. (on the 'Leads & Communications (1)' tab)",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B113"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.refresh",
+     "label": "Refresh",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "AI Assistant · on the 'Leads & Communications (1)' tab",
+     "about": "Refresh. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B114"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.date-range",
+     "label": "Date Range",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Conversations · on the 'Leads & Communications (1)' tab",
+     "about": "The date range component: presets and a custom range. (on the 'Leads & Communications (1)' tab)",
+     "expect": "The list / numbers reload for the picked dates; the label shows the range.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B115"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.sms-conversation5",
+     "label": "SMS Conversation5",
+     "kind": "tab",
+     "el": null,
+     "href": null,
+     "panel": "Conversations · on the 'Leads & Communications (1)' tab",
+     "about": "Tab: shows the 'SMS Conversation5' part of Customer profile (Customer 360). (on the 'Leads & Communications (1)' tab)",
+     "expect": "That part shows; the other tabs' contents hide; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B116"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.email-conversation0",
+     "label": "Email Conversation0",
+     "kind": "tab",
+     "el": null,
+     "href": null,
+     "panel": "Conversations · on the 'Leads & Communications (1)' tab",
+     "about": "Tab: shows the 'Email Conversation0' part of Customer profile (Customer 360). (on the 'Leads & Communications (1)' tab)",
+     "expect": "That part shows; the other tabs' contents hide; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B117"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.edit-note",
+     "label": "Edit note",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Conversations · on the 'Leads & Communications (1)' tab",
+     "about": "Edit note. (on the 'Leads & Communications (1)' tab)",
+     "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B118"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.more-attach-car-links-templates-note-call-status",
+     "label": "More: attach, car, links, templates, note, call, status",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Conversations · on the 'Leads & Communications (1)' tab",
+     "about": "More: attach, car, links, templates, note, call, status. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Opens the phone / dialler for the number; nothing is logged until the outcome is recorded.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B119"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.text",
+     "label": "Text",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Conversations · on the 'Leads & Communications (1)' tab",
+     "about": "Text. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B120"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.email",
+     "label": "Email",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Conversations · on the 'Leads & Communications (1)' tab",
+     "about": "Email. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Only to a test contact: it is sent once, shows in the conversation, in the customer's language.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B121"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-leads-communications-1-tab.send",
+     "label": "Send",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Conversations · on the 'Leads & Communications (1)' tab",
+     "about": "Send. (on the 'Leads & Communications (1)' tab)",
+     "expect": "Only to a test contact: it is sent once, shows in the conversation, in the customer's language.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B122"
+    },
+    {
+     "id": "dealer/customers/[id].b.on-the-trade-in-tab.add-trade-in",
+     "label": "Add Trade In",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Trade In · on the 'Trade In' tab",
+     "about": "Add Trade In. (on the 'Trade In' tab)",
+     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B123"
+    },
+    {
+     "id": "dealer/customers/[id].b.after-pressing-more-details.add-trade-in",
+     "label": "Add Trade In",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Trade In · after pressing 'More details'",
+     "about": "Add Trade In. (after pressing 'More details')",
+     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "status": "live",
+     "access": null,
+     "code": "CUP-B124"
     },
     {
      "id": "dealer/customers/[id].b.in-the-window-menu-that-add-task-opens.close",
@@ -5081,7 +5947,7 @@
      "expect": "The window closes without saving anything.",
      "status": "live",
      "access": null,
-     "code": "CUP-B68"
+     "code": "CUP-B125"
     },
     {
      "id": "dealer/customers/[id].b.in-the-window-menu-that-add-task-opens.cancel",
@@ -5094,7 +5960,7 @@
      "expect": "The window closes without saving anything.",
      "status": "live",
      "access": null,
-     "code": "CUP-B69"
+     "code": "CUP-B126"
     },
     {
      "id": "dealer/customers/[id].b.in-the-window-menu-that-add-task-opens.add-task",
@@ -5107,7 +5973,7 @@
      "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
-     "code": "CUP-B70"
+     "code": "CUP-B127"
     }
    ],
    "fields": [
@@ -5118,7 +5984,19 @@
      "tip": ""
     },
     {
-     "label": "Assigned to Unassigned Sam Sales Maya Manager",
+     "label": "Assigned to",
+     "kind": "select",
+     "panel": "Customer Details",
+     "tip": ""
+    },
+    {
+     "label": "email type",
+     "kind": "select",
+     "panel": "Customer Details",
+     "tip": ""
+    },
+    {
+     "label": "phone type",
      "kind": "select",
      "panel": "Customer Details",
      "tip": ""
@@ -5136,39 +6014,63 @@
      "tip": ""
     },
     {
-     "label": "phone type",
-     "kind": "select",
-     "panel": "CONTACT · after pressing 'CONTACT'",
+     "label": "Search recent activity",
+     "kind": "input:text",
+     "panel": "Recent Activity · on the 'Overview' tab",
      "tip": ""
     },
     {
-     "label": "email type",
+     "label": "Period",
      "kind": "select",
-     "panel": "CONTACT · after pressing 'CONTACT'",
+     "panel": "Recent Activity · on the 'Overview' tab",
      "tip": ""
     },
     {
-     "label": "phone type",
-     "kind": "select",
-     "panel": "CONTACT · after pressing 'PREFERENCES'",
+     "label": "Active",
+     "kind": "input:checkbox",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
      "tip": ""
     },
     {
-     "label": "email type",
-     "kind": "select",
-     "panel": "CONTACT · after pressing 'PREFERENCES'",
+     "label": "Active",
+     "kind": "input:text",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex · on the 'Leads & Communications (1)' tab",
      "tip": ""
     },
     {
-     "label": "phone type",
-     "kind": "select",
-     "panel": "CONTACT · after pressing 'CUSTOMER VALUE'",
+     "label": "On",
+     "kind": "input:checkbox",
+     "panel": "AI Assistant · on the 'Leads & Communications (1)' tab",
      "tip": ""
     },
     {
-     "label": "email type",
+     "label": "(no label)",
+     "kind": "input:checkbox",
+     "panel": "Conversations · on the 'Leads & Communications (1)' tab",
+     "tip": ""
+    },
+    {
+     "label": "Message Carla Reyes by text...",
+     "kind": "textarea",
+     "panel": "Conversations · on the 'Leads & Communications (1)' tab",
+     "tip": ""
+    },
+    {
+     "label": "Filter appointments",
      "kind": "select",
-     "panel": "CONTACT · after pressing 'CUSTOMER VALUE'",
+     "panel": "Appointments · on the 'Appointments' tab",
+     "tip": ""
+    },
+    {
+     "label": "Trade-ins of which lead",
+     "kind": "select",
+     "panel": "Trade In · on the 'Trade In' tab",
+     "tip": ""
+    },
+    {
+     "label": "Trade-ins of which lead",
+     "kind": "select",
+     "panel": "Trade In · after pressing 'More details'",
      "tip": ""
     },
     {
@@ -5192,30 +6094,56 @@
    ],
    "panels": [
     "Customer Details",
-    "CONTACT +19142241000 · alma@example.com",
-    "PREFERENCES Contact: Not set · Follow-up: Not set · Language",
-    "CUSTOMER VALUE Sales $0.00 · Service $0.00",
-    "Overview",
     "Recent Activity"
    ],
    "parts": [
     {
-     "key": "dealer/customers/[id]~CONTACT",
-     "via": "Show 'CONTACT'",
-     "buttons": 6,
+     "key": "dealer/customers/[id]#tab:Overview",
+     "via": "Tab 'Overview'",
+     "buttons": 26,
      "fields": 2
     },
     {
-     "key": "dealer/customers/[id]~PREFERENCES",
-     "via": "Show 'PREFERENCES'",
-     "buttons": 9,
-     "fields": 2
+     "key": "dealer/customers/[id]#tab:Leads & Communications (1)",
+     "via": "Tab 'Leads & Communications (1)'",
+     "buttons": 28,
+     "fields": 5
     },
     {
-     "key": "dealer/customers/[id]~CUSTOMER VALUE",
-     "via": "Show 'CUSTOMER VALUE'",
-     "buttons": 9,
-     "fields": 2
+     "key": "dealer/customers/[id]#tab:Sales",
+     "via": "Tab 'Sales'",
+     "buttons": 0,
+     "fields": 0
+    },
+    {
+     "key": "dealer/customers/[id]#tab:Service",
+     "via": "Tab 'Service'",
+     "buttons": 0,
+     "fields": 0
+    },
+    {
+     "key": "dealer/customers/[id]#tab:Appointments",
+     "via": "Tab 'Appointments'",
+     "buttons": 0,
+     "fields": 1
+    },
+    {
+     "key": "dealer/customers/[id]#tab:Vehicles",
+     "via": "Tab 'Vehicles'",
+     "buttons": 0,
+     "fields": 0
+    },
+    {
+     "key": "dealer/customers/[id]#tab:Trade In",
+     "via": "Tab 'Trade In'",
+     "buttons": 1,
+     "fields": 1
+    },
+    {
+     "key": "dealer/customers/[id]~More details",
+     "via": "Show 'More details'",
+     "buttons": 1,
+     "fields": 1
     },
     {
      "key": "dealer/customers/[id]::Add task",
