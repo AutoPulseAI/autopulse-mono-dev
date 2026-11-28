@@ -887,6 +887,12 @@ export default function ViewConversations({
               </div>
               {/* Next step, AI type, vehicle wanted and the lead's journey, on screen (the user, 27 Nov 2026). */}
               {lead?._id && <LeadNextStep key={`next-${lead._id}-${lead.fe_lead_status || ""}`} lead={lead} timezone={dealerTimezone} />}
+              {/* The lead's details and its other actions on the lead itself, right after the next step (28 Nov 2026:
+                  staff could not find them inside Lead settings). */}
+              {lead?._id && (
+                <LeadInfoCard key={`row-${lead._id}`} lead={lead} dealerTimezone={dealerTimezone} variant="row"
+                  onSaved={(saved) => { if (!embedded && onLeadSelected) onLeadSelected({ ...lead, ...saved }); onLeadSaved?.(saved); }} />
+              )}
               <div className="inbox_actions_bar">
                 {lead?.phone && (
                   <span className="inbox_act inbox_act_call">
@@ -900,18 +906,15 @@ export default function ViewConversations({
                   <i className="fa-duotone fa-right-left"></i><span>Update status</span></button>
                 <button type="button" className="inbox_act" onClick={() => setShowAdf(true)} title="The lead as it came in (ADF)">
                   <i className="fa-duotone fa-file-code"></i><span>View ADF</span></button>
-                {showCheckIn && (
-                  <a className="inbox_act" href={`/dealer/desk-log?check_in=${lead._id}`}>
-                    <i className="fa-duotone fa-user-check"></i><span>Check in</span></a>
-                )}
+                {/* Check in is done for the customer, on the customer's profile (Bibi, 28 Nov 2026). */}
                 {lead?.customer_id && (
                   <a className="inbox_act" href={`/dealer/customers/${lead.customer_id}`}>
                     <i className="fa-duotone fa-user"></i><span>Customer profile</span></a>
                 )}
                 {/* Lead settings right after Customer profile; the journey takes the rest, shorter and to the right (27 Nov 2026). */}
                 <button type="button" className={`inbox_act${showInfo ? " on" : ""}`} onClick={() => setShowInfo(!showInfo)}
-                  aria-pressed={showInfo} title="Edit the lead, its menu (View ADF...), Manager override, booking and the AI Assistant">
-                  <i className="fa-duotone fa-gear"></i><span>Lead settings</span></button>
+                  aria-pressed={showInfo} title="The AI Assistant for this lead (and its booking)">
+                  <i className="fa-duotone fa-robot"></i><span>AI Assistant</span></button>
                 {/* The lead's journey in the free space of the action row (the user, 27 Nov 2026). */}
                 {lead?._id && (
                   <div className="inbox_journey">
@@ -927,7 +930,7 @@ export default function ViewConversations({
               className={tabbed ? `inbox_drawer${showInfo ? " open" : ""}` : ""} aria-hidden={tabbed && !showInfo}>
               {tabbed && (
                 <div className="inbox_drawer_head">
-                  <strong><i className="fa-duotone fa-gear me-2"></i>Lead settings</strong>
+                  <strong><i className="fa-duotone fa-robot me-2"></i>AI Assistant</strong>
                   <Button variant="outline-secondary" size="sm" onClick={() => setShowInfo(false)} aria-label="Close lead settings">
                     <i className="fa-solid fa-xmark"></i></Button>
                 </div>
@@ -949,7 +952,7 @@ export default function ViewConversations({
                   />
                 )} */}
                 
-                <div className="w_card leadinfo_card mb-2 row gx-1">
+                {!tabbed && <div className="w_card leadinfo_card mb-2 row gx-1">
                   {/* The lead's details, editable in one click (LeadInfoCard: 13 Nov 2026 meeting / BB 17 Nov). */}
                   <div className="col-12">
                     <LeadInfoCard lead={lead} dealerTimezone={dealerTimezone} onStatusClick={() => setShowStatusModal(true)} settingsOnly={tabbed}
@@ -1023,11 +1026,7 @@ export default function ViewConversations({
                       <i className={actionsTarget ? "fa-duotone fa-right-left" : "fa-solid fa-pen me-1"}></i>Update Status
                     </Button>
                     {/* The Desk Log check-in, with this lead picked. */}
-                    {showCheckIn && (
-                      <Button variant="outline-custom" size="sm" className="text-nowrap act_visit" href={`/dealer/desk-log?check_in=${lead._id}`}>
-                        <i className={actionsTarget ? "fa-duotone fa-user-check" : "fa-solid fa-right-to-bracket me-1"}></i>Check in
-                      </Button>
-                    )}
+                    {/* Check in: on the customer, at the top of the profile (Bibi, 28 Nov 2026). */}
                     {/* Client, 8 Oct 2026: from the lead, straight to the customer's 360 profile (not shown on the profile itself). */}
                     {lead?.customer_id && !embedded && (
                       <Button variant="outline-secondary" size="sm" className="text-nowrap" href={`/dealer/customers/${lead.customer_id}`}>
@@ -1041,7 +1040,14 @@ export default function ViewConversations({
                     )}
                   </div>
                   ); return actionsTarget ? createPortal(actions, actionsTarget) : actions; })()}
-                </div>
+                </div>}
+                {tabbed && lead.booking_status && lead.booking && (
+                  <div className="w_card mb-2 px-3 py-2">
+                    <h5 className="w_card_title mb-2">Booking Details</h5>
+                    <p className="mb-1"><strong>Date:</strong> {lead.booking.booking_date ? lead.booking.booking_date.split("T")[0].split("-").slice(1).concat(lead.booking.booking_date.split("T")[0].split("-")[0]).join("/") : "N/A"}</p>
+                    <p className="mb-0"><strong>Time:</strong> {lead.booking.booking_time || "Time Flexible"}</p>
+                  </div>
+                )}
                 {/* What the AI is doing with this lead (stage, next touch, call task, consent; on/off) */}
                 {lead?._id && (
                   <AiLeadPanel key={`${lead._id}-${lead.fe_lead_status || lead.status || ""}`} leadId={lead._id} />)}

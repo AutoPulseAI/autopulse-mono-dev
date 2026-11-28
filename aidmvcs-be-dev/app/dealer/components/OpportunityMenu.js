@@ -39,7 +39,17 @@ const Dots = forwardRef(function Dots({ onClick }, ref) {
   );
 });
 
-export default function OpportunityMenu({ lead, timezone, onDepartment }) {
+// The same menu as a labelled button (the Leads page's details row, 28 Nov 2026: "More" instead of three dots).
+const MoreButton = forwardRef(function MoreButton({ onClick }, ref) {
+  return (
+    <Button ref={ref} size="sm" variant="outline-custom" className="text-nowrap" title="Print a document, print work notes, change lead type, View ADF, audit log, campaign"
+      onClick={(e) => { e.preventDefault(); onClick?.(e); }}>
+      <i className="fa-solid fa-ellipsis me-1" />More <i className="fa-solid fa-chevron-down ms-1" style={{ fontSize: "0.65em" }} />
+    </Button>
+  );
+});
+
+export default function OpportunityMenu({ lead, timezone, onDepartment, labelled = false }) {
   const [open, setOpen] = useState(null); // "print" | "checklist" | "type" | "audit" | "campaign"
   const [info, setInfo] = useState(null); // GET /api/leads/[id]/opportunity/menu
   const [loading, setLoading] = useState(false);
@@ -120,7 +130,7 @@ export default function OpportunityMenu({ lead, timezone, onDepartment }) {
   return (
     <>
       <Dropdown align="end" onToggle={(isOpen) => { if (isOpen && !info) load(); }}>
-        <Dropdown.Toggle as={Dots} />
+        <Dropdown.Toggle as={labelled ? MoreButton : Dots} />
         <Dropdown.Menu className="opp_menu">
           <Dropdown.Item onClick={() => show("print")} disabled={!customerId}>
             <i className="fa-regular fa-print" />Print a document{!customerId && <small className="d-block text-muted">Needs a customer profile</small>}

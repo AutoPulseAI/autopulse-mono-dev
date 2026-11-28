@@ -89,12 +89,7 @@ export default function OpportunityActions({ lead, onChanged }) {
         </span>
         <span className="d-flex align-items-center gap-1"><span className="text-muted me-1">Log</span>
           <CallButton logOnly phone={lead.phone} leadId={lead._id} dealerId={lead.dealer_id} label="Phone call" onLogged={onChanged} />
-          <Button size="sm" variant="outline-custom" href={`/dealer/desk-log?check_in=${lead._id}`}><i className="fa-solid fa-store me-1" />Store visit</Button>
           <Button size="sm" variant="outline-custom" onClick={() => setTask("")}><i className="fa-solid fa-ellipsis me-1" />Other task</Button>
-        </span>
-        <span className="d-flex align-items-center gap-1"><span className="text-muted me-1">Connect</span>
-          <CallButton phone={lead.phone} leadId={lead._id} dealerId={lead.dealer_id} onLogged={onChanged} />
-          <span className="text-muted">text / email below</span>
         </span>
         <Form.Check type="switch" className="ms-auto mb-0" id={`in-market-${lead._id}`} disabled={busy}
           label={data.in_market ? "Active" : "Not in market"} checked={data.in_market}
