@@ -420,6 +420,28 @@ function resultPanel(row) {
   return box;
 }
 
+// Steps for someone who has never seen the CRM (the user, 28 Nov 2026): step 1 opens the exact page in the test
+// dealership; a step with several actions shows one sub-bullet per action.
+function stepList(sec, f) {
+  const app = state.data?.app || {};
+  const store = app.testStoreName || "the test dealership";
+  const never = (app.avoid || []).length ? `, never ${app.avoid.join(" / ")}` : "";
+  const first = sec.go ? h("li", { class: "go-step" }, "Open ", h("a", { href: sec.go.url, target: "_blank", rel: "noopener", text: sec.go.url }),
+    sec.go.how ? ` → ${sec.go.how}` : "", " in ", h("b", { text: store }), `${never}.`)
+    : h("li", { class: "go-step" }, "In ", h("b", { text: store }), `${never}: ${sec.open}.`);
+  const parts = f.stepParts || (f.steps || []).map((s) => [s]);
+  if (!parts.length && !sec.go) return null;
+  return h("ol", { class: "steps" }, first, parts.map((p) => p.length > 1
+    ? h("li", {}, p[0], h("ul", {}, p.slice(1).map((x) => h("li", { text: x }))))
+    : h("li", { text: p[0] })));
+}
+
+// "Betsy, 25 Nov 2026: why ..." -> "why ..."; an attribution alone ("The user, 27 Nov 2026.") -> nothing.
+function shortAbout(text) {
+  const t = String(text || "").replace(/^(?:[A-Z][\w' /]*?,\s*)?\d{1,2} [A-Z][a-z]{2} \d{4}(?: meeting)?(?:\s*\([^)]*\))?[:.]?\s*/, "").trim();
+  return t.replace(/^["“]|["”]$/g, "") ? t : "";
+}
+
 function featureCard(sec, f) {
   const row = { id: f.id, code: f.code, kind: "feature", sec, status: f.status, why: f.why, label: f.title, text: `${f.code} ${sec.title} ${f.title} ${f.about || ""} ${f.expect || ""}`.toLowerCase() };
   row.el = h("article", { class: "test", id: `t-${f.code}` });
@@ -427,9 +449,10 @@ function featureCard(sec, f) {
     h("div", { class: "body" },
       h("div", { class: "t-head" }, h("span", { class: "t-code", text: f.code }), h("span", { class: "t-title", text: f.title }),
         f.status === "soon" ? h("span", { class: "pill soon", text: "Coming soon" }) : null, accessPill(f.access || sec.access), (f.auto || []).map(autoPill)),
-      f.about ? h("p", { class: "about", text: f.about }) : null,
-      f.steps?.length ? h("ol", {}, f.steps.map((s) => h("li", { text: s }))) : null,
-      f.expect ? h("div", { class: "exp" }, h("b", { text: "Expected:" }), f.expect) : null),
+      shortAbout(f.about) ? h("p", { class: "about", text: shortAbout(f.about) }) : null,
+      stepList(sec, f),
+      f.expect ? h("div", { class: "exp" }, h("b", { text: "Expected:" }),
+        (f.expectList || []).length > 1 ? h("ul", {}, f.expectList.map((x) => h("li", { text: x }))) : f.expect) : null),
     resultPanel(row));
   return row;
 }
@@ -451,6 +474,14 @@ function buttonCard(sec, b) {
 function renderChecklist() {
   const { data } = state;
   $("scope").textContent = `${data.app.scope} ${data.app.testStore}`;
+  const bys = $("before-start");
+  if (bys && (data.app.beforeYouStart || []).length) {
+    bys.replaceChildren(
+      h("summary", {}, h("b", { text: "Before you start (read once)" }), h("span", { class: "store-pill", text: `Test only in: ${data.app.testStoreName}` }),
+        (data.app.avoid || []).length ? h("span", { class: "avoid-pill", text: `Never: ${data.app.avoid.join(", ")}` }) : null),
+      h("ol", {}, data.app.beforeYouStart.map((x) => h("li", { text: x }))));
+    bys.hidden = false;
+  }
   for (const id of ["area", "i-area"]) for (const a of data.areas) $(id).append(h("option", { value: a.id, text: a.title }));
   const host = $("sections");
   const toc = $("toc");
@@ -467,7 +498,10 @@ function renderChecklist() {
       sec.card = h("section", { class: "sec", id: `sec-${sec.id}`, "data-area": a.id },
         h("div", { class: "sec-head" },
           h("div", {}, h("h3", {}, h("span", { class: "sec-code", text: sec.code }), sec.title),
-            h("div", { class: "meta" }, h("b", { text: "Open: " }), sec.open, "   ·   ", h("b", { text: "Who: " }), sec.who)),
+            sec.go ? h("div", { class: "go" }, h("b", { text: "Go to: " }),
+              h("a", { href: sec.go.url, target: "_blank", rel: "noopener", text: sec.go.url }),
+              sec.go.how ? ` → ${sec.go.how}` : null) : null,
+            h("div", { class: "meta" }, h("b", { text: "From the menu: " }), sec.open, "   ·   ", h("b", { text: "Who: " }), sec.who)),
           h("div", { class: "sec-tools" },
             sec.autoScreen ? autoPill(sec.autoScreen) : null,
             h("button", { type: "button", class: "btn small report-btn", text: "⚑ Report a general problem on this screen", onclick: () => {

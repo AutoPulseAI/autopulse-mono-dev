@@ -349,3 +349,20 @@ details.timeline .pill { margin-left: 6px; }
 .dropzone .dz-off { display: none; flex: none; border: 0; background: transparent; color: #2563eb; font-size: 18px; line-height: 1; padding: 0 2px; cursor: pointer; }
 .paste-active .dropzone:not(.busy) .dz-off { display: inline-block; }
 .paste-active .dropzone { cursor: pointer; }
+
+/* Guidance for testers with no context (28 Nov 2026): exact address per page, step 1 opens it, bullets. */
+.sec-head .go { font-size: 13px; margin-top: 3px; word-break: break-all; }
+.sec-head .go b { font-weight: 600; }
+.sec-head .go a, .test .go-step a { color: var(--accent, #2563eb); font-weight: 600; }
+.test ol.steps { padding-left: 22px; }
+.test ol.steps > li { margin-top: 4px; line-height: 1.45; }
+.test ol.steps ul { margin: 3px 0 0; padding-left: 18px; list-style: disc; }
+.test .go-step { color: var(--text); }
+.test .exp ul { margin: 4px 0 0; padding-left: 18px; }
+.test .exp ul li + li { margin-top: 2px; }
+.before-start { background: #fff8e6; border: 1px solid #f1c75b; border-radius: 10px; padding: 10px 14px; margin: 12px 0; font-size: 13.5px; }
+.before-start summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.before-start ol { margin: 8px 0 2px; padding-left: 22px; }
+.before-start ol li + li { margin-top: 4px; }
+.before-start .store-pill { background: #16a34a; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; }
+.before-start .avoid-pill { background: #dc2626; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; }
