@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-28T18:24:05.320Z",
+ "generatedAt": "2026-11-28T21:29:22.080Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,12 +55,12 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-11-28T18:24:05.170Z",
+ "inventoryAt": "2026-11-28T21:29:21.930Z",
  "totals": {
   "sections": 81,
   "features": 226,
-  "buttons": 844,
-  "fields": 325
+  "buttons": 856,
+  "fields": 326
  },
  "sections": [
   {
@@ -298,10 +298,10 @@
      "code": "DMA-B01"
     },
     {
-     "id": "dealer/_menu.b.x.react-aria1622377939-r-2",
+     "id": "dealer/_menu.b.x.react-aria2280328727-r-2",
      "label": "Switch store",
      "kind": "button",
-     "el": "#react-aria1622377939-_r_2_",
+     "el": "#react-aria2280328727-_r_2_",
      "href": null,
      "panel": "",
      "about": "Switch store.",
@@ -311,10 +311,10 @@
      "code": "DMA-B02"
     },
     {
-     "id": "dealer/_menu.b.x.react-aria1622377939-r-0",
+     "id": "dealer/_menu.b.x.react-aria2280328727-r-0",
      "label": "Notifications",
      "kind": "button",
-     "el": "#react-aria1622377939-_r_0_",
+     "el": "#react-aria2280328727-_r_0_",
      "href": null,
      "panel": "",
      "about": "Opens the notifications list.",
@@ -637,6 +637,97 @@
      "code": "DMA-B27"
     },
     {
+     "id": "dealer/_menu.b.x.administration.dealer-admin",
+     "label": "Administration",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/admin",
+     "panel": "",
+     "about": "Goes to /dealer/admin.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "DMA-B28"
+    },
+    {
+     "id": "dealer/_menu.b.x.employee-roles.dealer-roles",
+     "label": "Employee Roles",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/roles",
+     "panel": "",
+     "about": "Goes to /dealer/roles.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "DMA-B29"
+    },
+    {
+     "id": "dealer/_menu.b.x.employee-management.dealer-staff",
+     "label": "Employee Management",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/staff",
+     "panel": "",
+     "about": "Goes to /dealer/staff.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "DMA-B30"
+    },
+    {
+     "id": "dealer/_menu.b.x.email-setup.dealer-email-accounts",
+     "label": "Email Setup",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/email-accounts",
+     "panel": "",
+     "about": "Goes to /dealer/email-accounts.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "DMA-B31"
+    },
+    {
+     "id": "dealer/_menu.b.x.settings.dealer-settings",
+     "label": "Settings",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/settings",
+     "panel": "",
+     "about": "Goes to /dealer/settings.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "DMA-B32"
+    },
+    {
+     "id": "dealer/_menu.b.x.forms-library.dealer-forms",
+     "label": "Forms Library",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/forms",
+     "panel": "",
+     "about": "Goes to /dealer/forms.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "DMA-B33"
+    },
+    {
+     "id": "dealer/_menu.b.x.report-scheduling.dealer-report-schedule",
+     "label": "Report Scheduling",
+     "kind": "link",
+     "el": null,
+     "href": "/dealer/report-schedule",
+     "panel": "",
+     "about": "Goes to /dealer/report-schedule.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "DMA-B34"
+    },
+    {
      "id": "dealer/_menu.b.in-the-window-menu-that-switch-store-opens.autopulse-demo-motorsspringfield",
      "label": "Autopulse Demo MotorsSpringfield",
      "kind": "link",
@@ -647,7 +738,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B28"
+     "code": "DMA-B35"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-switch-store-opens.sign-up-test",
@@ -660,7 +751,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B29"
+     "code": "DMA-B36"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.see-all.dealer-leads-assignment-unassigned",
@@ -673,7 +764,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B30"
+     "code": "DMA-B37"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.update-profile",
@@ -686,7 +777,7 @@
      "expect": "Saves; a success message shows and the value stays after a refresh; a wrong value is refused with a message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B31"
+     "code": "DMA-B38"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.change-password",
@@ -699,7 +790,7 @@
      "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
      "status": "live",
      "access": null,
-     "code": "DMA-B32"
+     "code": "DMA-B39"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.dealer-setup",
@@ -712,7 +803,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B33"
+     "code": "DMA-B40"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.email-branding-setup",
@@ -725,7 +816,7 @@
      "expect": "Only to a test contact: it is sent once, shows in the conversation, in the customer's language.",
      "status": "live",
      "access": null,
-     "code": "DMA-B34"
+     "code": "DMA-B41"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.logout",
@@ -738,7 +829,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B35"
+     "code": "DMA-B42"
     }
    ],
    "fields": [
@@ -4049,27 +4140,33 @@
     {
      "id": "dealer/leads/bulk-history.f.history",
      "title": "Every bulk change, its leads and Undo",
+     "about": "29 Nov 2026: one toolbar and a plain table; View opens a window.",
      "steps": [
-      "Filter by date and person.",
-      "Open one change.",
-      "Undo a test reassignment."
+      "Use the one toolbar: search, dates, Done by, All changes (pick a kind), All results; press Clear.",
+      "Read a row: Date, Change, Changed to, Done by, Leads affected, Result.",
+      "Press View on a row.",
+      "Press Undo on a test reassignment and confirm."
      ],
-     "expect": "Each change shows when, who, what and how many; its leads show before → after and why one failed; Undo puts the owners back and is itself listed.",
+     "expect": "The filters apply at once and the count line updates; Result reads like \"9 changed, 1 already so, 1 failed\" (failed in red). View opens a window titled after the change: one sentence, who and when, then each lead (link) with Before, After and Result with the reason; it pages and closes with Close. Undo asks \"Undo this change?\" first, puts the leads back, and the row turns grey with \"Undone by …\". Undo shows only to people allowed to make that change.",
      "stepParts": [
       [
-       "Filter by date and person"
+       "Use the one toolbar: search, dates, Done by, All changes (pick a kind), All results",
+       "press Clear"
       ],
       [
-       "Open one change"
+       "Read a row: Date, Change, Changed to, Done by, Leads affected, Result"
       ],
       [
-       "Undo a test reassignment"
+       "Press View on a row"
+      ],
+      [
+       "Press Undo on a test reassignment and confirm"
       ]
      ],
      "expectList": [
-      "Each change shows when, who, what and how many",
-      "its leads show before → after and why one failed",
-      "Undo puts the owners back and is itself listed"
+      "The filters apply at once and the count line updates",
+      "Result reads like \"9 changed, 1 already so, 1 failed\" (failed in red). View opens a window titled after the change: one sentence, who and when, then each lead (link) with Before, After and Result with the reason",
+      "it pages and closes with Close. Undo asks \"Undo this change?\" first, puts the leads back, and the row turns grey with \"Undone by …\". Undo shows only to people allowed to make that change"
      ],
      "status": "live",
      "auto": [],
@@ -4119,19 +4216,6 @@
      "code": "BUH-B02"
     },
     {
-     "id": "dealer/leads/bulk-history.b.x.search",
-     "label": "Search",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Bulk history",
-     "about": "Runs the search with what is typed in the search fields.",
-     "expect": "Only matching rows show; the count updates; an empty search shows everything.",
-     "status": "live",
-     "access": null,
-     "code": "BUH-B03"
-    },
-    {
      "id": "dealer/leads/bulk-history.b.x.clear",
      "label": "Clear",
      "kind": "button",
@@ -4142,7 +4226,33 @@
      "expect": "Every filter is back to its default and the full list shows.",
      "status": "live",
      "access": null,
+     "code": "BUH-B03"
+    },
+    {
+     "id": "dealer/leads/bulk-history.b.x.row-view",
+     "label": "Row: View",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Bulk history",
+     "about": "View for that row only.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
      "code": "BUH-B04"
+    },
+    {
+     "id": "dealer/leads/bulk-history.b.x.row-undo",
+     "label": "Row: Undo",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Bulk history",
+     "about": "Undo for that row only.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "BUH-B05"
     },
     {
      "id": "dealer/leads/bulk-history.b.in-the-window-menu-that-date-range-opens.page-buttons-previous-next-number",
@@ -4155,7 +4265,7 @@
      "expect": "The next / previous page of rows shows; the page number is highlighted.",
      "status": "live",
      "access": null,
-     "code": "BUH-B05"
+     "code": "BUH-B06"
     },
     {
      "id": "dealer/leads/bulk-history.b.in-the-window-menu-that-date-range-opens.apply",
@@ -4168,7 +4278,7 @@
      "expect": "The page reloads its data for them; the picker closes.",
      "status": "live",
      "access": null,
-     "code": "BUH-B06"
+     "code": "BUH-B07"
     },
     {
      "id": "dealer/leads/bulk-history.b.in-the-window-menu-that-date-range-opens.clear",
@@ -4181,7 +4291,59 @@
      "expect": "Every filter is back to its default and the full list shows.",
      "status": "live",
      "access": null,
-     "code": "BUH-B07"
+     "code": "BUH-B08"
+    },
+    {
+     "id": "dealer/leads/bulk-history.b.in-the-window-menu-that-view-opens.page-buttons-previous-next-number",
+     "label": "Page buttons (previous / next / number)",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Bulk history · in the window / menu that 'View' opens",
+     "about": "Pages through a long list. (in the window / menu that 'View' opens)",
+     "expect": "The next / previous page of rows shows; the page number is highlighted.",
+     "status": "live",
+     "access": null,
+     "code": "BUH-B09"
+    },
+    {
+     "id": "dealer/leads/bulk-history.b.in-the-window-menu-that-view-opens.apply",
+     "label": "Apply",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Bulk history · in the window / menu that 'View' opens",
+     "about": "Applies the picked dates / filters. (in the window / menu that 'View' opens)",
+     "expect": "The page reloads its data for them; the picker closes.",
+     "status": "live",
+     "access": null,
+     "code": "BUH-B10"
+    },
+    {
+     "id": "dealer/leads/bulk-history.b.in-the-window-menu-that-view-opens.clear",
+     "label": "Clear",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Bulk history · in the window / menu that 'View' opens",
+     "about": "Empties the search / filters. (in the window / menu that 'View' opens)",
+     "expect": "Every filter is back to its default and the full list shows.",
+     "status": "live",
+     "access": null,
+     "code": "BUH-B11"
+    },
+    {
+     "id": "dealer/leads/bulk-history.b.in-the-window-menu-that-view-opens.close",
+     "label": "Close",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Reassign log · in the window / menu that 'View' opens",
+     "about": "Close. (in the window / menu that 'View' opens)",
+     "expect": "The window closes without saving anything.",
+     "status": "live",
+     "access": null,
+     "code": "BUH-B12"
     }
    ],
    "fields": [
@@ -4198,7 +4360,7 @@
      "tip": ""
     },
     {
-     "label": "Change",
+     "label": "Kind of change",
      "kind": "select",
      "panel": "Bulk history",
      "tip": ""
@@ -4214,6 +4376,12 @@
      "kind": "select",
      "panel": "Bulk history · in the window / menu that 'Date Range' opens",
      "tip": ""
+    },
+    {
+     "label": "(no label)",
+     "kind": "select",
+     "panel": "Bulk history · in the window / menu that 'View' opens",
+     "tip": ""
     }
    ],
    "panels": [
@@ -4224,6 +4392,12 @@
      "key": "dealer/leads/bulk-history::Date Range",
      "via": "Button 'Date Range'",
      "buttons": 3,
+     "fields": 1
+    },
+    {
+     "key": "dealer/leads/bulk-history::Row: View",
+     "via": "Row button 'View'",
+     "buttons": 4,
      "fields": 1
     }
    ],
