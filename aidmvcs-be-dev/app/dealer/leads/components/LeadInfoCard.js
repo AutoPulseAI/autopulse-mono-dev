@@ -317,7 +317,10 @@ function UndoReassign({ lead, onSaved }) {
 
 // settingsOnly (the Leads inbox's Lead settings panel, 27 Nov 2026): what the top band does not already show - Edit and
 // the ... menu, vehicle, lead date, owner / Manager override, undo reassign. The edit form is the same.
-export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onStatusClick, settingsOnly = false }) {
+// variant "row" (Leads page, 28 Nov 2026): the same details as one row under the next step - Edit, More (print a
+// document, print work notes, change lead type, View ADF, audit log, campaign), vehicle and VIN, lead date, HOT, owner
+// with Manager override and Undo - instead of only inside Lead settings.
+export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onStatusClick, settingsOnly = false, variant = "card" }) {
   const [lead, setLead] = useState(given);
   const [form, setForm] = useState(null); // null = viewing
   const leadRef = useRef(given); // the saved lead the next save compares against (a save can finish after a re-render)
@@ -416,6 +419,20 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
           <Button size="sm" variant="custom" onClick={done} disabled={auto.status === "saving"}>Done</Button>
           <SaveStatus status={auto.status} error={auto.error} onRetry={() => auto.flush()} />
         </div>
+      </div>
+    );
+  }
+
+  if (variant === "row") {
+    return (
+      <div className="lead_details_row">
+        <Button size="sm" variant="outline-custom" className="text-nowrap" onClick={startEdit} title="Edit the lead's details">
+          <i className="fa-solid fa-pen me-1" />Edit</Button>
+        <OpportunityMenu lead={lead} timezone={dealerTimezone} onDepartment={changeDepartment} labelled />
+        <span className="ldr_fact"><small>VEHICLE</small>{vehicle || "Not given"}{lead?.vin ? <span className="text-muted"> · VIN {lead.vin}</span> : null}</span>
+        <span className="ldr_fact"><small>LEAD DATE</small>{formatTimestamp(lead.createdAt, dealerTimezone)}</span>
+        {lead?.hot && <span className="cp_hot on"><i className="fa-solid fa-fire me-1" />HOT</span>}
+        <span className="ldr_owner"><OwnerLine lead={lead} onSaved={onSaved} /><UndoReassign lead={lead} onSaved={onSaved} /></span>
       </div>
     );
   }

@@ -8,7 +8,7 @@
 //     (POST /api/customers/[id]/contacts; open leads on a changed / removed number or address get the new one);
 //   - postal addresses: add, remove, make main.
 // Every change goes on the customer's timeline. After a save the profile reloads (onChanged).
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, Badge, Button, Form, Spinner } from "react-bootstrap";
 import { formatTimestamp } from "../../../../utils/dateUtils";
 import { formatCurrency } from "../../../../utils/formatCurrency";
@@ -16,6 +16,7 @@ import { useCan } from "../../../../hooks/PermissionsContext";
 import CallButton from "../../../components/CallButton";
 import ExportFormButton from "./ExportFormButton";
 import MergeFinder from "./MergeFinder";
+import { deskLogMenuVisible } from "../../../desk-log/deskLogAccess";
 import { NAME_PART_FIELDS, namePartsOf, tidyCase } from "../../../../lib/personName";
 
 export function primaryContact(entries) {
@@ -311,6 +312,9 @@ export default function CustomerHeader({ customer, valueSnapshot, onSendMessage,
   // Merge (Bibi, 26 Nov 2026): the same permission as Customers > Possible duplicates (the merge API checks it too).
   const canMerge = useCan("Manage Leads");
   const [merging, setMerging] = useState(false);
+  // Showroom check-in is for the customer (Bibi, 28 Nov 2026), where the Desk Log is switched on.
+  const [showCheckIn, setShowCheckIn] = useState(false);
+  useEffect(() => { setShowCheckIn(deskLogMenuVisible()); }, []);
   const [notice, setNotice] = useState(null);
   const [formMessage, setFormMessage] = useState(null); // { variant, text } from Export to form
   // "More details" starts folded; a click opens it (19 Nov 2026: keeps the profile short).
@@ -361,6 +365,11 @@ export default function CustomerHeader({ customer, valueSnapshot, onSendMessage,
           )}
           {/* Call and text belong to a lead (Leads & Communications); here only for a customer with no lead yet
               (the user, 28 Nov 2026). */}
+          {showCheckIn && (
+            <Button variant="custom" size="sm" href={callLeadId ? `/dealer/desk-log?check_in=${callLeadId}` : "/dealer/desk-log"}
+              title="Check the customer in to the showroom (Desk Log)">
+              <i className="fa-solid fa-user-check me-2" />Check in</Button>
+          )}
           {!hasLeads && primaryPhone && <CallButton phone={primaryPhone.value} leadId={callLeadId} dealerId={dealerId} />}
           {!hasLeads && sendLabel && (
             <Button variant="custom" size="sm" onClick={onSendMessage}>
