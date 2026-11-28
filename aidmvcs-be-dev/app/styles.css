@@ -2323,3 +2323,19 @@ a .d_counts_card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgb
 .act_bar .btn-group .btn { white-space: nowrap; }
 @media (max-width: 575.98px) { .act_bar .btn-group .btn > i { display: none; } .act_bar .btn-group .btn { padding-left: 8px; padding-right: 8px; } }
 
+
+/* Customer profile header as originally (restored 28 Nov 2026): plain card; the name editor on white. */
+.cust_classic_name { font-size: 1.25rem; }
+.cust_classic .cp_name_status { color: #475569; }
+.cust_classic .cp_name_error { color: #b42318; }
+.cust_classic .cp_name_part span { color: #64748b; }
+.cust_classic .cp_sub { display: none; }
+/* Original header, lined up (28 Nov 2026): every fact a small label over its value, in equal columns. */
+.cc_grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 24px; }
+.cc_grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cc_fact { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 0.92rem; overflow-wrap: anywhere; }
+.cc_label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; }
+@media (max-width: 991.98px) { .cc_grid, .cc_grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575.98px) { .cc_grid, .cc_grid3 { grid-template-columns: minmax(0, 1fr); } }
+.cc_grid:not(.cc_grid3) .cc_fact > :not(.cc_label) { display: flex; align-items: center; gap: 6px; min-height: 28px; }
+.cc_grid:not(.cc_grid3) .cc_fact .btn { padding-top: 0; padding-bottom: 0; }

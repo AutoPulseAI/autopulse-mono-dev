@@ -16,6 +16,7 @@ import LeadNotesModal from "./LeadNotesModal"; // Import LeadNotesModal
 import AiLeadPanel from "../../ai/components/AiLeadPanel";
 import CallButton from "../../components/CallButton";
 import LeadInfoCard, { LeadNextStep } from "./LeadInfoCard";
+import ViewAdfModal from "./ViewAdfModal";
 import LeadJourney from "../../components/LeadJourney";
 import { avatarStyle, initialsOf } from "../../../lib/avatarColor";
 import { deskLogMenuVisible } from "../../desk-log/deskLogAccess";
@@ -120,6 +121,8 @@ export default function ViewConversations({
   // (3) The user, 27 Nov 2026: two columns only - the lead list and the inbox; the lead's profile (card, journey, lead
   // type, source, booking, AI Assistant) slides out from the right with the Lead profile button.
   const [showInfo, setShowInfo] = useState(false);
+  // View ADF on the lead's button row (Betsy, 28 Nov 2026: "where is the raw lead?"), not only inside Lead settings.
+  const [showAdf, setShowAdf] = useState(false);
   const leadTab = "conversation";
   const tabbed = !embedded;
   // "What we know" (the user, 27 Nov 2026 - inbox ideas): what the AI already learned about this customer, as chips at
@@ -853,6 +856,7 @@ export default function ViewConversations({
       )}
 
         <Col xxl={embedded ? 12 : 9} lg={embedded ? 12 : 8} md={12} sm={12} className={tabbed ? "inbox_col" : undefined}>
+          {tabbed && <ViewAdfModal show={showAdf} onHide={() => setShowAdf(false)} leadId={showAdf ? lead?._id : null} />}
           {tabbed && (
             <div className="inbox_head w_card mb-2" data-testid="lead-header">
               {/* The lead's top band, like the customer profile (the user, 27 Nov 2026): who, the status, where the lead
@@ -894,6 +898,8 @@ export default function ViewConversations({
                   <i className="fa-duotone fa-note-sticky"></i><span>Add note</span></button>
                 <button type="button" className="inbox_act" onClick={() => setShowStatusModal(true)}>
                   <i className="fa-duotone fa-right-left"></i><span>Update status</span></button>
+                <button type="button" className="inbox_act" onClick={() => setShowAdf(true)} title="The lead as it came in (ADF)">
+                  <i className="fa-duotone fa-file-code"></i><span>View ADF</span></button>
                 {showCheckIn && (
                   <a className="inbox_act" href={`/dealer/desk-log?check_in=${lead._id}`}>
                     <i className="fa-duotone fa-user-check"></i><span>Check in</span></a>

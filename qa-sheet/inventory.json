@@ -1,5 +1,5 @@
 {
- "crawledAt": "2026-11-27T13:30:18.740Z",
+ "crawledAt": "2026-11-28T15:20:09.404Z",
  "app": "http://127.0.0.1:3137",
  "screens": {
   "admin/ai-studio": {
@@ -3486,7 +3486,7 @@
   },
   "dealer/_menu": {
    "route": "/dealer",
-   "url": "/dealer/admin",
+   "url": "/dealer/customers",
    "chrome": true,
    "title": "",
    "panels": [],
@@ -3501,14 +3501,14 @@
     },
     {
      "label": "Switch store",
-     "id": "react-aria6064960235-_r_2_",
+     "id": "react-aria2687123070-_r_2_",
      "kind": "button",
      "panel": "",
      "href": null
     },
     {
      "label": "Notifications",
-     "id": "react-aria6064960235-_r_0_",
+     "id": "react-aria2687123070-_r_0_",
      "kind": "button",
      "panel": "",
      "href": null
@@ -3680,6 +3680,55 @@
      "kind": "button",
      "panel": "",
      "href": null
+    },
+    {
+     "label": "Administration",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/admin"
+    },
+    {
+     "label": "Employee Roles",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/roles"
+    },
+    {
+     "label": "Employee Management",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/staff"
+    },
+    {
+     "label": "Email Setup",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/email-accounts"
+    },
+    {
+     "label": "Settings",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/settings"
+    },
+    {
+     "label": "Forms Library",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/forms"
+    },
+    {
+     "label": "Report Scheduling",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/report-schedule"
     }
    ],
    "fields": []
@@ -4781,301 +4830,6 @@
      "panel": "Conversation List"
     }
    ]
-  },
-  "dealer/customers": {
-   "route": "/dealer/customers",
-   "url": "/dealer/customers",
-   "title": "Customers",
-   "panels": [
-    "Customers",
-    "Customer List"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Possible duplicates",
-     "id": null,
-     "kind": "link",
-     "panel": "Customers",
-     "href": "/dealer/customers/duplicates"
-    },
-    {
-     "label": "Search",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    },
-    {
-     "label": "Clear filters",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    },
-    {
-     "label": "Date Range",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    },
-    {
-     "label": "Add Customer",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer List",
-     "href": null
-    },
-    {
-     "label": "Page buttons (previous / next / number)",
-     "id": null,
-     "kind": "link",
-     "panel": "Customer List",
-     "href": null
-    },
-    {
-     "label": "› Next",
-     "id": null,
-     "kind": "link",
-     "panel": "Customer List",
-     "href": null
-    },
-    {
-     "label": "Go",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer List",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "Name",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Customers"
-    },
-    {
-     "label": "Last name",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Customers"
-    },
-    {
-     "label": "Email",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Customers"
-    },
-    {
-     "label": "Phone",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Customers"
-    },
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Customers"
-    },
-    {
-     "label": "Page",
-     "id": null,
-     "name": null,
-     "kind": "input:number",
-     "panel": "Customer List"
-    }
-   ]
-  },
-  "dealer/customers::Date Range": {
-   "route": "/dealer/customers",
-   "url": "/dealer/customers",
-   "parent": "dealer/customers",
-   "via": "Button 'Date Range'",
-   "overlay": true,
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Page buttons (previous / next / number)",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    },
-    {
-     "label": "Apply",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    },
-    {
-     "label": "Clear",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Customers"
-    }
-   ]
-  },
-  "dealer/customers::Add Customer": {
-   "route": "/dealer/customers",
-   "url": "/dealer/customers",
-   "parent": "dealer/customers",
-   "via": "Button 'Add Customer'",
-   "overlay": true,
-   "title": "Add Customer",
-   "panels": [
-    "Add Customer",
-    "Add New Customer"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Page buttons (previous / next / number)",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    },
-    {
-     "label": "Apply",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    },
-    {
-     "label": "Clear",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    },
-    {
-     "label": "Close",
-     "id": null,
-     "kind": "button",
-     "panel": "Add Customer",
-     "href": null
-    },
-    {
-     "label": "Save Customer",
-     "id": null,
-     "kind": "button",
-     "panel": "Add New Customer",
-     "href": null
-    },
-    {
-     "label": "Cancel",
-     "id": null,
-     "kind": "button",
-     "panel": "Add New Customer",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Customers"
-    },
-    {
-     "label": "First name",
-     "id": null,
-     "name": "first_name",
-     "kind": "input:text",
-     "panel": "Add New Customer"
-    },
-    {
-     "label": "Middle name",
-     "id": null,
-     "name": "middle_name",
-     "kind": "input:text",
-     "panel": "Add New Customer"
-    },
-    {
-     "label": "Last name",
-     "id": null,
-     "name": "last_name",
-     "kind": "input:text",
-     "panel": "Add New Customer"
-    },
-    {
-     "label": "Email",
-     "id": null,
-     "name": "email",
-     "kind": "input:email",
-     "panel": "Add New Customer"
-    },
-    {
-     "label": "Phone",
-     "id": null,
-     "name": "phone",
-     "kind": "input:tel",
-     "panel": "Add New Customer"
-    },
-    {
-     "label": "Follow-up Preference",
-     "id": null,
-     "name": "followup_preference",
-     "kind": "select",
-     "panel": "Add New Customer"
-    },
-    {
-     "label": "Preferred Contact Mode",
-     "id": null,
-     "name": "preferred_communication_mode",
-     "kind": "input:text",
-     "panel": "Add New Customer"
-    },
-    {
-     "label": "Language",
-     "id": null,
-     "name": "user_language",
-     "kind": "input:text",
-     "panel": "Add New Customer"
-    }
-   ]
-  },
-  "dealer/customers/duplicates": {
-   "route": "/dealer/customers/duplicates",
-   "url": "/dealer/customers/duplicates",
-   "title": "Possible duplicate customers",
-   "panels": [
-    "Possible duplicate customers"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Back",
-     "id": null,
-     "kind": "link",
-     "panel": "",
-     "href": "/dealer/customers"
-    }
-   ],
-   "fields": []
   },
   "dealer/dashboard": {
    "route": "/dealer/dashboard",
@@ -6537,324 +6291,6 @@
      "name": null,
      "kind": "input:text",
      "panel": "Campaigns and tracking codes"
-    }
-   ]
-  },
-  "dealer/leads": {
-   "route": "/dealer/leads",
-   "url": "/dealer/leads",
-   "title": "Leads",
-   "panels": [
-    "Leads",
-    "Lead List"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Stopped",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    },
-    {
-     "label": "All",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    },
-    {
-     "label": "Mine",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    },
-    {
-     "label": "Unassigned",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    },
-    {
-     "label": "All departments",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    },
-    {
-     "label": "Sales",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    },
-    {
-     "label": "Service",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    },
-    {
-     "label": "Parts",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    },
-    {
-     "label": "Actions",
-     "id": "leads-actions",
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Date Range",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Search",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Clear",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null,
-     "disabled": true
-    },
-    {
-     "label": "Row: View",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: (regular icon)",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null,
-     "row": true
-    }
-   ],
-   "fields": [
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Leads"
-    },
-    {
-     "label": "Search name, phone, email or stock number",
-     "id": null,
-     "name": "q",
-     "kind": "input:search",
-     "panel": "Lead List"
-    },
-    {
-     "label": "status",
-     "id": null,
-     "name": "status",
-     "kind": "select",
-     "panel": "Lead List"
-    },
-    {
-     "label": "lead_source",
-     "id": null,
-     "name": "lead_source",
-     "kind": "select",
-     "panel": "Lead List"
-    },
-    {
-     "label": "source",
-     "id": null,
-     "name": "source",
-     "kind": "select",
-     "panel": "Lead List"
-    },
-    {
-     "label": "Assigned to",
-     "id": null,
-     "name": "owner",
-     "kind": "select",
-     "panel": "Lead List"
-    },
-    {
-     "label": "message_filter",
-     "id": null,
-     "name": "message_filter",
-     "kind": "select",
-     "panel": "Lead List"
-    },
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Lead List"
-    }
-   ]
-  },
-  "dealer/leads~Sales": {
-   "title": "Leads",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Clear Department: Sales",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    }
-   ],
-   "fields": [],
-   "route": "/dealer/leads",
-   "url": "/dealer/leads",
-   "parent": "dealer/leads",
-   "via": "Show 'Sales'"
-  },
-  "dealer/leads~Service": {
-   "title": "Leads",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Clear Department: Service",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    }
-   ],
-   "fields": [],
-   "route": "/dealer/leads",
-   "url": "/dealer/leads",
-   "parent": "dealer/leads",
-   "via": "Show 'Service'"
-  },
-  "dealer/leads~Parts": {
-   "title": "Leads",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Clear Department: Parts",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    }
-   ],
-   "fields": [],
-   "route": "/dealer/leads",
-   "url": "/dealer/leads",
-   "parent": "dealer/leads",
-   "via": "Show 'Parts'"
-  },
-  "dealer/leads::Actions": {
-   "route": "/dealer/leads",
-   "url": "/dealer/leads",
-   "parent": "dealer/leads",
-   "via": "Button 'Actions'",
-   "overlay": true,
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Add lead",
-     "id": null,
-     "kind": "link",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Import CSV",
-     "id": null,
-     "kind": "link",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Export CSV 10 with your filters",
-     "id": null,
-     "kind": "link",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Select leads change many at once",
-     "id": null,
-     "kind": "link",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Bulk history who changed what, undo",
-     "id": null,
-     "kind": "link",
-     "panel": "Lead List",
-     "href": null
-    }
-   ],
-   "fields": []
-  },
-  "dealer/leads::Date Range": {
-   "route": "/dealer/leads",
-   "url": "/dealer/leads",
-   "parent": "dealer/leads",
-   "via": "Button 'Date Range'",
-   "overlay": true,
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Page buttons (previous / next / number)",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Apply",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Clear",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Lead List"
     }
    ]
   },
@@ -9287,26 +8723,699 @@
    "buttons": [],
    "fields": []
   },
+  "dealer/parts-inventory/[id]": {
+   "route": "/dealer/parts-inventory/[id]",
+   "skipped": "no example record linked from its list page",
+   "panels": [],
+   "tabs": [],
+   "buttons": [],
+   "fields": []
+  },
+  "dealer/sales/[id]": {
+   "route": "/dealer/sales/[id]",
+   "url": "/dealer/sales/6af238d15195a9aa245ec039",
+   "title": "Deal Details",
+   "panels": [
+    "Deal Details",
+    "Unnamed buyer"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Back to Sales",
+     "id": null,
+     "kind": "button",
+     "panel": "Unnamed buyer",
+     "href": null
+    }
+   ],
+   "fields": []
+  },
+  "dealer/service-appointments/[id]": {
+   "route": "/dealer/service-appointments/[id]",
+   "url": "/dealer/service-appointments/6af238d15195a9aa245ec030",
+   "title": "Service Appointment Details",
+   "panels": [
+    "Service Appointment Details",
+    "Unnamed customer"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Back to Service Appointments",
+     "id": null,
+     "kind": "button",
+     "panel": "Unnamed customer",
+     "href": null
+    }
+   ],
+   "fields": []
+  },
+  "dealer/service/[id]": {
+   "route": "/dealer/service/[id]",
+   "skipped": "no example record linked from its list page",
+   "panels": [],
+   "tabs": [],
+   "buttons": [],
+   "fields": []
+  },
+  "iframe/lead/[leadId]": {
+   "route": "/iframe/lead/[leadId]",
+   "skipped": "no example record linked from its list page",
+   "panels": [],
+   "tabs": [],
+   "buttons": [],
+   "fields": []
+  },
+  "dealer/customers": {
+   "route": "/dealer/customers",
+   "url": "/dealer/customers",
+   "title": "Customers",
+   "panels": [
+    "Customers",
+    "Customer List"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Possible duplicates",
+     "id": null,
+     "kind": "link",
+     "panel": "Customers",
+     "href": "/dealer/customers/duplicates"
+    },
+    {
+     "label": "Search",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    },
+    {
+     "label": "Clear filters",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    },
+    {
+     "label": "Date Range",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    },
+    {
+     "label": "Add Customer",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer List",
+     "href": null
+    },
+    {
+     "label": "Page buttons (previous / next / number)",
+     "id": null,
+     "kind": "link",
+     "panel": "Customer List",
+     "href": null
+    },
+    {
+     "label": "› Next",
+     "id": null,
+     "kind": "link",
+     "panel": "Customer List",
+     "href": null
+    },
+    {
+     "label": "Go",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer List",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Name",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Customers"
+    },
+    {
+     "label": "Last name",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Customers"
+    },
+    {
+     "label": "Email",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Customers"
+    },
+    {
+     "label": "Phone",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Customers"
+    },
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Customers"
+    },
+    {
+     "label": "Page",
+     "id": null,
+     "name": null,
+     "kind": "input:number",
+     "panel": "Customer List"
+    }
+   ]
+  },
+  "dealer/customers::Date Range": {
+   "route": "/dealer/customers",
+   "url": "/dealer/customers",
+   "parent": "dealer/customers",
+   "via": "Button 'Date Range'",
+   "overlay": true,
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Page buttons (previous / next / number)",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    },
+    {
+     "label": "Apply",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    },
+    {
+     "label": "Clear",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Customers"
+    }
+   ]
+  },
+  "dealer/customers::Add Customer": {
+   "route": "/dealer/customers",
+   "url": "/dealer/customers",
+   "parent": "dealer/customers",
+   "via": "Button 'Add Customer'",
+   "overlay": true,
+   "title": "Add Customer",
+   "panels": [
+    "Add Customer",
+    "Add New Customer"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Page buttons (previous / next / number)",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    },
+    {
+     "label": "Apply",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    },
+    {
+     "label": "Clear",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    },
+    {
+     "label": "Close",
+     "id": null,
+     "kind": "button",
+     "panel": "Add Customer",
+     "href": null
+    },
+    {
+     "label": "Save Customer",
+     "id": null,
+     "kind": "button",
+     "panel": "Add New Customer",
+     "href": null
+    },
+    {
+     "label": "Cancel",
+     "id": null,
+     "kind": "button",
+     "panel": "Add New Customer",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Customers"
+    },
+    {
+     "label": "First name",
+     "id": null,
+     "name": "first_name",
+     "kind": "input:text",
+     "panel": "Add New Customer"
+    },
+    {
+     "label": "Middle name",
+     "id": null,
+     "name": "middle_name",
+     "kind": "input:text",
+     "panel": "Add New Customer"
+    },
+    {
+     "label": "Last name",
+     "id": null,
+     "name": "last_name",
+     "kind": "input:text",
+     "panel": "Add New Customer"
+    },
+    {
+     "label": "Email",
+     "id": null,
+     "name": "email",
+     "kind": "input:email",
+     "panel": "Add New Customer"
+    },
+    {
+     "label": "Phone",
+     "id": null,
+     "name": "phone",
+     "kind": "input:tel",
+     "panel": "Add New Customer"
+    },
+    {
+     "label": "Follow-up Preference",
+     "id": null,
+     "name": "followup_preference",
+     "kind": "select",
+     "panel": "Add New Customer"
+    },
+    {
+     "label": "Preferred Contact Mode",
+     "id": null,
+     "name": "preferred_communication_mode",
+     "kind": "input:text",
+     "panel": "Add New Customer"
+    },
+    {
+     "label": "Language",
+     "id": null,
+     "name": "user_language",
+     "kind": "input:text",
+     "panel": "Add New Customer"
+    }
+   ]
+  },
+  "dealer/customers/duplicates": {
+   "route": "/dealer/customers/duplicates",
+   "url": "/dealer/customers/duplicates",
+   "title": "Possible duplicate customers",
+   "panels": [
+    "Possible duplicate customers"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Back",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/customers"
+    }
+   ],
+   "fields": []
+  },
+  "dealer/leads": {
+   "route": "/dealer/leads",
+   "url": "/dealer/leads",
+   "title": "Leads",
+   "panels": [
+    "Leads",
+    "Lead List"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Stopped",
+     "id": null,
+     "kind": "button",
+     "panel": "Leads",
+     "href": null
+    },
+    {
+     "label": "All",
+     "id": null,
+     "kind": "button",
+     "panel": "Leads",
+     "href": null
+    },
+    {
+     "label": "Mine",
+     "id": null,
+     "kind": "button",
+     "panel": "Leads",
+     "href": null
+    },
+    {
+     "label": "Unassigned",
+     "id": null,
+     "kind": "button",
+     "panel": "Leads",
+     "href": null
+    },
+    {
+     "label": "All departments",
+     "id": null,
+     "kind": "button",
+     "panel": "Leads",
+     "href": null
+    },
+    {
+     "label": "Sales",
+     "id": null,
+     "kind": "button",
+     "panel": "Leads",
+     "href": null
+    },
+    {
+     "label": "Service",
+     "id": null,
+     "kind": "button",
+     "panel": "Leads",
+     "href": null
+    },
+    {
+     "label": "Parts",
+     "id": null,
+     "kind": "button",
+     "panel": "Leads",
+     "href": null
+    },
+    {
+     "label": "Actions",
+     "id": "leads-actions",
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Date Range",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Search",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Clear",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null,
+     "disabled": true
+    },
+    {
+     "label": "Row: View",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null,
+     "row": true
+    },
+    {
+     "label": "Row: (regular icon)",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null,
+     "row": true
+    }
+   ],
+   "fields": [
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Leads"
+    },
+    {
+     "label": "Search name, phone, email or stock number",
+     "id": null,
+     "name": "q",
+     "kind": "input:search",
+     "panel": "Lead List"
+    },
+    {
+     "label": "status",
+     "id": null,
+     "name": "status",
+     "kind": "select",
+     "panel": "Lead List"
+    },
+    {
+     "label": "lead_source",
+     "id": null,
+     "name": "lead_source",
+     "kind": "select",
+     "panel": "Lead List"
+    },
+    {
+     "label": "source",
+     "id": null,
+     "name": "source",
+     "kind": "select",
+     "panel": "Lead List"
+    },
+    {
+     "label": "Assigned to",
+     "id": null,
+     "name": "owner",
+     "kind": "select",
+     "panel": "Lead List"
+    },
+    {
+     "label": "message_filter",
+     "id": null,
+     "name": "message_filter",
+     "kind": "select",
+     "panel": "Lead List"
+    },
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Lead List"
+    }
+   ]
+  },
+  "dealer/leads~Sales": {
+   "title": "Leads",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Clear Department: Sales",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    }
+   ],
+   "fields": [],
+   "route": "/dealer/leads",
+   "url": "/dealer/leads",
+   "parent": "dealer/leads",
+   "via": "Show 'Sales'"
+  },
+  "dealer/leads~Service": {
+   "title": "Leads",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Clear Department: Service",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    }
+   ],
+   "fields": [],
+   "route": "/dealer/leads",
+   "url": "/dealer/leads",
+   "parent": "dealer/leads",
+   "via": "Show 'Service'"
+  },
+  "dealer/leads~Parts": {
+   "title": "Leads",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Clear Department: Parts",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    }
+   ],
+   "fields": [],
+   "route": "/dealer/leads",
+   "url": "/dealer/leads",
+   "parent": "dealer/leads",
+   "via": "Show 'Parts'"
+  },
+  "dealer/leads::Actions": {
+   "route": "/dealer/leads",
+   "url": "/dealer/leads",
+   "parent": "dealer/leads",
+   "via": "Button 'Actions'",
+   "overlay": true,
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Add lead",
+     "id": null,
+     "kind": "link",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Import CSV",
+     "id": null,
+     "kind": "link",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Export CSV 10 with your filters",
+     "id": null,
+     "kind": "link",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Select leads change many at once",
+     "id": null,
+     "kind": "link",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Bulk history who changed what, undo",
+     "id": null,
+     "kind": "link",
+     "panel": "Lead List",
+     "href": null
+    }
+   ],
+   "fields": []
+  },
+  "dealer/leads::Date Range": {
+   "route": "/dealer/leads",
+   "url": "/dealer/leads",
+   "parent": "dealer/leads",
+   "via": "Button 'Date Range'",
+   "overlay": true,
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Page buttons (previous / next / number)",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Apply",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Clear",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Lead List"
+    }
+   ]
+  },
   "dealer/customers/[id]": {
    "route": "/dealer/customers/[id]",
-   "url": "/dealer/customers/6b05f1b3bd8975fd49baea04",
+   "url": "/dealer/customers/6af238d15195a9aa245ec001",
    "title": "Customer Details",
    "panels": [
     "Customer Details",
-    "CONTACT +19142241000 · alma@example.com",
-    "PREFERENCES Contact: Not set · Follow-up: Not set · Language",
-    "CUSTOMER VALUE Sales $0.00 · Service $0.00",
-    "Overview",
     "Recent Activity"
    ],
    "tabs": [
     "Overview",
-    "Leads",
-    "Appts",
+    "Leads & Communications (1)",
     "Sales",
     "Service",
+    "Appointments",
     "Vehicles",
-    "Trade-in"
+    "Trade In"
    ],
    "buttons": [
     {
@@ -9319,6 +9428,13 @@
     },
     {
      "label": "Next Customer",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer Details",
+     "href": null
+    },
+    {
+     "label": "RC Reyes, Carla 2175558045",
      "id": null,
      "kind": "button",
      "panel": "Customer Details",
@@ -9423,13 +9539,6 @@
      "href": null
     },
     {
-     "label": "CI Chen, Ivy +19142241014",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer Details",
-     "href": null
-    },
-    {
      "label": "Previous page",
      "id": null,
      "kind": "button",
@@ -9459,22 +9568,8 @@
      "href": null
     },
     {
-     "label": "Call +19142241000",
-     "id": null,
-     "kind": "link",
-     "panel": "Customer Details",
-     "href": "tel:+19142241000"
-    },
-    {
-     "label": "Text",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer Details",
-     "href": null
-    },
-    {
-     "label": "Forms",
-     "id": "react-aria9996607002-_r_5_",
+     "label": "Export to form",
+     "id": "react-aria4472145545-_r_3_",
      "kind": "button",
      "panel": "Customer Details",
      "href": null
@@ -9487,101 +9582,136 @@
      "href": null
     },
     {
+     "label": "Merge",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer Details",
+     "href": null
+    },
+    {
      "label": "Google",
      "id": null,
      "kind": "link",
      "panel": "Customer Details",
-     "href": "https://www.google.com/search?q=Alma%20Aguilar"
+     "href": "https://www.google.com/search?q=Carla%20Reyes"
     },
     {
      "label": "Facebook",
      "id": null,
      "kind": "link",
      "panel": "Customer Details",
-     "href": "https://www.facebook.com/search/top?q=Alma%20Aguilar"
+     "href": "https://www.facebook.com/search/top?q=Carla%20Reyes"
     },
     {
      "label": "LinkedIn",
      "id": null,
      "kind": "link",
      "panel": "Customer Details",
-     "href": "https://www.linkedin.com/search/results/all/?keywords=Alma%20Aguilar"
+     "href": "https://www.linkedin.com/search/results/all/?keywords=Carla%20Reyes"
     },
     {
-     "label": "Overview",
-     "id": null,
-     "kind": "tab",
-     "panel": "Customer Details",
-     "href": null
-    },
-    {
-     "label": "Leads",
-     "id": null,
-     "kind": "tab",
-     "panel": "Customer Details",
-     "href": null
-    },
-    {
-     "label": "Appts",
-     "id": null,
-     "kind": "tab",
-     "panel": "Customer Details",
-     "href": null
-    },
-    {
-     "label": "Sales",
-     "id": null,
-     "kind": "tab",
-     "panel": "Customer Details",
-     "href": null
-    },
-    {
-     "label": "Service",
-     "id": null,
-     "kind": "tab",
-     "panel": "Customer Details",
-     "href": null
-    },
-    {
-     "label": "Vehicles",
-     "id": null,
-     "kind": "tab",
-     "panel": "Customer Details",
-     "href": null
-    },
-    {
-     "label": "Trade-in",
-     "id": null,
-     "kind": "tab",
-     "panel": "Customer Details",
-     "href": null
-    },
-    {
-     "label": "CONTACT",
+     "label": "Edit name",
      "id": null,
      "kind": "button",
      "panel": "Customer Details",
      "href": null
     },
     {
-     "label": "PREFERENCES",
+     "label": "Add an email",
      "id": null,
      "kind": "button",
-     "panel": "CONTACT +19142241000 · alma@example.com",
+     "panel": "Customer Details",
      "href": null
     },
     {
-     "label": "CUSTOMER VALUE",
+     "label": "Change (217) 555-8045",
      "id": null,
      "kind": "button",
-     "panel": "PREFERENCES Contact: Not set · Follow-up: Not set · Language",
+     "panel": "Customer Details",
+     "href": null
+    },
+    {
+     "label": "Remove (217) 555-8045",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer Details",
+     "href": null
+    },
+    {
+     "label": "Add a phone",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer Details",
+     "href": null
+    },
+    {
+     "label": "Add an address",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer Details",
+     "href": null
+    },
+    {
+     "label": "More details",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer Details",
      "href": null
     },
     {
      "label": "Add task",
      "id": null,
      "kind": "button",
-     "panel": "CUSTOMER VALUE Sales $0.00 · Service $0.00",
+     "panel": "Customer Details",
+     "href": null
+    },
+    {
+     "label": "Overview",
+     "id": "react-aria4472145545-_r_4_-tab-overview",
+     "kind": "tab",
+     "panel": "Customer Details",
+     "href": null
+    },
+    {
+     "label": "Leads & Communications (1)",
+     "id": "react-aria4472145545-_r_4_-tab-leads",
+     "kind": "tab",
+     "panel": "Customer Details",
+     "href": null
+    },
+    {
+     "label": "Sales",
+     "id": "react-aria4472145545-_r_4_-tab-sales",
+     "kind": "tab",
+     "panel": "Customer Details",
+     "href": null
+    },
+    {
+     "label": "Service",
+     "id": "react-aria4472145545-_r_4_-tab-service",
+     "kind": "tab",
+     "panel": "Customer Details",
+     "href": null
+    },
+    {
+     "label": "Appointments",
+     "id": "react-aria4472145545-_r_4_-tab-appointments",
+     "kind": "tab",
+     "panel": "Customer Details",
+     "href": null
+    },
+    {
+     "label": "Vehicles",
+     "id": "react-aria4472145545-_r_4_-tab-vehicles",
+     "kind": "tab",
+     "panel": "Customer Details",
+     "href": null
+    },
+    {
+     "label": "Trade In",
+     "id": "react-aria4472145545-_r_4_-tab-tradeins",
+     "kind": "tab",
+     "panel": "Customer Details",
      "href": null
     },
     {
@@ -9611,6 +9741,160 @@
      "kind": "button",
      "panel": "Recent Activity",
      "href": null
+    },
+    {
+     "label": "Texts",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Notes",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Status",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Owner",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Leads",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Other",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Owner changed Reassigned the lead from Maya Manager to Sam Sales (undo) Capital",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Internal note Reassignment undone by Autopulse Demo Motors: back to Sam Sales (w",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Owner changed Reassigned the lead from Sam Sales to Maya Manager Capital One Aut",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Internal note Reassigned from Sam Sales to Maya Manager by Autopulse Demo Motors",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Owner changed Reassigned the lead to Sam Sales Capital One Auto Navigator Autopu",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Internal note Reassigned from Unassigned to Sam Sales by Autopulse Demo Motors.",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Customer merged away Merged this customer into Carla Reyes Autopulse Demo Motors",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Task done",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Text received Around 11am works for me Capital One Auto Navigator Customer 6:42",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Text received Is the RAV4 still there? Can I come Saturday? Capital One Auto Nav",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Text sent (failed) Composer test from the new box Capital One Auto Navigator Sta",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Text sent (failed) local smoke test reply Capital One Auto Navigator Staff 3:30",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Internal note Status changed from New Lead to Contact Made - No Next Action by A",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Status changed Changed the status from Lead to Contacted - No Next Action Capita",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "New web lead Capital One Auto Navigator Capital One Auto Navigator System 8:19 P",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Text received Pre-qualified with Capital One, looking at the 2022 RAV4 XLE. Capi",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
     }
    ],
    "fields": [
@@ -9622,7 +9906,21 @@
      "panel": "Customer Details"
     },
     {
-     "label": "Assigned to Unassigned Sam Sales Maya Manager",
+     "label": "Assigned to",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Customer Details"
+    },
+    {
+     "label": "email type",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Customer Details"
+    },
+    {
+     "label": "phone type",
      "id": null,
      "name": null,
      "kind": "select",
@@ -9644,57 +9942,541 @@
     }
    ]
   },
-  "dealer/customers/[id]~CONTACT": {
-   "title": "Customer Details",
+  "dealer/customers/[id]#tab:Overview": {
+   "route": "/dealer/customers/[id]",
+   "url": "/dealer/customers/6af238d15195a9aa245ec001",
+   "parent": "dealer/customers/[id]",
+   "via": "Tab 'Overview'",
+   "title": "Recent Activity",
    "panels": [
-    "CONTACT",
-    "Trade In"
+    "Recent Activity"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "All",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Staff",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "AI",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Customer",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Texts",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Notes",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Status",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Owner",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Leads",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Other",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Owner changed Reassigned the lead from Maya Manager to Sam Sales (undo) Capital",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Internal note Reassignment undone by Autopulse Demo Motors: back to Sam Sales (w",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Owner changed Reassigned the lead from Sam Sales to Maya Manager Capital One Aut",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Internal note Reassigned from Sam Sales to Maya Manager by Autopulse Demo Motors",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Owner changed Reassigned the lead to Sam Sales Capital One Auto Navigator Autopu",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Internal note Reassigned from Unassigned to Sam Sales by Autopulse Demo Motors.",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Customer merged away Merged this customer into Carla Reyes Autopulse Demo Motors",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Task done",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Text received Around 11am works for me Capital One Auto Navigator Customer 6:42",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Text received Is the RAV4 still there? Can I come Saturday? Capital One Auto Nav",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Text sent (failed) Composer test from the new box Capital One Auto Navigator Sta",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Text sent (failed) local smoke test reply Capital One Auto Navigator Staff 3:30",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Internal note Status changed from New Lead to Contact Made - No Next Action by A",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Status changed Changed the status from Lead to Contacted - No Next Action Capita",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "New web lead Capital One Auto Navigator Capital One Auto Navigator System 8:19 P",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    },
+    {
+     "label": "Text received Pre-qualified with Capital One, looking at the 2022 RAV4 XLE. Capi",
+     "id": null,
+     "kind": "button",
+     "panel": "Recent Activity",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Search recent activity",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Recent Activity"
+    },
+    {
+     "label": "Period",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Recent Activity"
+    }
+   ]
+  },
+  "dealer/customers/[id]#tab:Leads & Communications (1)": {
+   "route": "/dealer/customers/[id]",
+   "url": "/dealer/customers/6af238d15195a9aa245ec001",
+   "parent": "dealer/customers/[id]",
+   "via": "Tab 'Leads & Communications (1)'",
+   "title": "Leads",
+   "panels": [
+    "Leads",
+    "Carla Reyes Capital One Auto Navigator Contact Made - No Nex",
+    "AI Assistant",
+    "Conversations"
    ],
    "tabs": [
-    "Overview",
-    "Leads",
-    "Appts",
-    "Sales",
-    "Service",
-    "Vehicles",
-    "Trade-in"
+    "SMS Conversation5",
+    "Email Conversation0"
    ],
    "buttons": [
     {
-     "label": "Change +19142241000",
+     "label": "New lead for this customer",
      "id": null,
      "kind": "button",
-     "panel": "CONTACT",
+     "panel": "Leads",
      "href": null
     },
     {
-     "label": "Remove +19142241000",
+     "label": "Carla Reyes Capital One Auto Navigator Contact Made - No Next Action carla.reyes",
      "id": null,
      "kind": "button",
-     "panel": "CONTACT",
+     "panel": "Leads",
      "href": null
     },
     {
-     "label": "Add a phone",
+     "label": "View ADF",
      "id": null,
      "kind": "button",
-     "panel": "CONTACT",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex",
      "href": null
     },
     {
-     "label": "Add an email",
+     "label": "HOT",
      "id": null,
      "kind": "button",
-     "panel": "CONTACT",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex",
      "href": null
     },
     {
-     "label": "Add an address",
+     "label": "Reminder",
      "id": null,
      "kind": "button",
-     "panel": "CONTACT",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex",
      "href": null
     },
+    {
+     "label": "Appointment",
+     "id": null,
+     "kind": "link",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex",
+     "href": "/dealer/booking"
+    },
+    {
+     "label": "Phone call",
+     "id": null,
+     "kind": "button",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex",
+     "href": null
+    },
+    {
+     "label": "Store visit",
+     "id": null,
+     "kind": "link",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex",
+     "href": "/dealer/desk-log?check_in=:id"
+    },
+    {
+     "label": "Other task",
+     "id": null,
+     "kind": "button",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex",
+     "href": null
+    },
+    {
+     "label": "Call +12175558045",
+     "id": null,
+     "kind": "link",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex",
+     "href": "tel:+12175558045"
+    },
+    {
+     "label": "Type one in",
+     "id": null,
+     "kind": "button",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex",
+     "href": null
+    },
+    {
+     "label": "Edit",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "More actions",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Contact Made - No Next Action",
+     "id": null,
+     "kind": "button",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex",
+     "href": null
+    },
+    {
+     "label": "Manager override",
+     "id": null,
+     "kind": "button",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex",
+     "href": null
+    },
+    {
+     "label": "Undo",
+     "id": null,
+     "kind": "button",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex",
+     "href": null
+    },
+    {
+     "label": "Add Note",
+     "id": null,
+     "kind": "button",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex",
+     "href": null
+    },
+    {
+     "label": "Update Status",
+     "id": null,
+     "kind": "button",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex",
+     "href": null
+    },
+    {
+     "label": "Check in",
+     "id": null,
+     "kind": "link",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex",
+     "href": "/dealer/desk-log?check_in=:id"
+    },
+    {
+     "label": "Refresh",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Assistant",
+     "href": null
+    },
+    {
+     "label": "Date Range",
+     "id": null,
+     "kind": "button",
+     "panel": "Conversations",
+     "href": null
+    },
+    {
+     "label": "SMS Conversation5",
+     "id": null,
+     "kind": "tab",
+     "panel": "Conversations",
+     "href": null
+    },
+    {
+     "label": "Email Conversation0",
+     "id": null,
+     "kind": "tab",
+     "panel": "Conversations",
+     "href": null
+    },
+    {
+     "label": "Edit note",
+     "id": null,
+     "kind": "button",
+     "panel": "Conversations",
+     "href": null
+    },
+    {
+     "label": "More: attach, car, links, templates, note, call, status",
+     "id": null,
+     "kind": "button",
+     "panel": "Conversations",
+     "href": null
+    },
+    {
+     "label": "Text",
+     "id": null,
+     "kind": "button",
+     "panel": "Conversations",
+     "href": null
+    },
+    {
+     "label": "Email",
+     "id": null,
+     "kind": "button",
+     "panel": "Conversations",
+     "href": null
+    },
+    {
+     "label": "Send",
+     "id": null,
+     "kind": "button",
+     "panel": "Conversations",
+     "href": null,
+     "disabled": true
+    }
+   ],
+   "fields": [
+    {
+     "label": "Active",
+     "id": "in-market-6af238d15195a9aa245ec004",
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex"
+    },
+    {
+     "label": "Active",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Carla Reyes Capital One Auto Navigator Contact Made - No Nex"
+    },
+    {
+     "label": "On",
+     "id": "ai-lead-switch-6af238d15195a9aa245ec004",
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "AI Assistant"
+    },
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Conversations"
+    },
+    {
+     "label": "Message Carla Reyes by text...",
+     "id": null,
+     "name": null,
+     "kind": "textarea",
+     "panel": "Conversations"
+    }
+   ]
+  },
+  "dealer/customers/[id]#tab:Sales": {
+   "route": "/dealer/customers/[id]",
+   "url": "/dealer/customers/6af238d15195a9aa245ec001",
+   "parent": "dealer/customers/[id]",
+   "via": "Tab 'Sales'",
+   "title": "Sales",
+   "panels": [
+    "Sales"
+   ],
+   "tabs": [],
+   "buttons": [],
+   "fields": []
+  },
+  "dealer/customers/[id]#tab:Service": {
+   "route": "/dealer/customers/[id]",
+   "url": "/dealer/customers/6af238d15195a9aa245ec001",
+   "parent": "dealer/customers/[id]",
+   "via": "Tab 'Service'",
+   "title": "Service",
+   "panels": [
+    "Service"
+   ],
+   "tabs": [],
+   "buttons": [],
+   "fields": []
+  },
+  "dealer/customers/[id]#tab:Appointments": {
+   "route": "/dealer/customers/[id]",
+   "url": "/dealer/customers/6af238d15195a9aa245ec001",
+   "parent": "dealer/customers/[id]",
+   "via": "Tab 'Appointments'",
+   "title": "Appointments",
+   "panels": [
+    "Appointments"
+   ],
+   "tabs": [],
+   "buttons": [],
+   "fields": [
+    {
+     "label": "Filter appointments",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Appointments"
+    }
+   ]
+  },
+  "dealer/customers/[id]#tab:Vehicles": {
+   "route": "/dealer/customers/[id]",
+   "url": "/dealer/customers/6af238d15195a9aa245ec001",
+   "parent": "dealer/customers/[id]",
+   "via": "Tab 'Vehicles'",
+   "title": "Vehicles",
+   "panels": [
+    "Vehicles"
+   ],
+   "tabs": [],
+   "buttons": [],
+   "fields": []
+  },
+  "dealer/customers/[id]#tab:Trade In": {
+   "route": "/dealer/customers/[id]",
+   "url": "/dealer/customers/6af238d15195a9aa245ec001",
+   "parent": "dealer/customers/[id]",
+   "via": "Tab 'Trade In'",
+   "title": "Trade In",
+   "panels": [
+    "Trade In"
+   ],
+   "tabs": [],
+   "buttons": [
     {
      "label": "Add Trade In",
      "id": null,
@@ -9705,233 +10487,54 @@
    ],
    "fields": [
     {
-     "label": "phone type",
+     "label": "Trade-ins of which lead",
      "id": null,
      "name": null,
      "kind": "select",
-     "panel": "CONTACT"
-    },
-    {
-     "label": "email type",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "CONTACT"
+     "panel": "Trade In"
     }
-   ],
-   "route": "/dealer/customers/[id]",
-   "url": "/dealer/customers/6b05f1b3bd8975fd49baea04",
-   "parent": "dealer/customers/[id]",
-   "via": "Show 'CONTACT'"
+   ]
   },
-  "dealer/customers/[id]~PREFERENCES": {
+  "dealer/customers/[id]~More details": {
    "title": "Customer Details",
    "panels": [
-    "CONTACT",
-    "PREFERENCES",
-    "MORE DETAILS"
+    "Trade In"
    ],
    "tabs": [
     "Overview",
-    "Leads",
-    "Appts",
+    "Leads & Communications (1)",
     "Sales",
     "Service",
+    "Appointments",
     "Vehicles",
-    "Trade-in"
+    "Trade In"
    ],
    "buttons": [
     {
-     "label": "Change +19142241000",
+     "label": "Add Trade In",
      "id": null,
      "kind": "button",
-     "panel": "CONTACT",
-     "href": null
-    },
-    {
-     "label": "Remove +19142241000",
-     "id": null,
-     "kind": "button",
-     "panel": "CONTACT",
-     "href": null
-    },
-    {
-     "label": "Add a phone",
-     "id": null,
-     "kind": "button",
-     "panel": "CONTACT",
-     "href": null
-    },
-    {
-     "label": "Add an email",
-     "id": null,
-     "kind": "button",
-     "panel": "CONTACT",
-     "href": null
-    },
-    {
-     "label": "Add an address",
-     "id": null,
-     "kind": "button",
-     "panel": "CONTACT",
-     "href": null
-    },
-    {
-     "label": "Edit Preferred contact",
-     "id": null,
-     "kind": "button",
-     "panel": "PREFERENCES",
-     "href": null
-    },
-    {
-     "label": "Edit Follow-up by",
-     "id": null,
-     "kind": "button",
-     "panel": "PREFERENCES",
-     "href": null
-    },
-    {
-     "label": "Edit Language",
-     "id": null,
-     "kind": "button",
-     "panel": "PREFERENCES",
-     "href": null
-    },
-    {
-     "label": "MORE DETAILS",
-     "id": null,
-     "kind": "button",
-     "panel": "PREFERENCES",
+     "panel": "Trade In",
      "href": null
     }
    ],
    "fields": [
     {
-     "label": "phone type",
+     "label": "Trade-ins of which lead",
      "id": null,
      "name": null,
      "kind": "select",
-     "panel": "CONTACT"
-    },
-    {
-     "label": "email type",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "CONTACT"
+     "panel": "Trade In"
     }
    ],
    "route": "/dealer/customers/[id]",
-   "url": "/dealer/customers/6b05f1b3bd8975fd49baea04",
+   "url": "/dealer/customers/6af238d15195a9aa245ec001",
    "parent": "dealer/customers/[id]",
-   "via": "Show 'PREFERENCES'"
-  },
-  "dealer/customers/[id]~CUSTOMER VALUE": {
-   "title": "Customer Details",
-   "panels": [
-    "CONTACT",
-    "PREFERENCES",
-    "MORE DETAILS",
-    "CUSTOMER VALUE"
-   ],
-   "tabs": [
-    "Overview",
-    "Leads",
-    "Appts",
-    "Sales",
-    "Service",
-    "Vehicles",
-    "Trade-in"
-   ],
-   "buttons": [
-    {
-     "label": "Change +19142241000",
-     "id": null,
-     "kind": "button",
-     "panel": "CONTACT",
-     "href": null
-    },
-    {
-     "label": "Remove +19142241000",
-     "id": null,
-     "kind": "button",
-     "panel": "CONTACT",
-     "href": null
-    },
-    {
-     "label": "Add a phone",
-     "id": null,
-     "kind": "button",
-     "panel": "CONTACT",
-     "href": null
-    },
-    {
-     "label": "Add an email",
-     "id": null,
-     "kind": "button",
-     "panel": "CONTACT",
-     "href": null
-    },
-    {
-     "label": "Add an address",
-     "id": null,
-     "kind": "button",
-     "panel": "CONTACT",
-     "href": null
-    },
-    {
-     "label": "Edit Preferred contact",
-     "id": null,
-     "kind": "button",
-     "panel": "PREFERENCES",
-     "href": null
-    },
-    {
-     "label": "Edit Follow-up by",
-     "id": null,
-     "kind": "button",
-     "panel": "PREFERENCES",
-     "href": null
-    },
-    {
-     "label": "Edit Language",
-     "id": null,
-     "kind": "button",
-     "panel": "PREFERENCES",
-     "href": null
-    },
-    {
-     "label": "MORE DETAILS",
-     "id": null,
-     "kind": "button",
-     "panel": "PREFERENCES",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "phone type",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "CONTACT"
-    },
-    {
-     "label": "email type",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "CONTACT"
-    }
-   ],
-   "route": "/dealer/customers/[id]",
-   "url": "/dealer/customers/6b05f1b3bd8975fd49baea04",
-   "parent": "dealer/customers/[id]",
-   "via": "Show 'CUSTOMER VALUE'"
+   "via": "Show 'More details'"
   },
   "dealer/customers/[id]::Add task": {
    "route": "/dealer/customers/[id]",
-   "url": "/dealer/customers/6b05f1b3bd8975fd49baea04",
+   "url": "/dealer/customers/6af238d15195a9aa245ec001",
    "parent": "dealer/customers/[id]",
    "via": "Button 'Add task'",
    "overlay": true,
@@ -9987,70 +10590,6 @@
      "panel": "Add a task"
     }
    ]
-  },
-  "dealer/parts-inventory/[id]": {
-   "route": "/dealer/parts-inventory/[id]",
-   "skipped": "no example record linked from its list page",
-   "panels": [],
-   "tabs": [],
-   "buttons": [],
-   "fields": []
-  },
-  "dealer/sales/[id]": {
-   "route": "/dealer/sales/[id]",
-   "url": "/dealer/sales/6af238d15195a9aa245ec039",
-   "title": "Deal Details",
-   "panels": [
-    "Deal Details",
-    "Unnamed buyer"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Back to Sales",
-     "id": null,
-     "kind": "button",
-     "panel": "Unnamed buyer",
-     "href": null
-    }
-   ],
-   "fields": []
-  },
-  "dealer/service-appointments/[id]": {
-   "route": "/dealer/service-appointments/[id]",
-   "url": "/dealer/service-appointments/6af238d15195a9aa245ec030",
-   "title": "Service Appointment Details",
-   "panels": [
-    "Service Appointment Details",
-    "Unnamed customer"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Back to Service Appointments",
-     "id": null,
-     "kind": "button",
-     "panel": "Unnamed customer",
-     "href": null
-    }
-   ],
-   "fields": []
-  },
-  "dealer/service/[id]": {
-   "route": "/dealer/service/[id]",
-   "skipped": "no example record linked from its list page",
-   "panels": [],
-   "tabs": [],
-   "buttons": [],
-   "fields": []
-  },
-  "iframe/lead/[leadId]": {
-   "route": "/iframe/lead/[leadId]",
-   "skipped": "no example record linked from its list page",
-   "panels": [],
-   "tabs": [],
-   "buttons": [],
-   "fields": []
   }
  }
 }

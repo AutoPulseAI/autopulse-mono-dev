@@ -8,7 +8,7 @@
 //     (POST /api/customers/[id]/contacts; open leads on a changed / removed number or address get the new one);
 //   - postal addresses: add, remove, make main.
 // Every change goes on the customer's timeline. After a save the profile reloads (onChanged).
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Alert, Badge, Button, Form, Spinner } from "react-bootstrap";
 import { formatTimestamp } from "../../../../utils/dateUtils";
 import { formatCurrency } from "../../../../utils/formatCurrency";
@@ -16,7 +16,6 @@ import { useCan } from "../../../../hooks/PermissionsContext";
 import CallButton from "../../../components/CallButton";
 import ExportFormButton from "./ExportFormButton";
 import MergeFinder from "./MergeFinder";
-import { LeadFacts } from "../../../leads/components/LeadInfoCard";
 import { NAME_PART_FIELDS, namePartsOf, tidyCase } from "../../../../lib/personName";
 
 export function primaryContact(entries) {
@@ -298,23 +297,8 @@ function AddressList({ entries, send }) {
   );
 }
 
-const FOLD_KEY = "customerProfileFolds";
-
-// A section title that opens / folds its section; folded, it shows the summary beside it.
-function FoldTitle({ id, icon, label, open, onToggle, summary }) {
-  return (
-    <h6 className="cp_section_title">
-      <button type="button" className="cp_fold_btn" onClick={() => onToggle(id)} aria-expanded={open}>
-        <i className={`fa-solid ${icon}`} />{label}
-        <i className={`fa-solid fa-chevron-${open ? "up" : "down"} cp_fold_chevron`} />
-      </button>
-      {!open && <span className="cp_fold_summary">{summary}</span>}
-    </h6>
-  );
-}
-
 export default function CustomerHeader({ customer, valueSnapshot, onSendMessage, staffList, onAssignmentChange, callLeadId,
-  dealerId, onChanged, onOpenTab, counts, latestLead, dmsPerson, activeTab = "overview" }) {
+  dealerId, onChanged, onOpenTab, counts, latestLead, dmsPerson, hasLeads = false }) {
   const primaryEmail = primaryContact(customer.emails);
   const primaryPhone = primaryContact(customer.phones);
   const primaryAddress = primaryContact(customer.addresses);
@@ -331,17 +315,6 @@ export default function CustomerHeader({ customer, valueSnapshot, onSendMessage,
   const [formMessage, setFormMessage] = useState(null); // { variant, text } from Export to form
   // "More details" starts folded; a click opens it (19 Nov 2026: keeps the profile short).
   const [showDetails, setShowDetails] = useState(false);
-  // Contact, Preferences and Customer value fold like More details (25 Nov 2026): folded they show one summary line;
-  // open / folded is remembered in this browser.
-  const [fold, setFold] = useState({ contact: false, prefs: false, value: false });
-  useEffect(() => {
-    try { const kept = JSON.parse(localStorage.getItem(FOLD_KEY) || "null"); if (kept) setFold((f) => ({ ...f, ...kept })); } catch { /* folded */ }
-  }, []);
-  const toggleFold = (id) => setFold((f) => {
-    const next = { ...f, [id]: !f[id] };
-    try { localStorage.setItem(FOLD_KEY, JSON.stringify(next)); } catch { /* not kept */ }
-    return next;
-  });
   const detailsFilled = DETAILS.filter(([key]) => customer.details?.[key]).length;
 
   const putCustomer = async (body) => {
@@ -361,169 +334,109 @@ export default function CustomerHeader({ customer, valueSnapshot, onSendMessage,
     onChanged?.();
   };
 
-  const initials = String(customer.name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
-  const go = (tab) => () => onOpenTab?.(tab);
-  const count = (n) => (n ? <span className="cp_tool_count">{n}</span> : null);
+  const searchFor = encodeURIComponent([customer.name, primaryAddress?.city].filter(Boolean).join(" "));
 
+  // The profile header as it was originally (Oct 2026), the layout the dealership knows (28 Nov 2026: back to the
+  // original, keeping what Betsy and Bibi asked for since: click-to-call, Text opening the reply window, forms, print,
+  // merge, web search, each detail editable where it is shown, more details).
   return (
-    <div className="cp_card mb-3">
-      {/* Blue band: who the customer is, where they came from, who looks after them. */}
+    <div className="w_card mb-3 cust_classic">
       <div className="print_only small text-muted mb-1">Customer summary · printed {new Date().toLocaleString("en-US")}</div>
-      <div className="cp_band">
-        <div className="cp_avatar" aria-hidden="true">{initials}</div>
-        <div className="cp_ident">
-          <div className="cp_name">
+      <div className="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+        <div>
+          <div className="w_card_title mb-1 cust_classic_name">
             <NameEditor customer={customer} dmsPerson={dmsPerson} onSave={(parts) => putCustomer(parts)} />
           </div>
-          <div className="cp_meta">
-            <Badge bg={null} style={{ backgroundColor: BADGE_COLOR[customer.origin_badge] || BADGE_COLOR.Unknown, color: "#fff" }}>
-              {customer.origin_badge}
-            </Badge>
-            <span><i className="fa-regular fa-calendar me-1" />Customer since {customer.createdAt ? formatTimestamp(customer.createdAt) : "N/A"}</span>
-            <span><i className="fa-regular fa-clock me-1" />Last activity {valueSnapshot.last_activity_at ? formatTimestamp(valueSnapshot.last_activity_at) : "N/A"}</span>
-          </div>
+          <Badge bg={null} style={{ backgroundColor: BADGE_COLOR[customer.origin_badge] || BADGE_COLOR.Unknown, color: "#fff" }}>
+            {customer.origin_badge}
+          </Badge>
         </div>
-        {canAssignLeads && (
-          <label className="cp_assign">
-            <span><i className="fa-solid fa-user-tie me-1" />Assigned to</span>
-            <Form.Select size="sm" value={customer.assigned_to || ""} onChange={(e) => onAssignmentChange(e.target.value)}
-              aria-label="Assigned to">
+        <div className="d-flex align-items-center flex-wrap gap-2">
+          {canAssignLeads && (
+            <Form.Select size="sm" style={{ width: "auto" }} value={customer.assigned_to || ""}
+              onChange={(e) => onAssignmentChange(e.target.value)} aria-label="Assigned to">
               <option value="">Unassigned</option>
               {staffList?.map((staff) => <option key={staff._id} value={staff._id}>{staff.name}</option>)}
             </Form.Select>
-          </label>
-        )}
+          )}
+          {/* Call and text belong to a lead (Leads & Communications); here only for a customer with no lead yet
+              (the user, 28 Nov 2026). */}
+          {!hasLeads && primaryPhone && <CallButton phone={primaryPhone.value} leadId={callLeadId} dealerId={dealerId} />}
+          {!hasLeads && sendLabel && (
+            <Button variant="custom" size="sm" onClick={onSendMessage}>
+              <i className={`fa-solid ${primaryPhone ? "fa-comment-sms" : "fa-envelope"} me-2`} />{sendLabel}
+            </Button>
+          )}
+        </div>
       </div>
-
-      {/* Icon toolbar: every action on one row, grouped. Only actions the profile already had, plus jumps to its tabs. */}
-      {/* The newest lead, each fact in its own labelled field (approved 24 Nov 2026). */}
-      {latestLead && <div className="p-2 bg-white"><LeadFacts lead={latestLead} /></div>}
-      <div className="cp_toolbar">
-        <div className="cp_group">
-          <span className="cp_group_label">Connect</span>
-          <div className="cp_tools">
-            {primaryPhone ? <CallButton phone={primaryPhone.value} leadId={callLeadId} dealerId={dealerId} variant="link" className="cp_tool act_call" icon="fa-duotone fa-phone-office" />
-              : <button type="button" className="cp_tool act_call" disabled title="No phone on file"><i className="fa-duotone fa-phone-office" />Call</button>}
-            <button type="button" className="cp_tool act_sms" onClick={onSendMessage} disabled={!sendLabel}
-              title={sendLabel || "No phone or email on file"}>
-              <i className={`fa-duotone ${primaryPhone || !primaryEmail ? "fa-comment-sms" : "fa-envelope-open-text"}`} />{primaryPhone || !primaryEmail ? "Text" : "Email"}
-            </button>
-          </div>
-        </div>
-        <div className="cp_group">
-          <span className="cp_group_label">Documents</span>
-          <div className="cp_tools">
-            {/* The dealership's forms with this customer's data filled in (Forms Library). */}
-            <ExportFormButton customerId={String(customer._id)} dealerId={dealerId} asTool onMessage={setFormMessage} />
-            {/* SOW G-056: a print-friendly summary of the profile as it is open now (styles.css @media print). */}
-            <button type="button" className="cp_tool act_print" onClick={() => window.print()} title="Print this customer's summary">
-              <i className="fa-duotone fa-print" />Print</button>
-            {canMerge && (
-              <button type="button" className="cp_tool act_status" onClick={() => setMerging(true)}
-                title="Find customers that may be the same person and merge them">
-                <i className="fa-duotone fa-code-merge" />Merge</button>
-            )}
-          </div>
-        </div>
-        {/* 13 Nov 2026 meeting (10.3, DealerSocket "Search"): look the customer up on the web (opens a new tab). */}
-        <div className="cp_group">
-          <span className="cp_group_label">Search</span>
-          <div className="cp_tools">
-            {[["Google", "fa-brands fa-google", (q) => `https://www.google.com/search?q=${q}`],
-              ["Facebook", "fa-brands fa-facebook-f", (q) => `https://www.facebook.com/search/top?q=${q}`],
-              ["LinkedIn", "fa-brands fa-linkedin-in", (q) => `https://www.linkedin.com/search/results/all/?keywords=${q}`]]
-              .map(([label, icon, url]) => (
-                <a key={label} className={`cp_tool brand_${label.toLowerCase()}`} target="_blank" rel="noopener noreferrer" title={`Search ${label} for this customer`}
-                  href={url(encodeURIComponent([customer.name, primaryAddress?.city].filter(Boolean).join(" ")))}>
-                  <i className={icon} />{label}</a>
-              ))}
-          </div>
-        </div>
-        <div className="cp_group">
-          <span className="cp_group_label">Open</span>
-          {/* 25 Nov 2026: these buttons are the profile's only navigation (no tab row below); the one on screen is lit. */}
-          <div className="cp_tools" role="tablist" aria-label="Show">
-            {[["overview", "Overview", "fa-duotone fa-clock-rotate-left", "act_task", null],
-              ["leads", "Leads", "fa-duotone fa-comments", "act_leads", counts?.leads],
-              ["appointments", "Appts", "fa-duotone fa-calendar-days", "act_appt", counts?.appointments],
-              ["sales", "Sales", "fa-duotone fa-key", "act_sold", counts?.sales],
-              ["service", "Service", "fa-duotone fa-screwdriver-wrench", "act_service", counts?.service],
-              ["vehicles", "Vehicles", "fa-duotone fa-car-side", "act_call", counts?.vehicles],
-              ["tradeins", "Trade-in", "fa-duotone fa-right-left", "act_status", null]].map(([key, label, icon, tone, n]) => (
-              <button key={key} type="button" role="tab" aria-selected={activeTab === key}
-                className={`cp_tool ${tone}${activeTab === key ? " on" : ""}`} onClick={go(key)}>
-                <i className={icon} />{label}{count(n)}
-              </button>
-            ))}
-          </div>
-        </div>
+      <div className="d-flex flex-wrap align-items-center gap-2 mb-3 no-print">
+        {/* The dealership's forms with this customer's data filled in (Forms Library). */}
+        <ExportFormButton customerId={String(customer._id)} dealerId={dealerId} onMessage={setFormMessage} />
+        {/* SOW G-056: a print-friendly summary of the profile (styles.css @media print). */}
+        <Button variant="outline-custom" size="sm" onClick={() => window.print()}><i className="fa-solid fa-print me-1" />Print</Button>
+        {canMerge && (
+          <Button variant="outline-custom" size="sm" onClick={() => setMerging(true)} title="Find customers that may be the same person and merge them">
+            <i className="fa-solid fa-code-merge me-1" />Merge</Button>
+        )}
+        <span className="small text-muted ms-2">Search:</span>
+        {[["Google", "fa-brands fa-google", `https://www.google.com/search?q=${searchFor}`],
+          ["Facebook", "fa-brands fa-facebook-f", `https://www.facebook.com/search/top?q=${searchFor}`],
+          ["LinkedIn", "fa-brands fa-linkedin-in", `https://www.linkedin.com/search/results/all/?keywords=${searchFor}`]]
+          .map(([label, icon, url]) => (
+            <a key={label} className="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener noreferrer" href={url}
+              title={`Search ${label} for this customer`}><i className={`${icon} me-1`} />{label}</a>
+          ))}
       </div>
       {canMerge && <MergeFinder show={merging} customerId={String(customer._id)} dealerId={dealerId}
         onHide={() => setMerging(false)} onMerged={() => { setMerging(false); onChanged?.(); }} />}
-      {formMessage && <Alert variant={formMessage.variant} className="py-1 small cp_notice" dismissible onClose={() => setFormMessage(null)}>{formMessage.text}</Alert>}
-      {notice && <Alert variant="success" className="py-1 small cp_notice" dismissible onClose={() => setNotice(null)}>{notice}</Alert>}
+      {formMessage && <Alert variant={formMessage.variant} className="py-1 small" dismissible onClose={() => setFormMessage(null)}>{formMessage.text}</Alert>}
+      {notice && <Alert variant="success" className="py-1 small" dismissible onClose={() => setNotice(null)}>{notice}</Alert>}
 
-      <div className="cp_body">
-        <section className="cp_section cp_contact">
-          <FoldTitle id="contact" icon="fa-address-card" label="Contact" open={fold.contact} onToggle={toggleFold}
-            summary={[primaryPhone?.value, primaryEmail?.value].filter(Boolean).join(" · ") || "No phone or email"} />
-          {fold.contact && <div className="row gy-2">
-            <div className="col-md-6">
-              <ContactList kind="phone" entries={customer.phones} labels={PHONE_LABELS} send={sendContact} />
-            </div>
-            <div className="col-md-6">
-              <ContactList kind="email" entries={customer.emails} labels={EMAIL_LABELS} send={sendContact} />
-            </div>
-            <div className="col-12">
-              <AddressList entries={customer.addresses} send={sendContact} />
-            </div>
-          </div>}
-        </section>
-        <section className="cp_section">
-          <FoldTitle id="prefs" icon="fa-sliders" label="Preferences" open={fold.prefs} onToggle={toggleFold}
-            summary={`Contact: ${nameOf(CONTACT_MODES, customer.preferred_communication_mode) || "Not set"} · Follow-up: ${nameOf(FOLLOWUP, customer.followup_preference) || "Not set"} · Language: ${nameOf(LANGUAGES, customer.user_language) || "Not set"}`} />
-          {fold.prefs && <>
-          <div className="cp_pref"><i className="fa-solid fa-headset" />
-            <InlineField label="Preferred contact" value={customer.preferred_communication_mode}
-              display={nameOf(CONTACT_MODES, customer.preferred_communication_mode)} options={CONTACT_MODES}
-              onSave={(v) => putCustomer({ preferred_communication_mode: v })} /></div>
-          <div className="cp_pref"><i className="fa-solid fa-reply" />
-            <InlineField label="Follow-up by" value={customer.followup_preference}
-              display={nameOf(FOLLOWUP, customer.followup_preference)} options={FOLLOWUP}
-              onSave={(v) => putCustomer({ followup_preference: v })} /></div>
-          <div className="cp_pref"><i className="fa-solid fa-language" />
-            <InlineField label="Language" value={customer.user_language}
-              display={nameOf(LANGUAGES, customer.user_language)} options={LANGUAGES}
-              onSave={(v) => putCustomer({ user_language: v })} /></div>
-          <h6 className="cp_section_title mt-3">
-            <button type="button" className="cp_fold_btn" onClick={() => setShowDetails((v) => !v)}
-              aria-expanded={showDetails} aria-controls="cp_more_details">
-              <i className="fa-solid fa-address-book" />More details
-              {detailsFilled > 0 && <span className="cp_fold_count">{detailsFilled}</span>}
-              <i className={`fa-solid fa-chevron-${showDetails ? "up" : "down"} cp_fold_chevron`} />
-            </button>
-          </h6>
-          {showDetails && <div id="cp_more_details">{DETAILS.map(([key, label, icon, opts]) => {
-            const v = customer.details?.[key] || "";
-            return (
-              <div className="cp_pref" key={key}><i className={`fa-solid ${icon}`} />
-                <InlineField label={label} value={v} options={opts.options} inputType={opts.inputType} allowEmpty
-                  display={v ? (opts.options ? nameOf(opts.options, v) : opts.inputType === "date" ? shortDate(v) : v) : "Not set"}
-                  onSave={(nv) => putCustomer({ details: { [key]: nv } })} /></div>
-            );
-          })}</div>}
-          </>}
-        </section>
-        <section className="cp_section">
-          <FoldTitle id="value" icon="fa-sack-dollar" label="Customer value" open={fold.value} onToggle={toggleFold}
-            summary={`Sales ${formatCurrency(valueSnapshot.total_deal_price)} · Service ${formatCurrency(valueSnapshot.total_repair_order_sale)}`} />
-          {fold.value && <div className="cp_tiles">
-            <div className="cp_tile"><i className="fa-solid fa-car" /><span>Total sales</span><strong>{formatCurrency(valueSnapshot.total_deal_price)}</strong></div>
-            <div className="cp_tile"><i className="fa-solid fa-screwdriver-wrench" /><span>Service (all-pay)</span><strong>{formatCurrency(valueSnapshot.total_repair_order_sale)}</strong></div>
-            <div className="cp_tile"><i className="fa-solid fa-user-check" /><span>Service (customer-pay)</span><strong>{formatCurrency(valueSnapshot.total_repair_order_customer_sale)}</strong></div>
-          </div>}
-        </section>
+      {/* One grid, every fact as a label over its value, all columns lined up (the user, 28 Nov 2026). Emails and
+          phones are listed once, below, with their edit buttons. */}
+      <div className="cc_grid">
+        <div className="cc_fact"><span className="cc_label">Preferred contact</span>
+          <InlineField label="" value={customer.preferred_communication_mode}
+            display={nameOf(CONTACT_MODES, customer.preferred_communication_mode)} options={CONTACT_MODES}
+            onSave={(v) => putCustomer({ preferred_communication_mode: v })} /></div>
+        <div className="cc_fact"><span className="cc_label">Follow-up preference</span>
+          <InlineField label="" value={customer.followup_preference} display={nameOf(FOLLOWUP, customer.followup_preference)}
+            options={FOLLOWUP} onSave={(v) => putCustomer({ followup_preference: v })} /></div>
+        <div className="cc_fact"><span className="cc_label">Language</span>
+          <InlineField label="" value={customer.user_language} display={nameOf(LANGUAGES, customer.user_language)}
+            options={LANGUAGES} onSave={(v) => putCustomer({ user_language: v })} /></div>
+        <div className="cc_fact"><span className="cc_label">Customer since</span>
+          <span>{customer.createdAt ? formatTimestamp(customer.createdAt) : "N/A"}</span></div>
+        <div className="cc_fact"><span className="cc_label">Last activity</span>
+          <span>{valueSnapshot.last_activity_at ? formatTimestamp(valueSnapshot.last_activity_at) : "N/A"}</span></div>
+        <div className="cc_fact"><span className="cc_label">Total sales</span><span>{formatCurrency(valueSnapshot.total_deal_price)}</span></div>
+        <div className="cc_fact"><span className="cc_label">Total service (all-pay)</span><span>{formatCurrency(valueSnapshot.total_repair_order_sale)}</span></div>
+        <div className="cc_fact"><span className="cc_label">Total service (customer-pay)</span><span>{formatCurrency(valueSnapshot.total_repair_order_customer_sale)}</span></div>
       </div>
+
+      <hr />
+
+      <div className="cc_grid cc_grid3">
+        <div className="cc_fact"><span className="cc_label">Emails</span>
+          <ContactList kind="email" entries={customer.emails} labels={EMAIL_LABELS} send={sendContact} /></div>
+        <div className="cc_fact"><span className="cc_label">Phones</span>
+          <ContactList kind="phone" entries={customer.phones} labels={PHONE_LABELS} send={sendContact} /></div>
+        <div className="cc_fact"><span className="cc_label">Addresses</span>
+          <AddressList entries={customer.addresses} send={sendContact} /></div>
+      </div>
+
+      <button type="button" className="btn btn-link btn-sm p-0 mt-2" onClick={() => setShowDetails((v) => !v)} aria-expanded={showDetails}>
+        <i className={`fa-solid fa-chevron-${showDetails ? "up" : "down"} me-1`} />More details{detailsFilled > 0 ? ` (${detailsFilled})` : ""}
+      </button>
+      {showDetails && <div className="cc_grid mt-2">{DETAILS.map(([key, label, icon, opts]) => {
+        const v = customer.details?.[key] || "";
+        return (
+          <div className="cc_fact" key={key}><span className="cc_label">{label}</span>
+            <InlineField label="" value={v} options={opts.options} inputType={opts.inputType} allowEmpty
+              display={v ? (opts.options ? nameOf(opts.options, v) : opts.inputType === "date" ? shortDate(v) : v) : "Not set"}
+              onSave={(nv) => putCustomer({ details: { [key]: nv } })} /></div>
+        );
+      })}</div>}
     </div>
   );
 }
