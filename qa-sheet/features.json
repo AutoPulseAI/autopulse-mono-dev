@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-28T21:29:22.080Z",
+ "generatedAt": "2026-11-29T23:32:45.885Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -57,8 +57,8 @@
  ],
  "inventoryAt": "2026-11-28T21:29:21.930Z",
  "totals": {
-  "sections": 81,
-  "features": 226,
+  "sections": 82,
+  "features": 228,
   "buttons": 856,
   "fields": 326
  },
@@ -20103,6 +20103,61 @@
    "panels": [],
    "parts": [],
    "code": "CBP"
+  },
+  {
+   "id": "vehicles/[id]",
+   "area": "public",
+   "title": "Vehicle page (inventory.autopulse.ai)",
+   "open": "https://inventory.autopulse.ai/vehicles/APM00001",
+   "who": "Customers",
+   "access": null,
+   "go": null,
+   "autoScreen": null,
+   "landed": null,
+   "skipped": null,
+   "features": [
+    {
+     "id": "vehicles/[id].f.page",
+     "title": "The page exists and opens",
+     "about": "The UI check could not open this page (no page at this address, a sign-in redirect, or no example record).",
+     "steps": [
+      "Open https://inventory.autopulse.ai/vehicles/APM00001."
+     ],
+     "expect": "The page opens; if it shows 'not found', report it as a Fail.",
+     "status": "live",
+     "auto": [],
+     "code": "VEP-01"
+    },
+    {
+     "id": "vehicles/[id].f.vehicle-page",
+     "title": "A car's own page",
+     "steps": [
+      "Open https://inventory.autopulse.ai/vehicles/APM00001 (an AutoPulse Motors car).",
+      "Open https://inventory.autopulse.ai/vehicles/NOPE."
+     ],
+     "expect": "The first shows the car: dealer name, year make model trim, New / Used, price (list price crossed out when the price is lower), photo, body, miles, drivetrain, fuel, colour, transmission, VIN, stock #, description. The second says This vehicle is no longer available.",
+     "stepParts": [
+      [
+       "Open https://inventory.autopulse.ai/vehicles/APM00001 (an AutoPulse Motors car)"
+      ],
+      [
+       "Open https://inventory.autopulse.ai/vehicles/NOPE"
+      ]
+     ],
+     "expectList": [
+      "The first shows the car: dealer name, year make model trim, New / Used, price (list price crossed out when the price is lower), photo, body, miles, drivetrain, fuel, colour, transmission, VIN, stock #, description. The second says This vehicle is no longer available"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "VEP-02"
+    }
+   ],
+   "buttons": [],
+   "fields": [],
+   "panels": [],
+   "parts": [],
+   "code": "VEP"
   },
   {
    "id": "iframe/lead/[leadId]",

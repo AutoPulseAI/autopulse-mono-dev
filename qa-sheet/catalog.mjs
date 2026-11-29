@@ -238,6 +238,8 @@ export const SECTIONS = [
   { id: "terms-and-conditions", area: "public", title: "Terms and conditions", open: "/terms-and-conditions", who: "Everyone", features: [] },
   { id: "[slug]", area: "public", title: "CMS page", open: "/<page>", who: "Everyone", features: [] },
   { id: "booking/[dealerId]/[leadId]", area: "public", title: "Customer booking page", open: "Link in a customer message", who: "Customers", features: [] },
+  { id: "vehicles/[id]", area: "public", title: "Vehicle page (inventory.autopulse.ai)", open: "https://inventory.autopulse.ai/vehicles/APM00001", who: "Customers",
+    features: [{ id: "vehicle-page", title: "A car's own page", steps: ["Open https://inventory.autopulse.ai/vehicles/APM00001 (an AutoPulse Motors car).", "Open https://inventory.autopulse.ai/vehicles/NOPE."], expect: "The first shows the car: dealer name, year make model trim, New / Used, price (list price crossed out when the price is lower), photo, body, miles, drivetrain, fuel, colour, transmission, VIN, stock #, description. The second says This vehicle is no longer available." }] },
   { id: "iframe/lead/[leadId]", area: "public", title: "Lead iframe", open: "Embedded lead view", who: "Integrations", features: [] },
 ];
 
