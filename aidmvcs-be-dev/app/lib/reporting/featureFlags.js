@@ -20,6 +20,7 @@ export const FEATURES = Object.freeze({
   reports_page: 'admin',
   daily_performance_email: 'admin',
   desk_log: 'admin', // Desk Log (Priority 3), app/dealer/desk-log
+  service_workspace: 'admin', // Service workspace mockup (29 Nov 2026): side menu by department, Service Dashboard, Service Drive, Due & Reminders
 });
 
 export function testDealerIds(env = process.env) {

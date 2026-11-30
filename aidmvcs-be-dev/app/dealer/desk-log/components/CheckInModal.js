@@ -18,7 +18,11 @@ import { TYPE_LABEL } from "./deskLogUi";
 
 // onStatus({ leadId, name, status }): instead of checking in, change the picked lead's status (book or move an
 // appointment, No Show, ...) through the same status window as the Leads page (18 Nov 2026).
-export default function CheckInModal({ dealerId, staff, tz, onHide, onDone, initialLeadId = null, onStatus = null }) {
+// mode "service" (29 Nov 2026, Service Drive): the same check-in for the service desk - the visit is a Service one,
+// and the sales fields (salesperson, sales manager, stage, stock #) give way to the advisor, the reason for the visit,
+// waiter / drop-off / loaner, the DMS RO # and the mileage in.
+export default function CheckInModal({ dealerId, staff, tz, onHide, onDone, initialLeadId = null, onStatus = null, mode = "sales" }) {
+  const svc = mode === "service";
   const [q, setQ] = useState("");
   const [found, setFound] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -29,12 +33,13 @@ export default function CheckInModal({ dealerId, staff, tz, onHide, onDone, init
     const picked = c.leads.find((l) => l.id === (leadId || c.default_lead_id)) || c.leads[0];
     setLead(picked);
     // The visit's department follows the lead's (17 Nov 2026); staff can still pick the other desk.
-    setForm((f) => ({ ...f, department: picked?.department === "service" || picked?.department === "parts" ? "service" : "sales",
+    setForm((f) => ({ ...f, department: svc || picked?.department === "service" || picked?.department === "parts" ? "service" : "sales",
       move_lead: false }));
   };
   const clearCustomer = () => { setCustomer(null); setLead(null); };
-  const [form, setForm] = useState({ department: "sales", salesperson_id: "", sales_manager_id: "", stage: "",
-    stock_number: "", note: "", at: moment.tz(tz).format("YYYY-MM-DDTHH:mm") });
+  const [form, setForm] = useState({ department: svc ? "service" : "sales", salesperson_id: "", sales_manager_id: "", stage: "",
+    stock_number: "", note: "", at: moment.tz(tz).format("YYYY-MM-DDTHH:mm"),
+    advisor_id: "", reason: "", transport: "", ro_number: "", mileage: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   // A customer not in the CRM yet: their details (lead type defaults to Walk-In - they are in the showroom).
@@ -111,9 +116,12 @@ export default function CheckInModal({ dealerId, staff, tz, onHide, onDone, init
         ...(form.stage ? { stage: form.stage } : {}),
         ...(form.stock_number.trim() ? { stock_number: form.stock_number.trim() } : {}),
         ...(car ? { vehicle: { year: car.year, make: car.make, model: car.model, trim: car.trim, vin: car.vin } } : {}),
+        ...(svc ? { service: { advisor_id: form.advisor_id || null, reason: form.reason, transport: form.transport || null,
+          ro_number: form.ro_number, mileage: form.mileage } } : {}),
         ...(form.note.trim() ? { note: form.note.trim() } : {}) });
       const name = fresh ? fresh.name : lead.name || "The customer";
-      onDone(fresh ? `${name} added as a new customer and checked in.`
+      onDone(svc ? (fresh ? `${name} added as a new customer and checked in at the Service Drive.` : `${name} checked in at the Service Drive.`)
+        : fresh ? `${name} added as a new customer and checked in.`
         : res?.appointment ? `${name} checked in - today's appointment is marked Showed.` : `${name} checked in.`);
     } catch (e) {
       setError(e.message);
@@ -124,7 +132,7 @@ export default function CheckInModal({ dealerId, staff, tz, onHide, onDone, init
 
   return (
     <Modal show onHide={onHide} centered size="lg">
-      <Modal.Header closeButton><Modal.Title as="h5">{fresh ? "New customer" : "Customer Check-in"}</Modal.Title></Modal.Header>
+      <Modal.Header closeButton><Modal.Title as="h5">{fresh ? "New customer" : svc ? "Service check-in" : "Customer Check-in"}</Modal.Title></Modal.Header>
       <Modal.Body>
         {fresh && (
           <div className="row g-2 mb-3">
@@ -141,7 +149,7 @@ export default function CheckInModal({ dealerId, staff, tz, onHide, onDone, init
             <Form.Group className="col-md-6"><Form.Label>Lead source</Form.Label>
               <LeadSourcePicker dealerId={dealerId} value={fresh.lead_source}
                 onChange={(v) => setFresh((f) => ({ ...f, lead_source: v }))} /></Form.Group>
-            <Form.Group className="col-md-6"><Form.Label>Vehicle of interest</Form.Label>
+            <Form.Group className="col-md-6"><Form.Label>{svc ? "Vehicle" : "Vehicle of interest"}</Form.Label>
               <div className="d-flex gap-1">
                 <Form.Control placeholder="Year" style={{ maxWidth: 80 }} value={fresh.vehicle_year} maxLength={4} onChange={setF("vehicle_year")} />
                 <Form.Control placeholder="Make" value={fresh.vehicle_make} maxLength={40} onChange={setF("vehicle_make")} />
@@ -213,13 +221,32 @@ export default function CheckInModal({ dealerId, staff, tz, onHide, onDone, init
               <Form.Group className="col-md-6"><Form.Label>Checked in at (dealership time)</Form.Label>
                 <Form.Control type="datetime-local" value={form.at} onChange={set("at")} /></Form.Group>
               <Form.Group className="col-md-6"><Form.Label>Department</Form.Label>
+                {svc ? <Form.Control value="Service" disabled /> : (
                 <Form.Select value={form.department} onChange={set("department")}>
-                  <option value="sales">Sales</option><option value="service">Service</option></Form.Select>
+                  <option value="sales">Sales</option><option value="service">Service</option></Form.Select>)}
                 {!fresh && lead && form.department === "service" && lead.department !== "service" && (
                   <Form.Check type="checkbox" id="checkin-move-lead" className="mt-1 small" checked={Boolean(form.move_lead)}
                     onChange={(e) => setForm((f) => ({ ...f, move_lead: e.target.checked }))}
                     label="Move this lead to Service too (it is a Sales lead now)" />
                 )}</Form.Group>
+              {svc ? (
+                <>
+                  <Form.Group className="col-md-6"><Form.Label>Service advisor</Form.Label>
+                    <Form.Select value={form.advisor_id} onChange={set("advisor_id")}>
+                      <option value="">-</option>{staffOptions}</Form.Select></Form.Group>
+                  <Form.Group className="col-md-6"><Form.Label>Waiter / drop-off</Form.Label>
+                    <Form.Select value={form.transport} onChange={set("transport")}>
+                      <option value="">-</option><option value="waiter">Waiting</option><option value="drop_off">Drop-off</option>
+                      <option value="loaner">Loaner</option><option value="shuttle">Shuttle</option></Form.Select></Form.Group>
+                  <Form.Group className="col-12"><Form.Label>Reason for the visit</Form.Label>
+                    <Form.Control value={form.reason} maxLength={300} placeholder="e.g. oil change, check engine light, recall"
+                      onChange={set("reason")} /></Form.Group>
+                  <Form.Group className="col-md-6"><Form.Label>RO #</Form.Label>
+                    <Form.Control value={form.ro_number} maxLength={40} placeholder="From the DMS, if opened" onChange={set("ro_number")} /></Form.Group>
+                  <Form.Group className="col-md-6"><Form.Label>Mileage in</Form.Label>
+                    <Form.Control value={form.mileage} maxLength={9} inputMode="numeric" onChange={set("mileage")} /></Form.Group>
+                </>
+              ) : (<>
               <Form.Group className="col-md-6"><Form.Label>Salesperson</Form.Label>
                 <Form.Select value={form.salesperson_id} onChange={set("salesperson_id")}>
                   <option value="">-</option>{staffOptions}</Form.Select></Form.Group>
@@ -251,11 +278,12 @@ export default function CheckInModal({ dealerId, staff, tz, onHide, onDone, init
                   <small className="d-block text-muted mt-1">Not in this dealership&apos;s inventory - saved as typed.</small>
                 )}
               </Form.Group>
+              </>)}
               <Form.Group className="col-12"><Form.Label>Note</Form.Label>
                 <Form.Control as="textarea" rows={2} maxLength={2000} value={form.note} onChange={set("note")} />
               </Form.Group>
             </div>
-            {!fresh && <small className="text-muted d-block mt-2">The vehicle, the BDC agent and an open trade-in come from the
+            {!fresh && !svc && <small className="text-muted d-block mt-2">The vehicle, the BDC agent and an open trade-in come from the
               lead; change them later in the visit&apos;s details.</small>}
           </>
         )}

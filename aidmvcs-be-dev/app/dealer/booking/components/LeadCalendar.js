@@ -9,7 +9,8 @@ import { useUser } from "../../context/UserContext";
 import moment from "moment-timezone";
 
 // Component that uses useSearchParams - needs to be wrapped in Suspense
-function LeadCalendarContent({ onLeadSelected }) {
+// department (29 Nov 2026, Service Appointments): only that department's leads' appointments.
+function LeadCalendarContent({ onLeadSelected, department = "" }) {
   const { user, dealerParent } = useUser();
   const { fetchData, loading } = useFetch();
   
@@ -126,7 +127,7 @@ function LeadCalendarContent({ onLeadSelected }) {
       isFetchingRef.current = true;
       setIsFetching(true);
       // Only fetch leads that have booking status = 1 and booking dates
-      let url = `/api/leads?dealer_id=${activeEntity.id}&booking_status=1`;
+      let url = `/api/leads?dealer_id=${activeEntity.id}&booking_status=1${department ? `&department=${encodeURIComponent(department)}` : ""}`;
       
       // Add booking date range for current month view
       // IMPORTANT: compute boundaries in dealer timezone, then send UTC ISO strings.
@@ -162,7 +163,7 @@ function LeadCalendarContent({ onLeadSelected }) {
       isFetchingRef.current = false;
       setIsFetching(false);
     }
-  }, [activeEntity?.id, currentDate, dealerTimezone, fetchData]);
+  }, [activeEntity?.id, currentDate, dealerTimezone, fetchData, department]);
 
   useEffect(() => {
     if (activeEntity?.id) {
@@ -583,7 +584,7 @@ function LeadCalendarContent({ onLeadSelected }) {
 }
 
 // Main component with Suspense boundary
-export default function LeadCalendar({ onLeadSelected }) {
+export default function LeadCalendar({ onLeadSelected, department = "" }) {
   return (
     <Suspense fallback={
       <div className="d-flex justify-content-center align-items-center" style={{ height: '400px' }}>
@@ -591,7 +592,7 @@ export default function LeadCalendar({ onLeadSelected }) {
         <span className="ms-3">Loading calendar...</span>
       </div>
     }>
-      <LeadCalendarContent onLeadSelected={onLeadSelected} />
+      <LeadCalendarContent onLeadSelected={onLeadSelected} department={department} />
     </Suspense>
   );
 }

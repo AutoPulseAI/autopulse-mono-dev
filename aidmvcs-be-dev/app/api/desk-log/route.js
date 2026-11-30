@@ -3,7 +3,7 @@
 //        &salesperson_id &sales_manager_id &bdc_agent_id] [&cards=1] [&page &limit=25|50|100]
 //        -> { rows (one page, newest first), total, page, pages, limit, sources, truncated, cards? }
 //   POST { dealer_id, lead_id, checked_in_at?, department? (default: the lead's), move_lead_to_service?, stock_number?, vehicle?, trade?, salesperson_id?,
-//        sales_manager_id?, bdc_agent_id?, stage?, note? }  -> checks a customer in (one showroom visit); their
+//        sales_manager_id?, bdc_agent_id?, stage?, note?, service? { advisor_id, reason, transport, ro_number, mileage } }  -> checks a customer in (one showroom visit); their
 //        appointment that day is marked showed and the AI told they came in (app/lib/deskLog/checkIn.js)
 //        new_customer: { name, phone?, email?, contact_type, lead_source?, vehicle_year/make/model?, vin? } in place of
 //        lead_id: a customer not in the CRM yet - their lead (and customer) is created in the same step
@@ -25,7 +25,7 @@ import { dealerForms } from '@lib/reporting/kpis/common';
 import { getDealerTimezone, isValidLocalDate } from '@lib/reporting/time';
 
 const FILTERS = ['department', 'lead_type', 'source', 'salesperson_id', 'sales_manager_id', 'bdc_agent_id', 'stage',
-  'outcome', 'dnd'];
+  'outcome', 'dnd', 'advisor_id', 'transport', 'ro_state']; // the last three: the Service Desk Log (29 Nov 2026)
 
 export async function GET(req) {
   const params = new URL(req.url).searchParams;
@@ -114,6 +114,19 @@ export async function POST(req) {
     doc.history = [{ field: 'checked_in', from: null, to: checkedIn, at: now, by, by_name: actorName(access.user) },
       ...plan.history.filter((h) => h.field === 'stage').map((h) => ({ ...h, at: now, by, by_name: actorName(access.user) }))];
     if (plan.note) doc.notes = [{ text: plan.note, at: now, by, by_name: actorName(access.user) }];
+    // A Service Drive check-in's own fields (advisor, reason, waiter / drop-off / loaner, RO #, mileage).
+    if (doc.department === 'service' && body.service && typeof body.service === 'object') {
+      const sv = body.service;
+      const text = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null);
+      const miles = Number.parseInt(String(sv.mileage ?? '').replace(/[^0-9]/g, ''), 10);
+      doc.service = {
+        advisor_id: mongoose.isValidObjectId(String(sv.advisor_id || '')) ? sv.advisor_id : null,
+        reason: text(sv.reason, 300),
+        transport: ['waiter', 'drop_off', 'loaner', 'shuttle'].includes(sv.transport) ? sv.transport : null,
+        ro_number: text(sv.ro_number, 40),
+        mileage: Number.isFinite(miles) && miles >= 0 && miles < 2000000 ? miles : null,
+      };
+    }
     const entry = await DeskLogEntry.create(doc);
     // A note written at check-in is on the lead's conversation too (18 Nov 2026, lib/deskLog/sync.js).
     if (plan.note) await noteOnLead({ entry, text: plan.note, at: now, by, byName: actorName(access.user) });

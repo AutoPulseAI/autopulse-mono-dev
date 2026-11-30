@@ -17,6 +17,7 @@ const ICON = {
   appts_set: "fa-regular fa-calendar-plus", appts_showed: "fa-regular fa-calendar-check",
   sold_pending: "fa-solid fa-file-signature", sold_delivered: "fa-solid fa-car",
   action_required: "fa-solid fa-triangle-exclamation", closed_lost: "fa-regular fa-circle-xmark",
+  ro_opened: "fa-solid fa-screwdriver-wrench", ro_closed: "fa-solid fa-circle-check",
 };
 
 // actionNow: the AI Assistant's open "Dealership Action Required" count (the same number as its menu badge and the

@@ -15,15 +15,18 @@ import AppointmentsToday from "./components/AppointmentsToday";
 import StatusModal from "../leads/components/StatusModal";
 import DeskCards from "./components/DeskCards";
 import DeskTable from "./components/DeskTable";
+import ServiceDeskTable from "./components/ServiceDeskTable";
 import CheckInModal from "./components/CheckInModal";
 import VisitModal from "./components/VisitModal";
 import RulesModal from "./components/RulesModal";
 import useLiveRefresh from "../../hooks/useLiveRefresh";
 import { aiFetch } from "../ai/components/aiShared";
 import "./deskLog.css";
+import DeptSwitch from "../components/DeptSwitch";
+import { serviceWorkspaceVisible } from "../service-desk/serviceAccess";
 
 const EMPTY_FILTERS = { department: "", lead_type: "", source: "", stage: "", outcome: "", salesperson_id: "",
-  sales_manager_id: "", bdc_agent_id: "", dnd: "" };
+  sales_manager_id: "", bdc_agent_id: "", dnd: "", advisor_id: "", transport: "", ro_state: "" };
 const STAGE_OPTIONS = ["QUALIFY", "TEST DRIVE", "APPRAISAL", "PROPOSAL", "T.O.", "VERBAL AGREEMENT"];
 const OUTCOME_OPTIONS = [["none", "Still open (no outcome)"], ["SOLD PENDING", "Sold Pending"],
   ["SOLD DELIVERED", "Sold Delivered"], ["UNSOLD", "Unsold (any reason)"],
@@ -33,13 +36,24 @@ const OUTCOME_OPTIONS = [["none", "Still open (no outcome)"], ["SOLD PENDING", "
 const LEAD_TYPES = [["Internet", "Internet"], ["Phone", "Phone Up"], ["Walk-in", "Walk-In"], ["Campaign", "Campaign"],
   ["Not set", "Not set"]];
 
-export default function DeskLogPage() {
+// mode "service" (29 Nov 2026 Service workspace mockup, app/dealer/service-desk): the same Desk Log for the service
+// department - its visits only, the same coloured cards (repair orders from the DMS in the Sold places), the service
+// check-in, and the service table (reason, advisor, RO from the DMS) in place of the sales columns.
+export default function DeskLogPage({ mode = "sales" } = {}) {
+  // With the Service workspace (29 Nov 2026), All · Sales · Service at the top picks the department; Service shows
+  // the service Desk Log (its cards, filters and table). ?department= in the address opens it there.
+  const [ws, setWs] = useState(false);
+  const urlDept = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("department") : null;
+  const START_FILTERS = mode === "service" || urlDept === "service" ? { ...EMPTY_FILTERS, department: "service" }
+    : urlDept === "sales" ? { ...EMPTY_FILTERS, department: "sales" } : EMPTY_FILTERS;
   const { dealerParent, loadingParent } = useUser();
   const dealerId = dealerParent?.id || dealerParent?._id || null;
   const tz = dealerParent?.dealer_account_information?.time_zone || "America/New_York";
   const [range, setRange] = useState(null);
   const [view, setView] = useState("all");
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [filters, setFilters] = useState(START_FILTERS);
+  useEffect(() => { setWs(serviceWorkspaceVisible()); }, []);
+  const svc = mode === "service" || (ws && filters.department === "service");
   const [notice, setNotice] = useState(null);
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
@@ -154,7 +168,7 @@ export default function DeskLogPage() {
 
   const setFilter = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
   const staffPairs = staff.map((x) => [x._id, x.name || x.email]);
-  const filtered = Object.values(filters).some(Boolean) || q || view !== "all";
+  const filtered = Object.entries(filters).some(([k, v]) => v && !((svc || ws) && k === "department")) || q || view !== "all";
   const isToday = data?.cards?.day === moment.tz(tz).format("YYYY-MM-DD");
   const dayWord = isToday ? "TODAY" : (data?.cards?.day ? moment.tz(data.cards.day, "YYYY-MM-DD", tz).format("MMM D")
     .toUpperCase() : "");
@@ -164,8 +178,10 @@ export default function DeskLogPage() {
       <div className="page_head">
         <div className="d-flex align-items-center flex-wrap gap-2">
           <div className="me-auto">
-            <h3 className="page_title mb-0">Desk Log</h3>
-            <small className="text-muted">Manage, follow up, and convert your sales and service opportunities.</small>
+            <h3 className="page_title mb-0 d-flex align-items-center gap-2">{svc ? "Service Desk Log" : "Desk Log"}
+              <DeptSwitch value={filters.department} onChange={(d) => setFilters({ ...(d === "service" ? EMPTY_FILTERS : filters), department: d })} /></h3>
+            <small className="text-muted">{svc ? "Every customer checked in for service: the car, why, the advisor and the repair order."
+              : "Manage, follow up, and convert your sales and service opportunities."}</small>
           </div>
           {/* Betsy's top bar: search, date, Customer Check-in (with its menu). */}
           <div className="dl_top_search">
@@ -180,7 +196,7 @@ export default function DeskLogPage() {
           </Button>
           <Dropdown as="div" className="btn-group">
             <Button size="sm" variant="custom" onClick={() => setCheckIn(true)}>
-              <i className="fa-solid fa-right-to-bracket me-1"></i>Customer Check-in
+              <i className="fa-solid fa-right-to-bracket me-1"></i>{svc ? "Service Check-in" : "Customer Check-in"}
             </Button>
             <Dropdown.Toggle split size="sm" variant="custom" aria-label="More: check in, today's appointments, settings">
               {appts?.appointments?.length > 0 && <Badge bg="light" text="dark" pill className="me-1">{appts.appointments.length}</Badge>}
@@ -189,7 +205,7 @@ export default function DeskLogPage() {
               <Dropdown.Item onClick={() => setCheckIn(true)}>Check in a customer</Dropdown.Item>
               <Dropdown.Item onClick={() => setApptsOpen(true)}>
                 Today&apos;s appointments{appts ? ` (${appts.appointments.length})` : ""}</Dropdown.Item>
-              <Dropdown.Item onClick={() => setRulesOpen(true)}>Desk Log settings</Dropdown.Item>
+              {!svc && <Dropdown.Item onClick={() => setRulesOpen(true)}>Desk Log settings</Dropdown.Item>}
             </Dropdown.Menu>
           </Dropdown>
         </div>
@@ -218,7 +234,12 @@ export default function DeskLogPage() {
               ["stage", "All Stages", [["none", "No stage yet"], ...STAGE_OPTIONS.map((x) => [x, x])]],
               ["outcome", "All Outcomes", OUTCOME_OPTIONS],
               ["dnd", "DND: all customers", [["only", "DND only"], ["exclude", "Hide DND"]]],
-            ].map(([key, all, options]) => (
+              // The Service Desk Log's own filters (29 Nov 2026): advisor, waiting / drop-off, the RO in the DMS.
+              ["advisor_id", "All Advisors", staffPairs],
+              ["transport", "Waiting / Drop-off: all", [["waiter", "Waiting"], ["drop_off", "Drop-off"], ["loaner", "Loaner"], ["shuttle", "Shuttle"]]],
+              ["ro_state", "All Repair Orders", [["none", "No RO in the DMS yet"], ["open", "RO open"], ["closed", "RO closed / picked up"]]],
+            ].filter(([key]) => (svc ? ["lead_type", "source", "advisor_id", "bdc_agent_id", "transport", "ro_state", "dnd"]
+              : [...(ws ? [] : ["department"]), "lead_type", "source", "salesperson_id", "sales_manager_id", "bdc_agent_id", "stage", "outcome", "dnd"]).includes(key)).map(([key, all, options]) => (
               <div key={key}>
                 <Form.Select size="sm" value={filters[key]} onChange={setFilter(key)} aria-label={all}
                   className={filters[key] ? "active_filter" : ""}>
@@ -227,16 +248,16 @@ export default function DeskLogPage() {
                 </Form.Select>
               </div>
             ))}
-            <div>
+            {!svc && <div>
               <Form.Select size="sm" value={view} onChange={(e) => setView(e.target.value)} aria-label="View"
                 className={view !== "all" ? "active_filter" : ""}>
                 {Object.entries(data?.views || { all: "All visits" }).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
               </Form.Select>
-            </div>
+            </div>}
             <div className="dl_clear">
               {loading && <Spinner animation="border" size="sm" className="me-2" />}
               <Button size="sm" variant="link" className="p-0 fw-semibold" disabled={!filtered}
-                onClick={() => { setFilters(EMPTY_FILTERS); setSearch(""); setView("all"); }}>Clear Filters</Button>
+                onClick={() => { setFilters({ ...EMPTY_FILTERS, department: ws || mode === "service" ? filters.department : "" }); setSearch(""); setView("all"); }}>Clear Filters</Button>
             </div>
           </div>
         </div>
@@ -252,7 +273,11 @@ export default function DeskLogPage() {
 
         {error && <Alert variant="danger">{error}</Alert>}
         {notice && <Alert variant="success" dismissible onClose={() => setNotice(null)} className="py-2">{notice}</Alert>}
-        {data && (
+        {data && svc && (
+          <ServiceDeskTable rows={data.rows} tz={tz} dealerId={dealerId} onOpen={setOpened} onStatus={setStatusFor}
+            empty={filtered ? "No visits match these filters." : "Nobody checked in for service on these dates yet."} />
+        )}
+        {data && !svc && (
           <DeskTable rows={data.rows} staff={staff} tz={tz} onChanged={load} onOpen={setOpened} dealerId={dealerId} rules={rules}
             onStatus={setStatusFor}
             empty={filtered ? "No visits match these filters." : "No customers checked in for these dates yet."} />
@@ -283,7 +308,7 @@ export default function DeskLogPage() {
           latest 5,000 are listed. Pick fewer days to see the rest.</small>}
       </div>
 
-      {checkIn && dealerId && <CheckInModal dealerId={dealerId} staff={staff} tz={tz} initialLeadId={checkIn.leadId || null}
+      {checkIn && dealerId && <CheckInModal mode={svc ? "service" : "sales"} dealerId={dealerId} staff={staff} tz={tz} initialLeadId={checkIn.leadId || null}
         onHide={() => setCheckIn(false)}
         onStatus={(s) => { setCheckIn(false); setStatusFor(s); }}
         onDone={(msg) => { setCheckIn(false); setNotice(msg || null); load(); }} />}

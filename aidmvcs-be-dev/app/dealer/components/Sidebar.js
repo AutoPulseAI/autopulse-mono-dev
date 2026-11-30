@@ -6,6 +6,8 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useSidebarTitles } from "../../hooks/useSidebar";
 import { ALERTS_CHANGED_EVENT, aiFetch } from "../ai/components/aiShared";
 import { deskLogMenuVisible } from "../desk-log/deskLogAccess";
+import { serviceWorkspaceVisible } from "../service-desk/serviceAccess";
+import WorkspaceMenu from "./WorkspaceMenu";
 
 const AI_ALERT_COUNT_REFRESH_MS = 120_000;
 
@@ -65,6 +67,9 @@ const Sidebar = ({ isOpen, onClose }) => {
   // Desk Log (Priority 3): shown only where the 'desk_log' feature is visible (app/dealer/desk-log/deskLogAccess.js).
   const [showDeskLog, setShowDeskLog] = useState(false);
   useEffect(() => { setShowDeskLog(deskLogMenuVisible()); }, []);
+  // The side menu by department (29 Nov 2026 mockup, ./WorkspaceMenu.js): only where 'service_workspace' is visible.
+  const [workspaces, setWorkspaces] = useState(false);
+  useEffect(() => { setWorkspaces(serviceWorkspaceVisible()); }, []);
 
   // Helper function to add 'active' class
   const getLinkClass = (href) => {
@@ -101,6 +106,12 @@ const Sidebar = ({ isOpen, onClose }) => {
       <ul className="list-unstyled">
         {/* Betsy / Bibi, 25 Nov 2026: a shorter side menu - everything for Sales under Sales, everything for Service
             under Service; Campaigns and Sold Customers stay on their own. The group of the page on screen is open. */}
+        {workspaces ? (
+          <Suspense fallback={null}>
+            <WorkspaceMenu hasLeads={hasManageLeads || hasViewAssigned} canSeeAi={canSeeAi} hasManageLeads={hasManageLeads}
+              showDeskLog={showDeskLog} alerts={aiAlertCount} mine={!hasManageLeads} />
+          </Suspense>
+        ) : (<>
         <MenuGroup icon="fa-chart-column" label="Sales" open={salesOpen} onToggle={() => setSalesOpen(!salesOpen)}>
           <Suspense fallback={<DashboardLink department="sales" active={false} />}>
             <DashboardLinkFromUrl department="sales" onDashboard={pathname === "/dealer/dashboard"} />
@@ -186,6 +197,7 @@ const Sidebar = ({ isOpen, onClose }) => {
             <i className="fa-regular fa-file-invoice-dollar"></i>Sold Customers
           </Link>
         </li>
+        </>)}
 
         {canMessageTemplate && (
           <li>

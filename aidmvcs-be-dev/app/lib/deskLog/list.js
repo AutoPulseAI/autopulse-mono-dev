@@ -2,6 +2,7 @@
 // filtered as the design's filter row does (department, lead type, lead source, salesperson, sales manager, BDC agent,
 // search by name / phone / email / VIN / stock number) and by a manager view.
 import mongoose from 'mongoose';
+import moment from 'moment-timezone';
 import DeskLogEntry from '../../models/DeskLogEntry.js';
 import Lead from '../../models/Lead.js';
 import { normalizeProvider } from '../reporting/normalize.js';
@@ -63,6 +64,11 @@ export async function deskLogList({ dealerId, tz, from, to, view = 'all', q = ''
   for (const k of ['salesperson_id', 'sales_manager_id']) {
     if (filters[k] && mongoose.isValidObjectId(filters[k])) match[k] = new mongoose.Types.ObjectId(filters[k]);
   }
+  // Service Desk Log filters (29 Nov 2026): the advisor and waiting / drop-off / loaner picked at the service check-in.
+  if (filters.advisor_id && mongoose.isValidObjectId(filters.advisor_id)) {
+    match['service.advisor_id'] = new mongoose.Types.ObjectId(filters.advisor_id);
+  }
+  if (['waiter', 'drop_off', 'loaner', 'shuttle'].includes(filters.transport)) match['service.transport'] = filters.transport;
   const entries = await DeskLogEntry.find(match).sort({ checked_in_at: -1, _id: -1 }).limit(MAX_ROWS).lean();
   const leads = new Map((await Lead.find({ _id: { $in: entries.map((e) => e.lead_id) },
     dealer_id: { $in: dealerForms(dealerId) } })
@@ -91,7 +97,7 @@ export async function deskLogList({ dealerId, tz, from, to, view = 'all', q = ''
   const handed = new Map((await mongoose.connection.db.collection('ai_lead_state').find(
     { lead_id: { $in: entries.map((e) => String(e.lead_id)) }, status: 'handoff' },
     { projection: { lead_id: 1, status_reason: 1, status_at: 1 } }).toArray()).map((s) => [String(s.lead_id), s]));
-  const names = await staffNames([...entries.flatMap((e) => [e.salesperson_id, e.sales_manager_id,
+  const names = await staffNames([...entries.flatMap((e) => [e.salesperson_id, e.sales_manager_id, e.service?.advisor_id,
     ...(e.notes || []).map((n) => n.by)]), ...[...leads.values()].map((l) => l.assigned_to)].filter(Boolean).map(String), {});
   const name = (id) => (id ? names.get(String(id)) || null : null);
 
@@ -136,6 +142,8 @@ export async function deskLogList({ dealerId, tz, from, to, view = 'all', q = ''
       stage: e.stage || null, stage_at: e.stage_at || null, outcome: e.outcome || fromLead?.outcome || null,
       unsold_reason: e.unsold_reason || fromLead?.unsold_reason || null, outcome_from_lead: Boolean(fromLead),
       next_step_at: e.next_step_at || null,
+      service: e.service ? { ...e.service, advisor_id: e.service.advisor_id ? String(e.service.advisor_id) : null,
+        advisor: name(e.service.advisor_id) } : null,
       latest_note: latest ? { text: latest.text, at: latest.at, by: latest.by_name || name(latest.by),
         from_lead: Boolean(latest.from_lead) } : null,
       notes_count: (e.notes || []).length,
@@ -163,12 +171,19 @@ export async function deskLogList({ dealerId, tz, from, to, view = 'all', q = ''
     if (!inView(row, view, now) || !matchesSearch(row, q)) continue;
     rows.push(row);
   }
+  // The repair order in the DMS (Service Desk Log filter "none" / "open" / "closed"): looked up for every row first.
+  if (['none', 'open', 'closed'].includes(filters.ro_state)) {
+    await checkRoAgainstDms(dealerId, rows, tz);
+    const state = (r) => (!r.dms_ro ? 'none' : r.dms_ro.closed || r.dms_ro.picked_up ? 'closed' : 'open');
+    for (let i = rows.length - 1; i >= 0; i -= 1) if (state(rows[i]) !== filters.ro_state) rows.splice(i, 1);
+  }
   // One page of the matching visits; the DMS check runs for the rows shown.
   const size = PAGE_SIZES.includes(Number(limit)) ? Number(limit) : PAGE_SIZES[0];
   const pages = Math.max(1, Math.ceil(rows.length / size));
   const at = Math.min(Math.max(1, Number.parseInt(page, 10) || 1), pages);
   const shown = rows.slice((at - 1) * size, at * size);
   await checkSoldAgainstDms(dealerId, shown, leads, tz);
+  if (!filters.ro_state) await checkRoAgainstDms(dealerId, shown, tz);
   return { rows: shown, total: rows.length, page: at, pages, limit: size,
     sources: [...sources].sort((a, b) => a.localeCompare(b)), truncated: entries.length >= MAX_ROWS };
 }
@@ -243,4 +258,32 @@ export async function conversationTrades(customerIds, leadIds = [], { db = mongo
   }
   for (const [k, t] of out) if (!(t.year || t.make || t.model)) out.delete(k);
   return out;
+}
+
+// Service Desk Log (29 Nov 2026 mockup): each service visit is looked up in the dealer's DMS repair orders (DealerVault
+// SV file) - by the RO # typed at check-in, else the car's VIN with an RO opened that day or the day after. row.dms_ro =
+// { ro_number, status ("RO Status" as the DMS sends it), advisor, promised, picked_up, closed }. The file comes once a
+// day, so a visit from today usually has no RO yet.
+export async function checkRoAgainstDms(dealerId, rows, tz, { Ros = mongoose.connection.db?.collection('repairorders') } = {}) {
+  const svc = rows.filter((r) => r.department === 'service');
+  if (!svc.length || !Ros) return;
+  const numbers = svc.map((r) => r.service?.ro_number).filter(Boolean).map(String);
+  const vins = svc.map((r) => upper(r.vehicle?.vin)).filter((v) => v.length >= 11);
+  if (!numbers.length && !vins.length) return;
+  const found = await Ros.find({ dealer_id: { $in: dealerForms(dealerId) }, $or: [
+    ...(numbers.length ? [{ ro_number: { $in: numbers } }] : []), ...(vins.length ? [{ vin: { $in: vins } }, { VIN: { $in: vins } }] : []),
+  ] }).project({ ro_number: 1, vin: 1, VIN: 1, 'RO Status': 1, 'Service Advisor Name': 1, 'Open Date': 1, 'Close Date': 1,
+    'Promise Date': 1, 'Promise Time': 1, 'Pickup Date': 1, 'Pickup Time': 1, Year: 1, Make: 1, Model: 1 }).limit(500).toArray().catch(() => []);
+  const day = (v) => (v ? moment.tz(String(v), 'M/D/YYYY', tz) : null);
+  for (const row of svc) {
+    const visit = moment(row.checked_in_at).tz(tz).startOf('day');
+    const ro = found.find((r) => row.service?.ro_number && String(r.ro_number) === String(row.service.ro_number))
+      || found.find((r) => upper(r.vin || r.VIN) === upper(row.vehicle?.vin) && day(r['Open Date'])?.isValid()
+        && Math.abs(day(r['Open Date']).diff(visit, 'days')) <= 1);
+    if (!ro) continue;
+    const when = (d, t) => [d, t].filter(Boolean).join(' ') || null;
+    row.dms_ro = { ro_number: ro.ro_number, status: ro['RO Status'] || null, advisor: ro['Service Advisor Name'] || null,
+      promised: when(ro['Promise Date'], ro['Promise Time']), picked_up: when(ro['Pickup Date'], ro['Pickup Time']),
+      closed: ro['Close Date'] || null, vehicle: [ro.Year, ro.Make, ro.Model].filter(Boolean).join(' ') || null };
+  }
 }

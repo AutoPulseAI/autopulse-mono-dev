@@ -101,6 +101,24 @@ export async function GET(req) {
       query.$and = [...(query.$and || []), ...buildSourceQuery(source, leadCustomerIds, matchIds)];
     }
 
+    // Sales / Service customers (29 Nov 2026 Service workspace mockup): a department's customers are those with a lead
+    // in it, plus - from the DMS - the cars they bought (sales: deals) or had serviced (service: repair orders and
+    // service appointments). Missing department on a lead = sales (app/lib/departmentNames.js).
+    const department = url.searchParams.get("department");
+    if (department === "sales" || department === "service") {
+      const db = mongoose.connection.db;
+      const dealerForms = [dealerId, ...(mongoose.isValidObjectId(dealerId) ? [new mongoose.Types.ObjectId(dealerId)] : [])];
+      const leadDept = department === "service" ? { department: "service" } : { department: { $in: ["sales", null] } };
+      const dms = department === "service" ? ["repairorders", "serviceappointments"] : ["deals"];
+      const lists = await Promise.all([
+        Lead.distinct("customer_id", { dealer_id: { $in: dealerForms }, customer_id: { $ne: null }, ...leadDept }),
+        ...dms.map((c) => db.collection(c).distinct("customer_id", { dealer_id: { $in: dealerForms }, customer_id: { $ne: null } })),
+      ]);
+      const ids = [...new Set(lists.flat().map(String))].filter((id) => mongoose.isValidObjectId(id))
+        .map((id) => new mongoose.Types.ObjectId(id));
+      query.$and = [...(query.$and || []), { _id: { $in: ids } }];
+    }
+
     const startDate = url.searchParams.get("startDate");
     const endDate = url.searchParams.get("endDate");
     if (startDate && endDate) {
