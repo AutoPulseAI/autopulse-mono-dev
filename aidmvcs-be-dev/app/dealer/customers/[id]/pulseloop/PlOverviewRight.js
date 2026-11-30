@@ -1,13 +1,10 @@
 "use client";
-// The right side of the PulseLoop360 Overview (Betsy's mock-up, 29 Nov 2026): six summary tiles (each opens its tab),
-// the customer's vehicles, and the PulseLoop360 Activity Timeline (latest entries; "View Full Activity History" opens
-// the History tab with every filter the classic Recent Activity has).
 import { useMemo, useState } from "react";
 import { Dropdown } from "react-bootstrap";
 import { KINDS, kindOf, lineFor, describeEntry } from "../components/OverviewTab";
-import { dateOnly, leadIsClosed, money2, timeAgo } from "./pulseAccess";
+import { dateOnly, leadIsClosed, money2, timeAgo, timeWithUs } from "./pulseAccess";
 
-export function PlTiles({ tab, setTab, vehicles, leads, upcoming, lastActivity, valueSnapshot }) {
+export function PlTiles({ tab, setTab, vehicles, leads, upcoming, lastActivity, valueSnapshot, since }) {
   const open = (leads || []).filter((l) => !leadIsClosed(l)).length;
   const closed = (leads || []).length - open;
   const active = (vehicles || []).filter((v) => v.is_current_owner !== false).length;
@@ -17,7 +14,8 @@ export function PlTiles({ tab, setTab, vehicles, leads, upcoming, lastActivity, 
     ["leads", "fa-regular fa-users", "Leads", `${open} open / ${closed} closed`],
     ["appointments", "fa-regular fa-calendar-days", "Appointments", `${upcoming} upcoming`],
     ["history", "fa-regular fa-chart-simple", "Engagement", lastActivity ? `Last activity: ${dateOnly(lastActivity)}` : "No activity yet"],
-    ["sales", "fa-regular fa-coins", "Value", <>Sales: {money2(valueSnapshot?.total_deal_price || 0)}<br />Service: {money2(valueSnapshot?.total_repair_order_sale || 0)}</>],
+    ["sales", "fa-regular fa-coins", "Value", <>Lifetime: {money2((Number(valueSnapshot?.total_deal_price) || 0) + (Number(valueSnapshot?.total_repair_order_sale) || 0))}
+      <br />{since ? `With us ${timeWithUs(since)}` : `Sales ${money2(valueSnapshot?.total_deal_price || 0)}`}</>],
   ];
   return (
     <div className="pl_tiles">
@@ -92,8 +90,6 @@ const TL_STYLE = {
 
 export function PlTimeline({ overview = [], activity = [], onViewAll, limit = 3 }) {
   const [kind, setKind] = useState("all");
-  // A call staff logged (CallButton) is saved as a note "Called the customer (...): <outcome>. Notes: ..." - shown here as
-  // the call it is.
   const isCall = (e) => e.kind === "note" && /^Note:\s*Called the customer/i.test(e.text || "");
   const all = useMemo(() => [...overview, ...activity].map((e, i) => ({ ...e, _key: `${e.type}-${i}`, _kind: isCall(e) ? "call" : kindOf(e) }))
     .filter((e) => e.at).sort((a, b) => new Date(b.at) - new Date(a.at)), [overview, activity]);

@@ -1,19 +1,4 @@
 "use client";
-// PulseLoop360™ Customer Profile - Betsy's mock-up "PULSELOOP360 CUSTOMER PROFILE" (email 29 Nov 2026). The customer
-// profile for every role: the same screen, each role only loses the buttons it may not use.
-//
-// Where each piece of the classic profile went (nothing dropped):
-//   name / parts, preferences, totals, emails / phones / addresses, More details  -> CUSTOMER card (left)
-//   Assigned to                                    -> header strip ("Sales: …") and the SALES view
-//   Open tasks (Add, Open, Complete, Dismiss)      -> Open Tasks card
-//   Export to form                                 -> Forms ▾ (and Credit App = the credit application form)
-//   Check in, Print, Merge, Google / Facebook / LinkedIn search -> … menu
-//   Call / Text / Email                            -> the icons beside the numbers and the email
-//   Possible duplicate banner, lease-end bar       -> above the strip, as before
-//   DMS key information                            -> CUSTOMER card > More details
-//   Recent Activity (search, filters)              -> History tab (View Full Activity History)
-//   Leads & Communications, Sales, Service, Appointments, Vehicles, Trade In -> the bottom tabs, unchanged
-//   Customer side list, Previous / Next            -> page head (Customer list, Previous, Next)
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, Dropdown, Modal } from "react-bootstrap";
@@ -39,7 +24,7 @@ import PlCustomerCard from "./PlCustomerCard";
 import PlTasks from "./PlTasks";
 import { PlTiles, PlVehicles, PlTimeline } from "./PlOverviewRight";
 import { CommPrefsModal, EquityTab, HistoryTab, NotesTab } from "./PlExtraTabs";
-import { auth } from "./pulseAccess";
+import { auth, customerSince } from "./pulseAccess";
 import "./pulseloop.css";
 
 const TABS = [
@@ -144,8 +129,6 @@ export default function PulseLoopProfile({ customerId, previous, next, adjacentL
   const onAssignmentChange = async (assignedTo) => {
     try { await putCustomer({ assigned_to: assignedTo || null }); } catch (e) { setNotice(null); setError(e.message); }
   };
-  // Text / email: the newest lead's reply window (as the classic profile); a customer with no lead gets the
-  // new-lead-and-first-message form.
   const message = (channel, phone) => {
     const email = primaryContact(customer.emails)?.value;
     const tel = phone?.value || primaryContact(customer.phones)?.value;
@@ -206,6 +189,10 @@ export default function PulseLoopProfile({ customerId, previous, next, adjacentL
                 </select>
               ) : <span className="pl_owner">Sales: {owner?.name || "Unassigned"}</span>}
             </div>
+            {showCheckIn && (
+              <a className="pl_pill" href={leads?.[0]?._id ? `/dealer/desk-log?check_in=${leads[0]._id}` : "/dealer/desk-log"} title="Check the customer in on the Desk Log">
+                <i className="fa-solid fa-user-check me-1" />Check in</a>
+            )}
             <button type="button" className="pl_pill" onClick={() => setPrefsOpen(true)}>Communication Preferences</button>
             <ExportFormButton customerId={String(customer._id)} dealerId={dealerId} onMessage={setNotice}
               pill={{ label: "Credit App", title: "Fill in the dealership's credit application for this customer", match: /credit/i,
@@ -216,7 +203,6 @@ export default function PulseLoopProfile({ customerId, previous, next, adjacentL
                 <i className="fa-solid fa-ellipsis" />
               </Dropdown.Toggle>
               <Dropdown.Menu className="pl_menu" popperConfig={{ strategy: "fixed" }}>
-                {showCheckIn && <Dropdown.Item href={leads?.[0]?._id ? `/dealer/desk-log?check_in=${leads[0]._id}` : "/dealer/desk-log"}><i className="fa-solid fa-user-check" />Check in (Desk Log)</Dropdown.Item>}
                 <Dropdown.Item onClick={() => window.print()}><i className="fa-solid fa-print" />Print</Dropdown.Item>
                 {canMerge && <Dropdown.Item onClick={() => setMerging(true)}><i className="fa-solid fa-code-merge" />Merge with another customer</Dropdown.Item>}
                 <Dropdown.Divider />
@@ -229,7 +215,8 @@ export default function PulseLoopProfile({ customerId, previous, next, adjacentL
 
           {notice && <Alert variant="success" className="py-1 small" dismissible onClose={() => setNotice(null)}>{typeof notice === "string" ? notice : notice.text}</Alert>}
 
-          <PlTiles tab={tab} setTab={setTab} vehicles={vehicles} leads={leads} upcoming={upcoming} lastActivity={lastActivity} valueSnapshot={valueSnapshot} />
+          <PlTiles tab={tab} setTab={setTab} vehicles={vehicles} leads={leads} upcoming={upcoming} lastActivity={lastActivity} valueSnapshot={valueSnapshot}
+            since={customerSince({ customer, deals, repairOrders, leads })} />
 
           <div className="pl_tab_body mt-3">
             {tab === "overview" && overviewBody}

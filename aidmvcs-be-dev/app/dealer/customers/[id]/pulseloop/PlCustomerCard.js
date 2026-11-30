@@ -1,13 +1,4 @@
 "use client";
-// The left card of the PulseLoop360 profile (Betsy's mock-up, 29 Nov 2026): CUSTOMER / SALES / SERVICE views over the
-// same customer. Every field the classic header edits is edited here the same way (same editors, same API), so
-// nothing the classic profile can do is lost:
-//   CUSTOMER  avatar, name (pencil = first / middle / last / suffix), tier badge, origin badge, Special Notes (the
-//             customer note), mobile / home / work with text and call buttons, email, main address with county,
-//             Show Details (title, nickname, birthday... each with its pencil), the preference and totals grid, every
-//             email / phone / address with type, main, edit, remove, add; More details = the DMS's key information.
-//   SALES     who the customer is assigned to, totals, the latest purchase, finance / lease from the DMS.
-//   SERVICE   service totals, visits, last visit, next service appointment, the advisor.
 import { useState } from "react";
 import { Dropdown, Form } from "react-bootstrap";
 import { useCan } from "../../../../hooks/PermissionsContext";
@@ -18,7 +9,7 @@ import {
   NameEditor, PHONE_LABELS, shortDate, primaryContact,
 } from "../components/CustomerHeader";
 import { liveAddresses } from "../../../../lib/customerAddresses";
-import { dateOnly, dateTime, initialsOf, money2, TIERS } from "./pulseAccess";
+import { customerSince, dateOnly, dateTime, initialsOf, money2, timeWithUs, TIERS } from "./pulseAccess";
 
 const ORIGIN_COLOR = { DealerVault: "#cb5c63", "Inbound Lead": "#476c02", "Inbound & DealerVault": "#a16f3c", Manual: "#5a67d8", Unknown: "#fc9009" };
 const PHONE_PREFIX = { mobile: "M", home: "H", work: "W", other: "O" };
@@ -67,7 +58,6 @@ function SpecialNotes({ note, onSave }) {
   );
 }
 
-// "M: (203) 555-0147" lines: the mobile gets the text button, home / work the call button (the mock-up's icons).
 function PhoneLine({ phone, onText, leadId, dealerId }) {
   const prefix = PHONE_PREFIX[phone.label] || "P";
   const isMobile = !phone.label || phone.label === "mobile";
@@ -85,18 +75,44 @@ function PhoneLine({ phone, onText, leadId, dealerId }) {
   );
 }
 
-function CustomerView({ customer, valueSnapshot, dms, putCustomer, sendContact, onText, onEmail, callLeadId, dealerId }) {
+function CoBuyer({ customer, dms, putCustomer }) {
+  const d = customer.details || {};
+  const fromDms = dms?.co_buyer || null;
+  const dmsName = fromDms ? (fromDms.full_name || [fromDms.first_name, fromDms.last_name].filter(Boolean).join(" ")) : "";
+  const dmsPhone = fromDms?.phones?.[0]?.value || "";
+  const dmsEmail = fromDms?.emails?.[0] || "";
+  const row = (key, label, value, dmsValue, show) => (
+    <Fact label={label}>
+      <InlineField label="" value={value || ""} allowEmpty
+        display={value ? show(value) : dmsValue ? `${show(dmsValue)} (from the DMS)` : "Not set"}
+        onSave={(v) => putCustomer({ details: { [key]: v } })} />
+    </Fact>
+  );
+  return (
+    <div className="pl_section">
+      <span className="pl_label"><i className="fa-solid fa-user-group me-1" />Co-buyer</span>
+      <div className="pl_facts" style={{ borderTop: 0 }}>
+        {row("co_buyer_name", "Name", d.co_buyer_name, dmsName, (v) => v)}
+        {row("co_buyer_phone", "Phone", d.co_buyer_phone, dmsPhone, (v) => fmtPhone(v))}
+        {row("co_buyer_email", "Email", d.co_buyer_email, dmsEmail, (v) => v)}
+      </div>
+    </div>
+  );
+}
+
+function CustomerView({ customer, valueSnapshot, dms, deals, repairOrders, leads, putCustomer, sendContact, onText, onEmail, callLeadId, dealerId }) {
+  const [editContacts, setEditContacts] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const phones = [...(customer.phones || [])].sort((a, b) => Number(b.is_primary) - Number(a.is_primary));
   const email = primaryContact(customer.emails);
   const addresses = liveAddresses(customer);
   const address = addresses.find((a) => a.is_primary) || addresses[0] || null;
-  // County: the address's own; else the DMS's (the sales file has it) - marked so staff know where it came from.
   const dmsCounty = dms?.person?.county || null;
   const county = address?.county || dmsCounty;
   const sameAsDms = Boolean(address && dms?.person?.address
     && dms.person.address.toLowerCase().includes(String(address.line1 || "").toLowerCase().slice(0, 12)));
+  const since = customerSince({ customer, deals, repairOrders, leads });
   const detailsFilled = DETAILS.filter(([key]) => key !== "note" && customer.details?.[key]).length;
   return (
     <>
@@ -111,6 +127,11 @@ function CustomerView({ customer, valueSnapshot, dms, putCustomer, sendContact, 
             )}
           </div>
           <SpecialNotes note={customer.details?.note} onSave={(v) => putCustomer({ details: { note: v } })} />
+          <div className="pl_contacts_head">
+            <button type="button" className="pl_link" onClick={() => setEditContacts((v) => !v)} aria-expanded={editContacts}>
+              <i className={`fa-solid ${editContacts ? "fa-check" : "fa-pen"}`} />{editContacts ? "Done editing" : "Edit phones, emails, addresses"}
+            </button>
+          </div>
           <div className="pl_contacts">
             <div>
               {phones.slice(0, 3).map((p) => <PhoneLine key={p.value} phone={p} onText={onText} leadId={callLeadId} dealerId={dealerId} />)}
@@ -169,13 +190,13 @@ function CustomerView({ customer, valueSnapshot, dms, putCustomer, sendContact, 
           <InlineField label="" value={customer.user_language} options={LANGUAGES}
             display={nameOf(LANGUAGES, customer.user_language)} onSave={(v) => putCustomer({ user_language: v })} />
         </Fact>
-        <Fact label="Customer since">{dateTime(customer.createdAt) || "N/A"}</Fact>
+        <Fact label="Customer since">{since ? <>{dateOnly(since)}<br /><small>{timeWithUs(since)} with us</small></> : "N/A"}</Fact>
         <Fact label="Last activity">{dateTime(valueSnapshot?.last_activity_at) || "N/A"}</Fact>
         <Fact label="Total sales">{money2(valueSnapshot?.total_deal_price || 0)}</Fact>
         <Fact label="Total service (all-pay)">{money2(valueSnapshot?.total_repair_order_sale || 0)}</Fact>
         <Fact label="Total service (customer-pay)">{money2(valueSnapshot?.total_repair_order_customer_sale || 0)}</Fact>
       </div>
-      <div className="pl_lists">
+      {editContacts && <div className="pl_lists">
         <div><span className="pl_label"><i className="fa-solid fa-envelope me-1" />Emails</span>
           <ContactList kind="email" entries={customer.emails} labels={EMAIL_LABELS} send={sendContact}
             removed={(customer.removed_contacts || []).filter((r) => r.kind === "email" && !(customer.emails || []).some((e) => e.value === r.value))} /></div>
@@ -184,14 +205,15 @@ function CustomerView({ customer, valueSnapshot, dms, putCustomer, sendContact, 
             removed={(customer.removed_contacts || []).filter((r) => r.kind === "phone" && !(customer.phones || []).some((e) => e.value === r.value))} /></div>
         <div><span className="pl_label"><i className="fa-solid fa-location-dot me-1" />Addresses</span>
           <AddressList entries={customer.addresses} send={sendContact} withCounty /></div>
-      </div>
+      </div>}
       <div className="pl_center" style={{ borderTop: "1px solid var(--pl-line)", paddingTop: 8 }}>
         <button type="button" className="pl_link" onClick={() => setShowMore((v) => !v)} aria-expanded={showMore}>
           {showMore ? "Less details" : "More details"} <i className={`fa-solid fa-chevron-${showMore ? "up" : "down"}`} /></button>
       </div>
       {showMore && (
         <div className="pl_section">
-          {dms?.person || dms?.finance?.length ? <DmsDetails dms={dms} /> : <div className="pl_empty">Nothing from the DMS for this customer yet.</div>}
+          <CoBuyer customer={customer} dms={dms} putCustomer={putCustomer} />
+          {dms?.finance?.length ? <DmsDetails dms={dms} hidePerson hideCoBuyer /> : null}
         </div>
       )}
     </>

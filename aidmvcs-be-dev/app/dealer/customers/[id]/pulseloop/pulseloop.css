@@ -197,3 +197,7 @@
 .pl_lists .cp_row > .btn { flex: 0 0 auto; padding: 0 4px !important; }
 .pl_lists .cp_row > .badge { flex: 0 0 auto; width: auto; display: inline-block; }
 .pl_lists .cp_row > .contact_label { flex: 0 0 auto; width: auto !important; }
+.pl_contacts_head { margin-top: 6px; }
+.pl_contacts > div:last-child .pl_cline > span { white-space: normal; overflow-wrap: anywhere; }
+.pl .cp_keyinfo .cp_body { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.pl .cp_keyinfo .cp_kv { flex-wrap: wrap; }

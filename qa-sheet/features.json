@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T17:05:31.649Z",
+ "generatedAt": "2026-11-30T21:41:13.835Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,7 +55,7 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-11-30T17:05:14.432Z",
+ "inventoryAt": "2026-11-30T21:41:13.589Z",
  "totals": {
   "sections": 82,
   "features": 233,
@@ -2127,20 +2127,21 @@
      "about": "Betsy's mock-up PULSELOOP360 CUSTOMER PROFILE (29 Nov 2026). The same screen for every role; a role only loses the buttons it may not use.",
      "steps": [
       "Open a customer.",
-      "Read the blue strip: Customer, Customer ID, Sales: <person>, Communication Preferences, Credit App, Forms, ... .",
+      "Read the blue strip: Customer, Customer ID, Sales: <person>, Check in, Communication Preferences, Credit App, Forms, ... .",
       "Read the six tiles and click each.",
       "On the CUSTOMER card switch CUSTOMER / SALES / SERVICE.",
-      "Press Show Details and More details.",
+      "Press Edit phones, emails, addresses; change and put back a phone label; press Done editing.",
+      "Press Show Details and More details; type a co-buyer name, phone and email.",
       "Read Open Tasks, Vehicles (change Sort) and the Activity Timeline; press View Full Activity History.",
       "Press each bottom tab: Overview, Leads & Communications, Sales, Service, Appointments, Vehicles, Trade In, Equity, Notes & Files, History."
      ],
-     "expect": "Strip, six tiles (PulseLoop360, Vehicles n active, Leads n open / n closed, Appointments n upcoming, Engagement last activity, Value Sales / Service), the CUSTOMER card (avatar, name with pencil, tier, origin badge, Special Notes, M/H/W phones with text and call, email, address with county, the preference and totals grid, every email / phone / address with Type, Main, edit, bin and Add), Open Tasks cards, Vehicles with photo, last visit, source, stock and Last Updated, the timeline with its All Activity filter, and the bottom tabs; each tile and tab opens its part.",
+     "expect": "Strip, six tiles (PulseLoop360, Vehicles n active, Leads n open / n closed, Appointments n upcoming, Engagement last activity, Value: lifetime sales + service and how long they have been a customer), Check in opens the Desk Log check-in for this customer, the CUSTOMER card (avatar, name with pencil, tier, origin badge, Special Notes, M/H/W phones with text and call, email, address with county shown once; Edit phones, emails, addresses opens every email / phone / address with Type, Main, edit, bin and Add; the preference and totals grid with Customer since = the first purchase, service visit or lead and how long ago), More details shows the co-buyer (name, phone, email, editable; the DMS co-buyer shown until typed) and the DMS finance / lease, Open Tasks cards, Vehicles with photo, last visit, source, stock and Last Updated, the timeline with its All Activity filter, and the bottom tabs; each tile and tab opens its part.",
      "stepParts": [
       [
        "Open a customer"
       ],
       [
-       "Read the blue strip: Customer, Customer ID, Sales: <person>, Communication Preferences, Credit App, Forms, ... "
+       "Read the blue strip: Customer, Customer ID, Sales: <person>, Check in, Communication Preferences, Credit App, Forms, ... "
       ],
       [
        "Read the six tiles and click each"
@@ -2149,7 +2150,13 @@
        "On the CUSTOMER card switch CUSTOMER / SALES / SERVICE"
       ],
       [
-       "Press Show Details and More details"
+       "Press Edit phones, emails, addresses",
+       "change and put back a phone label",
+       "press Done editing"
+      ],
+      [
+       "Press Show Details and More details",
+       "type a co-buyer name, phone and email"
       ],
       [
        "Read Open Tasks, Vehicles (change Sort) and the Activity Timeline",
@@ -2160,7 +2167,7 @@
       ]
      ],
      "expectList": [
-      "Strip, six tiles (PulseLoop360, Vehicles n active, Leads n open / n closed, Appointments n upcoming, Engagement last activity, Value Sales / Service), the CUSTOMER card (avatar, name with pencil, tier, origin badge, Special Notes, M/H/W phones with text and call, email, address with county, the preference and totals grid, every email / phone / address with Type, Main, edit, bin and Add), Open Tasks cards, Vehicles with photo, last visit, source, stock and Last Updated, the timeline with its All Activity filter, and the bottom tabs",
+      "Strip, six tiles (PulseLoop360, Vehicles n active, Leads n open / n closed, Appointments n upcoming, Engagement last activity, Value: lifetime sales + service and how long they have been a customer), Check in opens the Desk Log check-in for this customer, the CUSTOMER card (avatar, name with pencil, tier, origin badge, Special Notes, M/H/W phones with text and call, email, address with county shown once; Edit phones, emails, addresses opens every email / phone / address with Type, Main, edit, bin and Add; the preference and totals grid with Customer since = the first purchase, service visit or lead and how long ago), More details shows the co-buyer (name, phone, email, editable; the DMS co-buyer shown until typed) and the DMS finance / lease, Open Tasks cards, Vehicles with photo, last visit, source, stock and Last Updated, the timeline with its All Activity filter, and the bottom tabs",
       "each tile and tab opens its part"
      ],
      "status": "live",
@@ -8630,10 +8637,10 @@
      "code": "APA-B05"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria1627431628-r-0-tab-general",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria4440113062-r-0-tab-general",
      "label": "General",
      "kind": "tab",
-     "el": "#react-aria1627431628-_r_0_-tab-general",
+     "el": "#react-aria4440113062-_r_0_-tab-general",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'General' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -8643,10 +8650,10 @@
      "code": "APA-B06"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria1627431628-r-0-tab-features",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria4440113062-r-0-tab-features",
      "label": "Features",
      "kind": "tab",
-     "el": "#react-aria1627431628-_r_0_-tab-features",
+     "el": "#react-aria4440113062-_r_0_-tab-features",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'Features' part of Packages. (in the window / menu that 'Add Package' opens)",

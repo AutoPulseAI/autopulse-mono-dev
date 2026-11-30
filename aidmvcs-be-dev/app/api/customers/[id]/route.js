@@ -58,9 +58,6 @@ export async function GET(req, { params }) {
   }
 }
 
-// Intentionally never accepts emails/phones here - each entry carries a
-// first_seen_lead_id back-reference to the Lead that introduced it, so
-// editing/removing one from this route would desync that Lead.
 export async function PUT(req, { params }) {
   try {
     await dbConnect();
@@ -85,8 +82,6 @@ export async function PUT(req, { params }) {
 
     const updates = {};
     const unsets = {};
-    // The name in parts (19 Nov 2026): { first_name, middle_name, last_name[, suffix] } from the profile's name editor.
-    // The full name is made from them. A one-line { name } (older screens) is split, as a guess staff can correct.
     if (NAME_PART_FIELDS.some((f) => body[f] !== undefined)) {
       const parts = Object.fromEntries(NAME_PART_FIELDS.map((f) => [f, cleanPart(body[f] ?? existingCustomer[f])]));
       if (!parts.first_name && !parts.last_name) return jsonError("The customer needs a first or last name", 400);
@@ -102,7 +97,6 @@ export async function PUT(req, { params }) {
     }
     if (body.followup_preference !== undefined) updates.followup_preference = body.followup_preference;
     if (body.user_language !== undefined) updates.user_language = body.user_language;
-    // Tier badge (PulseLoop360 profile, 29 Nov 2026): set by staff; "" removes it.
     if (body.tier !== undefined) {
       const tier = String(body.tier || "").toLowerCase();
       if (tier && !["platinum", "gold", "silver", "bronze"].includes(tier)) return jsonError("tier must be platinum, gold, silver or bronze", 400);
@@ -113,9 +107,8 @@ export async function PUT(req, { params }) {
       updates.preferred_communication_mode_selected = true;
     }
 
-    // Staff-typed details (13 Nov 2026 meeting 10.14): { details: { <field>: text } }, each one on its own.
     const DETAIL_FIELDS = { title: 20, nickname: 60, gender: 20, marital_status: 20, birthday: 10, anniversary: 10,
-      spouse_name: 120, note: 1000 };
+      spouse_name: 120, note: 1000, co_buyer_name: 120, co_buyer_phone: 20, co_buyer_email: 120 };
     const detailChanges = [];
     if (body.details && typeof body.details === "object") {
       for (const [f, raw] of Object.entries(body.details)) {
@@ -127,12 +120,6 @@ export async function PUT(req, { params }) {
       }
     }
 
-    // TODO(customer-assignment-permission): unlike the leads dropdown (gated
-    // by "Assign Leads" in the UI, see CustomerHeader.js), this route accepts
-    // an assignment from any authenticated dealer-scoped user - there's no
-    // permission check on the assignment capability itself yet. Logged below
-    // so an assignment made by someone who shouldn't have been able to is at
-    // least auditable until that permission check exists.
     let assignedTo;
     let assigneeUser = null;
     const isAssigning = body.assigned_to !== undefined;
@@ -142,10 +129,6 @@ export async function PUT(req, { params }) {
         if (!mongoose.isValidObjectId(assignedTo)) {
           return jsonError("assigned_to is invalid", 400);
         }
-        // Must be a real staff user belonging to *this* dealer - not just
-        // any valid ObjectId, which would otherwise let a customer (and its
-        // leads) be assigned to a nonexistent user, an admin/vendor account,
-        // or another dealer's staff.
         assigneeUser = await User.findOne({ _id: assignedTo, parent_id: dealerId, type: "dealer" })
           .select("_id name");
         if (!assigneeUser) {
@@ -162,9 +145,6 @@ export async function PUT(req, { params }) {
     ).lean();
     if (!customer) return jsonError("Customer not found", 404);
 
-    // Edited on the profile (17 Nov 2026, Betsy: "we should be able to make changes to the customer profile"): every
-    // change on the customer's timeline; a new name also goes on the customer's leads that had the old name (or
-    // none), so the lead pages, lists and messages use it too.
     const fieldNames = { name: "name", followup_preference: "follow-up preference",
       preferred_communication_mode: "preferred contact", user_language: "language", tier: "tier" };
     for (const [f, label] of Object.entries(fieldNames)) {
@@ -178,7 +158,6 @@ export async function PUT(req, { params }) {
         actor_name: currentUser.name || null, action: "customer_edited", from: existingCustomer[f] ?? null,
         to: updates[f] ?? null, detail: label });
     }
-    // The same full name split differently (e.g. first name "Mary Ann") is still a change on the timeline.
     if (updates.name_parts_from === "staff" && updates.name === (existingCustomer.name || "")) {
       const show = (c) => [c.first_name, c.middle_name, c.last_name, c.suffix].map((v) => v || "-").join(" / ");
       const before = show(existingCustomer);
@@ -209,9 +188,6 @@ export async function PUT(req, { params }) {
     const previousAssignedTo = existingCustomer.assigned_to ? String(existingCustomer.assigned_to) : null;
     const hasAssignmentChanged = isAssigning && previousAssignedTo !== (assignedTo || null);
 
-    // Assigning the customer to a user carries their leads along - whoever
-    // owns the customer owns all their lead activity too. Cascades the same
-    // way for unassignment (assignedTo === null), keeping the two in sync.
     if (hasAssignmentChanged) {
       const logContext = {
         event: "customer_assignment",
@@ -245,12 +221,6 @@ export async function PUT(req, { params }) {
 
         console.info(JSON.stringify({ ...logContext, leads_updated: leadResult.modifiedCount, outcome: "success" }));
       } catch (cascadeError) {
-        // Not a real DB transaction (no precedent for Mongo sessions/
-        // replica-set transactions elsewhere in this codebase, and using one
-        // here without confirming the deployment topology risks breaking
-        // assignment entirely on a standalone Mongo). Compensate instead:
-        // put the customer's own assigned_to back so it never disagrees with
-        // leads that failed to update, then surface the failure.
         await Customer.updateOne({ _id: id, dealer_id: dealerId }, { $set: { assigned_to: previousAssignedTo } });
         console.error(JSON.stringify({ ...logContext, outcome: "failed", error: cascadeError.message }));
         return jsonError("Failed to reassign this customer's leads; the assignment was rolled back", 500);

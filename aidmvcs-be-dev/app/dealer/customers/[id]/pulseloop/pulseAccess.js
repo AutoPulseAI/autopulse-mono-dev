@@ -1,8 +1,5 @@
-// Shared helpers of the PulseLoop360 customer profile (Betsy's mock-up, 29 Nov 2026).
 export const auth = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("dealertoken")}` });
 
-// Closed leads for the LEADS tile ("1 open / 1 closed"): closed lost, no longer owns, sold - delivered. Everything else
-// (new, contacted, appointment, sold pending, opted out...) is still open work.
 const CLOSED = new Set(["Closed - Lost", "Closed - No Longer Owns", "Sold Delivered", "Sold - Delivered"]);
 export const leadIsClosed = (lead) => CLOSED.has(lead?.fe_lead_status || lead?.lead_status || lead?.status || "");
 
@@ -25,3 +22,18 @@ export function timeAgo(v) {
 }
 
 export const TIERS = [["platinum", "Platinum"], ["gold", "Gold"], ["silver", "Silver"], ["bronze", "Bronze"]];
+
+export function customerSince({ customer, deals, repairOrders, leads }) {
+  const times = [customer?.createdAt, ...(deals || []).map((d) => d.computed_date), ...(repairOrders || []).map((r) => r.computed_date),
+    ...(leads || []).map((l) => l.createdAt)].map((v) => (v ? new Date(v).getTime() : NaN)).filter((t) => Number.isFinite(t) && t <= Date.now());
+  return times.length ? new Date(Math.min(...times)) : null;
+}
+
+export function timeWithUs(since) {
+  if (!since) return null;
+  const months = Math.floor((Date.now() - new Date(since).getTime()) / (30.44 * 864e5));
+  if (months < 1) return "new customer";
+  if (months < 12) return `${months} month${months === 1 ? "" : "s"}`;
+  const years = Math.floor(months / 12);
+  return `${years} year${years === 1 ? "" : "s"}`;
+}
