@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T21:41:13.835Z",
+ "generatedAt": "2026-11-30T22:13:00.163Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,7 +55,7 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-11-30T21:41:13.589Z",
+ "inventoryAt": "2026-11-30T22:13:00.046Z",
  "totals": {
   "sections": 82,
   "features": 233,
@@ -1056,34 +1056,56 @@
     },
     {
      "id": "dealer/leads.f.lead-tabs",
-     "title": "Open lead: lead list + inbox; Lead settings (gear) slides out",
-     "about": "The user, 27 Nov 2026.",
+     "title": "Open lead: Betsy's Lead Profile layout (three columns, lead list you can hide)",
+     "about": "Betsy's mock-up AutoPulse AI Lead Profile Dashboard (29 Nov 2026), built 1 Dec 2026. The same screen for every role.",
      "steps": [
-      "Open a test lead.",
-      "Read the top band; use Call, Add note, Update status, Check in, Customer profile.",
-      "Press Lead settings; edit something; use the ... menu (View ADF); Manager override; close it."
+      "Open Leads and click a lead.",
+      "Read the dark top bar: Lead #AP..., status, View PulseLoop360 Profile (with cars bought / service visits), Sales, BDC Agent, Manager; pick a BDC Agent and a Manager.",
+      "Press the list button (top left of the bar) to hide and show the lead list; use the < > buttons for the previous / next lead.",
+      "Use Change Status, Add Note, View ADF, Check in customer, Forms and Call; press the pencil beside the name.",
+      "Left: read the lead card, the vehicle, open Trade-In and Vehicles of Interest, Lead Details with Edit and More.",
+      "Middle: read Engagement Progress; click All / SMS / Email / Call / Internal; send a test text from the box.",
+      "Right: Next Action (Set Appointment, Manager override), AI Assistant on/off, Upcoming Appointment, Lead Insights, Open Tasks (Add Task), Recent Activity (View All) and the Consent / DNC / Reassigned bar."
      ],
-     "expect": "Two columns: the lead list with all its filters, and the inbox. The top band shows status, up type, department, source, sub-source, owner, phone, email, the next step with AI type and vehicle wanted, the actions in this order - Call, Add note, Update status, Check in, Customer profile, Lead settings - and the journey bar after them at the right; Text / Email are in the message box. Lead settings opens from the right with Edit, the ... menu, vehicle, lead date, owner, Manager override, booking and the AI Assistant; windows it opens show on top of it.",
+     "expect": "Top bar: Lead number, status, PulseLoop360 profile button, Sales / BDC Agent / Manager (a role without Assign Leads only reads them), previous / next. Second row: back, name with pencil (opens Edit), status, Change Status, Add Note, View ADF, Check in customer, Forms, Call (no Desk My Deal). Left: avatar, name, tier, phone with text and call, email, city; Source, Sub-source, Department, Up type, AI type, Vehicle wanted; the car with photo / stock / VIN / price when in inventory; Trade-In with Est. Value (ACV or offer); Vehicles of Interest; Lead Details (lead date, owner, lead age, language) with Edit and More (print, lead type, audit log, campaign, undo reassign). Middle: Engagement Progress New Lead > Contact Made > Appointment Set > Appointment Shown > Sold from the lead's own times; the conversation filtered All / SMS / Email / Call / Internal with counts; date range and translation; the message box. Right: next step, Set Appointment, owner and Manager override, the AI Assistant, the next appointment, High / Medium / Low intent with its reasons, this lead's tasks, its recent activity, Consent / DNC / Reassigned. The lead list hides and stays hidden after a reload.",
      "stepParts": [
       [
-       "Open a test lead"
+       "Open Leads and click a lead"
       ],
       [
-       "Read the top band",
-       "use Call, Add note, Update status, Check in, Customer profile"
+       "Read the dark top bar: Lead #AP..., status, View PulseLoop360 Profile (with cars bought / service visits), Sales, BDC Agent, Manager",
+       "pick a BDC Agent and a Manager"
       ],
       [
-       "Press Lead settings",
-       "edit something",
-       "use the ... menu (View ADF)",
-       "Manager override",
-       "close it"
+       "Press the list button (top left of the bar) to hide and show the lead list",
+       "use the < > buttons for the previous / next lead"
+      ],
+      [
+       "Use Change Status, Add Note, View ADF, Check in customer, Forms and Call",
+       "press the pencil beside the name"
+      ],
+      [
+       "Left: read the lead card, the vehicle, open Trade-In and Vehicles of Interest, Lead Details with Edit and More"
+      ],
+      [
+       "Middle: read Engagement Progress",
+       "click All / SMS / Email / Call / Internal",
+       "send a test text from the box"
+      ],
+      [
+       "Right: Next Action (Set Appointment, Manager override), AI Assistant on/off, Upcoming Appointment, Lead Insights, Open Tasks (Add Task), Recent Activity (View All) and the Consent / DNC / Reassigned bar"
       ]
      ],
      "expectList": [
-      "Two columns: the lead list with all its filters, and the inbox. The top band shows status, up type, department, source, sub-source, owner, phone, email, the next step with AI type and vehicle wanted, the actions in this order - Call, Add note, Update status, Check in, Customer profile, Lead settings - and the journey bar after them at the right",
-      "Text / Email are in the message box. Lead settings opens from the right with Edit, the ... menu, vehicle, lead date, owner, Manager override, booking and the AI Assistant",
-      "windows it opens show on top of it"
+      "Top bar: Lead number, status, PulseLoop360 profile button, Sales / BDC Agent / Manager (a role without Assign Leads only reads them), previous / next. Second row: back, name with pencil (opens Edit), status, Change Status, Add Note, View ADF, Check in customer, Forms, Call (no Desk My Deal). Left: avatar, name, tier, phone with text and call, email, city",
+      "Source, Sub-source, Department, Up type, AI type, Vehicle wanted",
+      "the car with photo / stock / VIN / price when in inventory",
+      "Trade-In with Est. Value (ACV or offer)",
+      "Vehicles of Interest",
+      "Lead Details (lead date, owner, lead age, language) with Edit and More (print, lead type, audit log, campaign, undo reassign). Middle: Engagement Progress New Lead > Contact Made > Appointment Set > Appointment Shown > Sold from the lead's own times",
+      "the conversation filtered All / SMS / Email / Call / Internal with counts",
+      "date range and translation",
+      "the message box. Right: next step, Set Appointment, owner and Manager override, the AI Assistant, the next appointment, High / Medium / Low intent with its reasons, this lead's tasks, its recent activity, Consent / DNC / Reassigned. The lead list hides and stays hidden after a reload"
      ],
      "status": "live",
      "auto": [],
@@ -8637,10 +8659,10 @@
      "code": "APA-B05"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria4440113062-r-0-tab-general",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria2974707604-r-0-tab-general",
      "label": "General",
      "kind": "tab",
-     "el": "#react-aria4440113062-_r_0_-tab-general",
+     "el": "#react-aria2974707604-_r_0_-tab-general",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'General' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -8650,10 +8672,10 @@
      "code": "APA-B06"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria4440113062-r-0-tab-features",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria2974707604-r-0-tab-features",
      "label": "Features",
      "kind": "tab",
-     "el": "#react-aria4440113062-_r_0_-tab-features",
+     "el": "#react-aria2974707604-_r_0_-tab-features",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'Features' part of Packages. (in the window / menu that 'Add Package' opens)",

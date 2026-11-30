@@ -11,8 +11,8 @@ import "./chat.css";
 import { DEPARTMENT_NAMES, canReplyInDepartment, leadDepartment } from "@lib/departmentNames";
 import { contactTypeLabel } from "@lib/leadContactType";
 import DateRangePickerComponent from "../../components/DateRangePicker";
-import StatusModal from "./StatusModal"; // Import StatusModal
-import LeadNotesModal from "./LeadNotesModal"; // Import LeadNotesModal
+import StatusModal from "./StatusModal";
+import LeadNotesModal from "./LeadNotesModal";
 import AiLeadPanel from "../../ai/components/AiLeadPanel";
 import CallButton from "../../components/CallButton";
 import LeadInfoCard, { LeadNextStep } from "./LeadInfoCard";
@@ -20,32 +20,25 @@ import ViewAdfModal from "./ViewAdfModal";
 import LeadJourney from "../../components/LeadJourney";
 import { avatarStyle, initialsOf } from "../../../lib/avatarColor";
 import { deskLogMenuVisible } from "../../desk-log/deskLogAccess";
-// import AutoReplyToggle from "./AutoReplyToggle"; // Import AutoReplyToggle
-// import PendingAutoReplyIndicator from "./PendingAutoReplyIndicator"; // Import Pending indicator
 import { useUser } from "../../context/UserContext";
 import LeadList from "./LeadList";
+import { useLeadProfile, LeadTopBar, LeadLeftColumn, EngagementProgress, LeadRightColumn } from "./LeadProfile";
 import {
   AGENT_VIEW_LANGUAGE_OPTIONS,
   fetchAgentLanguageOptions,
   leadUserLanguageDisplay,
   messageUserLanguageDisplay,
 } from "../../utils/conversationTranslation";
-import { throwIfStatusFailed } from "../../../lib/bookingConflict"; // stream R: full-slot answer
-import MessagePhotos from "../../components/MessagePhotos"; // stream R: AI photos
+import { throwIfStatusFailed } from "../../../lib/bookingConflict";
+import MessagePhotos from "../../components/MessagePhotos";
 import { hasAiPhotos } from "../../../lib/ai/messagePhotos";
 import AdfLead, { looksLikeAdf } from "../../ai/components/AdfLead";
 import { messageAuthor, noteAuthor, AUTHOR_BADGE, isStatusNote, staffBookedTexts, messageStatusLabel, statusNoteParts } from "../../../lib/messageAuthor";
 import { aiFetch } from "../../ai/components/aiShared";
 
-// SMS is the default reply channel; email is only used when explicitly
-// preferred, and either option is only offered when the lead actually has
-// that contact method on file.
 function getReplyChannel(lead, tab, stopped = {}) {
-  // Client, 20 Oct 2026 (Betsy: "Customer opted out and I was allowed to still text ... Customer MUST opt back in to
-  // receive subsequent AI OR MANUAL SMS same goes for email"): a channel the customer opted out of is never offered.
   const hasPhone = !!lead?.phone && !stopped.sms;
   const hasEmail = !!lead?.email && !stopped.email;
-  // The reply follows the tab staff have open (client, 10 Oct 2026), when the lead has that contact detail.
   if (tab === 'sms' && hasPhone) return 'sms';
   if (tab === 'email' && hasEmail) return 'email';
   if (hasPhone && hasEmail) {
@@ -70,16 +63,8 @@ export default function ViewConversations({
   isOpen = false,
   toggleSidebar = () => {},
   isMobile,
-  // When true, renders just the lead info + conversation thread without the
-  // all-dealer lead-list sidebar (used to back Prev/Next navigation on the leads
-  // page) or the Prev/Next/Back-to-List controls that only make sense with that
-  // sidebar. Used to drop this component into a customer-scoped context (e.g. a
-  // lead accordion on the customer detail page) where there's no "whole dealer
-  // lead list" to navigate.
   embedded = false,
-  // Called after the lead card saves an edit (the customer profile reloads, so its name / phone / email follow).
   onLeadSaved,
-  // A DOM element (the customer profile's opportunity row): the action buttons are shown there instead of here.
   actionsTarget = null,
 }) {
   const AGENT_VIEW_LANGUAGE_STORAGE_KEY = "dealer_agent_view_language";
@@ -87,16 +72,16 @@ export default function ViewConversations({
   const { fetchData } = useFetch();
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [showReplyModal, setShowReplyModal] = useState(false);
-  const [replyChannel, setReplyChannel] = useState(null); // the profile's SMS Reply / Email Reply (null = follow the tab)
-  // The newest real message (not a note) on a channel - what a reply on that channel answers.
+  const [replyChannel, setReplyChannel] = useState(null);
+
   const latestOn = (ch) => [...emails].filter((e) => e.communication_type === ch && !isNoteRecord(e) && e.message_id)
     .sort((a, b) => new Date(b.timestamp || b.createdAt || 0) - new Date(a.timestamp || a.createdAt || 0))[0] || null;
   const [showNotesModal, setShowNotesModal] = useState(false);
   const [editNote, setEditNote] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [isNavigating, setIsNavigating] = useState(false);
-  const [leadData, setLeadData] = useState(lead); // Local lead state for auto-reply updates
-  // The Desk Log check-in button: only where the Desk Log menu shows (deskLogAccess.js).
+  const [leadData, setLeadData] = useState(lead);
+
   const [showCheckIn, setShowCheckIn] = useState(false);
   useEffect(() => { setShowCheckIn(deskLogMenuVisible()); }, []);
   const [dateRange, setDateRange] = useState({
@@ -113,21 +98,12 @@ export default function ViewConversations({
   const sidebarRef = useRef(null);
   const previousLeadIdRef = useRef(null);
   const [activeChannelTab, setActiveChannelTab] = useState("sms");
-  const threadRef = useRef(null); // the chat thread: kept scrolled to the newest message at the bottom
-  // Leads page (the user, 27 Nov 2026): one inbox - the lead's header on top with tabs (Conversation / Lead details /
-  // AI Assistant) instead of a middle column; the customer profile (embedded) keeps its own layout.
-  // (2) The user, 27 Nov 2026: the lead's information must stay on screen - it is a panel on the right of the
-  // conversation again (lead card, then the AI Assistant), which the Details button folds away.
-  // (3) The user, 27 Nov 2026: two columns only - the lead list and the inbox; the lead's profile (card, journey, lead
-  // type, source, booking, AI Assistant) slides out from the right with the Lead profile button.
+  const threadRef = useRef(null);
+
   const [showInfo, setShowInfo] = useState(false);
-  // View ADF on the lead's button row (Betsy, 28 Nov 2026: "where is the raw lead?"), not only inside Lead settings.
   const [showAdf, setShowAdf] = useState(false);
   const leadTab = "conversation";
   const tabbed = !embedded;
-  // "What we know" (the user, 27 Nov 2026 - inbox ideas): what the AI already learned about this customer, as chips at
-  // the top of the conversation, and its summary of a long conversation. Stored facts only, no AI call
-  // (app/lib/leadGlance.js).
   const [glance, setGlance] = useState({ chips: [], summary: null });
   const [glanceOpen, setGlanceOpen] = useState(false);
   useEffect(() => {
@@ -143,7 +119,6 @@ export default function ViewConversations({
       .catch(() => {});
     return () => { gone = true; };
   }, [lead?._id, lead?.fe_lead_status]);
-  // Channels this customer opted out of (the AI's consent record), re-read whenever the lead or its status changes.
   const [stoppedChannels, setStoppedChannels] = useState({});
   useEffect(() => {
     const id = lead?._id;
@@ -166,10 +141,8 @@ export default function ViewConversations({
   const [loadingOlderConversations, setLoadingOlderConversations] = useState(false);
 
   const { dealerParent, user: me } = useUser();
-  // 13 Nov 2026 meeting (6.2): Sales reads a Service conversation but Service staff answer it.
   const replyAllowed = canReplyInDepartment(me, lead);
 
-  // Get dealer timezone
   const dealerTimezone = dealerParent?.dealer_account_information?.time_zone || 'America/New_York';
   const leadUserLanguageLabel = useMemo(
     () => leadUserLanguageDisplay(lead),
@@ -192,21 +165,13 @@ export default function ViewConversations({
     [emails]
   );
   const staffBooked = useMemo(() => staffBookedTexts(emails), [emails]);
-  // A note belongs to the lead, not to a channel (client, 10 Oct 2026: notes didn't show): it was filed under the
-  // channel of the latest message, so it only appeared in one tab - usually not the open one. Both tabs show it.
   const isNoteRecord = (e) => Boolean(e?.is_note || e?.status === "note");
-  // Client, 18 Oct 2026 (Betsy: "color code blue for AI status change or yellow if human does it"): notes the AI wrote
-  // are blue, notes and status changes by a person are yellow.
   const isAiNote = (e) => /by the AI\b|^AutoPulse AI\b|^\s*AI[: ]/.test(String(e?.mail_content || ""))
     || /^(nicole|ai|autopulse)/i.test(String(e?.sender_name || e?.from_name || ""));
-  // The user, 28 Oct 2026: the tab counts are messages only - notes and status changes show in both tabs but are not
-  // texts or emails (Deyvi Lopez showed "SMS 2" with no text sent: both were notes).
   const smsConversations = useMemo(
     () => sortedEmails.filter((e) => e.communication_type === "sms" || isNoteRecord(e)),
     [sortedEmails]
   );
-  // Client, 18 Oct 2026 (Betsy: "stop the lead email from going to the email conversation and put it with the raw
-  // lead"): the email a portal sent us about the lead (ADF file or a portal notification) is not the customer writing.
   const leadEmailIds = useMemo(() => {
     const inbound = sortedEmails.filter((e) => e.communication_type !== "sms" && !isNoteRecord(e)
       && ["incoming", "received"].includes(e.status));
@@ -221,18 +186,37 @@ export default function ViewConversations({
     () => sortedEmails.filter((e) => (e.communication_type !== "sms" || isNoteRecord(e)) && !leadEmailIds.has(String(e._id))),
     [sortedEmails, leadEmailIds]
   );
-  const activeChannelEmails = activeChannelTab === "sms" ? smsConversations : emailConversations;
-  // Open at the newest message (bottom), and follow new ones; loading older messages at the top doesn't jump.
+  const [threadFilter, setThreadFilter] = useState("all");
+  const isCallNote = (e) => isNoteRecord(e) && /\b(called|call outcome|outbound call|inbound call|phone call|voicemail|left a message)\b/i.test(String(e?.mail_content || ""));
+  const threadLists = useMemo(() => {
+    const all = sortedEmails.filter((e) => !leadEmailIds.has(String(e._id)));
+    return { all, sms: smsConversations, email: emailConversations, call: all.filter(isCallNote), internal: all.filter((e) => isNoteRecord(e) && !isCallNote(e)) };
+  }, [sortedEmails, leadEmailIds, smsConversations, emailConversations]); // eslint-disable-line react-hooks/exhaustive-deps
+  const activeChannelEmails = tabbed ? threadLists[threadFilter] || threadLists.all : activeChannelTab === "sms" ? smsConversations : emailConversations;
+  const pickThread = (key) => { setThreadFilter(key); if (key === "sms" || key === "email") setActiveChannelTab(key); };
+  const lp = useLeadProfile(tabbed ? lead : null);
+  const [listOpen, setListOpen] = useState(true);
+  useEffect(() => { try { const v = localStorage.getItem("lp_list_open"); if (v !== null) setListOpen(v === "1"); } catch {} }, []);
+  const toggleList = () => setListOpen((v) => { try { localStorage.setItem("lp_list_open", v ? "0" : "1"); } catch {} return !v; });
+  const [editTick, setEditTick] = useState(0);
+  const saveLead = async (body) => {
+    const res = await fetch(`/api/leads/${lead._id}`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("dealertoken")}` }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return;
+    const staffById = new Map((lp.staff || []).map((x) => [String(x._id), x]));
+    const person = (id) => (id ? staffById.get(String(id)) || { _id: id } : null);
+    const patch = Object.fromEntries(Object.keys(body).map((k) => [k, person(body[k])]));
+    onLeadSelected({ ...lead, ...(data.lead || {}), ...patch });
+    lp.reload();
+  };
+
   const newestId = activeChannelEmails[0]?._id ? String(activeChannelEmails[0]._id) : "";
   useEffect(() => {
     const el = threadRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [lead?._id, activeChannelTab, newestId]);
 
-    // 🔹 hold a ref to the LeadList so we can trigger pagination from here
   const leadListRef = useRef(null);
-  
-  // Update local lead data when prop changes
   useEffect(() => {
     setLeadData(lead);
   }, [lead]);
@@ -276,7 +260,7 @@ export default function ViewConversations({
     if (contentType?.includes('pdf')) return 'fa-regular fa-file-pdf';
     return 'fa-regular fa-file';
   };
-  const [showStatusModal, setShowStatusModal] = useState(false); // State for status modal
+  const [showStatusModal, setShowStatusModal] = useState(false);
 
   const buildConversationUrl = useCallback((leadId, cursorType, cursorValue, pageLimit = 50) => {
     const params = new URLSearchParams({ lead_id: leadId, limit: String(pageLimit) });
@@ -319,10 +303,6 @@ export default function ViewConversations({
     }
   }, [buildConversationUrl, readConversationResponse]);
 
-  // Re-read the latest page each poll, like the AI Messages screen does, rather than
-  // asking only for records "after" the newest one shown: a record saved out of
-  // timestamp order (e.g. an AI send recorded a moment late) was skipped by the
-  // cursor and only appeared after a reload.
   const pollForNewConversations = useCallback(async (leadId) => {
     if (!leadId || pollingRef.current) return;
     pollingRef.current = true;
@@ -397,8 +377,6 @@ export default function ViewConversations({
         setHasOlderConversations(cursorRef.current.hasOlder);
         if (tabDefaultSetForLeadRef.current !== leadId) {
           tabDefaultSetForLeadRef.current = leadId;
-          // Client, 12 Oct 2026: a portal lead with a phone is a text conversation; the lead email never makes it an
-          // email conversation.
           setActiveChannelTab(lead?.phone || result.emails.some((message) => message.communication_type === "sms")
             ? "sms" : "email");
         }
@@ -414,8 +392,6 @@ export default function ViewConversations({
     if (refreshKey > 0 && lead?._id) reconcileLatestConversations(lead._id);
   }, [refreshKey, lead?._id, reconcileLatestConversations]);
 
-  // Poll only for records newer than the newest cursor. Catch up immediately
-  // when a hidden tab becomes visible again.
   useEffect(() => {
     if (!lead?._id) return;
     const poll = () => {
@@ -447,7 +423,7 @@ export default function ViewConversations({
 
   const handleNoteSaved = () => {
     setRefreshKey(prev => prev + 1);
-    setEditNote(null); // Clear edit note
+    setEditNote(null);
   };
 
   const handleEditNote = (note) => {
@@ -459,8 +435,6 @@ export default function ViewConversations({
     setShowNotesModal(false);
     setEditNote(null);
   };
-  
-  // Handler for auto-reply toggle updates
   const handleAutoReplyUpdate = (updatedLeadData) => {
     setLeadData(prev => ({
       ...prev,
@@ -469,8 +443,6 @@ export default function ViewConversations({
       pending_auto_reply_job_id: updatedLeadData.pending_auto_reply_job_id
     }));
   };
-  
-  // Handler for cancelling pending auto-reply
   const handleCancelPendingAutoReply = async () => {
     try {
       const response = await fetchData('/api/conversations/lead/auto-reply-control', {
@@ -482,10 +454,9 @@ export default function ViewConversations({
         body: JSON.stringify({
           lead_id: lead._id,
           action: 'pause',
-          duration_minutes: 0 // Pause for 0 minutes (just cancel the current job)
+          duration_minutes: 0
         })
       });
-      
       const data = await response.json();
       if (data.success) {
         handleAutoReplyUpdate(data.lead);
@@ -496,7 +467,6 @@ export default function ViewConversations({
     }
   };
 
-  // ---- NAVIGATION HANDLERS --------------------------------------------------
   const handleNextLead = () => {
     if (!leadListRef.current || isNavigating) return;
     setIsNavigating(true);
@@ -509,22 +479,17 @@ export default function ViewConversations({
     leadListRef.current.moveToPrevLead(lead);
   };
 
-  // Handle close/back - clear selectedLead from URL and call onBack
   const handleClose = () => {
-    // Call onBack first to update parent state (this will clear URL)
     if (onBack) {
       onBack();
     }
-    // Also clear selectedLead from URL via LeadList ref (backup)
     if (leadListRef.current && leadListRef.current.clearSelectedLead) {
       leadListRef.current.clearSelectedLead();
     }
   };
 
-  // Status update handler (supports booking fields)
   const handleStatusChange = async (newStatus, extra = {}) => {
     try {
-      // Get dealertoken from localStorage
       const token = localStorage.getItem("dealertoken");
       const headers = { "Content-Type": "application/json" };
       if (token) {
@@ -539,14 +504,11 @@ export default function ViewConversations({
         body: JSON.stringify(payload),
       });
 
-      // A full slot keeps the modal open with "Book {next available}" (stream R, app/lib/bookingConflict.js).
       await throwIfStatusFailed(response, extra);
-      
-      // Update local state
       lead.fe_lead_status = newStatus;
       setRefreshKey(prev => prev + 1);
     } catch (err) {
-      if (err?.slotConflict) throw err; // shown in the StatusModal (stream R)
+      if (err?.slotConflict) throw err;
       console.error("Error updating status:", err);
     }
   };
@@ -585,7 +547,6 @@ export default function ViewConversations({
     }
   };
 
-  // Function to parse ADF/XML into a readable object
   const parseAdfXml = (xmlString) => {
     if (!xmlString) return null;
 
@@ -620,7 +581,6 @@ export default function ViewConversations({
     }
   };
 
-  // Helper function to extract values from XML tags
   const extractTagValue = (content, tagName, attributeValue = null) => {
     if (!content) return null;
 
@@ -640,7 +600,6 @@ export default function ViewConversations({
     }
   };
 
-  // Function to clean up email content
   const cleanEmailContent = (raw) => {
     if (!raw || typeof raw !== 'string') {
       return { type: 'text', content: '' }
@@ -715,7 +674,6 @@ export default function ViewConversations({
     return `${leadId}:${emailId}:${targetLanguage}:${hashText(text)}`;
   };
 
-  /** Stable while message bodies/order are unchanged — avoids re-calling translate on every poll. */
   const translationFingerprint = [...emails]
     .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
     .map((e) => {
@@ -796,15 +754,14 @@ export default function ViewConversations({
     };
   }, [showTranslation, translationFingerprint, agentViewLanguage, leadUserLanguageLabel]);
 
-  // ✅ Close sidebar when clicking outside (mobile)
   useEffect(() => {
     function handleClickOutside(event) {
       if (
         sidebarRef.current &&
         !sidebarRef.current.contains(event.target) &&
-        isOpen // use prop instead of local state
+        isOpen
       ) {
-        toggleSidebar(); // call prop toggle function
+        toggleSidebar();
       }
     }
 
@@ -814,29 +771,17 @@ export default function ViewConversations({
 
   if (!lead) return null;
 
-  // ✅ Close sidebar when a lead is selected
   const handleLeadSelect = (selectedLead) => {
     onLeadSelected(selectedLead);
-    if (isOpen) toggleSidebar(); // use prop toggle
+    if (isOpen) toggleSidebar();
   };
 
   return (
     <>
       <Row className="justify-content-center gx-3">
-        {/* <Col xxl={3} lg={4} md={12} sm={12}>
-          <div className="dealer_info position-sticky mb-2">
-            <LeadList
-              ref={leadListRef}
-              onLeadSelected={onLeadSelected}
-              activeLeadId={lead?._id}
-              compact={true}
-            />
-          </div>
-        </Col> */}
 
-      {/* Fixed Sidebar - not applicable when embedded (no all-dealer lead list to browse) */}
       {!embedded && (
-        <Col xxl={3} lg={4} md={5} sm={12} className={`dealer-sidebar inbox_side ${isOpen ? "sidebar-open" : "sidebar-closed"}`} ref={sidebarRef}>
+        <Col xxl={3} lg={4} md={5} sm={12} className={`dealer-sidebar inbox_side ${isOpen ? "sidebar-open" : "sidebar-closed"}${tabbed && !listOpen && !isMobile ? " d-none" : ""}`} ref={sidebarRef}>
           <div className="dealer_info position-sticky">
               {isMobile && (
             <div className="d-flex justify-content-between align-items-center mb-2">
@@ -855,78 +800,23 @@ export default function ViewConversations({
         </Col>
       )}
 
-        <Col xxl={embedded ? 12 : 9} lg={embedded ? 12 : 8} md={12} sm={12} className={tabbed ? "inbox_col" : undefined}>
+        <Col xxl={embedded || (tabbed && !listOpen) ? 12 : 9} lg={embedded || (tabbed && !listOpen) ? 12 : 8} md={12} sm={12} className={tabbed ? "inbox_col lp_wrap" : undefined}>
           {tabbed && <ViewAdfModal show={showAdf} onHide={() => setShowAdf(false)} leadId={showAdf ? lead?._id : null} />}
           {tabbed && (
-            <div className="inbox_head w_card mb-2" data-testid="lead-header">
-              {/* The lead's top band, like the customer profile (the user, 27 Nov 2026): who, the status, where the lead
-                  came from, and every action the old lead page had - one place, nothing hidden. */}
-              <div className="d-flex flex-wrap align-items-center gap-2">
-                <div className="me-auto d-flex align-items-center gap-2 flex-wrap">
-                  <span className="inbox_head_avatar" style={avatarStyle(lead?.name)} aria-hidden="true">{initialsOf(lead?.name)}</span>
-                  <span className="inbox_name">{lead?.name || "Lead"}</span>
-                  <button type="button" className="inbox_status" onClick={() => setShowStatusModal(true)} title="Change the status">
-                    {leadStatusLabel(lead) || lead?.fe_lead_status || "New Lead"} <i className="fa-solid fa-chevron-down ms-1"></i>
-                  </button>
-                </div>
-                <Button variant="outline-custom" size="sm" onClick={handlePrevLead} disabled={isNavigating} title="Previous lead">
-                  <i className="fa-solid fa-chevron-left me-1"></i>Prev
-                </Button>
-                <Button variant="outline-custom" size="sm" onClick={handleNextLead} disabled={isNavigating} title="Next lead">
-                  Next<i className="fa-solid fa-chevron-right ms-1"></i>
-                </Button>
-              </div>
-              <div className="inbox_band">
-                <span><small>UP TYPE</small>{contactTypeLabel(lead)}</span>
-                <span><small>DEPARTMENT</small>{DEPARTMENT_NAMES[leadDepartment(lead)]}</span>
-                <span><small>SOURCE</small>{lead?.lead_source || lead?.source || "Not set"}</span>
-                <span><small>SUB-SOURCE</small>{lead?.sub_source || "No sub-source"}</span>
-                <span><small>OWNER</small>{lead?.assigned_to?.name || "Unassigned"}</span>
-                <span><small>PHONE</small>{lead?.phone || "-"}</span>
-                <span><small>EMAIL</small>{lead?.email || "-"}</span>
-              </div>
-              {/* Next step, AI type, vehicle wanted and the lead's journey, on screen (the user, 27 Nov 2026). */}
-              {lead?._id && <LeadNextStep key={`next-${lead._id}-${lead.fe_lead_status || ""}`} lead={lead} timezone={dealerTimezone} />}
-              {/* The lead's details and its other actions on the lead itself, right after the next step (28 Nov 2026:
-                  staff could not find them inside Lead settings). */}
-              {lead?._id && (
-                <LeadInfoCard key={`row-${lead._id}`} lead={lead} dealerTimezone={dealerTimezone} variant="row"
-                  onSaved={(saved) => { if (!embedded && onLeadSelected) onLeadSelected({ ...lead, ...saved }); onLeadSaved?.(saved); }} />
-              )}
-              <div className="inbox_actions_bar">
-                {lead?.phone && (
-                  <span className="inbox_act inbox_act_call">
-                    <CallButton phone={lead.phone} leadId={lead._id} dealerId={lead.dealer_id} size="sm" variant="link" label="Call"
-                      icon="fa-duotone fa-phone-office" />
-                  </span>
-                )}
-                <button type="button" className="inbox_act" onClick={() => setShowNotesModal(true)}>
-                  <i className="fa-duotone fa-note-sticky"></i><span>Add note</span></button>
-                <button type="button" className="inbox_act" onClick={() => setShowStatusModal(true)}>
-                  <i className="fa-duotone fa-right-left"></i><span>Update status</span></button>
-                <button type="button" className="inbox_act" onClick={() => setShowAdf(true)} title="The lead as it came in (ADF)">
-                  <i className="fa-duotone fa-file-code"></i><span>View ADF</span></button>
-                {/* Check in is done for the customer, on the customer's profile (Bibi, 28 Nov 2026). */}
-                {lead?.customer_id && (
-                  <a className="inbox_act" href={`/dealer/customers/${lead.customer_id}`}>
-                    <i className="fa-duotone fa-user"></i><span>Customer profile</span></a>
-                )}
-                {/* Lead settings right after Customer profile; the journey takes the rest, shorter and to the right (27 Nov 2026). */}
-                <button type="button" className={`inbox_act${showInfo ? " on" : ""}`} onClick={() => setShowInfo(!showInfo)}
-                  aria-pressed={showInfo} title="The AI Assistant for this lead (and its booking)">
-                  <i className="fa-duotone fa-robot"></i><span>AI Assistant</span></button>
-                {/* The lead's journey in the free space of the action row (the user, 27 Nov 2026). */}
-                {lead?._id && (
-                  <div className="inbox_journey">
-                    <LeadJourney key={`j-${lead._id}-${lead.fe_lead_status || ""}`} leadId={lead._id} timezone={dealerTimezone} />
-                  </div>
-                )}
-              </div>
-            </div>
+            <LeadTopBar lead={lead} staff={lp.staff} c360={lp.c360} onSave={saveLead} onBack={handleClose}
+              onStatus={() => setShowStatusModal(true)} onNote={() => setShowNotesModal(true)} onAdf={() => setShowAdf(true)}
+              onEdit={() => setEditTick((t) => t + 1)} onPrev={handlePrevLead} onNext={handleNextLead} navigating={isNavigating}
+              listOpen={listOpen && !isMobile} onToggleList={isMobile ? toggleSidebar : toggleList} showCheckIn={showCheckIn} />
           )}
-          <Row className="gx-3">
-            {tabbed && showInfo && <div className="inbox_drawer_backdrop" onClick={() => setShowInfo(false)} aria-hidden="true" />}
-            <Col xxl={4} lg={tabbed ? 4 : 5} md={tabbed ? 12 : 5}
+          <div className={tabbed ? "lp_grid" : "row gx-3"}>
+            {tabbed && (
+              <LeadLeftColumn lead={lead} c360={lp.c360} car={lp.car} timezone={dealerTimezone}
+                onText={() => pickThread("sms")} onEmail={() => pickThread("email")}>
+                <LeadInfoCard key={`p-${lead._id}`} lead={lead} dealerTimezone={dealerTimezone} variant="profile" editTick={editTick}
+                  onSaved={(saved) => { if (onLeadSelected) onLeadSelected({ ...lead, ...saved }); onLeadSaved?.(saved); lp.reload(); }} />
+              </LeadLeftColumn>
+            )}
+            {!tabbed && <Col xxl={4} lg={tabbed ? 4 : 5} md={tabbed ? 12 : 5}
               className={tabbed ? `inbox_drawer${showInfo ? " open" : ""}` : ""} aria-hidden={tabbed && !showInfo}>
               {tabbed && (
                 <div className="inbox_drawer_head">
@@ -935,25 +825,10 @@ export default function ViewConversations({
                     <i className="fa-solid fa-xmark"></i></Button>
                 </div>
               )}
-              {/* Stays in view while the conversation scrolls (BB, 17 Nov 2026: "as the conversation gets long this
-                  column shifts to the bottom"); scrolls on its own when taller than the screen. */}
+
               <div className="dealer_info position-sticky mb-3 lead_center_col">
-                {/* Auto-Reply Toggle Component */}
-                {/* <AutoReplyToggle 
-                  lead={leadData} 
-                  onUpdate={handleAutoReplyUpdate} 
-                /> */}
-                
-                {/* Pending Auto-Reply Countdown Indicator */}
-                {/* {leadData?.pending_auto_reply_job_id && (
-                  <PendingAutoReplyIndicator 
-                    lead={leadData} 
-                    onCancel={handleCancelPendingAutoReply}
-                  />
-                )} */}
-                
+
                 {!tabbed && <div className="w_card leadinfo_card mb-2 row gx-1">
-                  {/* The lead's details, editable in one click (LeadInfoCard: 13 Nov 2026 meeting / BB 17 Nov). */}
                   <div className="col-12">
                     <LeadInfoCard lead={lead} dealerTimezone={dealerTimezone} onStatusClick={() => setShowStatusModal(true)} settingsOnly={tabbed}
                       onSaved={(saved) => { if (!embedded && onLeadSelected) onLeadSelected({ ...lead, ...saved }); onLeadSaved?.(saved); }} />
@@ -965,10 +840,9 @@ export default function ViewConversations({
                       <p className="mb-2"><strong>Date:</strong> {
                         (() => {
                           if (!lead.booking.booking_date) return 'N/A';
-                          // Extract date without timezone conversion
                           const dateStr = lead.booking.booking_date.split('T')[0];
                           const [year, month, day] = dateStr.split('-');
-                          return `${month}/${day}/${year}`; // Consistent MM/DD/YYYY format
+                          return `${month}/${day}/${year}`;
                         })()
                       }</p>
                       <p>
@@ -976,13 +850,9 @@ export default function ViewConversations({
                         {(() => {
                           const timeStr = lead?.booking?.booking_time;
                           if (!timeStr) return 'Time Flexible';
-                          
-                          // If already in AM/PM format, return as-is
                           if (timeStr.toLowerCase().includes('am') || timeStr.toLowerCase().includes('pm')) {
                             return timeStr;
                           }
-                          
-                          // Convert 24-hour format to 12-hour AM/PM
                           const [hours, minutes] = timeStr.split(':').map(Number);
                           const period = hours >= 12 ? 'PM' : 'AM';
                           const hour12 = hours % 12 || 12;
@@ -992,9 +862,6 @@ export default function ViewConversations({
                     </div>
                   )}
 
-                  {/* Every action on the lead in one place (BB, 17 Nov 2026: "all call to action should be in one place").
-                      On the customer profile they sit in the opportunity's own action row instead (Bibi, 25 Nov 2026:
-                      "this way all communication is in one place") - actionsTarget is that row. */}
                   {!tabbed && (() => { const actions = (
                   <div className={actionsTarget ? "lead_actions_row" : "lead_actions mt-2"}>
                     {selectedConversation && getReplyChannel(lead, activeChannelTab, stoppedChannels) && !replyAllowed && (
@@ -1002,8 +869,7 @@ export default function ViewConversations({
                         <i className="fa-solid fa-lock me-1" />{DEPARTMENT_NAMES[leadDepartment(lead)]} lead - {DEPARTMENT_NAMES[leadDepartment(lead)]} staff reply
                       </span>
                     )}
-                    {/* Customer profile (25 Nov 2026): a reply button per channel the lead has a conversation on - SMS Reply and
-                        Email Reply side by side, instead of one button that follows the open conversation tab. */}
+
                     {actionsTarget && replyAllowed && ["sms", "email"].map((ch) => {
                       const can = ch === "sms" ? lead?.phone && !stoppedChannels.sms : lead?.email && !stoppedChannels.email;
                       if (!can || !latestOn(ch)) return null;
@@ -1015,8 +881,7 @@ export default function ViewConversations({
                         </Button>
                       );
                     })}
-                    {/* The reply is typed in the message box under the conversation (the user, 27 Nov 2026); the old Reply
-                        button is gone from the Leads page. */}
+
                     {lead?.phone && <CallButton phone={lead.phone} leadId={lead._id} dealerId={lead.dealer_id} size="sm"
                       className={actionsTarget ? "act_call" : ""} icon={actionsTarget ? "fa-duotone fa-phone-office" : null} />}
                     <Button variant="outline-warning" size="sm" className="text-nowrap act_note" onClick={() => setShowNotesModal(true)}>
@@ -1025,9 +890,6 @@ export default function ViewConversations({
                     <Button variant="outline-custom" size="sm" className="text-nowrap act_status" onClick={() => setShowStatusModal(true)}>
                       <i className={actionsTarget ? "fa-duotone fa-right-left" : "fa-solid fa-pen me-1"}></i>Update Status
                     </Button>
-                    {/* The Desk Log check-in, with this lead picked. */}
-                    {/* Check in: on the customer, at the top of the profile (Bibi, 28 Nov 2026). */}
-                    {/* Client, 8 Oct 2026: from the lead, straight to the customer's 360 profile (not shown on the profile itself). */}
                     {lead?.customer_id && !embedded && (
                       <Button variant="outline-secondary" size="sm" className="text-nowrap" href={`/dealer/customers/${lead.customer_id}`}>
                         <i className="fa-regular fa-user me-1"></i>Customer profile
@@ -1048,7 +910,6 @@ export default function ViewConversations({
                     <p className="mb-0"><strong>Time:</strong> {lead.booking.booking_time || "Time Flexible"}</p>
                   </div>
                 )}
-                {/* What the AI is doing with this lead (stage, next touch, call task, consent; on/off) */}
                 {lead?._id && (
                   <AiLeadPanel key={`${lead._id}-${lead.fe_lead_status || lead.status || ""}`} leadId={lead._id} />)}
                 {!embedded && !tabbed && (
@@ -1088,13 +949,14 @@ export default function ViewConversations({
                 </div>
                 )}
               </div>
-            </Col>
+            </Col>}
 
             <Col xxl={tabbed ? 12 : 8} lg={tabbed ? 12 : 7} md={tabbed ? 12 : 7}
-              className={tabbed ? "inbox_chat" : ""}>
+              className={tabbed ? "inbox_chat lp_center" : ""}>
+              {tabbed && <EngagementProgress times={lp.times} timezone={dealerTimezone} />}
               <div className="position-relative mb-2">
                 {isNavigating && (
-                  <div 
+                  <div
                     style={{
                       position: 'absolute',
                       top: 0,
@@ -1140,29 +1002,40 @@ export default function ViewConversations({
                   </Col>
                 </Row>
 
+                {tabbed ? (
+                  <div className="lp_chips" role="tablist">
+                    {[["all", "All", "fa-regular fa-comments"], ["sms", "SMS", "fa-regular fa-comment-sms"], ["email", "Email", "fa-regular fa-envelope"],
+                      ["call", "Call", "fa-solid fa-phone"], ["internal", "Internal", "fa-regular fa-note-sticky"]].map(([key, label, icon]) => (
+                      <button type="button" key={key} className={`lp_chip${threadFilter === key ? " on" : ""}`} onClick={() => pickThread(key)} aria-pressed={threadFilter === key}>
+                        <i className={icon} />{label} ({(threadLists[key] || []).filter((e) => key === "call" || key === "internal" || !isNoteRecord(e)).length})
+                      </button>
+                    ))}
+                  </div>
+                ) : (
                 <Nav
-                  variant="pills"
-                  activeKey={activeChannelTab}
-                  onSelect={(key) => setActiveChannelTab(key)}
-                  className="mt-2"
-                >
-                  <Nav.Item>
-                    <Nav.Link eventKey="sms">
-                      <i className="fa-regular fa-comment-sms me-2"></i>SMS Conversation
-                      {smsConversations.length > 0 && (
-                        <Badge bg="secondary" className="ms-2">{smsConversations.filter((e) => !isNoteRecord(e)).length}</Badge>
-                      )}
-                    </Nav.Link>
-                  </Nav.Item>
-                  <Nav.Item>
-                    <Nav.Link eventKey="email">
-                      <i className="fa-regular fa-envelope me-2"></i>Email Conversation
-                      {emailConversations.length > 0 && (
-                        <Badge bg="secondary" className="ms-2">{emailConversations.filter((e) => !isNoteRecord(e)).length}</Badge>
-                      )}
-                    </Nav.Link>
-                  </Nav.Item>
-                </Nav>
+                    variant="pills"
+                    activeKey={activeChannelTab}
+                    onSelect={(key) => setActiveChannelTab(key)}
+                    className="mt-2"
+                  >
+                    <Nav.Item>
+                      <Nav.Link eventKey="sms">
+                        <i className="fa-regular fa-comment-sms me-2"></i>SMS Conversation
+                        {smsConversations.length > 0 && (
+                          <Badge bg="secondary" className="ms-2">{smsConversations.filter((e) => !isNoteRecord(e)).length}</Badge>
+                        )}
+                      </Nav.Link>
+                    </Nav.Item>
+                    <Nav.Item>
+                      <Nav.Link eventKey="email">
+                        <i className="fa-regular fa-envelope me-2"></i>Email Conversation
+                        {emailConversations.length > 0 && (
+                          <Badge bg="secondary" className="ms-2">{emailConversations.filter((e) => !isNoteRecord(e)).length}</Badge>
+                        )}
+                      </Nav.Link>
+                    </Nav.Item>
+                  </Nav>
+                )}
               </div>
 
               {tabbed && (glance.chips.length > 0 || glance.summary) && (
@@ -1183,8 +1056,7 @@ export default function ViewConversations({
               )}
               {activeChannelEmails.length > 0 ? (
                 <div className="conversation-list chat_thread" ref={threadRef} data-testid="chat-thread">
-                  {/* Chat order (the user, 27 Nov 2026): oldest at the top, newest at the bottom next to the message box;
-                      older messages load at the top. */}
+
                   {hasOlderConversations && (
                     <div className="d-flex justify-content-center">
                       <Button variant="outline-secondary" size="sm" onClick={loadOlderConversations} disabled={loadingOlderConversations}>
@@ -1226,18 +1098,7 @@ export default function ViewConversations({
                         <span><i className="fa-regular fa-circle-info me-1"></i>Translations are shown for readability. Original messages remain unchanged.</span>
                       </Col>
                     </Row>
-                    {/* <div className="d-flex align-items-center gap-2">
-                      <span className="small fw-semibold">Show translation</span>
-                      <div className="form-check form-switch mb-0">
-                        <input
-                          className="form-check-input"
-                          type="checkbox"
-                          checked={showTranslation}
-                          onChange={(e) => setShowTranslation(e.target.checked)}
-                        />
-                      </div>
-                    </div> */}                   
-                    
+
                   </div>
                   )}
                   {translationLoading && (
@@ -1274,7 +1135,6 @@ export default function ViewConversations({
                       const author = messageAuthor(email, lead, dealerParent?.dealer_account_information?.ai_bot_name);
                   const bookedBy = staffBooked[String(email._id)];
                       const isNote = email.is_note || email.status === 'note';
-                      // A day chip when the day changes, like WhatsApp (dealer's time zone).
                       const dayOf = (m) => (m?.timestamp ? new Date(m.timestamp).toLocaleDateString("en-US",
                         { timeZone: dealerTimezone || undefined, weekday: "short", month: "short", day: "numeric", year: "numeric" }) : "");
                       const day = dayOf(email);
@@ -1282,8 +1142,6 @@ export default function ViewConversations({
                         ? <div className="chat_day" key={`day-${email._id}`}>{day}</div> : null;
                       const clock = email.timestamp ? new Date(email.timestamp).toLocaleTimeString("en-US",
                         { timeZone: dealerTimezone || undefined, hour: "numeric", minute: "2-digit" }) : "";
-                      // A status change is one quiet line in the middle (the user, 27 Nov 2026: "how can we arrange it
-                      // in a much better way") - the new status in bold, who and why in small grey.
                       const sn = isNote && isStatusNote(email) ? statusNoteParts(cleaned.content) : null;
                       if (sn) {
                         return [dayChip, (
@@ -1295,7 +1153,6 @@ export default function ViewConversations({
                               <span className="chat_system_by"> · {sn.by === "AI" ? "by the AI" : `by ${sn.by}`}{sn.why ? ` · ${sn.why}` : ""} · {clock}</span>
                               {showTranslation && translatedText && <span className="d-block chat_system_by">{agentViewLanguage}: {translatedText}</span>}
                             </span>
-                            {/* Status notes can be edited as before (nothing from the old screen is lost). */}
                             <button type="button" className="chat_note_edit" aria-label="Edit note" title="Edit note"
                               onClick={(e) => { e.stopPropagation(); handleEditNote(email); }}>
                               <i className="fa-regular fa-pen-to-square"></i>
@@ -1310,8 +1167,6 @@ export default function ViewConversations({
                           : st === "delivered" || /deliver|read|open/i.test(messageStatusLabel(email))
                             ? <span className="chat_tick read" title={messageStatusLabel(email)}><i className="fa-solid fa-check-double me-1"></i>{messageStatusLabel(email)}</span>
                             : <span className="chat_tick" title={messageStatusLabel(email)}><i className="fa-solid fa-check me-1"></i>{messageStatusLabel(email)}</span>;
-                      // Messages from the same sender within 2 minutes sit together, like WhatsApp: the name line is
-                      // shown once (still on hover / click for details).
                       const prev = ordered[idx - 1];
                       const kindOf = (m) => (m?.is_note || m?.status === "note" ? "note"
                         : messageAuthor(m, lead, dealerParent?.dealer_account_information?.ai_bot_name).kind);
@@ -1329,8 +1184,7 @@ export default function ViewConversations({
                           onClick={() => setSelectedConversation(email)}
                           style={undefined}
                         >
-                          {/* Who wrote it on top; the time and the delivery ticks at the bottom, like WhatsApp
-                              (From / To / language on hover). */}
+
                           <div className={`chat_meta${grouped ? ' visually-hidden' : ''}`} title={isNote ? `User language: ${msgUserLanguageLabel}`
                             : `From: ${email.sender || "-"}\nTo: ${email.recipient || "-"}\nUser language: ${msgUserLanguageLabel}`}>
                             {isNote ? (
@@ -1357,7 +1211,6 @@ export default function ViewConversations({
                               </button>
                             )}
                           </div>
-                          {/* Click a message for its details (From / To / language), as the old screen showed them. */}
                           {!isNote && selectedConversation?._id === email._id && (
                             <div className="chat_details">
                               <div><strong>From:</strong> {email.sender || "-"}</div>
@@ -1372,7 +1225,6 @@ export default function ViewConversations({
                             cleaned.type === "html" ? 'html-content' : 'text-content'
                           }`}>
                             {email.is_lead_email && !looksLikeAdf(email.mail_content || "") ? (
-                              // A portal's plain lead notification: the lead it brought in, not the customer writing.
                               <div className="text-body">
                                 <div className="fw-semibold mb-1">New lead received{lead?.source ? ` from ${lead.source}` : ""}</div>
                                 {cleaned.type === "html"
@@ -1380,11 +1232,9 @@ export default function ViewConversations({
                                   : cleaned.content}
                               </div>
                             ) : looksLikeAdf(email.mail_content || "") ? (
-                              // The lead file a portal sent (ADF XML) shown as the lead it describes, never raw XML
-                              // (client, 10 Oct 2026).
                               <AdfLead raw={email.mail_content} />
                             ) : cleaned.type === "html" ? (
-                              <div 
+                              <div
                                 className="html-body"
                                 dangerouslySetInnerHTML={{ __html: cleaned.content }}
                               />
@@ -1400,10 +1250,9 @@ export default function ViewConversations({
                               <div className="text-body">{translatedText}</div>
                             </div>
                           )}
-                          {/* Attachments Section */}
-                          <MessagePhotos email={email} />{/* stream R: the AI's photos as thumbnails */}
+
+                          <MessagePhotos email={email} />
                           {(hasAiPhotos(email) ? [] : email.attachments)?.map((attachment, index) => {
-                            // Handle both formats: SMS (publicUrl, contentType, fileName) and Campaign (url, mimeType, filename)
                             const attachmentUrl = attachment.publicUrl || attachment.url;
                             const attachmentType = attachment.contentType || attachment.mimeType;
                             const attachmentName = attachment.fileName || attachment.filename;
@@ -1414,14 +1263,12 @@ export default function ViewConversations({
                             }else{
                                encodedUrl = encodeURI(attachmentUrl);
                             }
-                            
                             return (
-                              
                               <div key={index} className="attachment-item">
                                 {attachmentType?.startsWith('image/') ? (
                                   <div className="image-attachment">
-                                    <img 
-                                      src={encodedUrl} 
+                                    <img
+                                      src={encodedUrl}
                                       alt={attachmentName || 'Image attachment'}
                                       className="img-fluid rounded cursor-pointer"
                                       onClick={(e) => {
@@ -1433,7 +1280,7 @@ export default function ViewConversations({
                                   </div>
                                 ) : attachmentType?.startsWith('video/') ? (
                                   <div className="video-attachment">
-                                    <video 
+                                    <video
                                       controls
                                       className="rounded w-100"
                                       onClick={(e) => {
@@ -1448,7 +1295,7 @@ export default function ViewConversations({
                                   </div>
                                 ) : attachmentType?.startsWith('audio/') ? (
                                   <div className="audio-attachment">
-                                    <audio 
+                                    <audio
                                       controls
                                       className="w-100"
                                       onClick={(e) => {
@@ -1462,7 +1309,7 @@ export default function ViewConversations({
                                     </audio>
                                   </div>
                                 ) : (
-                                  <a 
+                                  <a
                                     href={encodedUrl}
                                     className="file-attachment d-flex align-items-center"
                                     target="_blank"
@@ -1481,8 +1328,8 @@ export default function ViewConversations({
                                 )}
                               </div>
                             );
-                          })} 
-                          {/* Time and delivery, bottom right of the bubble (WhatsApp style). */}
+                          })}
+
                           <div className="chat_foot">
                             {!isNote && email.ai_generated && <span className="chat_foot_tag">AI</span>}
                             <span>{clock}</span>{!isNote && tick}
@@ -1491,9 +1338,6 @@ export default function ViewConversations({
                       )];
                     })}
                   {(() => {
-                    // "The AI is working on it" (the user, 27 Nov 2026 - inbox ideas): the customer wrote in the last
-                    // 3 minutes, nothing has gone back yet and the AI is on for this lead. It goes away when the reply
-                    // lands (the thread refreshes on its own) or after 3 minutes.
                     const last = activeChannelEmails[0];
                     const pausedUntil = leadData?.auto_reply_paused_until ? new Date(leadData.auto_reply_paused_until) : null;
                     const aiOn = leadData?.auto_reply_enabled !== false && !(pausedUntil && pausedUntil > new Date());
@@ -1516,7 +1360,6 @@ export default function ViewConversations({
                   </p>
                 </div>
               )}
-              {/* The message box under the conversation, like a chat app; + holds everything else (the user, 27 Nov 2026). */}
               {lead && (
                 <ChatComposer
                   key={lead._id}
@@ -1529,8 +1372,6 @@ export default function ViewConversations({
                   onSent={handleReplySuccess}
                   thread={emails}
                   leadUserLanguage={latestConversationUserLanguageLabel}
-                  // One place for each action: on the Leads page they are in the box's + menu; on the customer profile
-                  // they stay in the opportunity's action row (so not in the + menu there).
                   showCall={false}
                   onAddNote={null}
                   onUpdateStatus={null}
@@ -1540,7 +1381,14 @@ export default function ViewConversations({
                 />
               )}
             </Col>
-          </Row>
+            {tabbed && (
+              <LeadRightColumn lead={lead} c360={lp.c360} times={lp.times} glance={glance} staff={lp.staff} timezone={dealerTimezone}
+                inbound={emails.filter((e) => !isNoteRecord(e) && ["incoming", "received"].includes(String(e.status || "").toLowerCase())).length}
+                onSaved={(saved) => { if (onLeadSelected) onLeadSelected({ ...lead, ...saved }); lp.reload(); }} onReload={lp.reload}
+                consent={[lead?.phone && !stoppedChannels.sms ? "Text" : null, lead?.email && !stoppedChannels.email ? "Email" : null, lead?.phone ? "Call" : null].filter(Boolean).join(" / ") || "None"}
+                aiPanel={lead?._id ? <AiLeadPanel key={`${lead._id}-${lead.fe_lead_status || lead.status || ""}`} leadId={lead._id} className="lp_card" /> : null} />
+            )}
+          </div>
         </Col>
       </Row>
 
@@ -1558,7 +1406,6 @@ export default function ViewConversations({
           conversationThread={emails}
         />
       )}
-      
       {showStatusModal && (
         <StatusModal
           show={showStatusModal}

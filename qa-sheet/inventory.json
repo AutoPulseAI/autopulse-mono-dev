@@ -1,5 +1,5 @@
 {
- "crawledAt": "2026-11-30T21:41:13.589Z",
+ "crawledAt": "2026-11-30T22:13:00.046Z",
  "app": "http://localhost:3100",
  "screens": {
   "admin/ai-studio": {
@@ -1050,14 +1050,14 @@
     },
     {
      "label": "General",
-     "id": "react-aria4440113062-_r_0_-tab-general",
+     "id": "react-aria2974707604-_r_0_-tab-general",
      "kind": "tab",
      "panel": "Add Package",
      "href": null
     },
     {
      "label": "Features",
-     "id": "react-aria4440113062-_r_0_-tab-features",
+     "id": "react-aria2974707604-_r_0_-tab-features",
      "kind": "tab",
      "panel": "Add Package",
      "href": null
