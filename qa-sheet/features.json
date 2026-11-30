@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T22:53:50.743Z",
+ "generatedAt": "2026-11-30T23:05:03.908Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,12 +55,12 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-11-30T22:30:47.645Z",
+ "inventoryAt": "2026-11-30T23:05:03.308Z",
  "totals": {
   "sections": 82,
   "features": 233,
-  "buttons": 265,
-  "fields": 215
+  "buttons": 263,
+  "fields": 213
  },
  "sections": [
   {
@@ -7419,59 +7419,13 @@
      "status": "live",
      "access": null,
      "code": "AAI-B08"
-    },
-    {
-     "id": "admin/ai-studio.b.in-the-window-menu-that-new-rule-opens.close",
-     "label": "Close",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "New · in the window / menu that '+ New rule' opens",
-     "about": "Close. (in the window / menu that '+ New rule' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "AAI-B09"
-    },
-    {
-     "id": "admin/ai-studio.b.in-the-window-menu-that-new-rule-opens.create-draft",
-     "label": "Create draft",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "New · in the window / menu that '+ New rule' opens",
-     "about": "Create draft. (in the window / menu that '+ New rule' opens)",
-     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
-     "status": "live",
-     "access": null,
-     "code": "AAI-B10"
     }
    ],
-   "fields": [
-    {
-     "label": "(no label)",
-     "kind": "select",
-     "panel": "New · in the window / menu that '+ New rule' opens",
-     "tip": ""
-    },
-    {
-     "label": "Name (e.g. Trade-in follow-up)",
-     "kind": "input:text",
-     "panel": "New · in the window / menu that '+ New rule' opens",
-     "tip": ""
-    }
-   ],
+   "fields": [],
    "panels": [
     "AI Studio"
    ],
-   "parts": [
-    {
-     "key": "admin/ai-studio::+ New rule",
-     "via": "Button '+ New rule'",
-     "buttons": 2,
-     "fields": 2
-    }
-   ],
+   "parts": [],
    "code": "AAI"
   },
   {
@@ -8670,10 +8624,10 @@
      "code": "APA-B05"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria9988782974-r-0-tab-general",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria5930263594-r-0-tab-general",
      "label": "General",
      "kind": "tab",
-     "el": "#react-aria9988782974-_r_0_-tab-general",
+     "el": "#react-aria5930263594-_r_0_-tab-general",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'General' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -8683,10 +8637,10 @@
      "code": "APA-B06"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria9988782974-r-0-tab-features",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria5930263594-r-0-tab-features",
      "label": "Features",
      "kind": "tab",
-     "el": "#react-aria9988782974-_r_0_-tab-features",
+     "el": "#react-aria5930263594-_r_0_-tab-features",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'Features' part of Packages. (in the window / menu that 'Add Package' opens)",
