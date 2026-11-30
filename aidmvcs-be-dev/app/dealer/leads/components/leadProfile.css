@@ -117,3 +117,6 @@
 .lp_grid > .lp_col { position: relative; }
 .lp_grid > .lp_col:first-child { position: sticky; }
 .lp_grid > .lp_center { z-index: 2; }
+.lp_ai { font-size: 13px; font-weight: 600; color: #243b53; }
+.lp_ai .form-check { margin: 0; }
+.lp_ai .form-check-input:checked { background-color: #1f9d55; border-color: #1f9d55; }

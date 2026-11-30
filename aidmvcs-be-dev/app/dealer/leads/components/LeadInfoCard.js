@@ -71,9 +71,9 @@ function LeadPlan({ lead, timezone }) {
     let live = true;
     setPlan(null);
     fetch(`/api/dealer-ai/actions?tab=lead&lead_id=${id}${dealerId ? `&dealer_id=${encodeURIComponent(dealerId)}` : ""}`, { headers: auth() })
-      .then((r) => (r.ok ? r.json() : null)).then((d) => { if (live) setPlan(d); }).catch(() => {});
+      .then((r) => (r.ok ? r.json() : null)).then((d) => { if (live) { setPlan(d); onPlan?.(d); } }).catch(() => {});
     return () => { live = false; };
-  }, [id, dealerId, lead?.fe_lead_status]);
+  }, [id, dealerId, lead?.fe_lead_status]); // eslint-disable-line react-hooks/exhaustive-deps
   const next = plan?.next_step;
   return (
     <>
@@ -93,7 +93,7 @@ function LeadPlan({ lead, timezone }) {
   );
 }
 
-export function LeadNextStep({ lead, timezone }) {
+export function LeadNextStep({ lead, timezone, hideFacts = false, onPlan }) {
   const [plan, setPlan] = useState(null);
   const id = lead?._id;
   const dealerId = lead?.dealer_id;
@@ -102,9 +102,9 @@ export function LeadNextStep({ lead, timezone }) {
     let live = true;
     setPlan(null);
     fetch(`/api/dealer-ai/actions?tab=lead&lead_id=${id}${dealerId ? `&dealer_id=${encodeURIComponent(dealerId)}` : ""}`, { headers: auth() })
-      .then((r) => (r.ok ? r.json() : null)).then((d) => { if (live) setPlan(d); }).catch(() => {});
+      .then((r) => (r.ok ? r.json() : null)).then((d) => { if (live) { setPlan(d); onPlan?.(d); } }).catch(() => {});
     return () => { live = false; };
-  }, [id, dealerId, lead?.fe_lead_status]);
+  }, [id, dealerId, lead?.fe_lead_status]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!plan) return null;
   const next = plan.next_step;
   return (
@@ -113,8 +113,8 @@ export function LeadNextStep({ lead, timezone }) {
         <i className={`fa-solid ${next?.who === "AI" ? "fa-robot" : next ? "fa-list-check" : "fa-road-barrier"}`} aria-hidden="true" />
         <span><strong>Next step:</strong> {next ? `${next.text}${next.at ? `, ${formatTimestamp(next.at, timezone)}` : ""}${next.who && next.who !== "AI" ? ` (${next.who})` : ""}` : "None planned"}</span>
       </div>
-      <span className="lead_next_fact"><i className="fa-solid fa-robot" aria-hidden="true" /> AI type: <strong>{plan.sales_type || "-"}</strong></span>
-      <span className="lead_next_fact"><i className="fa-solid fa-car-side" aria-hidden="true" /> Vehicle wanted: <strong>{plan.vehicle_wanted || "Not known yet"}</strong></span>
+      {!hideFacts && <span className="lead_next_fact"><i className="fa-solid fa-robot" aria-hidden="true" /> AI type: <strong>{plan.sales_type || "-"}</strong></span>}
+      {!hideFacts && <span className="lead_next_fact"><i className="fa-solid fa-car-side" aria-hidden="true" /> Vehicle wanted: <strong>{plan.vehicle_wanted || "Not known yet"}</strong></span>}
     </div>
   );
 }

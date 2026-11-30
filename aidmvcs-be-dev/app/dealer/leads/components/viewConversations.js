@@ -199,6 +199,8 @@ export default function ViewConversations({
   useEffect(() => { try { const v = localStorage.getItem("lp_list_open"); if (v !== null) setListOpen(v === "1"); } catch {} }, []);
   const toggleList = () => setListOpen((v) => { try { localStorage.setItem("lp_list_open", v ? "0" : "1"); } catch {} return !v; });
   const [editTick, setEditTick] = useState(0);
+  const [aiPlan, setAiPlan] = useState(null);
+  useEffect(() => { setAiPlan(null); }, [lead?._id]);
   const saveLead = async (body) => {
     const res = await fetch(`/api/leads/${lead._id}`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("dealertoken")}` }, body: JSON.stringify(body) });
     const data = await res.json().catch(() => ({}));
@@ -817,7 +819,7 @@ export default function ViewConversations({
           )}
           <div className={tabbed ? "lp_grid" : "row gx-3"}>
             {tabbed && (
-              <LeadLeftColumn lead={lead} c360={lp.c360} car={lp.car} timezone={dealerTimezone}
+              <LeadLeftColumn lead={lead} c360={lp.c360} car={lp.car} plan={aiPlan} timezone={dealerTimezone}
                 onText={() => pickThread("sms")} onEmail={() => pickThread("email")}>
                 <LeadInfoCard key={`p-${lead._id}`} lead={lead} dealerTimezone={dealerTimezone} variant="profile" editTick={editTick}
                   onSaved={(saved) => { if (onLeadSelected) onLeadSelected({ ...lead, ...saved }); onLeadSaved?.(saved); lp.reload(); }} />
@@ -1391,9 +1393,9 @@ export default function ViewConversations({
             {tabbed && (
               <LeadRightColumn lead={lead} c360={lp.c360} times={lp.times} glance={glance} staff={lp.staff} timezone={dealerTimezone}
                 inbound={emails.filter((e) => !isNoteRecord(e) && ["incoming", "received"].includes(String(e.status || "").toLowerCase())).length}
-                onSaved={(saved) => { if (onLeadSelected) onLeadSelected({ ...lead, ...saved }); lp.reload(); }} onReload={lp.reload}
+                onSaved={(saved) => { if (onLeadSelected) onLeadSelected({ ...lead, ...saved }); lp.reload(); }} onReload={lp.reload} onPlan={setAiPlan}
                 consent={[lead?.phone && !stoppedChannels.sms ? "Text" : null, lead?.email && !stoppedChannels.email ? "Email" : null, lead?.phone ? "Call" : null].filter(Boolean).join(" / ") || "None"}
-                aiPanel={lead?._id ? <AiLeadPanel key={`${lead._id}-${lead.fe_lead_status || lead.status || ""}`} leadId={lead._id} className="lp_card" /> : null} />
+                aiPanel={lead?._id ? <AiLeadPanel key={`${lead._id}-${lead.fe_lead_status || lead.status || ""}`} leadId={lead._id} className="lp_ai" compact /> : null} />
             )}
           </div>
         </Col>

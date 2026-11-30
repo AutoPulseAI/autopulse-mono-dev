@@ -62,7 +62,7 @@ const EXTRA_SECTIONS = [
   ["sold_pending", "Sold Pending"],
 ];
 
-export default function AiLeadPanel({ leadId, leadStatus = null, className = "w_card mb-2" }) {
+export default function AiLeadPanel({ leadId, leadStatus = null, className = "w_card mb-2", compact = false }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -149,6 +149,47 @@ export default function AiLeadPanel({ leadId, leadStatus = null, className = "w_
   const oppDay = typeof life.opportunity_age_days === "number" ? life.opportunity_age_days + 1 : null;
   const channels = data?.consent?.channels;
   const textsStopped = Boolean(channels?.sms?.opted_out);
+
+  if (compact) {
+    return (
+      <div className={className}>
+        {data && !dealerAiOff && (
+          <Form.Check type="switch" id={`ai-lead-switch-c-${leadId}`} label="AI Active" reverse checked={aiOnForLead} disabled={saving}
+            title={!aiOnForLead && profile?.lead?.status_reason ? profile.lead.status_reason : undefined}
+            onChange={(e) => (e.target.checked ? setAiForLead(true) : setConfirmOff(true))} />
+        )}
+        {data && dealerAiOff && <small className="text-muted">AI off for the dealership</small>}
+        {!data && loading && <Spinner animation="border" size="sm" />}
+        {error && !data && <small className="text-danger">{error}</small>}
+      <Modal show={confirmOff} onHide={() => setConfirmOff(false)} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>Turn the AI off for this lead?</Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="bg_gray">
+          <p className="mb-2">
+            The AI will stop replying to this customer and cancel its scheduled follow-ups. You can turn it back on
+            at any time.
+          </p>
+          <Form.Group>
+            <Form.Label>Reason (optional)</Form.Label>
+            <Form.Control
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="e.g. I'm handling this customer myself"
+              maxLength={300}
+            />
+          </Form.Group>
+        </Modal.Body>
+        <Modal.Footer className="border-0 pt-0 justify-content-center bg_gray">
+          <Button variant="secondary" onClick={() => setConfirmOff(false)} disabled={saving}>Cancel</Button>
+          <Button variant="custom" onClick={() => setAiForLead(false)} disabled={saving}>
+            {saving && <Spinner animation="border" size="sm" className="me-2" />}Turn AI off
+          </Button>
+        </Modal.Footer>
+      </Modal>
+      </div>
+    );
+  }
 
   return (
     <div className={className}>

@@ -166,7 +166,7 @@ function Fold({ title, icon, extra, children, count }) {
   );
 }
 
-export function LeadLeftColumn({ lead, c360, car, timezone, onText, onEmail, children }) {
+export function LeadLeftColumn({ lead, c360, car, plan, timezone, onText, onEmail, children }) {
   const customer = c360?.customer || null;
   const address = (customer?.addresses || []).filter((a) => !a.is_deleted).sort((a, b) => Number(b.is_primary) - Number(a.is_primary))[0];
   const tradeIns = (c360?.trade_ins || []).filter((t) => !t.lead_id || String(t.lead_id) === String(lead?._id));
@@ -199,8 +199,8 @@ export function LeadLeftColumn({ lead, c360, car, timezone, onText, onEmail, chi
           <dt><i className="fa-solid fa-diagram-project" />Sub-source</dt><dd>{lead?.sub_source || "None"}</dd>
           <dt><i className="fa-solid fa-building" />Department</dt><dd>{DEPARTMENT_NAMES[leadDepartment(lead)]}</dd>
           <dt><i className="fa-solid fa-door-open" />Up type</dt><dd>{contactTypeLabel(lead)}</dd>
-          <dt><i className="fa-solid fa-robot" />AI type</dt><dd>{leadTypeName(lead)}</dd>
-          <dt><i className="fa-solid fa-car" />Vehicle wanted</dt><dd>{condition ? condition.charAt(0).toUpperCase() + condition.slice(1) : title ? "Not said" : "None"}</dd>
+          <dt><i className="fa-solid fa-robot" />AI type</dt><dd>{plan?.sales_type || leadTypeName(lead)}</dd>
+          <dt><i className="fa-solid fa-car" />Vehicle wanted</dt><dd>{plan?.vehicle_wanted || (condition ? condition.charAt(0).toUpperCase() + condition.slice(1) : "Not known yet")}</dd>
         </dl>
       </div>
       {title && (
@@ -293,7 +293,7 @@ export function intentScore({ lead, times, glance, c360, inbound }) {
   return { level, reasons, points };
 }
 
-export function LeadRightColumn({ lead, c360, times, glance, inbound, staff, timezone, onSaved, onReload, consent, aiPanel }) {
+export function LeadRightColumn({ lead, c360, times, glance, inbound, staff, timezone, onSaved, onReload, consent, aiPanel, onPlan }) {
   const now = Date.now();
   const booking = (c360?.bookings || []).filter((b) => String(b.lead_id || "") === String(lead?._id) && b.at && new Date(b.at).getTime() >= now
     && !["Cancelled", "Shown", "No show", "Completed"].includes(b.status)).sort((a, b) => new Date(a.at) - new Date(b.at))[0]
@@ -311,12 +311,11 @@ export function LeadRightColumn({ lead, c360, times, glance, inbound, staff, tim
         <span title="How many times this lead moved to another person"><i className="fa-solid fa-rotate" />Reassigned: {reassigned ? `${reassigned}x` : "No"}</span>
       </div>
       <div className="lp_card">
-        <div className="lp_card_title"><i className="fa-solid fa-bullseye" />Next Action</div>
-        {lead?._id && <LeadNextStep key={`n-${lead._id}-${lead.fe_lead_status || ""}`} lead={lead} timezone={timezone} />}
+        <div className="lp_card_title"><i className="fa-solid fa-bullseye" />Next Action<span className="ms-auto">{aiPanel}</span></div>
+        {lead?._id && <LeadNextStep key={`n-${lead._id}-${lead.fe_lead_status || ""}`} lead={lead} timezone={timezone} hideFacts onPlan={onPlan} />}
         <a className="lp_big_btn" href={`/dealer/booking?selectedLead=true&leadId=${lead?._id}`}><i className="fa-regular fa-calendar-plus" />Set Appointment</a>
         <OwnerLine lead={lead} onSaved={onSaved} />
       </div>
-      {aiPanel}
       <div className="lp_card">
         <div className="lp_card_title"><i className="fa-regular fa-calendar" />Upcoming Appointment</div>
         {booking ? (
