@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Dropdown } from "react-bootstrap";
 import { leadStatusLabel } from "@lib/statusLabels";
 import { contactTypeLabel } from "@lib/leadContactType";
@@ -97,8 +97,18 @@ export function LeadTopBar({ lead, staff, c360, onSave, onBack, onStatus, onNote
   const services = c360?.repair_orders?.length || 0;
   const history = [deals ? `${deals} car${deals === 1 ? "" : "s"} bought` : null, services ? `${services} service visit${services === 1 ? "" : "s"}` : null].filter(Boolean).join(" · ");
   const status = leadStatusLabel(lead) || lead?.fe_lead_status || "New Lead";
+  const topRef = useRef(null);
+  useEffect(() => {
+    const el = topRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return undefined;
+    const set = () => document.documentElement.style.setProperty("--lp-top-h", `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <div className="lp_top">
+    <div className="lp_top" ref={topRef}>
       <div className="lp_strip">
         <button type="button" className="lp_icon" onClick={onToggleList} aria-pressed={listOpen} title={listOpen ? "Hide the lead list" : "Show the lead list"}>
           <i className={`fa-solid ${listOpen ? "fa-angles-left" : "fa-list"}`} />
@@ -114,10 +124,10 @@ export function LeadTopBar({ lead, staff, c360, onSave, onBack, onStatus, onNote
           <PersonPick label="Sales" icon="fa-solid fa-user" value={lead?.assigned_to} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ assigned_to: id })} />
           <PersonPick label="BDC Agent" icon="fa-solid fa-headset" value={lead?.bdc_agent} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ bdc_agent: id })} />
           <PersonPick label="Manager" icon="fa-solid fa-user-tie" value={lead?.manager} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ manager: id })} />
-        </div>
-        <div className="lp_nav">
-          <button type="button" className="lp_icon" onClick={onPrev} disabled={navigating} title="Previous lead"><i className="fa-solid fa-chevron-left" /></button>
-          <button type="button" className="lp_icon" onClick={onNext} disabled={navigating} title="Next lead"><i className="fa-solid fa-chevron-right" /></button>
+          <span className="lp_nav">
+            <button type="button" className="lp_icon" onClick={onPrev} disabled={navigating} title="Previous lead"><i className="fa-solid fa-chevron-left" /></button>
+            <button type="button" className="lp_icon" onClick={onNext} disabled={navigating} title="Next lead"><i className="fa-solid fa-chevron-right" /></button>
+          </span>
         </div>
       </div>
       <div className="lp_bar">
