@@ -299,7 +299,7 @@ export default function ViewConversations({
         setHasOlderConversations(cursorRef.current.hasOlder);
       }
     } catch (err) {
-      console.error("Error reconciling conversations:", err);
+      if (err?.name !== "AbortError") console.warn("Could not refresh the conversation (network):", err?.message);
     }
   }, [buildConversationUrl, readConversationResponse]);
 
@@ -361,9 +361,16 @@ export default function ViewConversations({
 
     (async () => {
       try {
-        const response = await fetchData(buildConversationUrl(leadId, null, null, 50), {
-          signal: controller.signal,
-        });
+        let response;
+        for (let attempt = 0; ; attempt += 1) {
+          try {
+            response = await fetchData(buildConversationUrl(leadId, null, null, 50), { signal: controller.signal });
+            break;
+          } catch (e) {
+            if (e.name === "AbortError" || attempt >= 2 || generation !== conversationGenerationRef.current) throw e;
+            await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+          }
+        }
         const result = await readConversationResponse(response);
         if (generation !== conversationGenerationRef.current) return;
 
@@ -381,7 +388,7 @@ export default function ViewConversations({
             ? "sms" : "email");
         }
       } catch (err) {
-        if (err.name !== "AbortError") console.error("Error fetching conversations:", err);
+        if (err.name !== "AbortError") console.warn("Could not load the conversation (network); it reloads with the next refresh.", err?.message);
       }
     })();
 
