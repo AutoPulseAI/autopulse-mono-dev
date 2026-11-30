@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T23:05:03.908Z",
+ "generatedAt": "2026-11-30T23:32:33.628Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,12 +55,12 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-11-30T23:05:03.308Z",
+ "inventoryAt": "2026-11-30T23:32:33.525Z",
  "totals": {
   "sections": 82,
   "features": 233,
-  "buttons": 263,
-  "fields": 213
+  "buttons": 265,
+  "fields": 215
  },
  "sections": [
   {
@@ -1065,9 +1065,9 @@
       "Use Change Status, Add Note, View ADF, Check in customer, Forms and Call; press the pencil beside the name.",
       "Left: read the lead card, the vehicle, open Trade-In and Vehicles of Interest, Lead Details with Edit and More.",
       "Middle: read Engagement Progress; click All / SMS / Email / Call / Internal; send a test text from the box.",
-      "Right: the Consent / DNC / Reassigned bar at the top, then Next Action (Set Appointment, Manager override), AI Assistant on/off, Upcoming Appointment, Lead Insights, Open Tasks (Add Task), Recent Activity (View All)."
+      "Right: the Consent / DNC / Reassigned bar at the top, then Next Action with the AI Active switch (Set Appointment, Manager override), Upcoming Appointment, Lead Insights, Open Tasks (Add Task), Recent Activity (View All)."
      ],
-     "expect": "Top bar: Lead number, status, PulseLoop360 profile button, Sales / BDC Agent / Manager (a role without Assign Leads only reads them), previous / next. Second row: back, name with pencil (opens Edit), status, Change Status, Add Note, View ADF, Check in customer, Forms, Call (no Desk My Deal). Left: avatar, name, tier, phone with text and call, email, city; Source, Sub-source, Department, Up type, AI type, Vehicle wanted; the car with photo / stock / VIN / price when in inventory; Trade-In with Est. Value (ACV or offer); Vehicles of Interest; Lead Details (lead date, owner, lead age, language) with Edit and More (print, lead type, audit log, campaign, undo reassign). Middle: Engagement Progress New Lead > Contact Made > Appointment Set > Appointment Shown > Sold from the lead's own times; the conversation filtered All / SMS / Email / Call / Internal with counts; date range and translation; the message box. Right: Consent / DNC (red when on the do-not-contact list) / Reassigned at the top, next step, Set Appointment, owner and Manager override, the AI Assistant, the next appointment, High / Medium / Low intent with its reasons, this lead's tasks, its last 5 activities. More has no View ADF (it is in the top row). The lead list hides and stays hidden after a reload.",
+     "expect": "Top bar: Lead number, status, PulseLoop360 profile button, Sales / BDC Agent / Manager (a role without Assign Leads only reads them), previous / next. Second row: back, name with pencil (opens Edit), status, Change Status, Add Note, View ADF, Check in customer, Forms, Call (no Desk My Deal). Left: avatar, name, tier, phone with text and call, email, city; Source, Sub-source, Department, Up type, AI type and Vehicle wanted (the AI's reading, shown only here); the car with photo / stock / VIN / price when in inventory; Trade-In with Est. Value (ACV or offer); Vehicles of Interest; Lead Details (lead date, owner, lead age, language) with Edit and More (print, lead type, audit log, campaign, undo reassign). Middle: Engagement Progress New Lead > Contact Made > Appointment Set > Appointment Shown > Sold from the lead's own times; the conversation filtered All / SMS / Email / Call / Internal with counts; date range and translation; the message box. Right: Consent / DNC (red when on the do-not-contact list) / Reassigned at the top, next step with the AI Active switch in its header (off asks first), Set Appointment, owner and Manager override, the next appointment, High / Medium / Low intent with its reasons, this lead's tasks, its last 5 activities. More has no View ADF (it is in the top row). The lead list hides and stays hidden after a reload.",
      "stepParts": [
       [
        "Open Leads and click a lead"
@@ -1093,19 +1093,19 @@
        "send a test text from the box"
       ],
       [
-       "Right: the Consent / DNC / Reassigned bar at the top, then Next Action (Set Appointment, Manager override), AI Assistant on/off, Upcoming Appointment, Lead Insights, Open Tasks (Add Task), Recent Activity (View All)"
+       "Right: the Consent / DNC / Reassigned bar at the top, then Next Action with the AI Active switch (Set Appointment, Manager override), Upcoming Appointment, Lead Insights, Open Tasks (Add Task), Recent Activity (View All)"
       ]
      ],
      "expectList": [
       "Top bar: Lead number, status, PulseLoop360 profile button, Sales / BDC Agent / Manager (a role without Assign Leads only reads them), previous / next. Second row: back, name with pencil (opens Edit), status, Change Status, Add Note, View ADF, Check in customer, Forms, Call (no Desk My Deal). Left: avatar, name, tier, phone with text and call, email, city",
-      "Source, Sub-source, Department, Up type, AI type, Vehicle wanted",
+      "Source, Sub-source, Department, Up type, AI type and Vehicle wanted (the AI's reading, shown only here)",
       "the car with photo / stock / VIN / price when in inventory",
       "Trade-In with Est. Value (ACV or offer)",
       "Vehicles of Interest",
       "Lead Details (lead date, owner, lead age, language) with Edit and More (print, lead type, audit log, campaign, undo reassign). Middle: Engagement Progress New Lead > Contact Made > Appointment Set > Appointment Shown > Sold from the lead's own times",
       "the conversation filtered All / SMS / Email / Call / Internal with counts",
       "date range and translation",
-      "the message box. Right: Consent / DNC (red when on the do-not-contact list) / Reassigned at the top, next step, Set Appointment, owner and Manager override, the AI Assistant, the next appointment, High / Medium / Low intent with its reasons, this lead's tasks, its last 5 activities. More has no View ADF (it is in the top row). The lead list hides and stays hidden after a reload"
+      "the message box. Right: Consent / DNC (red when on the do-not-contact list) / Reassigned at the top, next step with the AI Active switch in its header (off asks first), Set Appointment, owner and Manager override, the next appointment, High / Medium / Low intent with its reasons, this lead's tasks, its last 5 activities. More has no View ADF (it is in the top row). The lead list hides and stays hidden after a reload"
      ],
      "status": "live",
      "auto": [],
@@ -7419,13 +7419,59 @@
      "status": "live",
      "access": null,
      "code": "AAI-B08"
+    },
+    {
+     "id": "admin/ai-studio.b.in-the-window-menu-that-new-rule-opens.close",
+     "label": "Close",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "New · in the window / menu that '+ New rule' opens",
+     "about": "Close. (in the window / menu that '+ New rule' opens)",
+     "expect": "The window closes without saving anything.",
+     "status": "live",
+     "access": null,
+     "code": "AAI-B09"
+    },
+    {
+     "id": "admin/ai-studio.b.in-the-window-menu-that-new-rule-opens.create-draft",
+     "label": "Create draft",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "New · in the window / menu that '+ New rule' opens",
+     "about": "Create draft. (in the window / menu that '+ New rule' opens)",
+     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "status": "live",
+     "access": null,
+     "code": "AAI-B10"
     }
    ],
-   "fields": [],
+   "fields": [
+    {
+     "label": "(no label)",
+     "kind": "select",
+     "panel": "New · in the window / menu that '+ New rule' opens",
+     "tip": ""
+    },
+    {
+     "label": "Name (e.g. Trade-in follow-up)",
+     "kind": "input:text",
+     "panel": "New · in the window / menu that '+ New rule' opens",
+     "tip": ""
+    }
+   ],
    "panels": [
     "AI Studio"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "key": "admin/ai-studio::+ New rule",
+     "via": "Button '+ New rule'",
+     "buttons": 2,
+     "fields": 2
+    }
+   ],
    "code": "AAI"
   },
   {
@@ -8624,10 +8670,10 @@
      "code": "APA-B05"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria5930263594-r-0-tab-general",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria1654301087-r-0-tab-general",
      "label": "General",
      "kind": "tab",
-     "el": "#react-aria5930263594-_r_0_-tab-general",
+     "el": "#react-aria1654301087-_r_0_-tab-general",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'General' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -8637,10 +8683,10 @@
      "code": "APA-B06"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria5930263594-r-0-tab-features",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria1654301087-r-0-tab-features",
      "label": "Features",
      "kind": "tab",
-     "el": "#react-aria5930263594-_r_0_-tab-features",
+     "el": "#react-aria1654301087-_r_0_-tab-features",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'Features' part of Packages. (in the window / menu that 'Add Package' opens)",
