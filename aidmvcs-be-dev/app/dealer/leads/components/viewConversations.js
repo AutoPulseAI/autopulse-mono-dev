@@ -807,7 +807,7 @@ export default function ViewConversations({
         </Col>
       )}
 
-        <Col xxl={embedded || (tabbed && !listOpen) ? 12 : 9} lg={embedded || (tabbed && !listOpen) ? 12 : 8} md={12} sm={12} className={tabbed ? "inbox_col lp_wrap" : undefined}>
+        <Col xxl={embedded || (tabbed && !listOpen) ? 12 : 9} lg={embedded || (tabbed && !listOpen) ? 12 : 8} md={12} sm={12} className={tabbed ? `inbox_col lp_wrap${listOpen && !isMobile ? " lp_list_on" : ""}` : undefined}>
           {tabbed && <ViewAdfModal show={showAdf} onHide={() => setShowAdf(false)} leadId={showAdf ? lead?._id : null} />}
           {tabbed && (
             <LeadTopBar lead={lead} staff={lp.staff} c360={lp.c360} onSave={saveLead} onBack={handleClose}

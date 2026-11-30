@@ -305,6 +305,11 @@ export function LeadRightColumn({ lead, c360, times, glance, inbound, staff, tim
   const reassigned = mine.filter((a) => a.kind === "lead_reassigned").length;
   return (
     <div className="lp_col">
+      <div className="lp_foot">
+        <span><i className="fa-solid fa-circle-check" />Consent: {consent}</span>
+        <span className={lead?.fe_lead_status === "DND" || lead?.dnd ? "bad" : ""}><i className="fa-solid fa-ban" />DNC: {lead?.fe_lead_status === "DND" || lead?.dnd ? "Yes" : "No"}</span>
+        <span title="How many times this lead moved to another person"><i className="fa-solid fa-rotate" />Reassigned: {reassigned ? `${reassigned}x` : "No"}</span>
+      </div>
       <div className="lp_card">
         <div className="lp_card_title"><i className="fa-solid fa-bullseye" />Next Action</div>
         {lead?._id && <LeadNextStep key={`n-${lead._id}-${lead.fe_lead_status || ""}`} lead={lead} timezone={timezone} />}
@@ -337,11 +342,6 @@ export function LeadRightColumn({ lead, c360, times, glance, inbound, staff, tim
             <small className="text-muted">{shortStamp(a.at, timezone)}</small>
           </div>
         )) : <small className="text-muted">No activity yet.</small>}
-      </div>
-      <div className="lp_foot">
-        <span><i className="fa-solid fa-circle-check" />Consent: {consent}</span>
-        <span><i className="fa-solid fa-ban" />DNC: {lead?.fe_lead_status === "DND" || lead?.dnd ? "Yes" : "No"}</span>
-        <span><i className="fa-solid fa-rotate" />Reassigned: {reassigned ? `${reassigned}x` : "No"}</span>
       </div>
     </div>
   );

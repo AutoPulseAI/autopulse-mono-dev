@@ -395,7 +395,7 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
       <div className="lead_details_row lp_details_tools">
         <Button size="sm" variant="outline-custom" className="text-nowrap" onClick={startEdit} title="Edit the lead's details">
           <i className="fa-solid fa-pen me-1" />Edit</Button>
-        <OpportunityMenu lead={lead} timezone={dealerTimezone} onDepartment={changeDepartment} labelled />
+        <OpportunityMenu lead={lead} timezone={dealerTimezone} onDepartment={changeDepartment} labelled hideAdf />
         {lead?.hot && <span className="cp_hot on"><i className="fa-solid fa-fire me-1" />HOT</span>}
         <UndoReassign lead={lead} onSaved={onSaved} />
       </div>
