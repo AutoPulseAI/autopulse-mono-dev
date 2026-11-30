@@ -7,6 +7,7 @@ import Customer from '../models/Customer.js';
 import Lead from '../models/Lead.js';
 import DuplicateReview from '../models/DuplicateReview.js';
 import User from '../models/User.js';
+import { primaryAddress } from './customerAddresses.js';
 
 // A sale or a service visit came from DealerVault (same test as app/lib/customerResolver.js): a new lead with this
 // customer's phone / email gets its own customer and waits here for a manager to confirm (Betsy, 25 Nov 2026).
@@ -72,7 +73,7 @@ export async function duplicateGroups(dealerId, { limit = 100 } = {}) {
       const c = byId.get(id) || {};
       return { _id: id, name: c.name || null, emails: (c.emails || []).map((e) => e.value),
         phones: (c.phones || []).map((p) => p.value), created_at: c.createdAt || null,
-        address: (() => { const a = (c.addresses || []).find((x) => x.is_primary) || (c.addresses || [])[0]; return a ? [a.line1, a.city, a.state, a.zip].filter(Boolean).join(', ') : null; })(),
+        address: (() => { const a = primaryAddress(c); return a ? [a.line1, a.city, a.state, a.zip].filter(Boolean).join(', ') : null; })(),
         leads: leadInfo.get(id)?.leads || 0, last_lead_at: leadInfo.get(id)?.last_lead_at || null,
         dealership_history: hasDealershipHistory(c) };
     }).sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
@@ -127,7 +128,7 @@ export async function possibleMatchesFor(dealerId, customerId) {
 
 // One customer as the merge review shows it (same shape as a duplicateGroups customer).
 function mergeCard(c, leads) {
-  const a = (c.addresses || []).find((x) => x.is_primary) || (c.addresses || [])[0];
+  const a = primaryAddress(c);
   return { _id: String(c._id), name: c.name || null, emails: (c.emails || []).map((e) => e.value),
     phones: (c.phones || []).map((p) => p.value), created_at: c.createdAt || null,
     address: a ? [a.line1, a.city, a.state, a.zip].filter(Boolean).join(', ') : null,

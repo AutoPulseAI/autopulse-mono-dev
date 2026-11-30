@@ -32,7 +32,7 @@ const LEAD_KIND = {
 const leadMeta = (record) => LEAD_KIND[leadTypeName(record)] || TYPE_META.lead;
 
 // Who did it, for the timeline entries (client, 10 Oct 2026: every staff and AI action is logged).
-const ACTOR_META = {
+export const ACTOR_META = {
   staff: { label: "Staff", variant: "dark", icon: "fa-user" },
   ai: { label: "AI", variant: "primary", icon: "fa-robot" },
   customer: { label: "Customer", variant: "success", icon: "fa-comment" },
@@ -41,7 +41,7 @@ const ACTOR_META = {
 const FILTERS = [["all", "All"], ["staff", "Staff"], ["ai", "AI"], ["customer", "Customer"]];
 const PAGE = 20;
 
-function describeEntry(entry) {
+export function describeEntry(entry) {
   const { type, record } = entry;
   if (type === "lead") {
     // 19 Nov 2026 (SOW reference B6): what came in and from where - "Cars.com · Chat", the vehicle asked about.
@@ -71,13 +71,13 @@ function describeEntry(entry) {
 
 // Recent Activity, organized (approved 24 Nov 2026): grouped by day, one kind of thing per chip, one line per entry that
 // opens for the detail, with pages.
-const KINDS = {
+export const KINDS = {
   text: ["Texts", "fa-comment-sms", "#0f8f83"], email: ["Emails", "fa-envelope", "#6f42c1"], call: ["Calls", "fa-phone", "#0272b4"],
   note: ["Notes", "fa-note-sticky", "#d97706"], appointment: ["Appointments", "fa-calendar-check", "#2fb344"],
   status: ["Status", "fa-circle-half-stroke", "#5f7890"], owner: ["Owner", "fa-user-tie", "#5f7890"], lead: ["Leads", "fa-user-plus", "#0272b4"],
   sale: ["Sales", "fa-handshake", "#2fb344"], service: ["Service", "fa-wrench", "#0f8f83"], other: ["Other", "fa-circle-info", "#5f7890"],
 };
-function kindOf(e) {
+export function kindOf(e) {
   if (e.type === "lead") return "lead";
   if (e.type === "deal") return "sale";
   if (e.type === "repair_order") return "service";
@@ -93,9 +93,9 @@ function kindOf(e) {
   if (/appointment|booking/.test(k)) return "appointment";
   return "other";
 }
-const KIND_TITLE = { status_changed: "Status changed", lead_edited: "Lead edited", lead_reassigned: "Owner changed", reminder_set: "Task added", reminder_done: "Task done",
+export const KIND_TITLE = { status_changed: "Status changed", lead_edited: "Lead edited", lead_reassigned: "Owner changed", reminder_set: "Task added", reminder_done: "Task done",
   reminder_updated: "Task changed", reminder_removed: "Task removed", note_removed: "Note removed", ai_stage: "Status changed", opt_out: "Opted out", opt_in: "Opted back in",
-  customer_merged: "Customers merged", customer_merge_undone: "Merge undone", in_market_changed: "Market status changed", appointment_created: "Appointment set" };
+  customer_merged: "Customers merged", contact_remove: "Contact removed", contact_restore: "Contact put back", contact_add: "Contact added", contact_replace: "Contact changed", customer_merge_undone: "Merge undone", in_market_changed: "Market status changed", appointment_created: "Appointment set" };
 const whoOf = (e) => {
   if (e.type === "activity") return e.who || (ACTOR_META[e.actor] || ACTOR_META.system).label;
   if (e.type === "assignment") return e.record?.assigned_by_name || "Staff";
@@ -103,7 +103,7 @@ const whoOf = (e) => {
 };
 const whoMeta = (e) => (e.type === "activity" ? (ACTOR_META[e.actor] || ACTOR_META.system) : e.type === "assignment" ? ACTOR_META.staff : ACTOR_META.system);
 // One line = what happened (bold) + its detail.
-function lineFor(e, text) {
+export function lineFor(e, text) {
   if (e.type === "lead") return [leadMeta(e.record).label === "Lead" ? "New lead" : `New ${leadMeta(e.record).label.toLowerCase()}`, [e.record.lead_source || e.record.source, e.record.sub_source].filter(Boolean).join(" · ") || text];
   if (e.type === "deal") return ["Sale", text];
   if (e.type === "repair_order") return ["Service visit", text];

@@ -114,13 +114,21 @@ const customerSchema = new mongoose.Schema(
         label: { type: String, enum: ["home", "work", "billing", "other"], default: "home" },
         line1: { type: String, trim: true }, line2: { type: String, trim: true }, city: { type: String, trim: true },
         state: { type: String, trim: true }, zip: { type: String, trim: true },
+        // PulseLoop360 profile (Betsy's mock-up, 29 Nov 2026) shows the county beside the address.
+        county: { type: String, trim: true },
         is_primary: { type: Boolean, default: false }, added_at: { type: Date, default: Date.now },
+        // Soft delete (the user, 29 Nov 2026: "Always soft delete"): a removed address is kept, flagged, and can be
+        // put back. Readers use liveAddresses() (app/lib/customerAddresses.js).
+        is_deleted: { type: Boolean, default: undefined }, deleted_at: { type: Date, default: undefined },
+        deleted_by: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: undefined },
       })],
       default: undefined,
     },
     removed_contacts: {
       type: [new mongoose.Schema({ kind: { type: String, enum: ["email", "phone"] }, value: { type: String },
-        at: { type: Date }, by: { type: mongoose.Schema.Types.ObjectId, ref: "User" } }, { _id: false })],
+        at: { type: Date }, by: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+        // Soft delete (29 Nov 2026): the removed phone / email as it was (label, main, SMS opt-in), so it can be put back.
+        entry: { type: mongoose.Schema.Types.Mixed, default: undefined } }, { _id: false })],
       default: undefined,
     },
     contact_history: {
@@ -143,6 +151,9 @@ const customerSchema = new mongoose.Schema(
       type: [{ vin: String, owns: Boolean, at: Date, by: String, by_name: String, note: String, _id: false }],
       default: undefined,
     },
+    // Customer tier badge on the PulseLoop360 profile (Betsy's mock-up, 29 Nov 2026: "PLATINUM"). Set by staff; no
+    // automatic rule yet. Empty = no badge.
+    tier: { type: String, enum: ["platinum", "gold", "silver", "bronze"], default: undefined },
     details: {
       title: { type: String, default: undefined }, nickname: { type: String, default: undefined },
       gender: { type: String, default: undefined }, marital_status: { type: String, default: undefined },

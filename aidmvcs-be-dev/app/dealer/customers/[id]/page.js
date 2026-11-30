@@ -2,11 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Button } from "react-bootstrap";
 import { useUser } from "../../context/UserContext";
-import CustomerDetail from "./components/CustomerDetail";
-import CustomerSideList from "./components/CustomerSideList";
-import { BackButton } from "../../components/backLink";
+import PulseLoopProfile from "./pulseloop/PulseLoopProfile";
 
 export default function CustomerDetailPage() {
   const { id } = useParams();
@@ -45,33 +42,11 @@ export default function CustomerDetailPage() {
   const previous = listNeighbours?.previous || adjacent.previous;
   const next = listNeighbours?.next || adjacent.next;
 
+  // The PulseLoop360 customer profile (Betsy's mock-up, 29 Nov 2026) is the customer profile for every role; each
+  // role only loses the buttons it may not use.
   return (
     <div className="page_content">
-      <div className="page_head">
-        <div className="d-flex align-items-center flex-wrap gap-2">
-          <BackButton className="" />
-          <h3 className="page_title mb-0 me-auto">Customer Details</h3>
-          <div className="cust_nav">
-            <Button variant="custom" size="sm" disabled={adjacentLoading || !previous}
-              onClick={() => previous && router.push(`/dealer/customers/${previous._id}`)}>
-              <i className="fa-solid fa-arrow-left me-2" />Previous Customer
-            </Button>
-            <Button variant="custom" size="sm" disabled={adjacentLoading || !next}
-              onClick={() => next && router.push(`/dealer/customers/${next._id}`)}>
-              Next Customer<i className="fa-solid fa-arrow-right ms-2" />
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      <div className="page_body">
-        <div className="cust_layout">
-          <CustomerSideList dealerId={activeEntity?.id} currentId={id} onNeighbours={setListNeighbours} />
-          <div className="cust_layout_main">
-            <CustomerDetail customerId={id} />
-          </div>
-        </div>
-      </div>
+      <PulseLoopProfile customerId={id} previous={previous} next={next} adjacentLoading={adjacentLoading} onNeighbours={setListNeighbours} />
     </div>
   );
 }

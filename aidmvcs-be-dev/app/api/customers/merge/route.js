@@ -21,6 +21,7 @@ import { requireDealerAccess } from '@lib/apiGuard';
 import { hasPermission } from '@lib/staffPermission';
 import { customerFamily } from '@lib/customerFamily';
 import { logActivity } from '@lib/activityLog';
+import { primaryAddress } from '@lib/customerAddresses';
 
 export const runtime = 'nodejs';
 const fail = (error, status) => Response.json({ error }, { status });
@@ -119,7 +120,7 @@ export async function POST(req) {
     set.emails = [{ ...email, is_primary: true }, ...others];
     taken.push('email');
   }
-  const address = picks.address === 'merge' ? primaryOf(merge.addresses) : null;
+  const address = picks.address === 'merge' ? primaryAddress(merge) : null;
   if (address) {
     const { _id, ...copy } = address;
     set.addresses = [{ ...copy, is_primary: true }, ...(keep.addresses || []).map((a) => ({ ...a, is_primary: false }))];

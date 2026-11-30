@@ -13,7 +13,9 @@ const leadLabel = (l) => [[l.vehicle_year, l.vehicle_make, l.vehicle_model].filt
   l.fe_lead_status, l.createdAt ? new Date(l.createdAt).toLocaleDateString() : null].filter(Boolean).join(" · ");
 
 // asTool: shown as an icon tool in the profile's toolbar (icon over a short label).
-export default function ExportFormButton({ customerId, dealerId, asTool = false, onMessage }) {
+// pill: the PulseLoop360 header's own button look (label, match = only forms whose name matches, e.g. /credit/i for
+// "Credit App"). Without it the button is exactly as before.
+export default function ExportFormButton({ customerId, dealerId, asTool = false, onMessage, pill = null }) {
   const [forms, setForms] = useState(null);
   const [leads, setLeads] = useState([]);
   const [checking, setChecking] = useState(null); // { form, lead_id }
@@ -90,19 +92,26 @@ export default function ExportFormButton({ customerId, dealerId, asTool = false,
   const choose = (form) => setChecking({ form, lead_id: leads[0]?._id || null });
   const fillable = (blanks || []).filter((b) => !b.hand);
   const byHand = (blanks || []).filter((b) => b.hand);
+  const shown = forms && pill?.match ? forms.filter((f) => pill.match.test(f.name || "")) : forms;
 
   return (
     <>
       <Dropdown onToggle={(open) => { if (open) loadLists(); }}>
+        {pill ? (
+          <Dropdown.Toggle as="button" type="button" disabled={busy} className={pill.className || "pl_pill"} title={pill.title || pill.label}>
+            {busy ? <Spinner size="sm" /> : pill.label}
+          </Dropdown.Toggle>
+        ) : (
         <Dropdown.Toggle variant={asTool ? "link" : "outline-custom"} size="sm" disabled={busy} className={asTool ? "cp_tool act_forms" : ""}
           title="Export to form">
           {busy ? <Spinner size="sm" /> : <><i className={`${asTool ? "fa-duotone" : "fa-regular"} fa-file-pdf${asTool ? "" : " me-2"}`} />{asTool ? "Forms" : "Export to form"}</>}
         </Dropdown.Toggle>
+        )}
         <Dropdown.Menu className="cp_forms_menu" style={{ maxHeight: 320, overflowY: "auto" }}
           popperConfig={{ strategy: "fixed" }} renderOnMount>
           {forms === null && <Dropdown.ItemText><Spinner size="sm" /></Dropdown.ItemText>}
-          {forms?.length === 0 && <Dropdown.ItemText className="small text-muted">No forms yet - upload them in Admin → Forms Library.</Dropdown.ItemText>}
-          {forms?.map((f) => <Dropdown.Item key={f.id} onClick={() => choose(f)}>{f.name}</Dropdown.Item>)}
+          {shown?.length === 0 && <Dropdown.ItemText className="small text-muted">{pill?.match ? (pill.empty || "No matching form yet - add it in Admin → Forms Library.") : "No forms yet - upload them in Admin → Forms Library."}</Dropdown.ItemText>}
+          {shown?.map((f) => <Dropdown.Item key={f.id} onClick={() => choose(f)}>{f.name}</Dropdown.Item>)}
         </Dropdown.Menu>
       </Dropdown>
       {message && (

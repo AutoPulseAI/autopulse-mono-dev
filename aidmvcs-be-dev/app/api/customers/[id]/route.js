@@ -79,7 +79,7 @@ export async function PUT(req, { params }) {
     }
 
     const existingCustomer = await Customer.findOne({ _id: id, dealer_id: dealerId })
-      .select("assigned_to name first_name middle_name last_name suffix name_parts_from followup_preference preferred_communication_mode user_language details")
+      .select("assigned_to name first_name middle_name last_name suffix name_parts_from followup_preference preferred_communication_mode user_language details tier")
       .lean();
     if (!existingCustomer) return jsonError("Customer not found", 404);
 
@@ -102,6 +102,12 @@ export async function PUT(req, { params }) {
     }
     if (body.followup_preference !== undefined) updates.followup_preference = body.followup_preference;
     if (body.user_language !== undefined) updates.user_language = body.user_language;
+    // Tier badge (PulseLoop360 profile, 29 Nov 2026): set by staff; "" removes it.
+    if (body.tier !== undefined) {
+      const tier = String(body.tier || "").toLowerCase();
+      if (tier && !["platinum", "gold", "silver", "bronze"].includes(tier)) return jsonError("tier must be platinum, gold, silver or bronze", 400);
+      if (tier) updates.tier = tier; else unsets.tier = "";
+    }
     if (body.preferred_communication_mode !== undefined) {
       updates.preferred_communication_mode = body.preferred_communication_mode;
       updates.preferred_communication_mode_selected = true;
@@ -160,8 +166,13 @@ export async function PUT(req, { params }) {
     // change on the customer's timeline; a new name also goes on the customer's leads that had the old name (or
     // none), so the lead pages, lists and messages use it too.
     const fieldNames = { name: "name", followup_preference: "follow-up preference",
-      preferred_communication_mode: "preferred contact", user_language: "language" };
+      preferred_communication_mode: "preferred contact", user_language: "language", tier: "tier" };
     for (const [f, label] of Object.entries(fieldNames)) {
+      if (f === "tier" && body.tier !== undefined && !updates.tier && existingCustomer.tier) {
+        await logActivity({ dealer_id: dealerId, customer_id: id, actor_type: "staff", actor_id: currentUser._id,
+          actor_name: currentUser.name || null, action: "customer_edited", from: existingCustomer.tier, to: null, detail: label });
+        continue;
+      }
       if (updates[f] === undefined || String(existingCustomer[f] ?? "") === String(updates[f] ?? "")) continue;
       await logActivity({ dealer_id: dealerId, customer_id: id, actor_type: "staff", actor_id: currentUser._id,
         actor_name: currentUser.name || null, action: "customer_edited", from: existingCustomer[f] ?? null,
