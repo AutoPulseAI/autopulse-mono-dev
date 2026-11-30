@@ -134,7 +134,7 @@ export function LeadTopBar({ lead, staff, c360, onSave, onBack, onStatus, onNote
               <i className="fa-solid fa-user-check" />Check in customer</a>
           )}
           {lead?.customer_id && (
-            <ExportFormButton customerId={String(lead.customer_id)} dealerId={lead.dealer_id}
+            <ExportFormButton customerId={String(lead.customer_id)} dealerId={lead.dealer_id} leadId={lead._id}
               pill={{ label: "Forms", title: "Fill in one of the dealership's forms for this customer", className: "lp_btn" }} />
           )}
           {lead?.phone && <CallButton phone={lead.phone} leadId={lead._id} dealerId={lead.dealer_id} size="sm" variant="link" label="Call" className="lp_btn" />}
@@ -174,14 +174,14 @@ export function LeadLeftColumn({ lead, c360, car, timezone, onText, onEmail, chi
           <div className="lp_who_text">
             <div className="lp_who_name">{lead?.name || "No name"}{customer?.tier ? <span className={`lp_tier ${customer.tier}`}>{customer.tier.toUpperCase()}</span> : null}</div>
             {lead?.phone && (
-              <div className="lp_line"><i className="fa-solid fa-phone" />{fmtPhone(lead.phone)}
+              <div className="lp_line"><i className="fa-solid fa-phone" /><span className="lp_nowrap">{fmtPhone(lead.phone)}</span>
                 <button type="button" className="lp_mini" onClick={onText} title="Send a text"><i className="fa-solid fa-message" /></button>
                 <CallButton phone={lead.phone} leadId={lead._id} dealerId={lead.dealer_id} iconOnly variant="link" className="lp_mini p-0" />
               </div>
             )}
             {lead?.email && <div className="lp_line"><i className="fa-solid fa-envelope" /><span className="lp_break">{lead.email}</span>
               <button type="button" className="lp_mini" onClick={onEmail} title="Send an email"><i className="fa-solid fa-paper-plane" /></button></div>}
-            {address && <div className="lp_line"><i className="fa-solid fa-location-dot" />{[address.city, [address.state, address.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</div>}
+            {address && <div className="lp_line"><i className="fa-solid fa-location-dot" /><span className="lp_break">{[address.city, [address.state, address.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</span></div>}
           </div>
         </div>
         <dl className="lp_facts">

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T22:13:00.163Z",
+ "generatedAt": "2026-11-30T22:30:47.735Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,7 +55,7 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-11-30T22:13:00.046Z",
+ "inventoryAt": "2026-11-30T22:30:47.645Z",
  "totals": {
   "sections": 82,
   "features": 233,
@@ -2466,24 +2466,35 @@
     },
     {
      "id": "dealer/customers/[id].f.export-form",
-     "title": "Export to form / Print",
+     "title": "Forms: Please Select a Form pop-up, then print",
+     "about": "The user, 1 Dec 2026: like DealerSocket's Print Forms - a pop-up in the middle of the page with every form, Select All and Print.",
      "steps": [
-      "Press Export to form, pick a form, preview.",
-      "Press Print."
+      "On a customer profile or an open lead press Forms (or Credit App).",
+      "If the customer has more than one lead, pick the Deal at the top.",
+      "Tick two forms and press Print.",
+      "Click a form's name instead: check the blanks, change one, then Print or Download.",
+      "Press Select All, then untick it."
      ],
-     "expect": "The form fills with the customer's data; the export is logged in Documents; Print opens the browser print view.",
+     "expect": "A pop-up in the middle titled Please Select a Form: Deal picker (more than one lead), Select All, Print (n), and one row per form with a tick box and its name. Print sends each ticked form, filled with the customer's and the deal's data, to the printer and says how many went. Clicking a name opens the check-before-printing window (each blank with what it will print, editable) with Download and Print. Credit App shows only credit application forms. No form uploaded: the pop-up says to upload them in Admin → Forms Library.",
      "stepParts": [
       [
-       "Press Export to form, pick a form, preview"
+       "On a customer profile or an open lead press Forms (or Credit App)"
       ],
       [
-       "Press Print"
+       "If the customer has more than one lead, pick the Deal at the top"
+      ],
+      [
+       "Tick two forms and press Print"
+      ],
+      [
+       "Click a form's name instead: check the blanks, change one, then Print or Download"
+      ],
+      [
+       "Press Select All, then untick it"
       ]
      ],
      "expectList": [
-      "The form fills with the customer's data",
-      "the export is logged in Documents",
-      "Print opens the browser print view"
+      "A pop-up in the middle titled Please Select a Form: Deal picker (more than one lead), Select All, Print (n), and one row per form with a tick box and its name. Print sends each ticked form, filled with the customer's and the deal's data, to the printer and says how many went. Clicking a name opens the check-before-printing window (each blank with what it will print, editable) with Download and Print. Credit App shows only credit application forms. No form uploaded: the pop-up says to upload them in Admin → Forms Library"
      ],
      "status": "live",
      "auto": [],
@@ -8659,10 +8670,10 @@
      "code": "APA-B05"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria2974707604-r-0-tab-general",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria9988782974-r-0-tab-general",
      "label": "General",
      "kind": "tab",
-     "el": "#react-aria2974707604-_r_0_-tab-general",
+     "el": "#react-aria9988782974-_r_0_-tab-general",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'General' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -8672,10 +8683,10 @@
      "code": "APA-B06"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria2974707604-r-0-tab-features",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria9988782974-r-0-tab-features",
      "label": "Features",
      "kind": "tab",
-     "el": "#react-aria2974707604-_r_0_-tab-features",
+     "el": "#react-aria9988782974-_r_0_-tab-features",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'Features' part of Packages. (in the window / menu that 'Add Package' opens)",

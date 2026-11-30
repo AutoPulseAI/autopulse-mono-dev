@@ -93,4 +93,14 @@
 .lp_tasks { background: transparent; padding: 0; }
 .lp_tasks .pl_card { margin: 0; }
 .pl.lp_tasks { margin: 0; padding: 0; background: transparent; }
-.lp_line { flex-wrap: wrap; }
+.lp_line { flex-wrap: nowrap; }
+.lp_line > .lp_break { min-width: 0; flex: 0 1 auto; }
+.lp_nowrap { white-space: nowrap; }
+.lp_line .btn, .lp_line .lp_mini { flex: none; }
+.row:has(> .lp_wrap) > .inbox_side { align-self: stretch; }
+.row:has(> .lp_wrap) > .inbox_side > .dealer_info { position: sticky; top: calc(var(--header-height, 56px) + 66px); }
+.lp_grid > .lp_col:first-child { position: sticky; top: calc(var(--header-height, 56px) + 66px); }
+.lp_grid > .lp_center.inbox_chat { position: sticky; top: calc(var(--header-height, 56px) + 66px); height: calc(100vh - var(--header-height, 56px) - 74px); min-height: 480px; }
+.lp_center.inbox_chat > .lp_card, .lp_center.inbox_chat > .chat_glance { flex: 0 0 auto; }
+.lp_center.inbox_chat > .chat_thread { flex: 1 1 auto; min-height: 0; max-height: none; }
+@container (max-width: 760px) { .lp_grid > .lp_col:first-child, .lp_grid > .lp_center.inbox_chat { position: static; height: auto; } .lp_center.inbox_chat > .chat_thread { max-height: 60vh; } }
