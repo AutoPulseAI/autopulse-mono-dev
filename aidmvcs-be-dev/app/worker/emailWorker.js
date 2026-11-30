@@ -17,6 +17,7 @@ import { linkCustomerToLead, isEmailSentinel } from '../lib/customerResolver.js'
 import { parseAdfLeadEmail, extractRawAdfText } from '../lib/adfLeadParser.js';
 import RawAdfPayload from '../models/RawAdfPayload.js';
 import { enqueueAdfTrades } from '../lib/adfTradeEnrichment.js';
+import { saveAdfTradeIns } from '../lib/adfTradeRecords.js';
 import { getDealerAiMode } from '../lib/ai/aiMode.js';
 import { notifyAiOfInbound, notifyAiOfNewLead } from '../lib/ai/aiDispatch.js';
 import { handleInboundEmailLive } from '../lib/ai/aiInbound.js';
@@ -252,11 +253,14 @@ export async function processEmail(job) {
           request_date: adfLead.requestDate,
           comments: adfLead.comments,
           vehicle: adfLead.vehicle,
+          ...(adfLead.tradeIns?.length ? { trade_ins: adfLead.tradeIns } : {}),
         },
       });
 
       const savedAdfLead = await adfLeadDocument.save();
       await linkCustomerToLead(savedAdfLead, { source: 'email' });
+      // The customer's own car (interest="trade-in") as their trade-in record, before the AI is told of the lead.
+      await saveAdfTradeIns({ lead: savedAdfLead, tradeIns: adfLead.tradeIns, messageId: currentEmail.message_id });
 
       await Email.updateOne(
         { message_id: currentEmail.message_id, dealer_id },

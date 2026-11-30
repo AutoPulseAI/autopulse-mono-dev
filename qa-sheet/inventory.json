@@ -1,5 +1,5 @@
 {
- "crawledAt": "2026-11-28T18:24:05.170Z",
+ "crawledAt": "2026-11-28T21:29:21.930Z",
  "app": "http://127.0.0.1:3137",
  "screens": {
   "admin/ai-studio": {
@@ -3486,7 +3486,7 @@
   },
   "dealer/_menu": {
    "route": "/dealer",
-   "url": "/dealer/admin",
+   "url": "/dealer/leads/bulk-history",
    "chrome": true,
    "title": "",
    "panels": [],
@@ -3501,14 +3501,14 @@
     },
     {
      "label": "Switch store",
-     "id": "react-aria1622377939-_r_2_",
+     "id": "react-aria2280328727-_r_2_",
      "kind": "button",
      "panel": "",
      "href": null
     },
     {
      "label": "Notifications",
-     "id": "react-aria1622377939-_r_0_",
+     "id": "react-aria2280328727-_r_0_",
      "kind": "button",
      "panel": "",
      "href": null
@@ -3680,6 +3680,55 @@
      "kind": "button",
      "panel": "",
      "href": null
+    },
+    {
+     "label": "Administration",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/admin"
+    },
+    {
+     "label": "Employee Roles",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/roles"
+    },
+    {
+     "label": "Employee Management",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/staff"
+    },
+    {
+     "label": "Email Setup",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/email-accounts"
+    },
+    {
+     "label": "Settings",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/settings"
+    },
+    {
+     "label": "Forms Library",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/forms"
+    },
+    {
+     "label": "Report Scheduling",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/report-schedule"
     }
    ],
    "fields": []
@@ -6863,117 +6912,6 @@
      "name": null,
      "kind": "select",
      "panel": "Lead List"
-    }
-   ]
-  },
-  "dealer/leads/bulk-history": {
-   "route": "/dealer/leads/bulk-history",
-   "url": "/dealer/leads/bulk-history",
-   "title": "Bulk history",
-   "panels": [
-    "Bulk history"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Back to Leads",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "Date Range",
-     "id": null,
-     "kind": "button",
-     "panel": "Bulk history",
-     "href": null
-    },
-    {
-     "label": "Search",
-     "id": null,
-     "kind": "button",
-     "panel": "Bulk history",
-     "href": null
-    },
-    {
-     "label": "Clear",
-     "id": null,
-     "kind": "button",
-     "panel": "Bulk history",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "Lead name, phone or email",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Bulk history"
-    },
-    {
-     "label": "Done by",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Bulk history"
-    },
-    {
-     "label": "Change",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Bulk history"
-    },
-    {
-     "label": "Result",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Bulk history"
-    }
-   ]
-  },
-  "dealer/leads/bulk-history::Date Range": {
-   "route": "/dealer/leads/bulk-history",
-   "url": "/dealer/leads/bulk-history",
-   "parent": "dealer/leads/bulk-history",
-   "via": "Button 'Date Range'",
-   "overlay": true,
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Page buttons (previous / next / number)",
-     "id": null,
-     "kind": "button",
-     "panel": "Bulk history",
-     "href": null
-    },
-    {
-     "label": "Apply",
-     "id": null,
-     "kind": "button",
-     "panel": "Bulk history",
-     "href": null
-    },
-    {
-     "label": "Clear",
-     "id": null,
-     "kind": "button",
-     "panel": "Bulk history",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Bulk history"
     }
    ]
   },
@@ -10545,6 +10483,177 @@
    "tabs": [],
    "buttons": [],
    "fields": []
+  },
+  "dealer/leads/bulk-history": {
+   "route": "/dealer/leads/bulk-history",
+   "url": "/dealer/leads/bulk-history",
+   "title": "Bulk history",
+   "panels": [
+    "Bulk history"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Back to Leads",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Date Range",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null
+    },
+    {
+     "label": "Clear",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null
+    },
+    {
+     "label": "Row: View",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null,
+     "row": true
+    },
+    {
+     "label": "Row: Undo",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null,
+     "row": true
+    }
+   ],
+   "fields": [
+    {
+     "label": "Lead name, phone or email",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Bulk history"
+    },
+    {
+     "label": "Done by",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Bulk history"
+    },
+    {
+     "label": "Kind of change",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Bulk history"
+    },
+    {
+     "label": "Result",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Bulk history"
+    }
+   ]
+  },
+  "dealer/leads/bulk-history::Date Range": {
+   "route": "/dealer/leads/bulk-history",
+   "url": "/dealer/leads/bulk-history",
+   "parent": "dealer/leads/bulk-history",
+   "via": "Button 'Date Range'",
+   "overlay": true,
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Page buttons (previous / next / number)",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null
+    },
+    {
+     "label": "Apply",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null
+    },
+    {
+     "label": "Clear",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Bulk history"
+    }
+   ]
+  },
+  "dealer/leads/bulk-history::Row: View": {
+   "route": "/dealer/leads/bulk-history",
+   "url": "/dealer/leads/bulk-history",
+   "parent": "dealer/leads/bulk-history",
+   "via": "Row button 'View'",
+   "overlay": true,
+   "title": "Reassign log",
+   "panels": [
+    "Reassign log"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Page buttons (previous / next / number)",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null
+    },
+    {
+     "label": "Apply",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null
+    },
+    {
+     "label": "Clear",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null
+    },
+    {
+     "label": "Close",
+     "id": null,
+     "kind": "button",
+     "panel": "Reassign log",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Bulk history"
+    }
+   ]
   }
  }
 }

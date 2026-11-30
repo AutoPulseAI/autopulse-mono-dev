@@ -222,7 +222,13 @@ export function parseAdfLeadEmail(content) {
 
   const customer = child(prospect, "customer");
   const contact = asArray(child(customer, "contact"))[0] || {};
-  const vehicle = asArray(child(prospect, "vehicle"))[0] || {};
+  // ADF marks each <vehicle> with interest="buy | lease | sell | trade-in | test-drive". The vehicle of interest is
+  // the first one the customer wants (buy / lease / test-drive / no mark); a trade-in or sell vehicle is their own car
+  // and goes to tradeIns. Betsy, 30 Nov 2026: a website trade-in lead (2024 BMW i4, interest="trade-in") was taken
+  // as the car she wanted, and the AI offered her a 3 Series "alternative" to her own car.
+  const vehicles = asArray(child(prospect, "vehicle"));
+  const vehicle = vehicles.find((v) => !isTradeVehicle(v)) || {};
+  const tradeIns = vehicles.filter(isTradeVehicle).map(tradeVehicle).filter((t) => t.vin || t.make || t.model);
   const provider = child(prospect, "provider");
   const vendor = child(prospect, "vendor");
   const prospectId = child(prospect, "id");
@@ -263,6 +269,38 @@ export function parseAdfLeadEmail(content) {
       interest: attribute(vehicle, "interest"),
       condition: attribute(vehicle, "status"),
     },
+    tradeIns,
+  };
+}
+
+// interest="trade-in" (also "trade", "tradein", "sell"): the customer's own car, never the car they want.
+export function isTradeVehicle(vehicle) {
+  const interest = String(attribute(vehicle, "interest") || "").toLowerCase().replace(/[^a-z]/g, "");
+  return interest === "tradein" || interest === "trade" || interest === "sell";
+}
+
+const wholeNumber = (value) => {
+  const digits = String(value ?? "").replace(/[,\s]/g, "");
+  return /^\d+$/.test(digits) ? Number(digits) : undefined;
+};
+
+// A trade-in vehicle as the TradeIn record keeps it (app/models/TradeIn.js). Mileage only when it is in miles.
+function tradeVehicle(vehicle) {
+  const odometer = child(vehicle, "odometer");
+  const units = String(attribute(odometer, "units") || "miles").toLowerCase();
+  const year = wholeNumber(firstText(child(vehicle, "year")));
+  const colors = asArray(child(vehicle, "colorcombination"))[0];
+  return {
+    vin: firstText(child(vehicle, "vin")) || undefined,
+    year: year && year >= 1900 ? year : undefined,
+    make: firstText(child(vehicle, "make")) || undefined,
+    model: firstText(child(vehicle, "model")) || undefined,
+    trim: firstText(child(vehicle, "trim")) || undefined,
+    miles: units.startsWith("mi") ? wholeNumber(firstText(odometer)) : undefined,
+    exterior_color: firstText(child(colors, "exteriorcolor")) || undefined,
+    interior_color: firstText(child(colors, "interiorcolor")) || undefined,
+    condition: firstText(child(vehicle, "condition")) || undefined,
+    notes: firstText(child(vehicle, "comments")) || undefined,
   };
 }
 

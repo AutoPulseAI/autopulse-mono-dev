@@ -1,0 +1,18 @@
+/* Bulk history (29 Nov 2026): one toolbar, then a plain log table; View opens the change's leads in a window. */
+.bh_card { padding: 16px !important; }
+.bh_toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bh_search { position: relative; flex: 1 1 260px; min-width: 200px; }
+.bh_search i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 0.8rem; color: #94a3b8; }
+.bh_search .form-control { padding-left: 30px; }
+.bh_dates { flex: 0 1 220px; min-width: 180px; }
+.bh_select { width: auto; flex: none; }
+.bh_clear { padding: 0 4px; }
+.bh_count { margin: 8px 0 6px; font-size: 0.8rem; color: #64748b; }
+.bh_table_wrap { border: 1px solid #e2e8f0; border-radius: 6px; }
+.bh_table thead th { background: #f4f7fa; color: #40566b; font-size: 12px; font-weight: 700; white-space: nowrap; padding: 9px 8px;
+  border-bottom: 1px solid #dfe6ed; }
+.bh_table tbody td { padding: 7px 8px; font-size: 13px; border-color: #eef1f4; }
+.bh_table .bh_to { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bh_table tr.bh_undone td { color: #94a3b8; }
+.bh_btns { display: inline-flex; flex-wrap: nowrap; gap: 4px; }
+.bh_btns .btn { min-width: 56px; }
