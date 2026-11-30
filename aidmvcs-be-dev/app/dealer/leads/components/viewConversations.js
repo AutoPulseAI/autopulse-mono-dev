@@ -64,6 +64,7 @@ export default function ViewConversations({
   toggleSidebar = () => {},
   isMobile,
   embedded = false,
+  inProfile = false,
   onLeadSaved,
   actionsTarget = null,
 }) {
@@ -103,7 +104,7 @@ export default function ViewConversations({
   const [showInfo, setShowInfo] = useState(false);
   const [showAdf, setShowAdf] = useState(false);
   const leadTab = "conversation";
-  const tabbed = !embedded;
+  const tabbed = !embedded || inProfile;
   const [glance, setGlance] = useState({ chips: [], summary: null });
   const [glanceOpen, setGlanceOpen] = useState(false);
   useEffect(() => {
@@ -199,6 +200,13 @@ export default function ViewConversations({
   useEffect(() => { try { const v = localStorage.getItem("lp_list_open"); if (v !== null) setListOpen(v === "1"); } catch {} }, []);
   const toggleList = () => setListOpen((v) => { try { localStorage.setItem("lp_list_open", v ? "0" : "1"); } catch {} return !v; });
   const [editTick, setEditTick] = useState(0);
+  const saveHot = async (hot) => {
+    const res = await fetch(`/api/leads/${lead._id}/details`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("dealertoken")}` },
+      body: JSON.stringify({ changes: { hot: { from: lead.hot ?? null, to: String(hot) } } }) });
+    if (!res.ok) return;
+    onLeadSelected({ ...lead, hot });
+    onLeadSaved?.({ hot });
+  };
   const [aiPlan, setAiPlan] = useState(null);
   useEffect(() => { setAiPlan(null); }, [lead?._id]);
   const saveLead = async (body) => {
@@ -209,6 +217,7 @@ export default function ViewConversations({
     const person = (id) => (id ? staffById.get(String(id)) || { _id: id } : null);
     const patch = Object.fromEntries(Object.keys(body).map((k) => [k, person(body[k])]));
     onLeadSelected({ ...lead, ...(data.lead || {}), ...patch });
+    onLeadSaved?.({ ...(data.lead || {}), ...patch });
     lp.reload();
   };
 
@@ -812,14 +821,14 @@ export default function ViewConversations({
         <Col xxl={embedded || (tabbed && !listOpen) ? 12 : 9} lg={embedded || (tabbed && !listOpen) ? 12 : 8} md={12} sm={12} className={tabbed ? `inbox_col lp_wrap${listOpen && !isMobile ? " lp_list_on" : ""}` : undefined}>
           {tabbed && <ViewAdfModal show={showAdf} onHide={() => setShowAdf(false)} leadId={showAdf ? lead?._id : null} />}
           {tabbed && (
-            <LeadTopBar lead={lead} staff={lp.staff} c360={lp.c360} onSave={saveLead} onBack={handleClose}
+            <LeadTopBar lead={lead} staff={lp.staff} c360={lp.c360} onSave={saveLead} onHot={saveHot} onBack={handleClose}
               onStatus={() => setShowStatusModal(true)} onNote={() => setShowNotesModal(true)} onAdf={() => setShowAdf(true)}
               onEdit={() => setEditTick((t) => t + 1)} onPrev={handlePrevLead} onNext={handleNextLead} navigating={isNavigating}
-              listOpen={listOpen && !isMobile} onToggleList={isMobile ? toggleSidebar : toggleList} showCheckIn={showCheckIn} />
+              listOpen={listOpen && !isMobile} onToggleList={isMobile ? toggleSidebar : toggleList} showCheckIn={showCheckIn} inProfile={inProfile} />
           )}
           <div className={tabbed ? "lp_grid" : "row gx-3"}>
             {tabbed && (
-              <LeadLeftColumn lead={lead} c360={lp.c360} car={lp.car} plan={aiPlan} timezone={dealerTimezone}
+              <LeadLeftColumn lead={lead} c360={lp.c360} car={lp.car} plan={aiPlan} details={lp.details} timezone={dealerTimezone} onChanged={() => { lp.reload(); onLeadSaved?.({}); }}
                 onText={() => pickThread("sms")} onEmail={() => pickThread("email")}>
                 <LeadInfoCard key={`p-${lead._id}`} lead={lead} dealerTimezone={dealerTimezone} variant="profile" editTick={editTick}
                   onSaved={(saved) => { if (onLeadSelected) onLeadSelected({ ...lead, ...saved }); onLeadSaved?.(saved); lp.reload(); }} />

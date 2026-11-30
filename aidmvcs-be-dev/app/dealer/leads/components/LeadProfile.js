@@ -8,6 +8,7 @@ import { useCan } from "../../../hooks/PermissionsContext";
 import CallButton from "../../components/CallButton";
 import ExportFormButton from "../../customers/[id]/components/ExportFormButton";
 import PlTasks from "../../customers/[id]/pulseloop/PlTasks";
+import OpportunityActions from "../../customers/[id]/components/OpportunityActions";
 import { vehicleFacts } from "../../../lib/vehicleFacts";
 import { formatTimestamp } from "../../../utils/dateUtils";
 import { leadTypeName, LeadNextStep, OwnerLine } from "./LeadInfoCard";
@@ -32,6 +33,7 @@ export function useLeadProfile(lead) {
   const [staff, setStaff] = useState([]);
   const [c360, setC360] = useState(null);
   const [times, setTimes] = useState(null);
+  const [details, setDetails] = useState(null);
   const [car, setCar] = useState(null);
   const [tick, setTick] = useState(0);
   useEffect(() => {
@@ -52,7 +54,7 @@ export function useLeadProfile(lead) {
     if (!lead?._id) return undefined;
     let gone = false;
     fetch(`/api/leads/milestones?lead_ids=${lead._id}`, { headers: auth() })
-      .then((r) => (r.ok ? r.json() : null)).then((d) => { if (!gone) setTimes(d?.milestones?.[lead._id] || {}); }).catch(() => {});
+      .then((r) => (r.ok ? r.json() : null)).then((d) => { if (!gone) { setTimes(d?.milestones?.[lead._id] || {}); setDetails(d?.details?.[lead._id] || null); } }).catch(() => {});
     return () => { gone = true; };
   }, [lead?._id, lead?.fe_lead_status, tick]);
   useEffect(() => {
@@ -70,7 +72,7 @@ export function useLeadProfile(lead) {
       }).catch(() => {});
     return () => { gone = true; };
   }, [lead?._id, lead?.vin, lead?.dealer_id]);
-  return { staff, c360, times, car, reload: () => setTick((t) => t + 1) };
+  return { staff, c360, times, details, car, reload: () => setTick((t) => t + 1) };
 }
 
 function PersonPick({ label, icon, value, staff, canEdit, onPick }) {
@@ -91,7 +93,7 @@ function PersonPick({ label, icon, value, staff, canEdit, onPick }) {
   );
 }
 
-export function LeadTopBar({ lead, staff, c360, onSave, onBack, onStatus, onNote, onAdf, onEdit, onPrev, onNext, navigating, listOpen, onToggleList, showCheckIn }) {
+export function LeadTopBar({ lead, staff, c360, onSave, onHot, onBack, onStatus, onNote, onAdf, onEdit, onPrev, onNext, navigating, listOpen, onToggleList, showCheckIn, inProfile = false }) {
   const canAssign = useCan("Assign Leads");
   const deals = c360?.deals?.length || 0;
   const services = c360?.repair_orders?.length || 0;
@@ -110,12 +112,12 @@ export function LeadTopBar({ lead, staff, c360, onSave, onBack, onStatus, onNote
   return (
     <div className="lp_top" ref={topRef}>
       <div className="lp_strip">
-        <button type="button" className="lp_icon" onClick={onToggleList} aria-pressed={listOpen} title={listOpen ? "Hide the lead list" : "Show the lead list"}>
+        {!inProfile && <button type="button" className="lp_icon" onClick={onToggleList} aria-pressed={listOpen} title={listOpen ? "Hide the lead list" : "Show the lead list"}>
           <i className={`fa-solid ${listOpen ? "fa-angles-left" : "fa-list"}`} />
-        </button>
+        </button>}
         <span className="lp_num">Lead #{leadNumber(lead)}</span>
         <button type="button" className="lp_status_pill" onClick={onStatus} title="Change the status"><i className="fa-regular fa-calendar-check" />{status}</button>
-        {lead?.customer_id && (
+        {lead?.customer_id && !inProfile && (
           <a className="lp_profile_btn" href={`/dealer/customers/${lead.customer_id}`} title="The customer's whole history before you call">
             <i className="fa-solid fa-user" />View PulseLoop360<sup>™</sup> Profile{history ? <small>{history}</small> : null}
           </a>
@@ -124,17 +126,19 @@ export function LeadTopBar({ lead, staff, c360, onSave, onBack, onStatus, onNote
           <PersonPick label="Sales" icon="fa-solid fa-user" value={lead?.assigned_to} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ assigned_to: id })} />
           <PersonPick label="BDC Agent" icon="fa-solid fa-headset" value={lead?.bdc_agent} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ bdc_agent: id })} />
           <PersonPick label="Manager" icon="fa-solid fa-user-tie" value={lead?.manager} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ manager: id })} />
-          <span className="lp_nav">
+          {!inProfile && <span className="lp_nav">
             <button type="button" className="lp_icon" onClick={onPrev} disabled={navigating} title="Previous lead"><i className="fa-solid fa-chevron-left" /></button>
             <button type="button" className="lp_icon" onClick={onNext} disabled={navigating} title="Next lead"><i className="fa-solid fa-chevron-right" /></button>
-          </span>
+          </span>}
         </div>
       </div>
       <div className="lp_bar">
-        <button type="button" className="lp_back" onClick={onBack} title="Back to the lead list"><i className="fa-solid fa-arrow-left" /></button>
+        {!inProfile && <button type="button" className="lp_back" onClick={onBack} title="Back to the lead list"><i className="fa-solid fa-arrow-left" /></button>}
         <span className="lp_name">{lead?.name || "Lead"}</span>
         <button type="button" className="lp_pencil" onClick={onEdit} title="Edit the lead's details"><i className="fa-solid fa-pen" /></button>
         <button type="button" className="lp_status" onClick={onStatus}><span className="lp_dot" />{status}<i className="fa-solid fa-chevron-down" /></button>
+        <button type="button" className={`lp_hot${lead?.hot ? " on" : ""}`} onClick={() => onHot?.(!lead?.hot)} aria-pressed={!!lead?.hot}
+          title={lead?.hot ? "Marked hot - click to unmark" : "Mark this lead hot"}><i className="fa-solid fa-fire" />{lead?.hot ? "HOT" : "Mark hot"}</button>
         <div className="lp_actions">
           <button type="button" className="lp_btn" onClick={onStatus}><i className="fa-solid fa-sliders" />Change Status</button>
           <button type="button" className="lp_btn" onClick={onNote}><i className="fa-regular fa-file-lines" />Add Note</button>
@@ -166,7 +170,7 @@ function Fold({ title, icon, extra, children, count }) {
   );
 }
 
-export function LeadLeftColumn({ lead, c360, car, plan, timezone, onText, onEmail, children }) {
+export function LeadLeftColumn({ lead, c360, car, plan, details, timezone, onText, onEmail, onChanged, children }) {
   const customer = c360?.customer || null;
   const address = (customer?.addresses || []).filter((a) => !a.is_deleted).sort((a, b) => Number(b.is_primary) - Number(a.is_primary))[0];
   const tradeIns = (c360?.trade_ins || []).filter((t) => !t.lead_id || String(t.lead_id) === String(lead?._id));
@@ -229,13 +233,7 @@ export function LeadLeftColumn({ lead, c360, car, plan, timezone, onText, onEmai
       </Fold>
       <Fold title="Vehicles of Interest" icon="fa-solid fa-car-side" count={vois.length + (title ? 1 : 0)}>
         {title && <div className="lp_row"><b>{title}</b><small>{[lead?.vin, condition].filter(Boolean).join(" · ") || "From the lead"}</small></div>}
-        {vois.map((v) => (
-          <div key={v._id || v.vin || `${v.make}${v.model}`} className="lp_row">
-            <b>{[v.year, v.make, v.model, v.trim].filter(Boolean).join(" ")}</b>
-            <small>{[v.vin, v.stock ? `Stock ${v.stock}` : null, v.added_by_name ? `added by ${v.added_by_name}` : null].filter(Boolean).join(" · ")}</small>
-          </div>
-        ))}
-        {!title && !vois.length && <small className="text-muted">No vehicle of interest yet.</small>}
+        {lead?._id && <OpportunityActions part="vehicles" lead={lead} onChanged={onChanged} />}
       </Fold>
       <div className="lp_card">
         <div className="lp_card_title">LEAD DETAILS</div>
@@ -244,6 +242,10 @@ export function LeadLeftColumn({ lead, c360, car, plan, timezone, onText, onEmai
           <dt>Owner</dt><dd>{lead?.assigned_to?.name || "Unassigned"}</dd>
           <dt>Lead age</dt><dd>{lead?.createdAt ? `${Math.max(0, Math.floor((Date.now() - new Date(lead.createdAt).getTime()) / 864e5))} days` : "-"}</dd>
           <dt>Preferred language</dt><dd>{lead?.user_language ? lead.user_language.charAt(0).toUpperCase() + lead.user_language.slice(1) : "English"}</dd>
+          <dt>In market</dt><dd>{lead?._id && <OpportunityActions part="market" lead={lead} onChanged={onChanged} />}</dd>
+          <dt>Showroom visits</dt><dd>{(details?.visits || []).length ? (details.visits.map((v) => (
+            <a key={v.id} className="d-block lp_link" href={`/dealer/desk-log?visit=${v.id}`}>{shortStamp(v.at, timezone)} · {v.outcome || "still open"}</a>
+          ))) : "None yet"}</dd>
         </dl>
         {children}
       </div>
@@ -265,6 +267,7 @@ export function EngagementProgress({ times, timezone }) {
           <div key={k} className={`lp_step${i <= at ? " done" : ""}${i === at ? " now" : ""}`} title={t[k] ? formatTimestamp(t[k], timezone) : "Not yet"}>
             <span className="lp_step_dot">{i <= at ? <i className="fa-solid fa-check" /> : null}</span>
             <span className="lp_step_label">{label}</span>
+            {t[k] && <span className="lp_step_date">{new Date(t[k]).toLocaleString("en-US", { timeZone: timezone || undefined, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>}
           </div>
         ))}
       </div>
@@ -330,6 +333,7 @@ export function LeadRightColumn({ lead, c360, times, glance, inbound, staff, tim
           <ul>{intent.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
         </div>
       </div>
+      {lead?._id && <div className="lp_card lp_log"><OpportunityActions part="log" lead={lead} onChanged={onReload} /></div>}
       <div className="pl lp_tasks"><PlTasks tasks={tasks} dealerId={lead?.dealer_id} onChanged={onReload} leads={[lead]} staffList={staff} customerName={lead?.name || ""} /></div>
       <div className="lp_card">
         <div className="lp_card_title"><i className="fa-solid fa-clock-rotate-left" />Recent Activity

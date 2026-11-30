@@ -120,3 +120,12 @@
 .lp_ai { font-size: 13px; font-weight: 600; color: #243b53; }
 .lp_ai .form-check { margin: 0; }
 .lp_ai .form-check-input:checked { background-color: #1f9d55; border-color: #1f9d55; }
+.lp_in_profile .lp_top { position: static; box-shadow: none; }
+.lp_in_profile .lp_grid > .lp_col:first-child { top: 8px; }
+.lp_in_profile .lp_grid > .lp_center.inbox_chat { top: 8px; height: calc(100vh - var(--header-height, 56px) - 24px); }
+.lp_hot { border: 1px solid #f5b4a5; background: #fff; color: #c2410c; border-radius: 8px; padding: 4px 10px; font-weight: 600; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+.lp_hot.on { background: #c2410c; color: #fff; border-color: #c2410c; }
+.lp_step_date { font-size: 11.5px; color: #5b6b82; text-align: center; }
+.lp_log { padding: 8px 12px; }
+.lp_facts dd .form-check { min-height: 0; }
+.lp_big_btn, .lp_big_btn:visited, .lp_big_btn:hover { color: #fff !important; }
