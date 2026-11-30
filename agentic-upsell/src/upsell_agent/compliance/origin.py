@@ -67,10 +67,17 @@ def origin_from_records(lead: dict | None, customer: dict | None, *, from_campai
         return LeadOrigin("outbound", "the conversation started from a platform campaign", source)
     if source and not DMS_SOURCES.search(source) and INBOUND_SOURCES.search(source):
         return LeadOrigin("inbound", f"lead source {source!r} is the customer reaching out", source)
-    created_by = str(((lead or {}).get("data") or {}).get("created_by") or "")
+    data = (lead or {}).get("data") or {}
+    created_by = str(data.get("created_by") or "")
     if created_by.startswith("ai_live_inbound"):
         # A lead the CRM built from a lead email (ADF or a portal's notification): the customer filled in a form.
         return LeadOrigin("inbound", "the lead came from a lead form the customer submitted", source)
+    if str(data.get("format") or "").lower().startswith("adf") and not (source and DMS_SOURCES.search(source)):
+        # An ADF lead (the CRM's lead-email reader sets data.format "adf/xml") is a form the customer sent to a website
+        # or lead provider, whatever the provider calls itself. Betsy, 30 Nov 2026: Autopulse Motors' own website
+        # (vendor "AUTOPULSE.AI", not in the source list) was taken as dealer outreach, so her leads got no text -
+        # the marketing-consent check stopped it and the first message went by email only.
+        return LeadOrigin("inbound", "the lead came as an ADF lead: a form the customer submitted", source)
     if (customer or {}).get("dealervault_upload") is True:
         return LeadOrigin("outbound", "DealerVault contact with no lead form of their own", source)
     if source and DMS_SOURCES.search(source):
