@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T23:32:33.628Z",
+ "generatedAt": "2026-12-01T00:00:28.087Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,7 +55,7 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-11-30T23:32:33.525Z",
+ "inventoryAt": "2026-12-01T00:00:27.778Z",
  "totals": {
   "sections": 82,
   "features": 233,
@@ -1067,7 +1067,7 @@
       "Middle: read Engagement Progress; click All / SMS / Email / Call / Internal; send a test text from the box.",
       "Right: the Consent / DNC / Reassigned bar at the top, then Next Action with the AI Active switch (Set Appointment, Manager override), Upcoming Appointment, Lead Insights, Open Tasks (Add Task), Recent Activity (View All)."
      ],
-     "expect": "Top bar: Lead number, status, PulseLoop360 profile button, Sales / BDC Agent / Manager (a role without Assign Leads only reads them), previous / next. Second row: back, name with pencil (opens Edit), status, Change Status, Add Note, View ADF, Check in customer, Forms, Call (no Desk My Deal). Left: avatar, name, tier, phone with text and call, email, city; Source, Sub-source, Department, Up type, AI type and Vehicle wanted (the AI's reading, shown only here); the car with photo / stock / VIN / price when in inventory; Trade-In with Est. Value (ACV or offer); Vehicles of Interest; Lead Details (lead date, owner, lead age, language) with Edit and More (print, lead type, audit log, campaign, undo reassign). Middle: Engagement Progress New Lead > Contact Made > Appointment Set > Appointment Shown > Sold from the lead's own times; the conversation filtered All / SMS / Email / Call / Internal with counts; date range and translation; the message box. Right: Consent / DNC (red when on the do-not-contact list) / Reassigned at the top, next step with the AI Active switch in its header (off asks first), Set Appointment, owner and Manager override, the next appointment, High / Medium / Low intent with its reasons, this lead's tasks, its last 5 activities. More has no View ADF (it is in the top row). The lead list hides and stays hidden after a reload.",
+     "expect": "Top bar: Lead number, status, PulseLoop360 profile button, Sales / BDC Agent / Manager (a role without Assign Leads only reads them), previous / next. Second row: back, name with pencil (opens Edit), status, Change Status, Add Note, View ADF, Check in customer, Forms, Call (no Desk My Deal). Left: avatar, name, tier, phone with text and call, email, city; Source, Sub-source, Department, Up type, AI type and Vehicle wanted (the AI's reading, shown only here); the car with photo / stock / VIN / price when in inventory; Trade-In with Est. Value (ACV or offer); Vehicles of Interest; Lead Details (lead date, owner, lead age, language, In market switch, showroom visits with Desk Log links) with Edit and More; Mark hot beside the status; Vehicles of Interest with inventory search and Type one in; a Log line (Phone call, Other task) above Open Tasks; the customer profile's Leads tab opens this same layout (no lead list, arrows, back or profile button there) (print, lead type, audit log, campaign, undo reassign). Middle: Engagement Progress New Lead > Contact Made > Appointment Set > Appointment Shown > Sold with each step's date under it; the conversation filtered All / SMS / Email / Call / Internal with counts; date range and translation; the message box. Right: Consent / DNC (red when on the do-not-contact list) / Reassigned at the top, next step with the AI Active switch in its header (off asks first), Set Appointment, owner and Manager override, the next appointment, High / Medium / Low intent with its reasons, this lead's tasks, its last 5 activities. More has no View ADF (it is in the top row). The lead list hides and stays hidden after a reload.",
      "stepParts": [
       [
        "Open Leads and click a lead"
@@ -1102,7 +1102,11 @@
       "the car with photo / stock / VIN / price when in inventory",
       "Trade-In with Est. Value (ACV or offer)",
       "Vehicles of Interest",
-      "Lead Details (lead date, owner, lead age, language) with Edit and More (print, lead type, audit log, campaign, undo reassign). Middle: Engagement Progress New Lead > Contact Made > Appointment Set > Appointment Shown > Sold from the lead's own times",
+      "Lead Details (lead date, owner, lead age, language, In market switch, showroom visits with Desk Log links) with Edit and More",
+      "Mark hot beside the status",
+      "Vehicles of Interest with inventory search and Type one in",
+      "a Log line (Phone call, Other task) above Open Tasks",
+      "the customer profile's Leads tab opens this same layout (no lead list, arrows, back or profile button there) (print, lead type, audit log, campaign, undo reassign). Middle: Engagement Progress New Lead > Contact Made > Appointment Set > Appointment Shown > Sold with each step's date under it",
       "the conversation filtered All / SMS / Email / Call / Internal with counts",
       "date range and translation",
       "the message box. Right: Consent / DNC (red when on the do-not-contact list) / Reassigned at the top, next step with the AI Active switch in its header (off asks first), Set Appointment, owner and Manager override, the next appointment, High / Medium / Low intent with its reasons, this lead's tasks, its last 5 activities. More has no View ADF (it is in the top row). The lead list hides and stays hidden after a reload"
@@ -8670,10 +8674,10 @@
      "code": "APA-B05"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria1654301087-r-0-tab-general",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria7476391350-r-0-tab-general",
      "label": "General",
      "kind": "tab",
-     "el": "#react-aria1654301087-_r_0_-tab-general",
+     "el": "#react-aria7476391350-_r_0_-tab-general",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'General' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -8683,10 +8687,10 @@
      "code": "APA-B06"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria1654301087-r-0-tab-features",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria7476391350-r-0-tab-features",
      "label": "Features",
      "kind": "tab",
-     "el": "#react-aria1654301087-_r_0_-tab-features",
+     "el": "#react-aria7476391350-_r_0_-tab-features",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'Features' part of Packages. (in the window / menu that 'Add Package' opens)",
