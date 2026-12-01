@@ -9,6 +9,7 @@ import LeadSourcePicker from "./LeadSourcePicker";
 import { DEPARTMENT_NAMES, leadDepartment } from "@lib/departmentNames";
 import LeadJourney from "../../components/LeadJourney";
 import OpportunityMenu from "../../components/OpportunityMenu";
+import CallButton from "../../components/CallButton";
 
 const TYPE_NAMES = { internet: "Internet", phone: "Phone Up", walk_in: "Walk-In" };
 const TYPE_COLOR = { Internet: "#1d6fe0", "Phone Up": "#7c3aed", "Walk-In": "#2fb344", Campaign: "#f7931e" };
@@ -393,8 +394,7 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
   if (variant === "profile") {
     return (
       <div className="lead_details_row lp_details_tools">
-        <Button size="sm" variant="outline-custom" className="text-nowrap" onClick={startEdit} title="Edit the lead's details">
-          <i className="fa-solid fa-pen me-1" />Edit</Button>
+        {lead?.phone && <CallButton logOnly phone={lead.phone} leadId={lead._id} dealerId={lead.dealer_id} label="Log a call" onLogged={() => onSaved?.(lead)} />}
         <OpportunityMenu lead={lead} timezone={dealerTimezone} onDepartment={changeDepartment} labelled hideAdf />
         {lead?.hot && <span className="cp_hot on"><i className="fa-solid fa-fire me-1" />HOT</span>}
         <UndoReassign lead={lead} onSaved={onSaved} />

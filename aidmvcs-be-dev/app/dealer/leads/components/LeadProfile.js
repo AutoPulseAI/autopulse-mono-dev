@@ -170,7 +170,7 @@ function Fold({ title, icon, extra, children, count }) {
   );
 }
 
-export function LeadLeftColumn({ lead, c360, car, plan, details, timezone, onText, onEmail, onChanged, children }) {
+export function LeadLeftColumn({ lead, c360, car, plan, details, timezone, onText, onEmail, onChanged, onEdit, children }) {
   const customer = c360?.customer || null;
   const address = (customer?.addresses || []).filter((a) => !a.is_deleted).sort((a, b) => Number(b.is_primary) - Number(a.is_primary))[0];
   const tradeIns = (c360?.trade_ins || []).filter((t) => !t.lead_id || String(t.lead_id) === String(lead?._id));
@@ -190,7 +190,6 @@ export function LeadLeftColumn({ lead, c360, car, plan, details, timezone, onTex
             {lead?.phone && (
               <div className="lp_line"><i className="fa-solid fa-phone" /><span className="lp_nowrap">{fmtPhone(lead.phone)}</span>
                 <button type="button" className="lp_mini" onClick={onText} title="Send a text"><i className="fa-solid fa-message" /></button>
-                <CallButton phone={lead.phone} leadId={lead._id} dealerId={lead.dealer_id} iconOnly variant="link" className="lp_mini p-0" />
               </div>
             )}
             {lead?.email && <div className="lp_line"><i className="fa-solid fa-envelope" /><span className="lp_break">{lead.email}</span>
@@ -236,7 +235,7 @@ export function LeadLeftColumn({ lead, c360, car, plan, details, timezone, onTex
         {lead?._id && <OpportunityActions part="vehicles" lead={lead} onChanged={onChanged} />}
       </Fold>
       <div className="lp_card">
-        <div className="lp_card_title">LEAD DETAILS</div>
+        <div className="lp_card_title">LEAD DETAILS<button type="button" className="lp_pencil ms-auto" onClick={onEdit} title="Edit the lead's details"><i className="fa-solid fa-pen" /></button></div>
         <dl className="lp_facts lp_facts_tight">
           <dt>Lead date</dt><dd>{shortStamp(lead?.createdAt, timezone)}</dd>
           <dt>Owner</dt><dd>{lead?.assigned_to?.name || "Unassigned"}</dd>
@@ -333,7 +332,6 @@ export function LeadRightColumn({ lead, c360, times, glance, inbound, staff, tim
           <ul>{intent.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
         </div>
       </div>
-      {lead?._id && <div className="lp_card lp_log"><OpportunityActions part="log" lead={lead} onChanged={onReload} /></div>}
       <div className="pl lp_tasks"><PlTasks tasks={tasks} dealerId={lead?.dealer_id} onChanged={onReload} leads={[lead]} staffList={staff} customerName={lead?.name || ""} /></div>
       <div className="lp_card">
         <div className="lp_card_title"><i className="fa-solid fa-clock-rotate-left" />Recent Activity

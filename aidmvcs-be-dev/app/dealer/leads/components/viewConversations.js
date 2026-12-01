@@ -828,7 +828,7 @@ export default function ViewConversations({
           )}
           <div className={tabbed ? "lp_grid" : "row gx-3"}>
             {tabbed && (
-              <LeadLeftColumn lead={lead} c360={lp.c360} car={lp.car} plan={aiPlan} details={lp.details} timezone={dealerTimezone} onChanged={() => { lp.reload(); onLeadSaved?.({}); }}
+              <LeadLeftColumn lead={lead} c360={lp.c360} car={lp.car} plan={aiPlan} details={lp.details} timezone={dealerTimezone} onChanged={() => { lp.reload(); onLeadSaved?.({}); }} onEdit={() => setEditTick((t) => t + 1)}
                 onText={() => pickThread("sms")} onEmail={() => pickThread("email")}>
                 <LeadInfoCard key={`p-${lead._id}`} lead={lead} dealerTimezone={dealerTimezone} variant="profile" editTick={editTick}
                   onSaved={(saved) => { if (onLeadSelected) onLeadSelected({ ...lead, ...saved }); onLeadSaved?.(saved); lp.reload(); }} />
