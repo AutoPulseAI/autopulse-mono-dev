@@ -39,7 +39,7 @@ const MoreButton = forwardRef(function MoreButton({ onClick }, ref) {
   );
 });
 
-export default function OpportunityMenu({ lead, timezone, onDepartment, labelled = false, hideAdf = false }) {
+export default function OpportunityMenu({ lead, timezone, onDepartment, labelled = false, hideAdf = false, extraItems = [], toggleClassName }) {
   const [open, setOpen] = useState(null);
   const [info, setInfo] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -122,6 +122,7 @@ export default function OpportunityMenu({ lead, timezone, onDepartment, labelled
       <Dropdown align={labelled ? "start" : "end"} onToggle={(isOpen) => { if (isOpen && !info) load(); }}>
         <Dropdown.Toggle as={labelled ? MoreButton : Dots} />
         <Dropdown.Menu className="opp_menu" popperConfig={{ modifiers: [{ name: "preventOverflow", options: { padding: 8 } }, { name: "flip", options: { fallbackPlacements: ["top-start", "bottom-end", "top-end"] } }] }}>
+          {extraItems.map((x) => <Dropdown.Item key={x.label} onClick={x.onClick}><i className={x.icon} />{x.label}</Dropdown.Item>)}
           <Dropdown.Item onClick={() => show("print")} disabled={!customerId}>
             <i className="fa-regular fa-print" />Print a document{!customerId && <small className="d-block text-muted">Needs a customer profile</small>}
           </Dropdown.Item>

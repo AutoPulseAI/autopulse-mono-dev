@@ -9,6 +9,7 @@ import CallButton from "../../components/CallButton";
 import ExportFormButton from "../../customers/[id]/components/ExportFormButton";
 import PlTasks from "../../customers/[id]/pulseloop/PlTasks";
 import OpportunityActions from "../../customers/[id]/components/OpportunityActions";
+import OpportunityMenu from "../../components/OpportunityMenu";
 import { vehicleFacts } from "../../../lib/vehicleFacts";
 import { formatTimestamp } from "../../../utils/dateUtils";
 import { leadTypeName, LeadNextStep, OwnerLine } from "./LeadInfoCard";
@@ -93,7 +94,7 @@ function PersonPick({ label, icon, value, staff, canEdit, onPick }) {
   );
 }
 
-export function LeadTopBar({ lead, staff, c360, onSave, onHot, onBack, onStatus, onNote, onAdf, onEdit, onPrev, onNext, navigating, listOpen, onToggleList, showCheckIn, inProfile = false }) {
+export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, timezone, onBack, onStatus, onNote, onAdf, onEdit, onPrev, onNext, navigating, listOpen, onToggleList, showCheckIn, inProfile = false }) {
   const canAssign = useCan("Assign Leads");
   const deals = c360?.deals?.length || 0;
   const services = c360?.repair_orders?.length || 0;
@@ -152,6 +153,7 @@ export function LeadTopBar({ lead, staff, c360, onSave, onHot, onBack, onStatus,
               pill={{ label: "Forms", title: "Fill in one of the dealership's forms for this customer", className: "lp_btn" }} />
           )}
           {lead?.phone && <CallButton phone={lead.phone} leadId={lead._id} dealerId={lead.dealer_id} size="sm" variant="link" label="Call" className="lp_btn" />}
+          <OpportunityMenu lead={lead} timezone={timezone} onDepartment={onDepartment} hideAdf />
         </div>
       </div>
     </div>

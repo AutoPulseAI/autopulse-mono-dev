@@ -393,10 +393,7 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
 
   if (variant === "profile") {
     return (
-      <div className="lead_details_row lp_details_tools">
-        {lead?.phone && <CallButton logOnly phone={lead.phone} leadId={lead._id} dealerId={lead.dealer_id} label="Log a call" onLogged={() => onSaved?.(lead)} />}
-        <OpportunityMenu lead={lead} timezone={dealerTimezone} onDepartment={changeDepartment} labelled hideAdf />
-        {lead?.hot && <span className="cp_hot on"><i className="fa-solid fa-fire me-1" />HOT</span>}
+      <div className="lp_details_tools">
         <UndoReassign lead={lead} onSaved={onSaved} />
       </div>
     );

@@ -129,3 +129,6 @@
 .lp_log { padding: 8px 12px; }
 .lp_facts dd .form-check { min-height: 0; }
 .lp_big_btn, .lp_big_btn:visited, .lp_big_btn:hover { color: #fff !important; }
+.lp_actions .opp_dots { border: 1px solid #1565d8; color: #1565d8; background: #fff; border-radius: 8px; padding: 5px 10px; height: 34px; }
+.lp_actions .opp_menu { z-index: 1060; }
+.lp_details_tools:empty { display: none; }

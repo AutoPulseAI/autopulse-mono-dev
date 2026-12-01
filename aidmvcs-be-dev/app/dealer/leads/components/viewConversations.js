@@ -200,6 +200,14 @@ export default function ViewConversations({
   useEffect(() => { try { const v = localStorage.getItem("lp_list_open"); if (v !== null) setListOpen(v === "1"); } catch {} }, []);
   const toggleList = () => setListOpen((v) => { try { localStorage.setItem("lp_list_open", v ? "0" : "1"); } catch {} return !v; });
   const [editTick, setEditTick] = useState(0);
+  const saveDepartment = async (dept) => {
+    const res = await fetch(`/api/leads/${lead._id}/details`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("dealertoken")}` },
+      body: JSON.stringify({ changes: { department: { from: lead?.department ?? null, to: dept } } }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Could not save (${res.status})`);
+    onLeadSelected({ ...lead, department: data.lead?.department ?? dept });
+    onLeadSaved?.({ department: dept });
+  };
   const saveHot = async (hot) => {
     const res = await fetch(`/api/leads/${lead._id}/details`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("dealertoken")}` },
       body: JSON.stringify({ changes: { hot: { from: lead.hot ?? null, to: String(hot) } } }) });
@@ -821,7 +829,7 @@ export default function ViewConversations({
         <Col xxl={embedded || (tabbed && !listOpen) ? 12 : 9} lg={embedded || (tabbed && !listOpen) ? 12 : 8} md={12} sm={12} className={tabbed ? `inbox_col lp_wrap${listOpen && !isMobile ? " lp_list_on" : ""}` : undefined}>
           {tabbed && <ViewAdfModal show={showAdf} onHide={() => setShowAdf(false)} leadId={showAdf ? lead?._id : null} />}
           {tabbed && (
-            <LeadTopBar lead={lead} staff={lp.staff} c360={lp.c360} onSave={saveLead} onHot={saveHot} onBack={handleClose}
+            <LeadTopBar lead={lead} staff={lp.staff} c360={lp.c360} onSave={saveLead} onHot={saveHot} onDepartment={saveDepartment} timezone={dealerTimezone} onBack={handleClose}
               onStatus={() => setShowStatusModal(true)} onNote={() => setShowNotesModal(true)} onAdf={() => setShowAdf(true)}
               onEdit={() => setEditTick((t) => t + 1)} onPrev={handlePrevLead} onNext={handleNextLead} navigating={isNavigating}
               listOpen={listOpen && !isMobile} onToggleList={isMobile ? toggleSidebar : toggleList} showCheckIn={showCheckIn} inProfile={inProfile} />
