@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T00:00:28.087Z",
+ "generatedAt": "2026-12-01T00:51:28.217Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-01T00:00:27.778Z",
  "totals": {
   "sections": 82,
-  "features": 233,
+  "features": 234,
   "buttons": 265,
   "fields": 215
  },
@@ -1029,6 +1029,40 @@
      "code": "LEA-05"
     },
     {
+     "id": "dealer/leads.f.adf-trade-in-lead",
+     "title": "A website trade-in lead: the trade is the customer's car, and they get a text",
+     "about": "Betsy, 30 Nov 2026: her trade-in lead's BMW i4 was taken as the car she wanted, and she got email only, no text.",
+     "steps": [
+      "Send a test ADF lead to the Rapidsai test dealership with only <vehicle interest=\"trade-in\"> (year, make, model, odometer) and a phone number, in the daytime.",
+      "Open the lead; press View ADF.",
+      "Open the customer's profile, Trade-ins tab.",
+      "Read the AI's first message."
+     ],
+     "expect": "The lead has no vehicle of interest (the trade is not shown as the car wanted). The trade-in (year, make, model, miles) is on the customer's Trade-ins tab. The first message goes by text and does not ask what they drive now or offer an 'alternative' to their own car. A lead with a buy vehicle and a trade-in keeps the buy vehicle as the car wanted.",
+     "stepParts": [
+      [
+       "Send a test ADF lead to the Rapidsai test dealership with only <vehicle interest=\"trade-in\"> (year, make, model, odometer) and a phone number, in the daytime"
+      ],
+      [
+       "Open the lead",
+       "press View ADF"
+      ],
+      [
+       "Open the customer's profile, Trade-ins tab"
+      ],
+      [
+       "Read the AI's first message"
+      ]
+     ],
+     "expectList": [
+      "The lead has no vehicle of interest (the trade is not shown as the car wanted). The trade-in (year, make, model, miles) is on the customer's Trade-ins tab. The first message goes by text and does not ask what they drive now or offer an 'alternative' to their own car. A lead with a buy vehicle and a trade-in keeps the buy vehicle as the car wanted"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LEA-06"
+    },
+    {
      "id": "dealer/leads.f.view-adf-row",
      "title": "View ADF on the lead's button row",
      "about": "Betsy, 28 Nov 2026: where is the raw lead?",
@@ -1052,7 +1086,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-06"
+     "code": "LEA-07"
     },
     {
      "id": "dealer/leads.f.lead-tabs",
@@ -1067,7 +1101,7 @@
       "Middle: read Engagement Progress; click All / SMS / Email / Call / Internal; send a test text from the box.",
       "Right: the Consent / DNC / Reassigned bar at the top, then Next Action with the AI Active switch (Set Appointment, Manager override), Upcoming Appointment, Lead Insights, Open Tasks (Add Task), Recent Activity (View All)."
      ],
-     "expect": "Top bar: Lead number, status, PulseLoop360 profile button, Sales / BDC Agent / Manager (a role without Assign Leads only reads them), previous / next. Second row: back, name with pencil (opens Edit), status, Change Status, Add Note, View ADF, Check in customer, Forms, Call (no Desk My Deal). Left: avatar, name, tier, phone with text and call, email, city; Source, Sub-source, Department, Up type, AI type and Vehicle wanted (the AI's reading, shown only here); the car with photo / stock / VIN / price when in inventory; Trade-In with Est. Value (ACV or offer); Vehicles of Interest; Lead Details (lead date, owner, lead age, language, In market switch, showroom visits with Desk Log links) with Edit and More; Mark hot beside the status; Vehicles of Interest with inventory search and Type one in; a Log line (Phone call, Other task) above Open Tasks; the customer profile's Leads tab opens this same layout (no lead list, arrows, back or profile button there) (print, lead type, audit log, campaign, undo reassign). Middle: Engagement Progress New Lead > Contact Made > Appointment Set > Appointment Shown > Sold with each step's date under it; the conversation filtered All / SMS / Email / Call / Internal with counts; date range and translation; the message box. Right: Consent / DNC (red when on the do-not-contact list) / Reassigned at the top, next step with the AI Active switch in its header (off asks first), Set Appointment, owner and Manager override, the next appointment, High / Medium / Low intent with its reasons, this lead's tasks, its last 5 activities. More has no View ADF (it is in the top row). The lead list hides and stays hidden after a reload.",
+     "expect": "Top bar: Lead number, status, PulseLoop360 profile button, Sales / BDC Agent / Manager (a role without Assign Leads only reads them), previous / next. Second row: back, name with pencil (opens Edit), status, Mark hot, Change Status, Add Note, View ADF, Check in customer, Forms, Call and the ... menu (Print a document, Print work notes, Change lead type, View audit log, Add customer to campaign) - no Desk My Deal. Left: avatar, name, tier, phone with one text button (calling is the Call button at the top), email, city; Source, Sub-source, Department, Up type, AI type and Vehicle wanted (the AI's reading, shown only here); the car with photo / stock / VIN / price when in inventory; Trade-In with Est. Value (ACV or offer); Vehicles of Interest; Lead Details (lead date, owner, lead age, language, In market switch, showroom visits with Desk Log links) with a pencil (Edit); Mark hot beside the status; Vehicles of Interest with inventory search and Type one in; the customer profile's Leads tab opens this same layout (no lead list, arrows, back or profile button there) (print, lead type, audit log, campaign, undo reassign). Middle: Engagement Progress New Lead > Contact Made > Appointment Set > Appointment Shown > Sold with each step's date under it; the conversation filtered All / SMS / Email / Call / Internal with counts; date range and translation; the message box. Right: Consent / DNC (red when on the do-not-contact list) / Reassigned at the top, next step with the AI Active switch in its header (off asks first), Set Appointment, owner and Manager override, the next appointment, High / Medium / Low intent with its reasons, this lead's tasks, its last 5 activities. More has no View ADF (it is in the top row). The lead list hides and stays hidden after a reload.",
      "stepParts": [
       [
        "Open Leads and click a lead"
@@ -1097,15 +1131,14 @@
       ]
      ],
      "expectList": [
-      "Top bar: Lead number, status, PulseLoop360 profile button, Sales / BDC Agent / Manager (a role without Assign Leads only reads them), previous / next. Second row: back, name with pencil (opens Edit), status, Change Status, Add Note, View ADF, Check in customer, Forms, Call (no Desk My Deal). Left: avatar, name, tier, phone with text and call, email, city",
+      "Top bar: Lead number, status, PulseLoop360 profile button, Sales / BDC Agent / Manager (a role without Assign Leads only reads them), previous / next. Second row: back, name with pencil (opens Edit), status, Mark hot, Change Status, Add Note, View ADF, Check in customer, Forms, Call and the ... menu (Print a document, Print work notes, Change lead type, View audit log, Add customer to campaign) - no Desk My Deal. Left: avatar, name, tier, phone with one text button (calling is the Call button at the top), email, city",
       "Source, Sub-source, Department, Up type, AI type and Vehicle wanted (the AI's reading, shown only here)",
       "the car with photo / stock / VIN / price when in inventory",
       "Trade-In with Est. Value (ACV or offer)",
       "Vehicles of Interest",
-      "Lead Details (lead date, owner, lead age, language, In market switch, showroom visits with Desk Log links) with Edit and More",
+      "Lead Details (lead date, owner, lead age, language, In market switch, showroom visits with Desk Log links) with a pencil (Edit)",
       "Mark hot beside the status",
       "Vehicles of Interest with inventory search and Type one in",
-      "a Log line (Phone call, Other task) above Open Tasks",
       "the customer profile's Leads tab opens this same layout (no lead list, arrows, back or profile button there) (print, lead type, audit log, campaign, undo reassign). Middle: Engagement Progress New Lead > Contact Made > Appointment Set > Appointment Shown > Sold with each step's date under it",
       "the conversation filtered All / SMS / Email / Call / Internal with counts",
       "date range and translation",
@@ -1114,7 +1147,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-07"
+     "code": "LEA-08"
     },
     {
      "id": "dealer/leads.f.chat-reply",
@@ -1145,7 +1178,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-08"
+     "code": "LEA-09"
     },
     {
      "id": "dealer/leads.f.inbox-list",
@@ -1181,7 +1214,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-09"
+     "code": "LEA-10"
     },
     {
      "id": "dealer/leads.f.inbox-bulk",
@@ -1223,7 +1256,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-10"
+     "code": "LEA-11"
     },
     {
      "id": "dealer/leads.f.what-we-know",
@@ -1259,7 +1292,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-11"
+     "code": "LEA-12"
     },
     {
      "id": "dealer/leads.f.ai-working",
@@ -1284,7 +1317,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-12"
+     "code": "LEA-13"
     },
     {
      "id": "dealer/leads.f.grouped-bubbles",
@@ -1305,7 +1338,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-13"
+     "code": "LEA-14"
     },
     {
      "id": "dealer/leads.f.responsive",
@@ -1327,7 +1360,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-14"
+     "code": "LEA-15"
     },
     {
      "id": "dealer/leads.f.chat-plus",
@@ -1358,7 +1391,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-15"
+     "code": "LEA-16"
     },
     {
      "id": "dealer/leads.f.vehicle-photos",
@@ -1390,7 +1423,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-16"
+     "code": "LEA-17"
     },
     {
      "id": "dealer/leads.f.dealer-links",
@@ -1412,7 +1445,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-17"
+     "code": "LEA-18"
     },
     {
      "id": "dealer/leads.f.open-lead",
@@ -1442,7 +1475,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-18"
+     "code": "LEA-19"
     },
     {
      "id": "dealer/leads.f.reply",
@@ -1464,7 +1497,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-19"
+     "code": "LEA-20"
     },
     {
      "id": "dealer/leads.f.edit-lead",
@@ -1489,7 +1522,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-20"
+     "code": "LEA-21"
     },
     {
      "id": "dealer/leads.f.actions-menu",
@@ -1523,7 +1556,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-21"
+     "code": "LEA-22"
     },
     {
      "id": "dealer/leads.f.staff-opted-out",
@@ -1554,7 +1587,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-22"
+     "code": "LEA-23"
     },
     {
      "id": "dealer/leads.f.stopped",
@@ -1574,7 +1607,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-23"
+     "code": "LEA-24"
     },
     {
      "id": "dealer/leads.t.G-006",
@@ -1588,7 +1621,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-24"
+     "code": "LEA-25"
     },
     {
      "id": "dealer/leads.t.G-009",
@@ -1602,7 +1635,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-25"
+     "code": "LEA-26"
     },
     {
      "id": "dealer/leads.t.G-010",
@@ -1616,7 +1649,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-26"
+     "code": "LEA-27"
     },
     {
      "id": "dealer/leads.t.G-027",
@@ -1630,7 +1663,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-27"
+     "code": "LEA-28"
     },
     {
      "id": "dealer/leads.t.G-082",
@@ -1644,7 +1677,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-28"
+     "code": "LEA-29"
     },
     {
      "id": "dealer/leads.t.G-083",
@@ -1658,7 +1691,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-29"
+     "code": "LEA-30"
     },
     {
      "id": "dealer/leads.t.M25-03",
@@ -1672,7 +1705,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-30"
+     "code": "LEA-31"
     },
     {
      "id": "dealer/leads.t.M25-07",
@@ -1686,7 +1719,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-31"
+     "code": "LEA-32"
     },
     {
      "id": "dealer/leads.t.M25-10",
@@ -1700,7 +1733,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-32"
+     "code": "LEA-33"
     },
     {
      "id": "dealer/leads.t.M25-11",
@@ -1714,7 +1747,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-33"
+     "code": "LEA-34"
     },
     {
      "id": "dealer/leads.t.M25-12",
@@ -1728,7 +1761,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-34"
+     "code": "LEA-35"
     },
     {
      "id": "dealer/leads.t.M25-16",
@@ -1742,7 +1775,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-35"
+     "code": "LEA-36"
     },
     {
      "id": "dealer/leads.t.M25-17",
@@ -1756,7 +1789,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-36"
+     "code": "LEA-37"
     },
     {
      "id": "dealer/leads.t.M25-18",
@@ -1770,7 +1803,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-37"
+     "code": "LEA-38"
     },
     {
      "id": "dealer/leads.t.M25-31",
@@ -1784,7 +1817,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-38"
+     "code": "LEA-39"
     },
     {
      "id": "dealer/leads.t.M25-32",
@@ -1798,7 +1831,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-39"
+     "code": "LEA-40"
     },
     {
      "id": "dealer/leads.t.M25-33",
@@ -1812,7 +1845,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-40"
+     "code": "LEA-41"
     },
     {
      "id": "dealer/leads.t.M25-34",
@@ -1826,7 +1859,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-41"
+     "code": "LEA-42"
     }
    ],
    "buttons": [

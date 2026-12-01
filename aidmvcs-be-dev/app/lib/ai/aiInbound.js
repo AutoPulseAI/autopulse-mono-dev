@@ -20,6 +20,7 @@ import Lead from '../../models/Lead.js';
 import Email from '../../models/Email.js';
 import { linkCustomerToLead } from '../customerResolver.js';
 import { parseAdfLeadEmail } from '../adfLeadParser.js';
+import { saveAdfTradeIns } from '../adfTradeRecords.js';
 import { notifyAiOfInbound, notifyAiOfNewLead } from './aiDispatch.js';
 import { isPlaceholderName } from '../placeholderName.js';
 
@@ -115,7 +116,7 @@ export function customerFromLeadEmail(text, senderEmail) {
         return { kind: 'adf', name: realName(adf.name), email: adf.email ? adf.email.toLowerCase() : undefined,
           phone: adf.phone ? String(adf.phone).replace(/\D/g, '').slice(-10) || undefined : undefined,
           comments: adf.comments || '', source: adf.source || 'ADF/XML', sub_source: adf.subSource || null,
-          vehicle: adfVehicle(adf.vehicle) };
+          vehicle: adfVehicle(adf.vehicle), tradeIns: adf.tradeIns || [] };
       }
     } catch {
       // an ADF the parser can't read falls through to the plain-email reading
@@ -306,10 +307,15 @@ export async function handleInboundEmailLive({ currentEmail, dealer, notifyNewLe
       ...(leadEmail ? { source: leadEmail.source, sub_source: leadEmail.sub_source || null,
         ...vehicleFields(leadEmail.vehicle),
         data: { comments: leadEmail.comments || text, channel, created_by: `ai_live_inbound_${leadEmail.kind}`,
-          ...(leadEmail.vehicle ? { vehicle: leadEmail.vehicle } : {}) } } : {}),
+          ...(leadEmail.vehicle ? { vehicle: leadEmail.vehicle } : {}),
+          ...(leadEmail.tradeIns?.length ? { trade_ins: leadEmail.tradeIns } : {}) } } : {}),
       ...(returning ? { previous_lead_id: returning._id } : {}),
     }).save();
     await linkCustomerToLead(lead, { source: leadEmail ? leadEmail.kind : 'email' });
+    // An ADF lead's trade-in vehicle (interest="trade-in") as the customer's trade-in record (app/lib/adfTradeRecords.js).
+    if (leadEmail?.tradeIns?.length) {
+      await saveAdfTradeIns({ lead, tradeIns: leadEmail.tradeIns, messageId: currentEmail.message_id, logger });
+    }
     created = true;
   }
 
