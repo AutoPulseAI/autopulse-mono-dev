@@ -1,5 +1,5 @@
 "use client";
-// The customer profile's header. Every detail is edited where it is shown, one field at a time (17 Nov 2026, Betsy:
+// The customer profile's editors (used by the PulseLoop360 profile, app/dealer/customers/[id]/pulseloop). Every detail is edited where it is shown, one field at a time (17 Nov 2026, Betsy:
 // "we should be able to make changes to the customer profile"; the user: "every individual item should have its own
 // edit", no long form):
 //   - name, preferred contact, follow-up preference, language: the pencil beside it (PUT /api/customers/[id]; a new
@@ -8,49 +8,36 @@
 //     (POST /api/customers/[id]/contacts; open leads on a changed / removed number or address get the new one);
 //   - postal addresses: add, remove, make main.
 // Every change goes on the customer's timeline. After a save the profile reloads (onChanged).
-import { useEffect, useState } from "react";
-import { Alert, Badge, Button, Form, Spinner } from "react-bootstrap";
-import { formatTimestamp } from "../../../../utils/dateUtils";
-import { formatCurrency } from "../../../../utils/formatCurrency";
-import { useCan } from "../../../../hooks/PermissionsContext";
-import CallButton from "../../../components/CallButton";
-import ExportFormButton from "./ExportFormButton";
-import MergeFinder from "./MergeFinder";
-import { deskLogMenuVisible } from "../../../desk-log/deskLogAccess";
+import { useState } from "react";
+import { Badge, Button, Form, Spinner } from "react-bootstrap";
 import { NAME_PART_FIELDS, namePartsOf, tidyCase } from "../../../../lib/personName";
+import { liveAddresses } from "../../../../lib/customerAddresses";
 
 export function primaryContact(entries) {
   if (!entries?.length) return null;
   return entries.find((entry) => entry.is_primary) || entries[0];
 }
 
-const BADGE_COLOR = {
-  "DealerVault": "#cb5c63",
-  "Inbound Lead": "#476c02",
-  "Inbound & DealerVault": "#a16f3c",
-  "Manual": "#5a67d8",
-  "Unknown": "#fc9009",
-};
 // Each phone shows what kind it is by its icon (17 Nov 2026, BB: things defined with icons).
-const PHONE_ICON = { mobile: "fa-mobile-screen-button", home: "fa-house", work: "fa-briefcase", other: "fa-phone" };
-const PHONE_LABELS = [["mobile", "Cell"], ["home", "Home"], ["work", "Work"], ["other", "Other"]];
-const EMAIL_LABELS = [["home", "Personal"], ["work", "Work"], ["other", "Other"]];
-const CONTACT_MODES = [["sms", "Text"], ["email", "Email"], ["phone", "Phone call"]];
-const FOLLOWUP = [["sms", "Text"], ["email", "Email"]];
-const LANGUAGES = [["english", "English"], ["spanish", "Spanish"]];
+export const PHONE_ICON = { mobile: "fa-mobile-screen-button", home: "fa-house", work: "fa-briefcase", other: "fa-phone" };
+export const PHONE_LABELS = [["mobile", "Cell"], ["home", "Home"], ["work", "Work"], ["other", "Other"]];
+export const EMAIL_LABELS = [["home", "Personal"], ["work", "Work"], ["other", "Other"]];
+export const CONTACT_MODES = [["sms", "Text"], ["email", "Email"], ["phone", "Phone call"]];
+export const FOLLOWUP = [["sms", "Text"], ["email", "Email"]];
+export const LANGUAGES = [["english", "English"], ["spanish", "Spanish"]];
 // Details staff type in (13 Nov 2026 meeting 10.14, BB's VinSolutions "Edit customer"), each with its own pencil.
 const TITLES = [["mr", "Mr"], ["mrs", "Mrs"], ["ms", "Ms"], ["miss", "Miss"], ["dr", "Dr"]];
 const GENDERS = [["female", "Female"], ["male", "Male"], ["other", "Other"]];
 const MARITAL = [["married", "Married"], ["single", "Single"], ["other", "Other"]];
-const DETAILS = [
+export const DETAILS = [
   ["title", "Title", "fa-id-badge", { options: TITLES }], ["nickname", "Nickname", "fa-user-tag", {}],
   ["gender", "Gender", "fa-venus-mars", { options: GENDERS }], ["marital_status", "Married", "fa-ring", { options: MARITAL }],
   ["birthday", "Birthday", "fa-cake-candles", { inputType: "date" }], ["anniversary", "Anniversary", "fa-heart", { inputType: "date" }],
   ["spouse_name", "Spouse", "fa-user-group", {}], ["note", "Customer note", "fa-note-sticky", {}],
 ];
-const shortDate = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? new Date(`${v}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : v);
-const fmtPhone = (v) => (/^\d{10}$/.test(String(v)) ? `(${v.slice(0, 3)}) ${v.slice(3, 6)}-${v.slice(6)}` : v);
-const nameOf = (options, v) => options.find(([k]) => k === String(v || "").toLowerCase())?.[1] || v || "Not set";
+export const shortDate = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? new Date(`${v}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : v);
+export const fmtPhone = (v) => (/^\d{10}$/.test(String(v)) ? `(${v.slice(0, 3)}) ${v.slice(3, 6)}-${v.slice(6)}` : v);
+export const nameOf = (options, v) => options.find(([k]) => k === String(v || "").toLowerCase())?.[1] || v || "Not set";
 const auth = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("dealertoken")}` });
 
 function Pencil({ onClick, title }) {
@@ -63,7 +50,7 @@ function Pencil({ onClick, title }) {
 // One field shown as text with a pencil; the pencil turns it into an input or a menu that saves by itself (SOW G-082):
 // a menu at once, typed text when the field loses focus or on Enter; Escape puts the saved value back. "Saving /
 // Saved / Not saved + Try again" shows beside it; a failed save keeps what was typed.
-function InlineField({ label, value, display, options, onSave, inputType = "text", placeholder, allowEmpty = false }) {
+export function InlineField({ label, value, display, options, onSave, inputType = "text", placeholder, allowEmpty = false }) {
   const [draft, setDraft] = useState(null);
   const [state, setState] = useState(null); // null | 'saving' | 'saved' | { error }
   const commit = async (v) => {
@@ -116,7 +103,7 @@ function InlineField({ label, value, display, options, onSave, inputType = "text
 // Escape puts the saved name back. A customer whose parts were only split from a one-line name opens with the DMS's
 // parts when the DMS has them, else the split - shown as "check it" until someone saves.
 const NAME_INPUTS = [["first_name", "First"], ["middle_name", "Middle"], ["last_name", "Last"], ["suffix", "Suffix"]];
-function NameEditor({ customer, dmsPerson, onSave }) {
+export function NameEditor({ customer, dmsPerson, onSave }) {
   const [draft, setDraft] = useState(null);
   const [state, setState] = useState(null); // null | 'saving' | 'saved' | { error }
   const stored = namePartsOf(customer);
@@ -161,8 +148,31 @@ function NameEditor({ customer, dmsPerson, onSave }) {
   );
 }
 
+// Removed contacts (soft delete): folded under "Removed (n)", each with "Put back".
+function Removed({ items, busy, onRestore }) {
+  const [open, setOpen] = useState(false);
+  if (!items.length) return null;
+  return (
+    <div className="small mb-1">
+      <Button size="sm" variant="link" className="p-0 text-muted" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+        <i className={`fa-solid fa-chevron-${open ? "up" : "down"} me-1`} />Removed ({items.length})</Button>
+      {open && (
+        <ul className="list-unstyled mb-0 mt-1">
+          {items.map((it) => (
+            <li key={String(it.key)} className="d-flex flex-wrap align-items-center gap-2 text-muted">
+              <span style={{ textDecoration: "line-through" }}>{it.text}</span>
+              <Button size="sm" variant="link" className="p-0" disabled={busy} onClick={() => onRestore(it.key)}>Put back</Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 // Phones or emails: each one editable on its own, plus "Add".
-function ContactList({ kind, entries, labels, send }) {
+// removed: this customer's removed phones / emails of this kind (soft delete), each with "Put back".
+export function ContactList({ kind, entries, labels, send, removed = [] }) {
   const [editing, setEditing] = useState(null); // { value, to }
   const [adding, setAdding] = useState(null);   // { value, label }
   const [busy, setBusy] = useState(false);
@@ -219,6 +229,8 @@ function ContactList({ kind, entries, labels, send }) {
         ))}
         {!entries?.length && <li className="text-muted small">None on file</li>}
       </ul>
+      <Removed items={removed.map((r) => ({ key: r.value, text: show(r.value), at: r.at }))} busy={busy}
+        onRestore={(key) => run({ action: "restore", value: key })} />
       {adding ? (
         <div className="d-flex flex-wrap align-items-center gap-1">
           <Form.Control size="sm" className="w-auto" autoFocus type={kind === "phone" ? "tel" : "email"}
@@ -245,10 +257,11 @@ function ContactList({ kind, entries, labels, send }) {
 // Postal addresses: each one removable or made main, and "Add an address" (street, apt, city, state, ZIP, type).
 const ADDRESS_LABELS = [["home", "Home"], ["work", "Work"], ["billing", "Billing"], ["other", "Other"]];
 const EMPTY_ADDRESS = { line1: "", line2: "", city: "", state: "", zip: "", label: "home" };
-function AddressList({ entries, send }) {
+export function AddressList({ entries, send, withCounty = false }) {
   const [adding, setAdding] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const liveEntries = liveAddresses({ addresses: entries });
   const run = async (body, done) => {
     setBusy(true); setError(null);
     try { await send({ kind: "address", ...body }); done?.(); } catch (e) { setError(e.message); } finally { setBusy(false); }
@@ -257,10 +270,10 @@ function AddressList({ entries, send }) {
     <div>
       <div className="cp_sub">Addresses</div>
       <ul className="list-unstyled mb-1 mt-1">
-        {(entries || []).map((a) => (
+        {liveEntries.map((a) => (
           <li key={a._id} className="cp_row d-flex flex-wrap align-items-center gap-1 mb-1">
             <i className="fa-solid fa-location-dot cp_row_icon" />
-            <span>{[a.line1, a.line2, a.city, a.state, a.zip].filter(Boolean).join(", ")}</span>
+            <span>{[a.line1, a.line2, a.city, a.state, a.zip].filter(Boolean).join(", ")}{withCounty && a.county ? ` (${a.county} County)` : ""}</span>
             <Badge bg="light" text="dark">{nameOf(ADDRESS_LABELS, a.label)}</Badge>
             {a.is_primary ? <Badge bg="custom">Main</Badge> : (
               <Button size="sm" variant="link" className="p-0" disabled={busy}
@@ -272,14 +285,17 @@ function AddressList({ entries, send }) {
             </Button>
           </li>
         ))}
-        {!entries?.length && <li className="text-muted small">None on file</li>}
+        {!liveEntries.length && <li className="text-muted small">None on file</li>}
       </ul>
+      <Removed items={(entries || []).filter((a) => a.is_deleted).map((a) => ({ key: a._id,
+        text: [a.line1, a.city, a.state].filter(Boolean).join(", "), at: a.deleted_at }))} busy={busy}
+        onRestore={(key) => run({ action: "restore", address_id: key })} />
       {adding ? (
         <div className="d-flex flex-wrap align-items-center gap-1">
-          {["line1", "line2", "city", "state", "zip"].map((k) => (
+          {["line1", "line2", "city", "state", "zip", ...(withCounty ? ["county"] : [])].map((k) => (
             <Form.Control key={k} size="sm" style={{ maxWidth: k === "line1" ? 200 : k === "zip" || k === "state" ? 80 : 140 }}
-              placeholder={{ line1: "Street", line2: "Apt / suite", city: "City", state: "State", zip: "ZIP" }[k]}
-              value={adding[k]} onChange={(e) => setAdding({ ...adding, [k]: e.target.value })} />
+              placeholder={{ line1: "Street", line2: "Apt / suite", city: "City", state: "State", zip: "ZIP", county: "County" }[k]}
+              value={adding[k] || ""} onChange={(e) => setAdding({ ...adding, [k]: e.target.value })} />
           ))}
           <Form.Select size="sm" className="w-auto" value={adding.label} aria-label="Address type"
             onChange={(e) => setAdding({ ...adding, label: e.target.value })}>
@@ -294,158 +310,6 @@ function AddressList({ entries, send }) {
           <i className="fa-solid fa-plus me-1" />Add an address</Button>
       )}
       {error && <small className="text-danger d-block">{error}</small>}
-    </div>
-  );
-}
-
-export default function CustomerHeader({ customer, valueSnapshot, onSendMessage, staffList, onAssignmentChange, callLeadId,
-  dealerId, onChanged, onOpenTab, counts, latestLead, dmsPerson, hasLeads = false }) {
-  const primaryEmail = primaryContact(customer.emails);
-  const primaryPhone = primaryContact(customer.phones);
-  const primaryAddress = primaryContact(customer.addresses);
-  // Same phone-priority reuse of getReplyChannel()'s rule (viewConversations.js:21-33):
-  // SMS whenever a phone is on file, otherwise email, otherwise no button at all.
-  const sendLabel = primaryPhone ? "Send SMS" : primaryEmail ? "Send Mail" : null;
-  // Reuses the leads permission - assigning a customer cascades to all of
-  // their leads, so it belongs to the same permission as assigning a lead.
-  const canAssignLeads = useCan("Assign Leads");
-  // Merge (Bibi, 26 Nov 2026): the same permission as Customers > Possible duplicates (the merge API checks it too).
-  const canMerge = useCan("Manage Leads");
-  const [merging, setMerging] = useState(false);
-  // Showroom check-in is for the customer (Bibi, 28 Nov 2026), where the Desk Log is switched on.
-  const [showCheckIn, setShowCheckIn] = useState(false);
-  useEffect(() => { setShowCheckIn(deskLogMenuVisible()); }, []);
-  const [notice, setNotice] = useState(null);
-  const [formMessage, setFormMessage] = useState(null); // { variant, text } from Export to form
-  // "More details" starts folded; a click opens it (19 Nov 2026: keeps the profile short).
-  const [showDetails, setShowDetails] = useState(false);
-  const detailsFilled = DETAILS.filter(([key]) => customer.details?.[key]).length;
-
-  const putCustomer = async (body) => {
-    const res = await fetch(`/api/customers/${customer._id}`, { method: "PUT", headers: auth(),
-      body: JSON.stringify({ dealer_id: dealerId, ...body }) });
-    const out = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(out.message || out.error || "Could not save");
-    setNotice("Saved");
-    onChanged?.();
-  };
-  const sendContact = async (body) => {
-    const res = await fetch(`/api/customers/${customer._id}/contacts`, { method: "POST", headers: auth(),
-      body: JSON.stringify({ dealer_id: dealerId, update_open_leads: true, ...body }) });
-    const out = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(out.message || out.error || "Could not save");
-    setNotice(`Saved${out.leads_updated ? ` · ${out.leads_updated} open lead(s) now use it` : ""}`);
-    onChanged?.();
-  };
-
-  const searchFor = encodeURIComponent([customer.name, primaryAddress?.city].filter(Boolean).join(" "));
-
-  // The profile header as it was originally (Oct 2026), the layout the dealership knows (28 Nov 2026: back to the
-  // original, keeping what Betsy and Bibi asked for since: click-to-call, Text opening the reply window, forms, print,
-  // merge, web search, each detail editable where it is shown, more details).
-  return (
-    <div className="w_card mb-3 cust_classic">
-      <div className="print_only small text-muted mb-1">Customer summary · printed {new Date().toLocaleString("en-US")}</div>
-      <div className="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
-        <div>
-          <div className="w_card_title mb-1 cust_classic_name">
-            <NameEditor customer={customer} dmsPerson={dmsPerson} onSave={(parts) => putCustomer(parts)} />
-          </div>
-          <Badge bg={null} style={{ backgroundColor: BADGE_COLOR[customer.origin_badge] || BADGE_COLOR.Unknown, color: "#fff" }}>
-            {customer.origin_badge}
-          </Badge>
-        </div>
-        <div className="d-flex align-items-center flex-wrap gap-2">
-          {canAssignLeads && (
-            <Form.Select size="sm" style={{ width: "auto" }} value={customer.assigned_to || ""}
-              onChange={(e) => onAssignmentChange(e.target.value)} aria-label="Assigned to">
-              <option value="">Unassigned</option>
-              {staffList?.map((staff) => <option key={staff._id} value={staff._id}>{staff.name}</option>)}
-            </Form.Select>
-          )}
-          {/* Call and text belong to a lead (Leads & Communications); here only for a customer with no lead yet
-              (the user, 28 Nov 2026). */}
-          {showCheckIn && (
-            <Button variant="custom" size="sm" href={callLeadId ? `/dealer/desk-log?check_in=${callLeadId}` : "/dealer/desk-log"}
-              title="Check the customer in to the showroom (Desk Log)">
-              <i className="fa-solid fa-user-check me-2" />Check in</Button>
-          )}
-          {!hasLeads && primaryPhone && <CallButton phone={primaryPhone.value} leadId={callLeadId} dealerId={dealerId} />}
-          {!hasLeads && sendLabel && (
-            <Button variant="custom" size="sm" onClick={onSendMessage}>
-              <i className={`fa-solid ${primaryPhone ? "fa-comment-sms" : "fa-envelope"} me-2`} />{sendLabel}
-            </Button>
-          )}
-        </div>
-      </div>
-      <div className="d-flex flex-wrap align-items-center gap-2 mb-3 no-print">
-        {/* The dealership's forms with this customer's data filled in (Forms Library). */}
-        <ExportFormButton customerId={String(customer._id)} dealerId={dealerId} onMessage={setFormMessage} />
-        {/* SOW G-056: a print-friendly summary of the profile (styles.css @media print). */}
-        <Button variant="outline-custom" size="sm" onClick={() => window.print()}><i className="fa-solid fa-print me-1" />Print</Button>
-        {canMerge && (
-          <Button variant="outline-custom" size="sm" onClick={() => setMerging(true)} title="Find customers that may be the same person and merge them">
-            <i className="fa-solid fa-code-merge me-1" />Merge</Button>
-        )}
-        <span className="small text-muted ms-2">Search:</span>
-        {[["Google", "fa-brands fa-google", `https://www.google.com/search?q=${searchFor}`],
-          ["Facebook", "fa-brands fa-facebook-f", `https://www.facebook.com/search/top?q=${searchFor}`],
-          ["LinkedIn", "fa-brands fa-linkedin-in", `https://www.linkedin.com/search/results/all/?keywords=${searchFor}`]]
-          .map(([label, icon, url]) => (
-            <a key={label} className="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener noreferrer" href={url}
-              title={`Search ${label} for this customer`}><i className={`${icon} me-1`} />{label}</a>
-          ))}
-      </div>
-      {canMerge && <MergeFinder show={merging} customerId={String(customer._id)} dealerId={dealerId}
-        onHide={() => setMerging(false)} onMerged={() => { setMerging(false); onChanged?.(); }} />}
-      {formMessage && <Alert variant={formMessage.variant} className="py-1 small" dismissible onClose={() => setFormMessage(null)}>{formMessage.text}</Alert>}
-      {notice && <Alert variant="success" className="py-1 small" dismissible onClose={() => setNotice(null)}>{notice}</Alert>}
-
-      {/* One grid, every fact as a label over its value, all columns lined up (the user, 28 Nov 2026). Emails and
-          phones are listed once, below, with their edit buttons. */}
-      <div className="cc_grid">
-        <div className="cc_fact"><span className="cc_label">Preferred contact</span>
-          <InlineField label="" value={customer.preferred_communication_mode}
-            display={nameOf(CONTACT_MODES, customer.preferred_communication_mode)} options={CONTACT_MODES}
-            onSave={(v) => putCustomer({ preferred_communication_mode: v })} /></div>
-        <div className="cc_fact"><span className="cc_label">Follow-up preference</span>
-          <InlineField label="" value={customer.followup_preference} display={nameOf(FOLLOWUP, customer.followup_preference)}
-            options={FOLLOWUP} onSave={(v) => putCustomer({ followup_preference: v })} /></div>
-        <div className="cc_fact"><span className="cc_label">Language</span>
-          <InlineField label="" value={customer.user_language} display={nameOf(LANGUAGES, customer.user_language)}
-            options={LANGUAGES} onSave={(v) => putCustomer({ user_language: v })} /></div>
-        <div className="cc_fact"><span className="cc_label">Customer since</span>
-          <span>{customer.createdAt ? formatTimestamp(customer.createdAt) : "N/A"}</span></div>
-        <div className="cc_fact"><span className="cc_label">Last activity</span>
-          <span>{valueSnapshot.last_activity_at ? formatTimestamp(valueSnapshot.last_activity_at) : "N/A"}</span></div>
-        <div className="cc_fact"><span className="cc_label">Total sales</span><span>{formatCurrency(valueSnapshot.total_deal_price)}</span></div>
-        <div className="cc_fact"><span className="cc_label">Total service (all-pay)</span><span>{formatCurrency(valueSnapshot.total_repair_order_sale)}</span></div>
-        <div className="cc_fact"><span className="cc_label">Total service (customer-pay)</span><span>{formatCurrency(valueSnapshot.total_repair_order_customer_sale)}</span></div>
-      </div>
-
-      <hr />
-
-      <div className="cc_grid cc_grid3">
-        <div className="cc_fact"><span className="cc_label">Emails</span>
-          <ContactList kind="email" entries={customer.emails} labels={EMAIL_LABELS} send={sendContact} /></div>
-        <div className="cc_fact"><span className="cc_label">Phones</span>
-          <ContactList kind="phone" entries={customer.phones} labels={PHONE_LABELS} send={sendContact} /></div>
-        <div className="cc_fact"><span className="cc_label">Addresses</span>
-          <AddressList entries={customer.addresses} send={sendContact} /></div>
-      </div>
-
-      <button type="button" className="btn btn-link btn-sm p-0 mt-2" onClick={() => setShowDetails((v) => !v)} aria-expanded={showDetails}>
-        <i className={`fa-solid fa-chevron-${showDetails ? "up" : "down"} me-1`} />More details{detailsFilled > 0 ? ` (${detailsFilled})` : ""}
-      </button>
-      {showDetails && <div className="cc_grid mt-2">{DETAILS.map(([key, label, icon, opts]) => {
-        const v = customer.details?.[key] || "";
-        return (
-          <div className="cc_fact" key={key}><span className="cc_label">{label}</span>
-            <InlineField label="" value={v} options={opts.options} inputType={opts.inputType} allowEmpty
-              display={v ? (opts.options ? nameOf(opts.options, v) : opts.inputType === "date" ? shortDate(v) : v) : "Not set"}
-              onSave={(nv) => putCustomer({ details: { [key]: nv } })} /></div>
-        );
-      })}</div>}
     </div>
   );
 }

@@ -1,18 +1,13 @@
 "use client";
-// Click-to-call with the call logged (SOW Deliverable H, gap G-059: call from the profile, the lead and the Desk Log,
-// "without building a new native dialer"). The button opens the phone (tel:); the staff member then says how the
-// call went, and it is saved as a note on the lead - so it shows in the conversation, the customer timeline and the
-// appointment's "customer agreed" check ("Called the customer ...", lib/bookingCreator.js CALL_LOGGED).
-// Calls from the Call Tasks page keep their own outcome flow (ai/components/CallOutcomeModal.js).
-// logOnly (19 Nov 2026, SOW B3 "Log > Phone Call"): a call already made from another phone - no dialing, the same
-// "how did it go" box and the same note, so it counts the same everywhere.
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { Alert, Button, Form, Modal, Spinner } from "react-bootstrap";
 import { CALL_OUTCOMES, aiFetch, callOutcomeLabel, telHref } from "../ai/components/aiShared";
 
 export default function CallButton({ phone, leadId, dealerId, size = "sm", variant = "outline-custom", label = "Call",
-  className = "", iconOnly = false, onLogged, logOnly = false, icon = null }) {
+  className = "", iconOnly = false, onLogged, logOnly = false, icon = null, openTick = 0, hideButton = false }) {
   const [show, setShow] = useState(false);
+  useEffect(() => { if (openTick) { setOutcome(""); setNotes(""); setError(""); setShow(true); } }, [openTick]);
   const [outcome, setOutcome] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
@@ -21,7 +16,6 @@ export default function CallButton({ phone, leadId, dealerId, size = "sm", varia
   if (!href && !logOnly) return null;
 
   const open = () => {
-    // The phone opens from the link itself; the "how did it go" box comes up right after.
     setTimeout(() => { setOutcome(""); setNotes(""); setError(""); setShow(true); }, 400);
   };
   const save = async () => {
@@ -45,7 +39,7 @@ export default function CallButton({ phone, leadId, dealerId, size = "sm", varia
 
   return (
     <>
-      {logOnly ? (
+      {hideButton ? null : logOnly ? (
         <Button size={size} variant={variant} className={className} title="Log a call made from another phone"
           onClick={() => { setOutcome(""); setNotes(""); setError(""); setShow(true); }}>
           <i className={`${icon || "fa-solid fa-phone-volume"}${iconOnly ? "" : " me-1"}`} />{iconOnly ? null : label}

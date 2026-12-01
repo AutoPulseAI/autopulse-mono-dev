@@ -231,3 +231,13 @@ def test_times_that_have_passed_are_no_offer():
     conversation = _conversation(turn=3, visit=VisitState(attempts=3, offered_times=[stale_word], offered_turn=3))
     drop_past_offers(conversation, datetime(2026, 10, 30, 12, 34, tzinfo=ny))
     assert conversation.visit.offered_times[0]["display"] == "today at 3:00 PM"
+
+
+def test_evening_offer_keeps_its_day_when_now_is_utc():
+    """Ashley Collins, 29 Nov 2026: Tuesday 7:00 PM New York is Wednesday 00:00 UTC - it must still read Tuesday."""
+    from datetime import timezone
+    from upsell_agent.agent.nodes.decide import drop_past_offers
+    evening = {"iso": "2026-12-01T19:00:00-05:00", "date": "2026-12-01", "time": "19:00", "display": "Tuesday at 7:00 PM"}
+    conversation = _conversation(turn=8, visit=VisitState(attempts=1, offered_times=[evening], offered_turn=8))
+    drop_past_offers(conversation, datetime(2026, 11, 29, 21, 27, tzinfo=timezone.utc))
+    assert conversation.visit.offered_times[0]["display"] == "Tuesday at 7:00 PM"

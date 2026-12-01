@@ -173,7 +173,12 @@ def drop_past_offers(conversation: ConversationState, now: datetime) -> None:
     # reads "today" on Tuesday.
     kept = []
     for t in filter(ahead, visit.offered_times):
-        local = datetime.fromisoformat(t["iso"]).astimezone(now.tzinfo)
+        # Ashley Collins (Pristine Mitsubishi), 29 Nov 2026: "Tuesday at 7:00 PM" was re-worded "Wednesday at 7:00 PM"
+        # because `now` is UTC (7 PM New York = midnight UTC). The offer's own time carries the dealer's offset: the day
+        # is named in that zone.
+        local = datetime.fromisoformat(t["iso"])
+        if local.tzinfo is None:
+            local = local.replace(tzinfo=now.tzinfo)
         clock_time = str(t.get("display") or "").split(" at ", 1)[-1]
         kept.append({**t, "display": f"{booking_tool.day_word(local, now)} at {clock_time}"})
     update = {"offered_times": kept}

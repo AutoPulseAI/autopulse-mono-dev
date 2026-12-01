@@ -12,6 +12,7 @@ import TradeIn from '../../models/TradeIn.js';
 import User from '../../models/User.js';
 import DeskLogEntry from '../../models/DeskLogEntry.js';
 import { namePartsOf } from '../personName.js';
+import { primaryAddress } from '../customerAddresses.js';
 
 const TRADE_FIELDS = [['year', 'Year'], ['make', 'Make'], ['model', 'Model'], ['trim', 'Trim'], ['vin', 'VIN'],
   ['miles', 'Mileage'], ['color', 'Color'], ['description', 'Year make model'], ['offer', 'Trade offer'],
@@ -80,7 +81,7 @@ export async function collectValues({ dealerId, customerId, leadId, tradeInIds =
   const first = text(parts.first_name);
   const middle = text(parts.middle_name);
   const last = text([parts.last_name, parts.suffix].filter(Boolean).join(' '));
-  const address = (customer.addresses || []).find((a) => a.is_primary) || (customer.addresses || [])[0] || {};
+  const address = primaryAddress(customer) || {};
   const street = [text(address.line1), text(address.line2)].filter(Boolean).join(', ');
   const v = { ...(desk?.vehicle || {}) };
   const vehicle = { year: text(v.year || lead?.vehicle_year), make: text(v.make || lead?.vehicle_make),

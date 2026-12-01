@@ -8,12 +8,11 @@ import AppIcon, { IconLabel, statusIconName } from "../../../components/AppIcon"
 import { useUser } from "../../../context/UserContext";
 import { formatTimestamp } from "../../../../utils/dateUtils";
 import ViewConversations from "../../../leads/components/viewConversations";
-import { LeadFacts, leadTypeName } from "../../../leads/components/LeadInfoCard";
+import { leadTypeName } from "../../../leads/components/LeadInfoCard";
 import { DEPARTMENT_NAMES, leadDepartment } from "@lib/departmentNames";
 import ViewAdfModal, { isAdfLead } from "../../../leads/components/ViewAdfModal";
 import { Modal } from "react-bootstrap";
 import LeadForm from "../../../leads/components/LeadForm";
-import OpportunityActions from "./OpportunityActions";
 
 const defaultLeadsPagination = {
   currentPage: 1,
@@ -24,12 +23,6 @@ const defaultLeadsPagination = {
   hasPreviousPage: false,
 };
 
-// Unchanged from the pre-360 CustomerDetail.js, per
-// docs/dealer-360-customer-view-spec.md §4: "existing lead + conversation
-// accordion, unchanged from today". Fetches and paginates independently of
-// the 360 endpoint (which only carries a lightweight, unpaginated lead list
-// for the Overview feed).
-// Each lead's funnel times (SOW B b4, G-009), from /api/leads/milestones. A step not reached yet shows "-".
 const MILESTONES = [
   ["received", "Received"], ["first_response", "First response"], ["first_reply", "Customer replied"],
   ["appointment", "Appointment set"], ["visit", "Showroom visit"], ["sold", "Sold"], ["lost", "Closed - lost"],
@@ -37,8 +30,6 @@ const MILESTONES = [
 
 function Milestones({ times }) {
   if (!times) return null;
-  // Its own block above the conversation; a grid whose cells wrap their text, so long dates never push into the
-  // next cell or out of the card (user, 13 Nov 2026).
   return (
     <div className="border rounded p-2 mb-3 small" aria-label="Lead milestones"
       style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: "8px 12px" }}>
@@ -52,8 +43,6 @@ function Milestones({ times }) {
   );
 }
 
-// The lead (opportunity) at a glance above its conversation (13 Nov 2026 meeting 10.13, DealerSocket's opportunity
-// header): its number, department, owner, how old it is against the 90-day follow-up period, and Hot (10.11).
 const FOLLOW_UP_DAYS = 90;
 function OpportunityHeader({ lead, owner, onHot }) {
   const days = lead.createdAt ? Math.max(0, Math.floor((Date.now() - new Date(lead.createdAt)) / 86400000)) : 0;
@@ -83,7 +72,7 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
   const [adfModalLeadId, setAdfModalLeadId] = useState(null);
   const [milestones, setMilestones] = useState({});
   const [details, setDetails] = useState({});
-  const [newLead, setNewLead] = useState(null); // prefilled LeadForm for a new opportunity (G-005)
+  const [newLead, setNewLead] = useState(null);
   const hasAutoOpenedRef = useRef(false);
 
   const fetchLeads = useCallback(async (page = 1) => {
@@ -105,7 +94,6 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
       setLeads(data.data || []);
       const ids = (data.data || []).map((l) => l._id).join(",");
       if (ids) {
-        // Not fatal: the leads still show without their milestones.
         fetch(`/api/leads/milestones?lead_ids=${ids}`, {
           headers: { Authorization: `Bearer ${localStorage.getItem("dealertoken")}` },
         }).then((r) => (r.ok ? r.json() : null)).then((b) => { if (b) { setMilestones(b.milestones || {}); setDetails(b.details || {}); } }).catch(() => {});
@@ -122,10 +110,6 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
     fetchLeads(1);
   }, [fetchLeads]);
 
-  // Land directly on the most-recent lead's conversation instead of making the
-  // dealer expand the accordion themselves. Guarded by a ref (not activeLeadId
-  // itself) so this only ever fires once - collapsing the accordion afterward
-  // sets activeLeadId back to null and must NOT force it back open.
   useEffect(() => {
     if (!hasAutoOpenedRef.current && leads.length > 0) {
       hasAutoOpenedRef.current = true;
@@ -169,11 +153,8 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
       ) : leads.length === 0 ? (
         <div className="text-center py-4 text-muted">No leads found for this customer.</div>
       ) : (
-        // The leads as they were originally (Oct 2026): one row per lead (name, source, status, contact, date) that opens
-        // underneath; the newest one opens by itself (28 Nov 2026: back to the original layout).
         <Accordion activeKey={activeLeadId} onSelect={(key) => setActiveLeadId(key)}>
           {leads.map((lead) => {
-            const vehicle = [lead.vehicle_year, lead.vehicle_make, lead.vehicle_model].filter(Boolean).join(" ");
             return (
               <Accordion.Item eventKey={lead._id} key={lead._id}>
                 <Accordion.Header>
@@ -187,39 +168,6 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
                   </Row>
                 </Accordion.Header>
                 <Accordion.Body>
-                  {/* The car and the raw lead first (Betsy, 28 Nov 2026: "where is the raw lead?"). */}
-                  <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span className="small text-muted me-auto">
-                      <i className="fa-solid fa-car me-1" />{vehicle || "Vehicle interest unknown"}
-                      {lead.vin && <span> &middot; VIN: {lead.vin}</span>}
-                    </span>
-                    <Button variant="outline-custom" size="sm" onClick={() => setAdfModalLeadId(lead._id)}
-                      title={isAdfLead(lead) ? "The lead as it came in (ADF file)" : "The lead as it came in"}>
-                      <i className="fa-solid fa-file-code me-1" />View ADF
-                    </Button>
-                  </div>
-                  <OpportunityHeader lead={lead} owner={details[lead._id]?.owner} onHot={(hot) => setHot(lead, hot)} />
-                  <LeadFacts lead={lead} />
-                  {activeLeadId === lead._id && <OpportunityActions lead={lead} onChanged={onChanged} />}
-                  <Milestones times={milestones[lead._id]} />
-                  {/* The lead's showroom visits (Desk Log). */}
-                  <div className="small mb-2 d-flex flex-wrap align-items-center gap-2">
-                    <strong className="me-1"><i className="fa-solid fa-store me-1" />Showroom visits</strong>
-                    {(details[lead._id]?.visits || []).length === 0 && <span className="text-muted">none yet</span>}
-                  </div>
-                  {(details[lead._id]?.visits || []).length > 0 && (
-                    <ul className="small list-unstyled mb-2 ps-3">
-                      {details[lead._id].visits.map((v) => (
-                        <li key={v.id} className="mb-1">
-                          {formatTimestamp(v.at)} · {v.department === "service" ? "Service" : "Sales"}
-                          {v.stage ? ` · ${v.stage}` : ""}{v.salesperson ? ` · ${v.salesperson}` : ""}
-                          {" · "}<strong>{v.outcome || "still open"}</strong>
-                          {v.note && <span className="text-muted"> · {v.note}</span>}
-                          {" "}<a href={`/dealer/desk-log?visit=${v.id}`}>open in Desk Log</a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
                   {details[lead._id]?.ai === "linked" && (
                     <Alert variant="light" className="border py-2 small mb-2">
                       <i className="fa-solid fa-link me-1" />
@@ -229,8 +177,8 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
                       ; it is shown below too.
                     </Alert>
                   )}
-                  {/* Only mount the (self-fetching, self-polling) conversation panel while this lead is open. */}
-                  {activeLeadId === lead._id && <ViewConversations lead={lead} embedded onLeadSaved={onChanged} />}
+
+                  {activeLeadId === lead._id && <div className="lp_in_profile"><ViewConversations lead={lead} embedded inProfile onLeadSaved={onChanged} /></div>}
                 </Accordion.Body>
               </Accordion.Item>
             );
