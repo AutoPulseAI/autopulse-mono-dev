@@ -56,8 +56,6 @@ export const rowStripColor = (row, choice) => (choice?.style.backgroundColor || 
 export const CARD_COLOR = {
   internet: "#1d6fe0", phone: "#7c3aed", walk_in: "#2fb344", appts_set: "#f7931e", appts_showed: "#1e3a8a",
   sold_pending: "#2fb344", sold_delivered: "#e5383b", action_required: "#e0a800", closed_lost: "#6c757d",
-  // Service Desk Log: repair orders take the Sold cards' places and colours (opened = green, closed = red).
-  ro_opened: "#2fb344", ro_closed: "#e5383b",
 };
 
 // Initials for the people avatars.

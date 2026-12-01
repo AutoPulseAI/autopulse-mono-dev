@@ -23,7 +23,7 @@ function primaryValue(items) {
   return items?.find((item) => item.is_primary)?.value || items?.[0]?.value || "";
 }
 
-export default function CustomerList({ department = "" } = {}) {
+export default function CustomerList() {
   const { user, dealerParent, loadingParent } = useUser();
   const activeEntity = dealerParent || (user?.parent_id ? null : user);
   const router = useRouter();
@@ -56,7 +56,6 @@ export default function CustomerList({ department = "" } = {}) {
         page: String(page),
         limit: String(pagination.itemsPerPage),
       });
-      if (department) params.set("department", department); // Sales / Service customers (29 Nov 2026)
       Object.entries(filters).forEach(([key, value]) => {
         if (key === "dateRange") return; // handled separately below
         if (value) params.set(key, value);
@@ -80,7 +79,7 @@ export default function CustomerList({ department = "" } = {}) {
     } finally {
       setLoading(false);
     }
-  }, [activeEntity?.id, filters, loadingParent, pagination.itemsPerPage, department]);
+  }, [activeEntity?.id, filters, loadingParent, pagination.itemsPerPage]);
 
   useEffect(() => {
     fetchCustomers(1);

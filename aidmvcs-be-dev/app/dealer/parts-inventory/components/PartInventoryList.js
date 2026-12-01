@@ -1,18 +1,18 @@
 "use client";
-// Parts Inventory: the dealer's parts as their DMS sends them (DealerTrack "PTINV" file through DealerVault, imported by
-// app/worker/dealervault/partsInventoryWorker.js; once a day). 29 Nov 2026 (Service workspace mockup): a table with the
-// file's own columns and the CRM list's filter row - search (part #, description, BIN#), stocking status, stock.
-import { useCallback, useEffect, useRef, useState } from "react";
+
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Alert, Button, Col, Form, Pagination, Row, Table } from "react-bootstrap";
+import { Alert, ListGroup, Pagination, Row, Col } from "react-bootstrap";
 import { useUser } from "../../context/UserContext";
-import "../../service-desk/serviceDesk.css";
 
 const defaultPagination = {
-  currentPage: 1, totalPages: 1, totalItems: 0, itemsPerPage: 25, hasNextPage: false, hasPreviousPage: false,
+  currentPage: 1,
+  totalPages: 1,
+  totalItems: 0,
+  itemsPerPage: 10,
+  hasNextPage: false,
+  hasPreviousPage: false,
 };
-const EMPTY = { q: "", stocking_status: "", stock: "" };
-const money = (v) => (v == null || v === "" ? "" : `$${v}`);
 
 export default function PartInventoryList() {
   const { user, dealerParent, loadingParent } = useUser();
@@ -22,28 +22,25 @@ export default function PartInventoryList() {
   const [pagination, setPagination] = useState(defaultPagination);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [filters, setFilters] = useState(EMPTY);
-  const [search, setSearch] = useState("");
-  const [statuses, setStatuses] = useState([]);
-  const debounce = useRef(null);
-  const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("dealertoken")}` });
-
-  useEffect(() => {
-    if (loadingParent || !activeEntity?.id) return;
-    fetch(`/api/part-inventory?dealer_id=${activeEntity.id}&options=1`, { headers: auth() })
-      .then((r) => (r.ok ? r.json() : null)).then((d) => setStatuses(d?.stocking_statuses || [])).catch(() => {});
-  }, [activeEntity?.id, loadingParent]);
 
   const fetchParts = useCallback(async (page = 1) => {
     if (loadingParent || !activeEntity?.id) return;
+
     setLoading(true);
     setError(null);
     try {
-      const params = new URLSearchParams({ dealer_id: activeEntity.id, page: String(page), limit: String(pagination.itemsPerPage) });
-      Object.entries(filters).forEach(([k, v]) => { if (v) params.set(k, v); });
-      const response = await fetch(`/api/part-inventory?${params.toString()}`, { headers: auth() });
+      const params = new URLSearchParams({
+        dealer_id: activeEntity.id,
+        page: String(page),
+        limit: String(pagination.itemsPerPage),
+      });
+
+      const response = await fetch(`/api/part-inventory?${params.toString()}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("dealertoken")}` },
+      });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Failed to load parts inventory");
+
       setParts(data.data || []);
       setPagination(data.pagination || { ...defaultPagination, currentPage: page });
     } catch (fetchError) {
@@ -51,73 +48,67 @@ export default function PartInventoryList() {
     } finally {
       setLoading(false);
     }
-  }, [activeEntity?.id, loadingParent, pagination.itemsPerPage, filters]);
+  }, [activeEntity?.id, loadingParent, pagination.itemsPerPage]);
 
-  useEffect(() => { fetchParts(1); }, [fetchParts]);
-  const onSearch = (v) => {
-    setSearch(v);
-    clearTimeout(debounce.current);
-    debounce.current = setTimeout(() => setFilters((f) => ({ ...f, q: v.trim() })), 400);
+  useEffect(() => {
+    fetchParts(1);
+  }, [fetchParts]);
+
+  const openPart = (id) => {
+    router.push(`/dealer/parts-inventory/${id}`);
   };
-  const set = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
-  const filtered = Object.values(filters).some(Boolean);
-  const handlePageChange = (page) => { if (page >= 1 && page <= pagination.totalPages) fetchParts(page); };
+
+  const handlePageChange = (page) => {
+    if (page >= 1 && page <= pagination.totalPages) fetchParts(page);
+  };
+
+  if (loadingParent || (loading && parts.length === 0)) {
+    return <div className="w_card text-center py-4">Loading parts inventory...</div>;
+  }
 
   return (
     <div className="w_card">
       {error && <Alert variant="danger" dismissible onClose={() => setError(null)}>{error}</Alert>}
-      <Row className="search_filters gx-1 gy-1 mb-3">
-        <Col lg={4} md={6} sm={12}>
-          <Form.Control size="sm" placeholder="Search part #, description or BIN#" value={search}
-            onChange={(e) => onSearch(e.target.value)} aria-label="Search parts" />
-        </Col>
-        <Col lg={3} md={6} sm={12}>
-          <Form.Select size="sm" value={filters.stocking_status} onChange={set("stocking_status")} aria-label="Stocking status">
-            <option value="">All Stocking Statuses</option>
-            {statuses.map((s) => <option key={s} value={s}>{s}</option>)}
-          </Form.Select>
-        </Col>
-        <Col lg={3} md={6} sm={12}>
-          <Form.Select size="sm" value={filters.stock} onChange={set("stock")} aria-label="Stock">
-            <option value="">All Parts</option><option value="in">In stock</option><option value="out">Out of stock</option>
-            <option value="on_order">On order</option>
-          </Form.Select>
-        </Col>
-        <Col xs="auto" className="d-flex align-items-center">
-          <Button size="sm" variant="link" className="p-0 fw-semibold" disabled={!filtered}
-            onClick={() => { setSearch(""); setFilters(EMPTY); }}>Clear Filters</Button>
-        </Col>
-      </Row>
 
-      <div className="small text-muted mb-2">{pagination.totalItems.toLocaleString()} {pagination.totalItems === 1 ? "part" : "parts"}
-        {" "}· from the dealer&apos;s DMS parts file (DealerVault, once a day)</div>
-      <div className="sd_list_wrap">
-        <Table size="sm" hover responsive className="sd_table mb-0">
-          <thead><tr><th>Part #</th><th>Description</th><th>Make</th><th>BIN#</th><th className="text-end">On hand</th>
-            <th className="text-end">On order</th><th className="text-end">Cost</th><th className="text-end">Price</th>
-            <th>Stocking status</th><th>Last sale</th></tr></thead>
-          <tbody>
-            {loading && !parts.length ? <tr><td colSpan={10} className="sd_empty">Loading parts inventory...</td></tr>
-              : !parts.length ? <tr><td colSpan={10} className="sd_empty">{filtered ? "No parts match these filters." : "No parts from the DMS yet."}</td></tr>
-                : parts.map((p) => (
-                  <tr key={p._id} role="button" onClick={() => router.push(`/dealer/parts-inventory/${p._id}`)}>
-                    <td className="fw-semibold text-nowrap">{p.part_number}</td><td>{p["Part Description"] || ""}</td><td>{p.Make || ""}</td>
-                    <td>{p["BIN#"] || ""}</td><td className="text-end">{p["Quantity On Hand"] || "0"}</td>
-                    <td className="text-end">{p["Quantity On Order"] || "0"}</td><td className="text-end">{money(p["Part Cost"])}</td>
-                    <td className="text-end">{money(p["Part Price"])}</td><td>{p["Stocking Status"] || ""}</td>
-                    <td className="text-nowrap">{p["Last Sale Date"] || ""}</td>
-                  </tr>
-                ))}
-          </tbody>
-        </Table>
+      <div className="d-flex align-items-center mb-2">
+        <h3 className="w_card_title mb-0">Part Inventory List</h3>
+        <small className="text-muted ms-2">({pagination.totalItems.toLocaleString()} {pagination.totalItems === 1 ? "part" : "parts"})</small>
+      </div>
+
+      <div className="w_card_list">
+        <ListGroup variant="flush">
+          <ListGroup.Item className="w_card_list_head border-bottom-0">
+            <Row className="align-items-center">
+              <Col md={4}>Part Number</Col>
+              <Col md={8}>Description</Col>
+            </Row>
+          </ListGroup.Item>
+
+          {parts.length === 0 ? <div className="text-center py-4">No parts found.</div> : parts.map((part) => (
+            <ListGroup.Item key={part._id} className="w_card_list_box p-0">
+              <button type="button" className="w-100 border-0 bg-transparent text-start px-3 py-3" onClick={() => openPart(part._id)}>
+                <Row className="align-items-center">
+                  <Col md={4} className="p_bold"><i className="fa-solid fa-chevron-right me-2" />{part.part_number || "Unknown part"}</Col>
+                  <Col md={8}>{part["Part Description"] || "No description"}</Col>
+                </Row>
+              </button>
+            </ListGroup.Item>
+          ))}
+        </ListGroup>
       </div>
 
       {pagination.totalPages > 1 && (
         <div className="d-md-flex justify-content-center mt-3">
           <Pagination className="mb-md-0 justify-content-center flex-wrap">
-            <Pagination.Prev onClick={() => handlePageChange(pagination.currentPage - 1)} disabled={pagination.currentPage === 1 || loading} />
-            <Pagination.Item active>{pagination.currentPage} / {pagination.totalPages}</Pagination.Item>
-            <Pagination.Next onClick={() => handlePageChange(pagination.currentPage + 1)} disabled={pagination.currentPage === pagination.totalPages || loading} />
+            <Pagination.Prev
+              onClick={() => handlePageChange(pagination.currentPage - 1)}
+              disabled={pagination.currentPage === 1 || loading}
+            />
+            <Pagination.Item active>{pagination.currentPage}</Pagination.Item>
+            <Pagination.Next
+              onClick={() => handlePageChange(pagination.currentPage + 1)}
+              disabled={pagination.currentPage === pagination.totalPages || loading}
+            />
           </Pagination>
         </div>
       )}

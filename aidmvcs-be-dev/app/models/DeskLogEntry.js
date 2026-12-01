@@ -57,15 +57,6 @@ const deskLogEntrySchema = new mongoose.Schema(
     unsold_reason: { type: String, default: null }, // UNSOLD_REASONS, only with UNSOLD
     outcome_at: { type: Date, default: null },
     next_step_at: { type: Date, default: null }, // required for Future Follow-Up
-    // A Service Drive check-in (29 Nov 2026 Service workspace mockup): who the advisor is, why the customer came in,
-    // whether they wait / drop the car off / get a loaner, the DMS repair order number and the mileage in.
-    service: { type: new mongoose.Schema({
-      advisor_id: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
-      reason: { type: String, default: null, trim: true, maxlength: 300 },
-      transport: { type: String, enum: ['waiter', 'drop_off', 'loaner', 'shuttle', null], default: null },
-      ro_number: { type: String, default: null, trim: true, maxlength: 40 },
-      mileage: { type: Number, default: null, min: 0 },
-    }, { _id: false }), default: null },
     // The Sold Pending delivery checklist (lib/deskLog/rules.js) and Car Finder matches found in new inventory
     // (lib/deskLog/carFinder.js).
     checklist: { type: [new mongoose.Schema({ item: String, done: { type: Boolean, default: false }, at: Date,

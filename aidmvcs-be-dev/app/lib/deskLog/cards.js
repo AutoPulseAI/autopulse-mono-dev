@@ -6,8 +6,6 @@
 import moment from 'moment-timezone';
 import { evaluateKpi } from '../reporting/registry.js';
 import { validDepartment } from '../departmentNames.js';
-import { dmsRecordsInRange } from '../reporting/dealGross.js';
-import { localDayRange } from '../reporting/time.js';
 
 // key -> the Reports number it is, and for the lead types the group of "Leads received" by lead type.
 export const CARDS = Object.freeze([
@@ -64,27 +62,7 @@ export async function deskLogCards(dealerId, tz, day = null, department = null) 
     countsFor({ dealerId, tz, from: d, to: d, spec }),
     countsFor({ dealerId, tz, from: monthStart, to: d, spec }),
   ]);
-  const cards = CARDS.map(({ key, label, ...card }) => ({ key, label, today: today[key],
+  return { day: d, department: dept, cards: CARDS.map(({ key, label, ...card }) => ({ key, label, today: today[key],
     mtd: mtd[key], today_link: cardLink(card, { from: d, to: d, tz, department: dept }),
-    mtd_link: cardLink(card, { from: monthStart, to: d, tz, department: dept }) }));
-  if (dept !== 'service') return { day: d, department: dept, cards };
-  // The Service Desk Log (29 Nov 2026 mockup): a service visit isn't sold, so Sold Pending / Sold Delivered give way
-  // to the dealer's repair orders from the DMS (DealerVault SV file: "Open Date" / "Close Date"), in the same places
-  // and colours. The DMS file arrives once a day, so today's number fills in after the next import.
-  const ros = await serviceRoCounts(dealerId, tz, d, monthStart);
-  return { day: d, department: dept, cards: cards.map((c) => {
-    if (c.key === 'sold_pending') return { key: 'ro_opened', label: 'Repair Orders Opened', ...ros.opened };
-    if (c.key === 'sold_delivered') return { key: 'ro_closed', label: 'Repair Orders Closed', ...ros.closed };
-    return c;
-  }) };
-}
-
-async function serviceRoCounts(dealerId, tz, day, monthStart) {
-  const win = (from, to) => ({ tz, ...localDayRange(from, to, tz) });
-  const count = async (field, from, to) => (await dmsRecordsInRange('repairorders', dealerId, win(from, to), [field])).length;
-  const link = '/dealer/service';
-  return {
-    opened: { today: await count('Open Date', day, day), mtd: await count('Open Date', monthStart, day), today_link: link, mtd_link: link },
-    closed: { today: await count('Close Date', day, day), mtd: await count('Close Date', monthStart, day), today_link: link, mtd_link: link },
-  };
+    mtd_link: cardLink(card, { from: monthStart, to: d, tz, department: dept }) })) };
 }

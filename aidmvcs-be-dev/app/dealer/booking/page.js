@@ -12,9 +12,6 @@ import LeadCalendar from "./components/LeadCalendar";
 import ViewConversations from "../leads/components/viewConversations";
 import { Button, ButtonGroup } from "react-bootstrap";
 import "./components/LeadCalendar.css";
-import ServiceList from "../service-desk/ServiceList";
-import { serviceWorkspaceVisible } from "../service-desk/serviceAccess";
-import DeptSwitch from "../components/DeptSwitch";
 
 // Content component that uses useSearchParams
 function LeadManagementContent() {
@@ -25,12 +22,6 @@ function LeadManagementContent() {
   const [isMobile, setIsMobile] = useState(false);
   const searchParams = useSearchParams();
   const router = useRouter();
-  // Service Appointments (29 Nov 2026 Service workspace mockup): this page with ?department=service - the service
-  // leads' appointments with every filter and the calendar, plus the DMS's appointments and who is due, as views.
-  const department = searchParams.get('department') || '';
-  const [workspace, setWorkspace] = useState(false);
-  useEffect(() => { setWorkspace(serviceWorkspaceVisible()); }, []);
-  const isService = department === 'service' && workspace;
 
   // ✅ Detect screen size for responsive behavior (<992px = mobile)
   useEffect(() => {
@@ -53,12 +44,10 @@ function LeadManagementContent() {
     
     if (viewParam === 'calendar') {
       setView('calendar');
-    } else if (isService && (viewParam === 'dms' || viewParam === 'due')) {
-      setView(viewParam);
     } else {
       setView('list');
     }
-  }, [searchParams, isService]);
+  }, [searchParams]);
 
   // Handle selectedLead removal from URL - ensure no lead is selected when URL doesn't have selectedLead=true
   useEffect(() => {
@@ -75,8 +64,8 @@ function LeadManagementContent() {
   const handleViewChange = (newView) => {
     setView(newView);
     const params = new URLSearchParams(searchParams);
-    if (newView !== 'list') {
-      params.set('view', newView);
+    if (newView === 'calendar') {
+      params.set('view', 'calendar');
     } else {
       params.delete('view');
     }
@@ -142,8 +131,7 @@ function LeadManagementContent() {
                     <i className="fa-solid fa-arrow-left"></i>
                   </Button>
                 )}
-                <h3 className="page_title mb-0 me-2">Appointments</h3>
-                {!selectedLead && <DeptSwitch />}
+                <h3 className="page_title mb-0">Appointments</h3>
                 {selectedLead && isMobile && (
                   <Button
                     variant="custom"
@@ -175,16 +163,6 @@ function LeadManagementContent() {
                     <i className="fa-regular fa-calendar me-1"></i>
                     Calendar View
                   </Button>
-                  {isService && (<>
-                    <Button className="btn-sm text-nowrap" variant={view === 'dms' ? 'custom' : 'outline-custom'}
-                      onClick={() => handleViewChange('dms')}>
-                      <i className="fa-regular fa-database me-1"></i>DMS Appointments
-                    </Button>
-                    <Button className="btn-sm text-nowrap" variant={view === 'due' ? 'custom' : 'outline-custom'}
-                      onClick={() => handleViewChange('due')}>
-                      <i className="fa-regular fa-bell me-1"></i>Due &amp; Recalls
-                    </Button>
-                  </>)}
                 </ButtonGroup>
               )}
             </div>
@@ -214,9 +192,7 @@ function LeadManagementContent() {
         ) : editLead ? (
           <LeadForm setEditLead={setEditLead} editLead={editLead} />
         ) : view === 'calendar' ? (
-          <LeadCalendar onLeadSelected={handleLeadSelect} department={department} />
-        ) : view === 'dms' || view === 'due' ? (
-          <ServiceList kind={view} />
+          <LeadCalendar onLeadSelected={handleLeadSelect} />
         ) : (
           <LeadList
             setEditLead={setEditLead}
