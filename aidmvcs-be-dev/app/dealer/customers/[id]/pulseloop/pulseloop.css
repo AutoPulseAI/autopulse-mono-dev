@@ -15,7 +15,7 @@
   --pl-purple: #7c4ddb;
   color: var(--pl-ink);
   background: var(--pl-bg);
-  margin: -4px -4px 0;
+  margin: 0;
   padding-bottom: 8px;
 }
 .pl * { box-sizing: border-box; }
@@ -201,3 +201,6 @@
 .pl_contacts > div:last-child .pl_cline > span { white-space: normal; overflow-wrap: anywhere; }
 .pl .cp_keyinfo .cp_body { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .pl .cp_keyinfo .cp_kv { flex-wrap: wrap; }
+.pl_tabs { flex-wrap: wrap; overflow-x: visible; }
+.pl_contacts { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.pl_contacts .pl_cline > span { white-space: normal; overflow-wrap: anywhere; }
