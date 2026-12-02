@@ -14,6 +14,7 @@ import { redetectEmpty } from '@lib/forms/detect';
 import { readForm } from '@lib/forms/read';
 import { savedFieldsFor } from '@lib/forms/reuse';
 import { readFile, saveFile } from '@lib/forms/storage';
+import { uniqueName } from '@lib/forms/naming';
 
 export const runtime = 'nodejs';
 
@@ -39,18 +40,23 @@ export async function POST(req) {
   if (!(await canManageForms(access.user))) return fail('You do not have permission to manage forms', 403);
   const file = form.get('file');
   if (!file || typeof file.arrayBuffer !== 'function') return fail('Choose the form\'s PDF', 400);
-  const name = String(form.get('name') || file.name || 'Form').replace(/\.pdf$/i, '').trim().slice(0, 120) || 'Form';
   let found;
   try { found = await readForm(Buffer.from(await file.arrayBuffer()), file.name); } catch (e) { return fail(e.message, e.status || 400); }
   // Parse once per form (the user, 16 Nov 2026): the same form uploaded before takes its saved blanks, corrections
   // included (lib/forms/reuse.js).
+  const asked = String(form.get('name') || '').trim();
+  const name = await uniqueName(FormTemplate, access.dealerId, asked || found.guess?.name
+    || String(file.name || 'Form').replace(/\.(pdf|jpe?g|png)$/i, ''));
+  const category = String(form.get('category') || found.guess?.category || 'Other').slice(0, 40);
   const saved = await savedFieldsFor(found.fingerprint, access.dealerId);
   const fields = saved ? saved.fields : found.fields;
   const fileId = await saveFile(found.buffer, { filename: found.filename, dealerId: access.dealerId, kind: 'form' });
+  const originalId = found.original ? await saveFile(found.original, { filename: found.filename, dealerId: access.dealerId, kind: 'form-original' }) : null;
+  const cleanedNote = { original_file_id: originalId, cleared: found.cleared || [], review: 'needs_review' };
   const actor = actorOf(access.user);
-  const t = await FormTemplate.create({ dealer_id: access.dealerId, name, active: true, current_version: 1,
+  const t = await FormTemplate.create({ dealer_id: access.dealerId, name, category, active: true, current_version: 1,
     versions: [{ version: 1, source_file_id: fileId, source_filename: found.filename || null, fillable: found.fillable,
-      pages: found.pages, fields, fingerprint: found.fingerprint, ...(saved ? { reused_from: saved.reused_from } : {}),
+      pages: found.pages, fields, fingerprint: found.fingerprint, ...(saved ? { reused_from: saved.reused_from } : {}), ...cleanedNote,
       created_by: actor.by, created_by_name: actor.by_name }],
     history: [{ ...actor, action: 'uploaded', detail: `${found.filename || 'PDF'}: ${fields.length} blanks`
       + `${saved ? ' (the same form was set up before: its blanks and corrections reused)' : ''}`
