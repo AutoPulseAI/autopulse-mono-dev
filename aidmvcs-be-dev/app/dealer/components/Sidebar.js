@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useCan } from "../../hooks/PermissionsContext";
+import { useCan, useConnectEnabled } from "../../hooks/PermissionsContext";
+import OpenConnectLink from "../../components/connect/OpenConnectLink";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSidebarTitles } from "../../hooks/useSidebar";
 import { ALERTS_CHANGED_EVENT, aiFetch } from "../ai/components/aiShared";
 import { deskLogMenuVisible } from "../desk-log/deskLogAccess";
+import { PAGE_PERMISSIONS as PG, USE_AI } from "../../lib/jobRoles";
 
 const AI_ALERT_COUNT_REFRESH_MS = 120_000;
 
@@ -15,6 +17,7 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
   const manage_role = useCan("Manage Employee's  Role");
   const manage_staff = useCan("Manage Employee");
   const hasManageLeads = useCan("Manage Leads");
+  const canAssignRules = useCan("Lead assignment rules");
   const viewAssignedOnly = useCan("View Assigned Leads");
   const viewAllReadOnly = useCan("View All Leads (Read Only)");
   const hasViewAssigned = viewAssignedOnly || viewAllReadOnly;
@@ -25,8 +28,18 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
   const canManageDealer = useCan("manage_dealer");
   const canEmailAccounts = useCan("Manage Email Accounts");
   const canForms = useCan("Manage Account Information");
+  const pg = {
+    salesDash: useCan(PG.sales_dashboard), serviceDash: useCan(PG.service_dashboard), deskLog: useCan(PG.desk_log),
+    serviceCustomers: useCan(PG.service_customers), serviceAppts: useCan(PG.service_appointments),
+    parts: useCan(PG.parts_inventory), sold: useCan(PG.sold_customers), inventory: useCan(PG.inventory), activity: useCan(PG.activity),
+  };
+  const useAi = useCan(USE_AI);
+  const connectEnabled = useConnectEnabled();
 
   const pathname = usePathname();
+  const onLeadPages = /^\/dealer\/(leads|lead-sources)(\/|$)/.test(pathname || "");
+  const [leadsOpen, setLeadsOpen] = useState(onLeadPages);
+  useEffect(() => { if (onLeadPages) setLeadsOpen(true); }, [onLeadPages]);
   const sidebarRef = useRef();
   useSidebarTitles(sidebarRef, isOpen);
 
@@ -38,7 +51,7 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
   const isAdminActive = adminLinks.includes(pathname);
   const [adminOpen, setAdminOpen] = useState(isAdminActive);
 
-  const canSeeAi = hasManageLeads || hasViewAssigned;
+  const canSeeAi = (hasManageLeads || hasViewAssigned) && useAi;
   const SERVICE_PAGES = ["/dealer/service", "/dealer/service-appointments", "/dealer/parts-inventory"];
   const isServicePage = SERVICE_PAGES.includes(pathname);
   const [salesOpen, setSalesOpen] = useState(!isServicePage);
@@ -76,7 +89,6 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
         onClose?.();
       }
 
-      // Close if clicked a nav-link, except Admin toggle
       else if (target.closest(".nav-link")) {
         if (!target.closest(".submenu-toggle")) {
           onClose?.();
@@ -92,11 +104,13 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
     <div ref={sidebarRef} className={`sidebar ${isOpen ? "open" : "narrow"}`}>
       <ul className="list-unstyled">
 
-        <MenuGroup icon="fa-chart-column" label="Sales" open={salesOpen} onToggle={() => openGroup(salesOpen, setSalesOpen)}>
-          <Suspense fallback={<DashboardLink department="sales" active={false} />}>
-            <DashboardLinkFromUrl department="sales" onDashboard={pathname === "/dealer/dashboard"} />
-          </Suspense>
-          {showDeskLog && (
+        {(pg.salesDash || (showDeskLog && pg.deskLog) || hasManageLeads || hasViewAssigned) && <MenuGroup icon="fa-chart-column" label="Sales" open={salesOpen} onToggle={() => openGroup(salesOpen, setSalesOpen)}>
+          {pg.salesDash && (
+            <Suspense fallback={<DashboardLink department="sales" active={false} />}>
+              <DashboardLinkFromUrl department="sales" onDashboard={pathname === "/dealer/dashboard"} />
+            </Suspense>
+          )}
+          {showDeskLog && pg.deskLog && (
             <li>
               <Link href="/dealer/desk-log" className={getLinkClass("/dealer/desk-log")}>
                 <i className="fa-regular fa-clipboard-list"></i>Desk Log
@@ -106,10 +120,23 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
 
           {canSeeAi && <TasksLink active={pathname === "/dealer/ai/actions"} alerts={aiAlertCount} />}
           {(hasManageLeads || hasViewAssigned) && (
-            <li>
-              <Link href={leadsHref} className={getLinkClass("/dealer/leads")}>
-                <i className="fa-regular fa-magnet"></i>Leads
-              </Link>
+            <li className="lead_menu">
+              <div className="d-flex align-items-center">
+                <Link href={leadsHref} className={`${getLinkClass("/dealer/leads")} flex-grow-1`}>
+                  <i className="fa-regular fa-magnet"></i>Leads
+                </Link>
+                <button type="button" className="lead_menu_toggle" aria-label={leadsOpen ? "Hide lead pages" : "Show lead pages"} aria-expanded={leadsOpen}
+                  onClick={() => setLeadsOpen((v) => !v)}><i className={`fa-solid fa-chevron-${leadsOpen ? "up" : "down"}`} /></button>
+              </div>
+              {leadsOpen && (
+                <ul className="lead_menu_list list-unstyled">
+                  <li><Link href={leadsHref} className={getLinkClass("/dealer/leads")}>Lead List</Link></li>
+                  <li><Link href="/dealer/leads/new" className={getLinkClass("/dealer/leads/new")}>Add Lead</Link></li>
+                  {hasManageLeads && <li><Link href="/dealer/leads/import" className={getLinkClass("/dealer/leads/import")}>Import Leads</Link></li>}
+                  {canAssignRules && <li><Link href="/dealer/leads/assignment" className={getLinkClass("/dealer/leads/assignment")}>Lead Assignment</Link></li>}
+                  {hasManageLeads && <li><Link href="/dealer/lead-sources" className={getLinkClass("/dealer/lead-sources")}>Lead Sources</Link></li>}
+                </ul>
+              )}
             </li>
           )}
           {(hasManageLeads || hasViewAssigned) && (
@@ -140,28 +167,44 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
               </li>
             </>
           )}
-        </MenuGroup>
+        </MenuGroup>}
 
-        <MenuGroup icon="fa-screwdriver-wrench" label="Service" open={serviceOpen} onToggle={() => openGroup(serviceOpen, setServiceOpen)}>
-          <Suspense fallback={<DashboardLink department="service" active={false} />}>
-            <DashboardLinkFromUrl department="service" onDashboard={pathname === "/dealer/dashboard"} />
-          </Suspense>
+        {(pg.serviceDash || pg.serviceCustomers || pg.serviceAppts || pg.parts) && <MenuGroup icon="fa-screwdriver-wrench" label="Service" open={serviceOpen} onToggle={() => openGroup(serviceOpen, setServiceOpen)}>
+          {pg.serviceDash && (
+            <Suspense fallback={<DashboardLink department="service" active={false} />}>
+              <DashboardLinkFromUrl department="service" onDashboard={pathname === "/dealer/dashboard"} />
+            </Suspense>
+          )}
+          {pg.serviceCustomers && (
+            <li>
+              <Link href="/dealer/service" className={getLinkClass("/dealer/service")}>
+                <i className="fa-regular fa-car-wrench"></i>Service Customers
+              </Link>
+            </li>
+          )}
+          {pg.serviceAppts && (
+            <li>
+              <Link href="/dealer/service-appointments" className={getLinkClass("/dealer/service-appointments")}>
+                <i className="fa-regular fa-calendar-clock"></i>Service Appointments
+              </Link>
+            </li>
+          )}
+          {pg.parts && (
+            <li>
+              <Link href="/dealer/parts-inventory" className={getLinkClass("/dealer/parts-inventory")}>
+                <i className="fa-regular fa-boxes-stacked"></i>Parts Inventory
+              </Link>
+            </li>
+          )}
+        </MenuGroup>}
+
+        {pg.activity && (
           <li>
-            <Link href="/dealer/service" className={getLinkClass("/dealer/service")}>
-              <i className="fa-regular fa-car-wrench"></i>Service Customers
+            <Link href="/dealer/activity" className={getLinkClass("/dealer/activity")}>
+              <i className="fa-regular fa-clock-rotate-left"></i>Activity
             </Link>
           </li>
-          <li>
-            <Link href="/dealer/service-appointments" className={getLinkClass("/dealer/service-appointments")}>
-              <i className="fa-regular fa-calendar-clock"></i>Service Appointments
-            </Link>
-          </li>
-          <li>
-            <Link href="/dealer/parts-inventory" className={getLinkClass("/dealer/parts-inventory")}>
-              <i className="fa-regular fa-boxes-stacked"></i>Parts Inventory
-            </Link>
-          </li>
-        </MenuGroup>
+        )}
 
         {hasManageLeads && (
           <li>
@@ -171,11 +214,13 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
           </li>
         )}
 
-        <li>
-          <Link href="/dealer/sales" className={getLinkClass("/dealer/sales")}>
-            <i className="fa-regular fa-file-invoice-dollar"></i>Sold Customers
-          </Link>
-        </li>
+        {pg.sold && (
+          <li>
+            <Link href="/dealer/sales" className={getLinkClass("/dealer/sales")}>
+              <i className="fa-regular fa-file-invoice-dollar"></i>Sold Customers
+            </Link>
+          </li>
+        )}
 
         {canMessageTemplate && (
           <li>
@@ -212,17 +257,19 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
           </li>
         )}
 
-        <li>
-          <Link href="/dealer/vehicle" className={getLinkClass("/dealer/vehicle")}>
-            <i className="fa-regular fa-car"></i>Manage Vehicle
-          </Link>
-        </li>
+        {pg.inventory && (
+          <li>
+            <Link href="/dealer/vehicle" className={getLinkClass("/dealer/vehicle")}>
+              <i className="fa-regular fa-car"></i>Manage Vehicle
+            </Link>
+          </li>
+        )}
 
-        <li>
-          <Link href="https://chat.autopulse.ai/login" target="_blank" className="nav-link">
-            <i className="fa-regular fa-message-bot"></i>Autopulse Chat
-          </Link>
-        </li>
+        {connectEnabled && (
+          <li>
+            <OpenConnectLink tokenKey="dealertoken" />
+          </li>
+        )}
 
         {(manage_role || manage_staff || canForms || canFollowupSettings) && (
           <li className="submenu">
@@ -241,15 +288,7 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
                     <i className="fa-regular fa-sliders"></i>Administration
                   </Link>
                 </li>
-                {manage_role && (
-                  <li>
-                    <Link href="/dealer/roles" className={getLinkClass("/dealer/roles")}>
-                      <i className="fa-regular fa-users-rays"></i>Employee Roles
-                    </Link>
-                  </li>
-                )}
-
-                {manage_staff && (
+                {(manage_staff || manage_role) && (
                   <li>
                     <Link href="/dealer/staff" className={getLinkClass("/dealer/staff")}>
                       <i className="fa-regular fa-users-line"></i>Employee Management

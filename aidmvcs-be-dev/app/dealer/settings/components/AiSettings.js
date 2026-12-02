@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { Alert, Badge, Button, Col, Form, Row, Spinner, Table } from "react-bootstrap";
 import { AI_MODE_LABELS, aiFetch } from "../../ai/components/aiShared";
 import DealerLinksCard from "./DealerLinksCard";
+import ConnectCard from "./ConnectCard";
 
 const MODES = ["off", "shadow", "live"];
 const MODE_TITLES = { off: "Off", shadow: "Shadow (drafts only)", live: "On" };
@@ -159,6 +160,10 @@ export default function AiSettingsPage() {
 
             {settings && (
               <>
+                {canChange && (
+                  <ConnectCard enabled={settings.connect_enabled} changed={settings.connect_changed}
+                    onSaved={(data) => setSettings((prev) => ({ ...prev, connect_enabled: data.connect_enabled, connect_changed: data.connect_changed }))} />
+                )}
                 <div className="w_card">
                   <div className="d-flex align-items-center mb-2">
                     <div className="me-auto">

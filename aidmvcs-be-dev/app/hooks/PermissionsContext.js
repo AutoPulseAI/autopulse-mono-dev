@@ -2,11 +2,12 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
-const PermissionsContext = createContext();
+export const PermissionsContext = createContext();
 
 export function PermissionsProvider({ children }) {
   const [permissions, setPermissions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [connectEnabled, setConnectEnabled] = useState(false);
 
   useEffect(() => {
     const fetchPermissions = async () => {
@@ -19,6 +20,7 @@ export function PermissionsProvider({ children }) {
         const data = await res.json();
         if (res.ok) {
           setPermissions(data.permissions || []);
+          setConnectEnabled(data.connect_enabled === true);
         }
       } catch (error) {
         console.error("Error fetching permissions:", error);
@@ -28,9 +30,8 @@ export function PermissionsProvider({ children }) {
     };
     fetchPermissions();
   }, []);
-  console.log(permissions);
   return (
-    <PermissionsContext.Provider value={{ permissions, loading }}>
+    <PermissionsContext.Provider value={{ permissions, loading, connectEnabled }}>
       {children}
     </PermissionsContext.Provider>
   );
@@ -39,7 +40,11 @@ export function PermissionsProvider({ children }) {
 export function useCan(permission) {
   const { permissions, loading } = useContext(PermissionsContext);
 
-  if (loading) return false; // or you might want to return null/loading state
+  if (loading) return false;
 
   return permissions.includes(permission);
+}
+export function useConnectEnabled() {
+  const { connectEnabled, loading } = useContext(PermissionsContext);
+  return !loading && connectEnabled === true;
 }

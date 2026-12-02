@@ -59,6 +59,7 @@ const env = {
   UPSELL_SERVICE_SHARED_SECRET: secret,
   JWT_SECRET: process.env.JWT_SECRET || 'autopulse-local-dev-jwt-secret',
   NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET || 'autopulse-local-dev-nextauth-secret',
+  CONNECT_SSO_SECRET: process.env.CONNECT_SSO_SECRET || 'autopulse-local-dev-connect-sso-secret',
   MAILGUN_API_KEY: 'local-dev-placeholder-never-sends',
   MAILGUN_DOMAIN: 'local-dev.invalid',
   TWILIO_ACCOUNT_SID: `AC${'0'.repeat(32)}`,

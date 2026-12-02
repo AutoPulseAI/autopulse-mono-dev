@@ -1,15 +1,7 @@
-// The AI finds a form's blanks when they can't be read from the PDF itself (the user, 16 Nov 2026: "it can be an
-// image that has been converted to the PDF ... the forms can be in different format"): a scanned form, a photo or JPG
-// of it, or a form whose blanks are drawn in a way lib/forms/detect.js doesn't recognise.
-// The PDF goes to OpenAI as it is (the model sees each page); it answers, per blank, the printed label next to it, the
-// section it is in and where it is on the page. What fills each blank is still decided here by its label
-// (matchSource), never by the AI. A blank the AI places near a line drawn on the page is put exactly on that line.
-// Its places are approximate on a scan: the form is checked with "Preview" before staff use it.
 import { clean, matchSource, readPages } from './detect.js';
 
-const API_URL = 'https://api.openai.com/v1/chat/completions';
-// First read of a scan: OPENAI_FORMS_MODEL (gpt-4.1). "Retry" on a form: the bigger OPENAI_FORMS_MODEL_RETRY (gpt-5).
-export const MODELS = { standard: process.env.OPENAI_FORMS_MODEL || 'gpt-4.1', retry: process.env.OPENAI_FORMS_MODEL_RETRY || 'gpt-5' };
+const API_URL = 'https://api.openai.com/v1/responses';
+export const MODELS = { standard: process.env.OPENAI_FORMS_MODEL || 'gpt-6.1-terra', retry: process.env.OPENAI_FORMS_MODEL_RETRY || 'gpt-6.2-sol' };
 const key = () => process.env.OPENAI_API_KEY || process.env.OPENAPI_KEY || '';
 export const aiAvailable = () => Boolean(key());
 
@@ -41,20 +33,18 @@ async function ask(buffer, filename, model) {
   try {
     const res = await fetch(API_URL, { method: 'POST', signal: ctrl.signal,
       headers: { Authorization: `Bearer ${key()}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, ...(/^gpt-4/.test(model) ? { temperature: 0 } : {}), response_format: { type: 'json_schema', json_schema: SCHEMA },
-        messages: [{ role: 'user', content: [
-          { type: 'file', file: { filename: filename || 'form.pdf', file_data: `data:application/pdf;base64,${buffer.toString('base64')}` } },
-          { type: 'text', text: PROMPT }] }] }) });
+      body: JSON.stringify({ model, reasoning: { effort: 'medium' },
+        text: { format: { type: 'json_schema', name: SCHEMA.name, strict: SCHEMA.strict, schema: SCHEMA.schema } },
+        input: [{ role: 'user', content: [
+          { type: 'input_file', filename: filename || 'form.pdf', file_data: `data:application/pdf;base64,${buffer.toString('base64')}` },
+          { type: 'input_text', text: PROMPT }] }] }) });
     if (!res.ok) throw new Error(`OpenAI ${res.status}: ${(await res.text()).slice(0, 200)}`);
     const data = await res.json();
-    return JSON.parse(data.choices?.[0]?.message?.content || '{}');
+    const out = (data.output || []).flatMap((o) => o.content || []).find((c) => c.type === 'output_text')?.text;
+    return JSON.parse(out || '{}');
   } finally { clearTimeout(timer); }
 }
 
-/**
- * @returns {Promise<{ pages: number, fields: Array }>} the blanks, in the same shape as detectFields' (kind 'blank',
- *   found_by: 'ai'). Throws { status: 422 } with a plain message when the AI is not set up or finds nothing.
- */
 export async function aiLocate(buffer, { filename, retry = false } = {}) {
   if (!aiAvailable()) throw Object.assign(new Error('The AI that reads scanned forms is not set up on this server.'), { status: 422 });
   const pages = await readPages(buffer);
@@ -74,10 +64,8 @@ export async function aiLocate(buffer, { filename, retry = false } = {}) {
     const [x0, x1] = [c(b.x0), c(b.x1)].sort((a, z) => a - z);
     const [y0, y1] = [c(b.y0), c(b.y1)].sort((a, z) => a - z);
     if (x1 - x0 < 0.01) continue;
-    // View points (y up): the bottom of the space is where the text sits.
     let x = x0 * p.width; let w = (x1 - x0) * p.width; let bottom = (1 - y1) * p.height;
     const height = Math.max(6, (y1 - y0) * p.height);
-    // On a digital page, snap to a drawn line the AI's box sits on.
     const line = p.h.filter((s) => Math.abs(s.y - bottom) <= 8 && Math.min(s.x1, x + w) - Math.max(s.x0, x) >= 0.5 * Math.min(w, s.x1 - s.x0))
       .sort((a, z) => Math.abs(a.y - bottom) - Math.abs(z.y - bottom))[0];
     if (line) { bottom = line.y; x = Math.max(x, line.x0); w = Math.min(x + w, line.x1) - x; }

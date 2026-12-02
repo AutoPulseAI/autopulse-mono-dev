@@ -1,4 +1,5 @@
 "use client";
+import TakeLeadButton from "./TakeLeadButton";
 import { leadStatusLabel } from "@lib/statusLabels";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
@@ -142,7 +143,11 @@ export default function ViewConversations({
   const [loadingOlderConversations, setLoadingOlderConversations] = useState(false);
 
   const { dealerParent, user: me } = useUser();
-  const replyAllowed = canReplyInDepartment(me, lead);
+  const ownerId = String(lead?.assigned_to?._id || lead?.assigned_to || "");
+  const othersLead = me?.parent_id && me?.role_level === "staff" && ownerId && ownerId !== String(me?.id);
+  const replyAllowed = canReplyInDepartment(me, lead) && !othersLead;
+  const lockReason = othersLead ? `View only - ${lead?.assigned_to?.name || "another person"}'s lead`
+    : `${DEPARTMENT_NAMES[leadDepartment(lead)]} lead - ${DEPARTMENT_NAMES[leadDepartment(lead)]} staff reply`;
 
   const dealerTimezone = dealerParent?.dealer_account_information?.time_zone || 'America/New_York';
   const leadUserLanguageLabel = useMemo(
@@ -260,7 +265,6 @@ export default function ViewConversations({
         setAgentViewLanguage(saved);
       }
     } catch {
-      // ignore
     }
   }, [agentLanguageOptions]);
 
@@ -268,7 +272,6 @@ export default function ViewConversations({
     try {
       localStorage.setItem(AGENT_VIEW_LANGUAGE_STORAGE_KEY, agentViewLanguage);
     } catch {
-      // ignore
     }
   }, [agentViewLanguage]);
 
@@ -832,11 +835,12 @@ export default function ViewConversations({
             <LeadTopBar lead={lead} staff={lp.staff} c360={lp.c360} onSave={saveLead} onHot={saveHot} onDepartment={saveDepartment} timezone={dealerTimezone} onBack={handleClose}
               onStatus={() => setShowStatusModal(true)} onNote={() => setShowNotesModal(true)} onAdf={() => setShowAdf(true)}
               onEdit={() => setEditTick((t) => t + 1)} onPrev={handlePrevLead} onNext={handleNextLead} navigating={isNavigating}
-              listOpen={listOpen && !isMobile} onToggleList={isMobile ? toggleSidebar : toggleList} showCheckIn={showCheckIn} inProfile={inProfile} />
+              listOpen={listOpen && !isMobile} onToggleList={isMobile ? toggleSidebar : toggleList} showCheckIn={showCheckIn} inProfile={inProfile} viewOnly={othersLead ? lockReason : null}
+              takeSlot={<TakeLeadButton lead={lead} me={me} className="lp_btn" onTaken={(l) => { onLeadSelected({ ...lead, assigned_to: l.assigned_to }); onLeadSaved?.({ assigned_to: l.assigned_to }); lp.reload(); }} />} />
           )}
           <div className={tabbed ? "lp_grid" : "row gx-3"}>
             {tabbed && (
-              <LeadLeftColumn lead={lead} c360={lp.c360} car={lp.car} plan={aiPlan} details={lp.details} timezone={dealerTimezone} onChanged={() => { lp.reload(); onLeadSaved?.({}); }} onEdit={() => setEditTick((t) => t + 1)}
+              <LeadLeftColumn lead={lead} c360={lp.c360} car={lp.car} plan={aiPlan} details={lp.details} timezone={dealerTimezone} onChanged={() => { lp.reload(); onLeadSaved?.({}); }} onEdit={othersLead ? null : () => setEditTick((t) => t + 1)}
                 onText={() => pickThread("sms")} onEmail={() => pickThread("email")}>
                 <LeadInfoCard key={`p-${lead._id}`} lead={lead} dealerTimezone={dealerTimezone} variant="profile" editTick={editTick}
                   onSaved={(saved) => { if (onLeadSelected) onLeadSelected({ ...lead, ...saved }); onLeadSaved?.(saved); lp.reload(); }} />
@@ -892,7 +896,7 @@ export default function ViewConversations({
                   <div className={actionsTarget ? "lead_actions_row" : "lead_actions mt-2"}>
                     {selectedConversation && getReplyChannel(lead, activeChannelTab, stoppedChannels) && !replyAllowed && (
                       <span className="small text-muted align-self-center" title="Reply from the department's own staff">
-                        <i className="fa-solid fa-lock me-1" />{DEPARTMENT_NAMES[leadDepartment(lead)]} lead - {DEPARTMENT_NAMES[leadDepartment(lead)]} staff reply
+                        <i className="fa-solid fa-lock me-1" />{lockReason}
                       </span>
                     )}
 
@@ -1402,13 +1406,13 @@ export default function ViewConversations({
                   onAddNote={null}
                   onUpdateStatus={null}
                   onCheckIn={null}
-                  disabledReason={!replyAllowed ? `${DEPARTMENT_NAMES[leadDepartment(lead)]} lead - ${DEPARTMENT_NAMES[leadDepartment(lead)]} staff reply`
+                  disabledReason={!replyAllowed ? lockReason
                     : lead.fe_lead_status === "Opted Out" && lead.status_source === "staff" ? "Opted Out by staff - nothing is sent" : null}
                 />
               )}
             </Col>
             {tabbed && (
-              <LeadRightColumn lead={lead} c360={lp.c360} times={lp.times} glance={glance} staff={lp.staff} timezone={dealerTimezone}
+              <LeadRightColumn viewOnly={Boolean(othersLead)} lead={lead} c360={lp.c360} times={lp.times} glance={glance} staff={lp.staff} timezone={dealerTimezone}
                 inbound={emails.filter((e) => !isNoteRecord(e) && ["incoming", "received"].includes(String(e.status || "").toLowerCase())).length}
                 onSaved={(saved) => { if (onLeadSelected) onLeadSelected({ ...lead, ...saved }); lp.reload(); }} onReload={lp.reload} onPlan={setAiPlan}
                 consent={[lead?.phone && !stoppedChannels.sms ? "Text" : null, lead?.email && !stoppedChannels.email ? "Email" : null, lead?.phone ? "Call" : null].filter(Boolean).join(" / ") || "None"}

@@ -86,6 +86,15 @@ export async function fillForm(buffer, fields, values, { preview = false, descri
       continue;
     }
     if (!page) continue;
+    if (f.comb > 1 && !rot) {
+      const cell = ((f.w || 0) + 2) / f.comb;
+      const size = Math.min(f.size || 10, cell * 0.9);
+      [...value.slice(0, f.comb)].forEach((ch, k) => {
+        page.drawText(ch, { x: f.x - 2 + cell * k + (cell - font.widthOfTextAtSize(ch, size)) / 2, y: f.y, size, font, color: rgb(0.05, 0.05, 0.3) });
+      });
+      filled += 1;
+      continue;
+    }
     const { text, size } = fit(font, value, f.size || 10, f.w);
     page.drawText(text, { x: f.x, y: f.y, size, font, color: rgb(0.05, 0.05, 0.3), rotate: degrees(rot) });
     filled += 1;

@@ -11,10 +11,12 @@ import Lead from '../../models/Lead.js';
 import TradeIn from '../../models/TradeIn.js';
 import User from '../../models/User.js';
 import DeskLogEntry from '../../models/DeskLogEntry.js';
+import Vehicle from '../../models/Vehicle.js';
+import Deal from '../../models/Deal.js';
 import { namePartsOf } from '../personName.js';
 import { primaryAddress } from '../customerAddresses.js';
 
-const TRADE_FIELDS = [['year', 'Year'], ['make', 'Make'], ['model', 'Model'], ['trim', 'Trim'], ['vin', 'VIN'],
+const TRADE_FIELDS = [['year', 'Year'], ['make', 'Make'], ['model', 'Model'], ['make_model', 'Make / model'], ['trim', 'Trim'], ['vin', 'VIN'],
   ['miles', 'Mileage'], ['color', 'Color'], ['description', 'Year make model'], ['offer', 'Trade offer'],
   ['acv', 'ACV'], ['payoff', 'Payoff', true], ['lienholder', 'Lienholder', true]];
 
@@ -24,10 +26,14 @@ export const SOURCES = Object.freeze([
   ['customer.phone', 'Customer', 'Phone'],
   ['customer.email', 'Customer', 'Email'], ['customer.address_line', 'Customer', 'Street address'],
   ['customer.city', 'Customer', 'City'], ['customer.state', 'Customer', 'State'], ['customer.zip', 'Customer', 'ZIP'],
-  ['customer.address_full', 'Customer', 'Full address (one line)'],
+  ['customer.address_full', 'Customer', 'Full address (one line)'], ['customer.county', 'Customer', 'County'],
+  ['customer.home_phone', 'Customer', 'Home phone'], ['customer.work_phone', 'Customer', 'Work phone'],
+  ['co_buyer.name', 'Co-buyer', 'Name'], ['co_buyer.phone', 'Co-buyer', 'Phone'], ['co_buyer.email', 'Co-buyer', 'Email'],
   ['vehicle.year', 'Vehicle', 'Year'], ['vehicle.make', 'Vehicle', 'Make'], ['vehicle.model', 'Vehicle', 'Model'],
   ['vehicle.trim', 'Vehicle', 'Trim'], ['vehicle.vin', 'Vehicle', 'VIN'], ['vehicle.stock_number', 'Vehicle', 'Stock #'],
-  ['vehicle.description', 'Vehicle', 'Year make model trim'],
+  ['vehicle.description', 'Vehicle', 'Year make model trim'], ['vehicle.color', 'Vehicle', 'Color'], ['vehicle.make_model', 'Vehicle', 'Make / model'],
+  ['vehicle.mileage', 'Vehicle', 'Mileage'], ['vehicle.condition', 'Vehicle', 'New / used'],
+  ['deal.number', 'Deal', 'Deal #'],
   ...TRADE_FIELDS.map(([k, label, sensitive]) => [`trade.${k}`, 'Trade-in', label, sensitive]),
   ['date.today', 'Dates', "Today's date"], ['date.appointment', 'Dates', 'Appointment date'],
   ['date.visit', 'Dates', 'Showroom visit date'], ['date.lead', 'Dates', 'Lead received'],
@@ -87,6 +93,11 @@ export async function collectValues({ dealerId, customerId, leadId, tradeInIds =
   const vehicle = { year: text(v.year || lead?.vehicle_year), make: text(v.make || lead?.vehicle_make),
     model: text(v.model || lead?.vehicle_model), trim: text(v.trim), vin: text(v.vin || lead?.vin).toUpperCase(),
     stock_number: text(desk?.stock_number) };
+  const car = vehicle.vin ? await Vehicle.findOne({ dealerId, vin: vehicle.vin }).lean() : null;
+  if (car && !vehicle.stock_number) vehicle.stock_number = text(car.stockNumber || car.stock_number || car.stock);
+  const deal = vehicle.vin ? await Deal.findOne({ dealer_id: dealerId, vin: vehicle.vin }).sort({ createdAt: -1 }).lean() : null;
+  const labelled = (label) => text((customer.phones || []).find((x) => x.label === label && text(x.value))?.value);
+  const details = customer.details || {};
 
   const values = {
     'customer.full_name': name, 'customer.first_name': first, 'customer.middle_name': middle, 'customer.last_name': last,
@@ -95,8 +106,15 @@ export async function collectValues({ dealerId, customerId, leadId, tradeInIds =
     'customer.zip': text(address.zip),
     'customer.address_full': [street, text(address.city), [text(address.state), text(address.zip)].filter(Boolean).join(' ')]
       .filter(Boolean).join(', '),
+    'customer.county': text(address.county), 'customer.home_phone': labelled('home'), 'customer.work_phone': labelled('work'),
+    'co_buyer.name': text(details.co_buyer_name), 'co_buyer.phone': text(details.co_buyer_phone),
+    'co_buyer.email': text(details.co_buyer_email),
+    'vehicle.color': text(car?.exteriorColor || car?.color),
+    'vehicle.mileage': Number.isFinite(Number(car?.mileage)) && text(car?.mileage) ? Number(car.mileage).toLocaleString('en-US') : text(car?.mileage),
+    'vehicle.condition': /^new$/i.test(text(car?.condition || car?.type)) ? 'New' : /used|pre/i.test(text(car?.condition || car?.type)) ? 'Used' : '',
+    'deal.number': text(deal?.deal_number),
     'vehicle.year': vehicle.year, 'vehicle.make': vehicle.make, 'vehicle.model': vehicle.model, 'vehicle.trim': vehicle.trim,
-    'vehicle.vin': vehicle.vin, 'vehicle.stock_number': vehicle.stock_number,
+    'vehicle.make_model': [vehicle.make, vehicle.model].filter(Boolean).join(' '), 'vehicle.vin': vehicle.vin, 'vehicle.stock_number': vehicle.stock_number,
     'vehicle.description': [vehicle.year, vehicle.make, vehicle.model, vehicle.trim].filter(Boolean).join(' '),
     'date.today': day(new Date()),
     'date.appointment': day(lead?.booking?.booking_at || lead?.booking?.booking_date),
@@ -113,6 +131,7 @@ export async function collectValues({ dealerId, customerId, leadId, tradeInIds =
     year: text(t.year), make: text(t.make), model: text(t.model), trim: text(t.trim), vin: text(t.vin).toUpperCase(),
     miles: t.miles == null ? '' : Number(t.miles).toLocaleString('en-US'), color: text(t.exterior_color),
     description: [t.year, t.make, t.model, t.trim].map(text).filter(Boolean).join(' '),
+    make_model: [t.make, t.model].map(text).filter(Boolean).join(' '),
     offer: money(t.trade_offer_amount), acv: money(t.trade_acv_amount),
     payoff: canSeeFinance ? money(t.payoff_amount) : '', lienholder: canSeeFinance ? text(t.lienholder) : '',
   });

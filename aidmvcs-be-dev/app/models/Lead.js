@@ -62,6 +62,22 @@
       if (name) { this.set('campaign', name); this.set('campaign_set_by', 'code'); }
     } catch { /* the lead is saved without a campaign */ }
   });
+  leadSchema.pre('save', async function assignmentOnArrival() {
+    if (!this.isNew || this.get('assigned_to') || !this.get('dealer_id')) return;
+    try {
+      const { chooseForNewLead } = await import('../lib/leadAssignment.js');
+      const choice = await chooseForNewLead({ ...this.toObject(), _id: this._id });
+      if (!choice) return;
+      if (choice.pick) this.set('assigned_to', new mongoose.Types.ObjectId(choice.pick._id));
+      this.$locals.assignment = choice;
+    } catch { /* the lead is saved without an owner, in the Bucket */ }
+  });
+  leadSchema.post('save', function recordAssignment(doc) {
+    const choice = doc?.$locals?.assignment;
+    if (!choice) return;
+    doc.$locals.assignment = null;
+    setTimeout(() => import('../lib/leadAssignment.js').then((m) => m.recordAutoAssignment(doc.toObject(), choice)).catch(() => null), 2500);
+  });
   leadSchema.pre('save', function rememberNew() { this.$locals.wasNew = this.isNew; });
   leadSchema.post('save', function newDepartmentLead(doc) {
     if (!doc?.$locals?.wasNew || !['service', 'parts'].includes(doc.department)) return;

@@ -1,0 +1,20 @@
+"use client";
+import { useRouter } from "next/navigation";
+import ImportLeadsModal from "../components/ImportLeadsModal";
+import { BackButton } from "../../components/backLink";
+
+export default function ImportLeadsPage() {
+  const router = useRouter();
+  return (
+    <div className="page_content">
+      <div className="page_head d-flex align-items-center gap-2">
+        <BackButton />
+        <h4 className="mb-0">Import Leads</h4>
+      </div>
+      <div className="page_body">
+        <div className="w_card text-muted small">Upload a CSV file of leads. When the import finishes you go back to the Lead List.</div>
+      </div>
+      <ImportLeadsModal show onHide={() => router.push("/dealer/leads")} onSuccess={() => router.push("/dealer/leads")} />
+    </div>
+  );
+}

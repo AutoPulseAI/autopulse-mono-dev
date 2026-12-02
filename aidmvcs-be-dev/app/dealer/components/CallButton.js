@@ -25,7 +25,7 @@ export default function CallButton({ phone, leadId, dealerId, size = "sm", varia
     try {
       await aiFetch("/api/conversations/notes", {
         method: "POST",
-        body: JSON.stringify({ lead_id: leadId, dealer_id: dealerId, internal_use: true,
+        body: JSON.stringify({ lead_id: leadId, dealer_id: dealerId, internal_use: true, call: true,
           content: `Called the customer${phone ? ` (${phone})` : ""}: ${callOutcomeLabel(outcome)}.${notes.trim() ? ` Notes: ${notes.trim()}` : ""}` }),
       });
       setShow(false);

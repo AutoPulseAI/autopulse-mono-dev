@@ -16,6 +16,7 @@
 import { createHash } from 'node:crypto';
 import { PDFCheckBox, PDFDocument, PDFName, PDFTextField } from 'pdf-lib';
 import { getDocumentProxy, getResolvedPDFJS } from 'unpdf';
+import { guessName } from './naming.js';
 
 export const MAX_BYTES = 15 * 1024 * 1024;
 const BLANK_RUN = /_{3,}/g;
@@ -25,25 +26,32 @@ const RULES = [
   [/\bmiddle (name|initial)\b|^mi$/, 'customer.middle_name'],
   [/\b(sign|signature|initial|initials)\b/, null],
   [/\b(dob|birth|ssn|social security|license|licence|credit|bank|routing|account)\b/, null],
-  [/\bco ?buyer\b|\bco ?applicant\b|\bco ?signer\b/, null],
+  [/\bco ?(buyer|purchaser|applicant)\b.*\b(phone|cell|mobile)\b/, 'co_buyer.phone'],
+  [/\bco ?(buyer|purchaser|applicant)\b.*\be ?mail\b/, 'co_buyer.email'],
+  [/\bco ?(buyer|purchaser|applicant)\b.*\bname\b|^co ?(buyer|purchaser)$/, 'co_buyer.name'],
+  [/\bco ?buyer\b|\bco ?purchaser\b|\bco ?applicant\b|\bco ?signer\b/, null],
+  [/^deal( #| no| number)?$|\bdeal (#|no|number)\b/, 'deal.number'],
+  [/^(sales )?manager( name)?$/, 'staff.sales_manager'],
+  [/^county\b/, 'customer.county'],
+  [/\bhome phone\b/, 'customer.home_phone'], [/\b(bus|business|work|office) phone\b/, 'customer.work_phone'],
   [/\b(price|fee|fees|tax|payment|amount|total|due|down|rebate|cost|deposit|registration|allowance)\b/, null],
   [/\bfirst name\b/, 'customer.first_name'], [/\b(last name|surname)\b/, 'customer.last_name'],
   [/\b(e ?mail)\b/, 'customer.email'],
   [/\b(phone|cell|mobile|telephone)\b/, 'customer.phone'],
-  [/\b(street|address)\b/, 'customer.address_full'], [/^city\b/, 'customer.city'], [/^state\b/, 'customer.state'],
+  [/^street( address)?$/, 'customer.address_line'], [/\b(street|address)\b/, 'customer.address_full'], [/^city\b/, 'customer.city'], [/^state\b/, 'customer.state'],
   [/\b(zip|postal)\b/, 'customer.zip'],
-  [/\bvin\b|\bserial\b/, 'vehicle.vin'], [/\bstock\b/, 'vehicle.stock_number'],
+  [/\bmake ?model\b/, 'vehicle.make_model'], [/\bvin\b|\bserial\b/, 'vehicle.vin'], [/\bstock\b/, 'vehicle.stock_number'],
   [/^(vehicle )?year\b/, 'vehicle.year'], [/^(vehicle )?make\b/, 'vehicle.make'], [/^(vehicle )?model\b/, 'vehicle.model'],
-  [/^(vehicle )?trim\b/, 'vehicle.trim'], [/\b(mileage|miles|odometer)\b/, 'vehicle.mileage'],
-  [/\b(vehicle|year make model)\b/, 'vehicle.description'],
+  [/^(vehicle )?trim\b/, 'vehicle.trim'], [/\bavg\b|\baverage\b|\bbook\b/, null], [/\b(mileage|miles|odometer)\b/, 'vehicle.mileage'],
+  [/\b(vehicle|year make model)\b/, 'vehicle.description'], [/^(vehicle |exterior )?colou?r\b/, 'vehicle.color'],
   [/\bsales ?(person|consultant|rep|associate)\b/, 'staff.salesperson'], [/\bsales manager\b/, 'staff.sales_manager'],
   [/\b(releasee|seller|lessor)\b|\b(dealer|dealership)( name)?$/, 'dealer.name'],
-  [/^(date|today'?s date|date signed)$/, 'date.today'],
+  [/^(date|today'?s date|date signed)$/, 'date.today'], [/^daily (call|log)\b|\blog for$/, 'date.today'],
   [/\b(name|buyer|customer|purchaser|consentee|client|applicant|print name|printed name)\b/, 'customer.full_name'],
 ];
 const TRADE_KEYS = { 'vehicle.year': 'trade.year', 'vehicle.make': 'trade.make', 'vehicle.model': 'trade.model',
   'vehicle.trim': 'trade.trim', 'vehicle.vin': 'trade.vin', 'vehicle.mileage': 'trade.miles',
-  'vehicle.description': 'trade.description' };
+  'vehicle.description': 'trade.description', 'vehicle.color': 'trade.color', 'vehicle.make_model': 'trade.make_model', 'vehicle.stock_number': null };
 const TRADE_ONLY = [[/\bpayoff\b/, 'trade.payoff'], [/\blien ?holder\b/, 'trade.lienholder'], [/\bacv\b/, 'trade.acv'],
   [/\b(trade|allowance) (offer|value|allowance)\b|\btrade allowance\b/, 'trade.offer'], [/\bcolou?r\b/, 'trade.color']];
 
@@ -70,8 +78,8 @@ export function matchSource(label, { trade = false, party = 'customer' } = {}) {
   }
   const hit = RULES.find(([re]) => re.test(l));
   if (!hit || !hit[1]) return null;
-  if (trade && TRADE_KEYS[hit[1]]) return TRADE_KEYS[hit[1]];
-  return hit[1] === 'vehicle.mileage' ? null : hit[1]; // the CRM has no current mileage for the car being bought
+  if (trade && hit[1] in TRADE_KEYS) return TRADE_KEYS[hit[1]];
+  return hit[1];
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -171,7 +179,7 @@ export async function readPages(buffer) {
       const [ax, ay] = toView(t[4] + t[0], t[5] + t[1]);
       const dx = ax - x; const dy = ay - y;
       if (!(dx > 0) || Math.abs(dy) > 0.15 * Math.hypot(dx, dy)) continue; // sideways / upside-down text: not a label row
-      items.push({ str: it.str, x, y, w: it.width || 0, size: Math.hypot(t[2], t[3]) || Math.hypot(t[0], t[1]) || 10 });
+      items.push({ str: it.str, x, y, w: it.width || 0, size: Math.hypot(t[2], t[3]) || Math.hypot(t[0], t[1]) || 10, font: it.fontName, ux: t[4], uy: t[5] });
     }
     const { h, v } = await drawnSegments(page, OPS, toView);
     out.push({ page: n, width: vp.width, height: vp.height, rotate: ((page.rotate % 360) + 360) % 360, toUser, toView, items, h, v });
@@ -212,11 +220,19 @@ function blankAt(p, { x, y, w, size }) {
 function drawnBlanks(p, taken) {
   const found = [];
   const vSegs = p.v;
+  const sizes = p.items.filter((it) => clean(it.str)).map((it) => it.size).sort((x, y) => x - y);
+  const typical = sizes[Math.floor(sizes.length / 2)] || 10;
   // A row of cells drawn as one long line with dividers: each cell is its own blank.
   const pieces = [];
   for (const s of p.h) {
     const cuts = vSegs.filter((v) => v.x > s.x0 + 3 && v.x < s.x1 - 3 && v.y0 <= s.y + 2 && v.y1 >= s.y - 2)
       .map((v) => v.x).sort((a, b) => a - b);
+    const edges = [...new Set([s.x0, ...cuts.map((c) => Math.round(c * 10) / 10), s.x1])];
+    const cells = edges.slice(1).map((e, i) => e - edges[i]);
+    if (cells.length >= 5 && cells.every((c) => c >= 6 && c < 30 && Math.abs(c - cells[0]) < 2)) {
+      pieces.push({ x0: s.x0, x1: s.x1, y: s.y, comb: cells.length });
+      continue;
+    }
     let x0 = s.x0;
     for (const c of [...cuts, s.x1]) { if (c - x0 >= 30) pieces.push({ x0, x1: c, y: s.y }); x0 = c; }
   }
@@ -256,7 +272,8 @@ function drawnBlanks(p, taken) {
         .sort((a, b) => a.x - b.x);
       const words = left.map((it) => it.str).join(' ').trim();
       // A section heading with a rule after it ("BUYER INFORMATION ________"): not a blank.
-      if (left.length && isHeading(words) && !/:\s*$/.test(words)) continue;
+      if (left.length && isHeading(words) && !/:\s*$/.test(words)
+        && (width > p.width * 0.6 || left.some((it) => it.size > typical + 1))) continue;
       if (left.length) label = labelOf(words);
     }
     // The top edge of a box (another line just under it): its words belong to the box below, not to this line.
@@ -270,7 +287,7 @@ function drawnBlanks(p, taken) {
       if (under.length) label = labelOf(under.filter((it) => Math.abs(it.y - lineY) <= 2.5 && it.x + it.w <= s.x1 + 5).map((it) => it.str).join(' '));
     }
     if (!label) continue; // a line with no words around it: decoration
-    found.push({ x: x0, y: s.y + 2, w: s.x1 - x0 - 2, size: Math.max(6, size), label, line: s });
+    found.push({ x: x0, y: s.y + 2, w: s.x1 - x0 - 2, size: Math.max(6, size), label, line: s, ...(s.comb ? { comb: s.comb } : {}) });
   }
   return found;
 }
@@ -337,9 +354,23 @@ export async function detectFields(buffer) {
     // Its label: the nearest words to its left on the same row, else just above it.
     const row = p.items.filter((it) => it.y >= box.y - 3 && it.y <= box.y + box.h + 2 && it.x + it.w <= box.x + 4
       && box.x - (it.x + it.w) < 160 && clean(it.str)).sort((a, b) => b.x - a.x)[0];
-    const above = !row && p.items.filter((it) => it.y > box.y + box.h - 2 && it.y - (box.y + box.h) < 16
-      && Math.abs(it.x - box.x) < 60 && clean(it.str)).sort((a, b) => a.y - b.y)[0];
-    const near = clean((row || above)?.str);
+    const inline = !row && p.items.filter((it) => it.y >= box.y - 3 && it.y <= box.y + box.h + 2 && it.x < box.x - 4
+      && box.x - it.x < 220 && clean(it.str.split(/_{3,}/)[0])).sort((a, b) => a.x - b.x)
+      .map((it) => it.str.split(/_{3,}/)[0]).join(' ');
+    const above = !row && !clean(inline) && p.items.filter((it) => it.y > box.y + box.h - 2 && it.y - (box.y + box.h) < 16
+      && Math.abs(it.x - box.x) < 60 && clean(it.str))
+      .sort((a, b) => (a.y - b.y) + (Math.abs(a.x - box.x) - Math.abs(b.x - box.x)))[0];
+    let near = clean(row?.str || inline || above?.str);
+    if (check && /^(yes|no|y|n)$/i.test(near)) {
+      const words = (it) => clean(it.str) && !/^(yes|no|y|n)$/i.test(clean(it.str));
+      const mid = box.y + box.h / 2;
+      const q = p.items.filter((it) => words(it) && it.x < box.x - 20 && box.x - it.x < 450 && Math.abs(it.y - mid) < 16)
+        .sort((a, b) => b.x - a.x)[0];
+      if (q) {
+        const top = p.items.find((it) => words(it) && it !== q && Math.abs(it.x - q.x) < 25 && it.y > q.y && it.y - q.y < 14);
+        near = `${clean([top?.str, q.str].filter(Boolean).join(' '))}: ${near}`;
+      }
+    }
     const tip = tooltip(f);
     const trade = tradeDoc || /trade/i.test(headingAbove(page, box.y));
     fields.push({ id: `f${(n += 1)}`, kind: 'pdf_field', pdf_field: f.getName(), label: tip || near || humanize(f.getName()),
@@ -394,7 +425,7 @@ export async function detectFields(buffer) {
       const before = p.items.filter((it) => it.y > b.y + 12 && it.y < b.y + 80).map((it) => it.str).join(' ');
       const party = /\b(releasee|seller|dealer|dealership|lessor)\b/i.test(before.slice(-120))
         && !/\b(consentee|buyer|customer|purchaser)\b/i.test(b.label) ? 'dealer' : 'customer';
-      fields.push({ id: `f${(n += 1)}`, kind: 'blank', label: b.label, ...blankAt(p, b), vx: b.x, vy: b.y, vw: b.w,
+      fields.push({ id: `f${(n += 1)}`, kind: 'blank', label: b.label, ...blankAt(p, b), ...(b.comb ? { comb: b.comb } : {}), vx: b.x, vy: b.y, vw: b.w,
         _trade: trade, _party: /\b(dealer|seller|releasee)\b/i.test(b.label) ? 'dealer' : party, _how: 'line',
         source: matchSource(b.label, { trade, party: /\b(dealer|seller|releasee)\b/i.test(b.label) ? 'dealer' : party }) });
     }
@@ -410,12 +441,12 @@ export async function detectFields(buffer) {
     text_hash: words.length >= 40 ? createHash('sha256').update(words).digest('hex') : null,
     page_sizes: pages.map((p) => `${Math.round(p.width)}x${Math.round(p.height)}`).join(','),
     field_names: acro.length ? createHash('sha256').update(acro.map((f) => f.getName()).sort().join('|')).digest('hex') : null };
-  return { fillable: acro.length > 0, pages: pages.length, scan, fields, fingerprint };
+  return { fillable: acro.length > 0, pages: pages.length, scan, fields, fingerprint, guess: guessName(pages) };
 }
 
 // What every blank is, besides where: its type, the part of the form it is in, whether it is filled automatically, and
 // how sure the reading is (fillable field / tooltip > underscores > drawn line; an unmatched label is left for the person).
-const NEVER = /\b(sign|signature|initial|initials|ssn|social security|dob|birth|licen[cs]e|bank|routing|account|credit|co ?buyer|co ?applicant|co ?signer|price|fee|fees|tax|payment|amount|total|due|down|rebate|cost|deposit)\b/;
+const NEVER = /\b(sign|signature|initial|initials|ssn|social security|dob|birth|licen[cs]e|bank|routing|account|credit|price|fee|fees|tax|payment|amount|total|due|down|rebate|cost|deposit)\b/;
 const HOW_SURE = { tooltip: 0.95, field: 0.9, underscore: 0.85, line: 0.75, checkbox: 0.9 };
 export function describe(f) {
   const l = clean(f.label).toLowerCase();
@@ -430,7 +461,8 @@ export function describe(f) {
             : f._trade ? 'trade_in' : 'buyer';
   // Payoff / lienholder / ACV / trade offer are trade-in values (managers only), not prices.
   const tradeMoney = /\b(payoff|acv|lien ?holder|trade (offer|value))\b/.test(l);
-  const never = (NEVER.test(l) && !tradeMoney) || ['signature', 'initials', 'checkbox'].includes(fieldType) || context === 'co_buyer';
+  const never = (NEVER.test(l) && !tradeMoney) || ['signature', 'initials', 'checkbox'].includes(fieldType)
+    || (context === 'co_buyer' && !f.source?.startsWith('co_buyer.'));
   const source = never ? null : f.source;
   const sure = HOW_SURE[f._how] ?? f.confidence ?? 0.7;
   return { source, field_type: fieldType, context, fill_policy: source ? 'automatic' : 'person',
