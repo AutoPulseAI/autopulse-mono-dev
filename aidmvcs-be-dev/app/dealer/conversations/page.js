@@ -4,6 +4,7 @@ import { Row, Col, Form, Button, Spinner } from "react-bootstrap";
 import { useUser } from "../context/UserContext";
 import EmailConversationsList from "./components/EmailConversationsList";
 import ViewConversations from "./components/viewConversations";
+import LeadPage from "../leads/components/viewConversations";
 import { useRouter, useSearchParams } from "next/navigation";
 
 // Component that uses useSearchParams - needs to be wrapped in Suspense
@@ -12,6 +13,20 @@ function EmailConversationsContent() {
     const router = useRouter();
     const urlSearchParams = useSearchParams();
     const [selectedEmail, setSelectedEmail] = useState(null);
+    const [selectedLead, setSelectedLead] = useState(null);
+    const closeConversation = () => { setSelectedEmail(null); setSelectedLead(null); };
+    const openConversation = async (conv) => {
+        let lead = null;
+        if (conv?.lead_id) {
+            try {
+                const res = await fetch(`/api/leads/${conv.lead_id}`);
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.lead) lead = data.lead;
+            } catch {}
+        }
+        setSelectedLead(lead);
+        setSelectedEmail(conv);
+    };
     const [searchParams, setSearchParams] = useState({
         sender: "",
         recipient: "",
@@ -116,7 +131,7 @@ function EmailConversationsContent() {
                     <Col xl={7} md={4}>
                         <div className="d-flex align-items-center">
                             {selectedEmail && (
-                                <Button variant="secondary" size="sm" onClick={() => setSelectedEmail(null)} className="me-2">
+                                <Button variant="secondary" size="sm" onClick={closeConversation} className="me-2">
                                     <i className="fa-solid fa-arrow-left"></i>
                                 </Button>
                             )}
@@ -189,7 +204,17 @@ function EmailConversationsContent() {
             </div>
 
             <div className="page_body">
-                {selectedEmail ? (
+                {selectedLead ? (
+                    <LeadPage
+                        lead={selectedLead}
+                        onBack={closeConversation}
+                        onLeadSelected={setSelectedLead}
+                        activeLeadId={selectedLead._id}
+                        isMobile={typeof window !== "undefined" && window.innerWidth < 768}
+                        embedded
+                        fullLayout
+                    />
+                ) : selectedEmail ? (
                     <ViewConversations
                         selectedEmail={selectedEmail}
                         dealer_id={activeDealerId}
@@ -201,7 +226,7 @@ function EmailConversationsContent() {
                         searchSender={appliedSearchParams.sender}
                         searchRecipient={appliedSearchParams.recipient}
                         searchText={appliedSearchParams.text}
-                        onEmailSelect={setSelectedEmail}
+                        onEmailSelect={openConversation}
                         user={user}
                     />
                 )}
