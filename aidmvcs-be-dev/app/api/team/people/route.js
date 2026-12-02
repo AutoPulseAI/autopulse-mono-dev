@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { employeeClash, sendResetLink, sendSignInDetails } from '@lib/employeeIdentity';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import Role from '@models/Role';
@@ -27,7 +28,7 @@ async function loadRole(dealerId, roleId) {
 
 async function loadPerson(dealerId, id) {
   if (!mongoose.isValidObjectId(id)) return null;
-  return User.findOne({ _id: id, parent_id: dealerId, type: 'dealer' })
+  return User.findOne({ _id: id, parent_id: dealerId, type: 'dealer', is_deleted: { $ne: true } })
     .populate({ path: 'role', populate: [{ path: 'permissions', select: 'permission_name' }, { path: 'base_role', select: 'name level department job_role lead_scope' }] });
 }
 
@@ -53,11 +54,21 @@ async function applyFields(t, person, body, role, isNew) {
     if (!name || name.length > 80) return 'A name is needed';
     person.name = name;
   }
-  if (body.phone !== undefined) person.phone = String(body.phone || '').replace(/[^\d+]/g, '').slice(0, 16) || undefined;
+  if (body.phone !== undefined) {
+    const phone = String(body.phone || '').replace(/[^\d+]/g, '').slice(0, 16) || undefined;
+    if (phone && phone !== person.phone) {
+      const clash = await employeeClash({ dealerId, phone, exceptId: person._id });
+      if (clash) return clash;
+    }
+    person.phone = phone;
+  }
   if (body.email !== undefined) {
     const email = normalizeUserEmail(body.email);
     if (!email || !/^\S+@\S+\.\S+$/.test(email)) return 'A valid email is needed';
-    if (email !== person.email && await User.exists({ email, _id: { $ne: person._id } })) return 'That email is already used';
+    if (email !== person.email) {
+      const clash = await employeeClash({ dealerId, email, exceptId: person._id });
+      if (clash) return clash;
+    }
     person.email = email;
   }
   if (body.departments !== undefined) person.departments = validDepartments(body.departments);
@@ -104,7 +115,8 @@ export async function POST(req) {
   if (!canManagePerson(caller, draft)) return denied(403, 'You can only add people under you, in your department');
   const email = normalizeUserEmail(body.email);
   if (!email || !/^\S+@\S+\.\S+$/.test(email)) return bad('A valid email is needed');
-  if (await User.exists({ email })) return bad('That email is already used');
+  const clash = await employeeClash({ dealerId, email });
+  if (clash) return bad(clash);
   const password = String(body.password || '').trim() || crypto.randomBytes(6).toString('base64url');
   const person = new User({ name: 'x', email, password: await bcrypt.hash(password, 10), type: 'dealer', parent_id: dealerId });
   const problem = await applyFields(t, person, { ...body, email: undefined, name: body.name ?? '' }, role, true);
@@ -136,9 +148,14 @@ export async function PUT(req) {
     if (!role) return bad('Pick a job role');
     if (!canManagePerson(caller, { ...person.toObject(), role })) return denied(403, 'You can only give roles under you');
   }
+  const oldEmail = person.email;
   const problem = await applyFields(t, person, body, role, false);
   if (problem) return bad(problem);
   await person.save();
+  if (body.send_sign_in && person.email !== oldEmail) {
+    const owner = await User.findById(dealerId).select('name email phone website').lean();
+    await sendSignInDetails(person, { owner, purpose: 'email_changed' }).catch((e) => console.error('[team] sign-in email failed', e?.message));
+  }
   if (body.away === null) await endCurrent(person._id, 'manager', t.user.name || null);
   else if (body.away) {
     const r = await planTimeOff({ dealerId, person, input: body.away, by: t.user });
@@ -154,7 +171,7 @@ export async function PATCH(req) {
   const body = await req.json().catch(() => ({}));
   const ids = (Array.isArray(body.ids) ? body.ids : []).filter((id) => mongoose.isValidObjectId(id)).slice(0, 500);
   if (!ids.length) return bad('Pick at least one employee');
-  const people = await User.find({ _id: { $in: ids }, parent_id: dealerId, type: 'dealer' })
+  const people = await User.find({ _id: { $in: ids }, parent_id: dealerId, type: 'dealer', is_deleted: { $ne: true } })
     .populate({ path: 'role', populate: [{ path: 'permissions', select: 'permission_name' }, { path: 'base_role', select: 'name level department job_role lead_scope' }] });
   const allowed = people.filter((p) => canManagePerson(caller, p));
   const skipped = people.length - allowed.length;
@@ -187,6 +204,18 @@ export async function PATCH(req) {
       if (String(person._id) === String(user._id)) continue;
       person.login_disabled = body.action === 'deactivate' ? true : undefined;
       await person.save();
+    } else if (body.action === 'send_setup' || body.action === 'send_reset') {
+      try {
+        if (body.action === 'send_setup') {
+          const owner = await User.findById(dealerId).select('name email phone website').lean();
+          await sendSignInDetails(person, { owner, purpose: 'resend' });
+        } else {
+          await sendResetLink(person);
+        }
+      } catch { problems.push(`${person.name}: the email could not be sent`); continue; }
+      await logActivity({ dealer_id: dealerId, actor_type: 'staff', actor_id: user._id, actor_name: user.name,
+        action: body.action === 'send_setup' ? 'employee_setup_sent' : 'employee_reset_sent',
+        detail: `${body.action === 'send_setup' ? 'Setup email' : 'Password reset link'} sent to ${person.name} (${person.email})` });
     } else {
       return bad('Unknown action');
     }

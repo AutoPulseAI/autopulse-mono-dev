@@ -36,6 +36,7 @@ export async function POST(req) {
     // Email match is case-insensitive (local-part/domain casing should not block login).
     const user = await User.findOne({
       $expr: { $eq: [{ $toLower: "$email" }, emailNormalized] },
+      is_deleted: { $ne: true },
     });
     if (!user || user.type !== typeNormalized) {
       return json({ message: "Invalid credentials." }, 401);

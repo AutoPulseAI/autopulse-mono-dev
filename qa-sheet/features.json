@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T02:08:44.878Z",
+ "generatedAt": "2026-12-02T20:52:27.955Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-02T02:08:43.379Z",
  "totals": {
   "sections": 87,
-  "features": 261,
+  "features": 264,
   "buttons": 276,
   "fields": 230
  },
@@ -6302,24 +6302,125 @@
     },
     {
      "id": "dealer/staff.f.soft-delete",
-     "title": "Delete keeps the history",
+     "title": "Delete keeps the history; the email is free again",
+     "about": "Betsy, 2 Dec 2026 (Pristine Mitsubishi).",
      "steps": [
-      "Delete a test employee."
+      "Delete a test employee.",
+      "Add a new employee with the same email and phone."
      ],
-     "expect": "They disappear from lists and can't sign in; their history stays.",
+     "expect": "They disappear from lists and can't sign in; their history stays; the new employee is added as a new person with no link to the deleted one.",
      "stepParts": [
       [
        "Delete a test employee"
+      ],
+      [
+       "Add a new employee with the same email and phone"
       ]
      ],
      "expectList": [
       "They disappear from lists and can't sign in",
-      "their history stays"
+      "their history stays",
+      "the new employee is added as a new person with no link to the deleted one"
      ],
      "status": "live",
      "auto": [],
      "access": null,
      "code": "EMP-09"
+    },
+    {
+     "id": "dealer/staff.f.already-exists",
+     "title": "Same email or phone as an active employee",
+     "steps": [
+      "Add an employee with the email of an active employee at this dealership.",
+      "Add one with an active employee's phone.",
+      "Add one with an email used at another dealership."
+     ],
+     "expect": "The first two are refused with This employee already exists: <name>; the third with This email is already used at another dealership (no name).",
+     "stepParts": [
+      [
+       "Add an employee with the email of an active employee at this dealership"
+      ],
+      [
+       "Add one with an active employee's phone"
+      ],
+      [
+       "Add one with an email used at another dealership"
+      ]
+     ],
+     "expectList": [
+      "The first two are refused with This employee already exists: <name>",
+      "the third with This email is already used at another dealership (no name)"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "EMP-10"
+    },
+    {
+     "id": "dealer/staff.f.sign-in-emails",
+     "title": "Resend setup email, password reset link, email change",
+     "about": "Betsy, 2 Dec 2026.",
+     "steps": [
+      "Edit a test employee → Resend setup email.",
+      "Send password reset link.",
+      "Change their email and Save with Send the sign-in details to the new email ticked."
+     ],
+     "expect": "Setup email: Your Autopulse.AI sign-in details with a new password (never Welcome); reset: a link valid 1 hour; email change: Your Autopulse.AI sign-in email has changed sent to the new address; each send shows in Activity.",
+     "stepParts": [
+      [
+       "Edit a test employee → Resend setup email"
+      ],
+      [
+       "Send password reset link"
+      ],
+      [
+       "Change their email and Save with Send the sign-in details to the new email ticked"
+      ]
+     ],
+     "expectList": [
+      "Setup email: Your Autopulse.AI sign-in details with a new password (never Welcome)",
+      "reset: a link valid 1 hour",
+      "email change: Your Autopulse.AI sign-in email has changed sent to the new address",
+      "each send shows in Activity"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "EMP-11"
+    },
+    {
+     "id": "dealer/staff.f.two-departments",
+     "title": "Sales and Service together",
+     "about": "Betsy, 2 Dec 2026.",
+     "steps": [
+      "Add or edit an employee, tick Sales and Service.",
+      "Pick a role; open Extra access for this person.",
+      "Untick Service, Save."
+     ],
+     "expect": "Job Role lists roles of both departments; ticking Service turns on Service Dashboard, Service Customers and Service Appointments (Sales: its dashboard and pages); the person shows under both departments; unticking removes that department's pages; Extra access is there on Add too.",
+     "stepParts": [
+      [
+       "Add or edit an employee, tick Sales and Service"
+      ],
+      [
+       "Pick a role",
+       "open Extra access for this person"
+      ],
+      [
+       "Untick Service, Save"
+      ]
+     ],
+     "expectList": [
+      "Job Role lists roles of both departments",
+      "ticking Service turns on Service Dashboard, Service Customers and Service Appointments (Sales: its dashboard and pages)",
+      "the person shows under both departments",
+      "unticking removes that department's pages",
+      "Extra access is there on Add too"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "EMP-12"
     },
     {
      "id": "dealer/staff.f.staff",
@@ -6344,7 +6445,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "EMP-10"
+     "code": "EMP-13"
     },
     {
      "id": "dealer/staff.f.view-as",
@@ -6377,7 +6478,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "EMP-11"
+     "code": "EMP-14"
     },
     {
      "id": "dealer/staff.t.M25-21",
@@ -6391,7 +6492,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "EMP-12"
+     "code": "EMP-15"
     }
    ],
    "buttons": [

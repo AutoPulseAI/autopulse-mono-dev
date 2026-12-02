@@ -299,14 +299,15 @@ export const sendTicketMessageEmail  = async(ticket, sender, messageContent )=> 
   }
 };
 
-export const sendStaffAccountEmail = async ({ email, name, password, type, createdBy, loginUrl }) => {
+export const sendStaffAccountEmail = async ({ email, name, password, type, createdBy, loginUrl, purpose }) => {
   const { subject, html } = staffTemplate({ 
     name, 
     email, 
     password, 
     type, 
     createdBy, 
-    loginUrl 
+    loginUrl,
+    purpose
   });
 
   return sendEmail({

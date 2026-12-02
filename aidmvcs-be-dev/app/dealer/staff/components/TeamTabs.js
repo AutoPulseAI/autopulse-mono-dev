@@ -272,7 +272,7 @@ export function CoverageBoard({ data, people, onAway, onBack, onEdit }) {
     return ["now", `Until ${day.end}`];
   };
   const groups = [...DEPTS.map(([k, l, icon]) => [k, l, icon]), ["", "No department", "fa-user-tie"]]
-    .map(([k, l, icon]) => [k, l, icon, people.filter((p) => (k ? p.departments[0] === k : !p.departments.length))])
+    .map(([k, l, icon]) => [k, l, icon, people.filter((p) => (k ? p.departments.includes(k) : !p.departments.length))])
     .filter(([, , , list]) => list.length);
   return (
     <div className="emp_cover">

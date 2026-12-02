@@ -1,4 +1,5 @@
 import dbConnect from "@lib/mongodb";
+import { employeeClash, retireEmail } from '@lib/employeeIdentity';
 import User from "@models/User";
 import nodemailer from "nodemailer";
 import jwt from "jsonwebtoken";
@@ -111,13 +112,8 @@ export async function POST(req) {
       parent_id = caller.root;
     }
 
-    const existingUser = await User.findOne({ email: emailNorm });
-    if (existingUser) {
-      return Response.json(
-        { message: "Email already exists. Please use a different email." },
-        { status: 400 }
-      );
-    }
+    const clash = await employeeClash({ dealerId: parent_id, email: emailNorm });
+    if (clash) return Response.json({ message: clash }, { status: 400 });
     const hashedPassword = await bcrypt.hash(password, 10);
     const newStaff = new User({ name, email: emailNorm, password:hashedPassword, role, type,parent_id:parent_id||null,
       ...(schedule.value ? { work_schedule: schedule.value } : {}),
@@ -170,17 +166,8 @@ export async function PUT(req) {
     const emailNorm = email != null && String(email).trim() !== "" ? normalizeUserEmail(email) : null;
 
     if (emailNorm && emailNorm !== normalizeUserEmail(staff.email)) {
-      const existingUser = await User.findOne({
-        email: emailNorm,
-        _id: { $ne: staffId },
-      });
-
-      if (existingUser) {
-        return new Response(
-          JSON.stringify({ message: "Email already registered with another user" }),
-          { status: 400 }
-        );
-      }
+      const clash = await employeeClash({ dealerId: staff.parent_id || staff._id, email: emailNorm, exceptId: staff._id });
+      if (clash) return new Response(JSON.stringify({ message: clash }), { status: 400 });
     }
 
     staff.name = name || staff.name;
@@ -258,6 +245,7 @@ export async function DELETE(req) {
     if (!user) {
       return new Response(JSON.stringify({ message: "User not found" }), { status: 404 });
     }
+    await retireEmail(user);
 
     return new Response(JSON.stringify({ message: "Staff deleted successfully" }), { status: 200 });
 

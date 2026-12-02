@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button, Dropdown, Form, Spinner } from "react-bootstrap";
 import { WEEKDAYS, fromPicker, toPicker } from "@lib/workSchedule";
-import { LEAD_SCOPES, TOGGLE_GROUPS, USE_AI } from "@lib/jobRoles";
+import { DEPARTMENT_PAGES, LEAD_SCOPES, TOGGLE_GROUPS, USE_AI } from "@lib/jobRoles";
 import { DEPTS, SHORT_DAY, teamFetch } from "../team";
 
 const MANAGER_ACCESS = ["Manage Employee", "Manage Follow-up setting"];
@@ -261,7 +261,9 @@ export default function EmployeePanel({ data, person, onClose, onSaved }) {
   const [last, setLast] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [dept, setDept] = useState("sales");
+  const [depts, setDepts] = useState(["sales"]);
+  const [sendSignIn, setSendSignIn] = useState(true);
+  const [note, setNote] = useState(null);
   const [roleId, setRoleId] = useState("");
   const [schedule, setSchedule] = useState(() => scheduleFrom(null, data.dealer_hours));
   const [away, setAway] = useState({ kind: "", from_day: "", to_day: "" });
@@ -280,18 +282,36 @@ export default function EmployeePanel({ data, person, onClose, onSaved }) {
       const parts = String(person.name || "").split(" ");
       setFirst(parts[0] || ""); setLast(parts.slice(1).join(" "));
       setEmail(person.email || ""); setPhone(person.phone || "");
-      setDept(person.departments[0] || "sales"); setRoleId(person.role_id || "");
+      setDepts(person.departments.length ? person.departments : ["sales"]); setRoleId(person.role_id || "");
       setSchedule(scheduleFrom(person.work_schedule, data.dealer_hours));
       setAway({ kind: "", from_day: "", to_day: "" }); setEntries(person.time_off || []);
       setActive(!person.login_disabled); setPerms(person.permissions || []);
     }
   }, [person, data.dealer_hours]);
 
-  const deptRoles = useMemo(() => roles.filter((r) => !r.department || r.department === dept), [roles, dept]);
+  const deptRoles = useMemo(() => roles.filter((r) => !r.department || depts.includes(r.department)), [roles, depts]);
+  const pagesFor = (list) => list.flatMap((d) => DEPARTMENT_PAGES[d] || []);
   const pickRole = (id) => {
     setRoleId(id);
     const r = roles.find((x) => String(x._id) === String(id));
-    if (r) setPerms(r.permissions);
+    if (r) setPerms([...new Set([...r.permissions, ...pagesFor(depts.filter((d) => d !== r.department))])]);
+  };
+  const tickDept = (k, on) => {
+    const next = on ? [...new Set([...depts, k])] : depts.filter((d) => d !== k);
+    if (!next.length) return;
+    setDepts(next);
+    if (role?.department && !next.includes(role.department)) setRoleId("");
+    const pages = (DEPARTMENT_PAGES[k] || []).filter((n) => !pagesFor(next).includes(n));
+    setPerms((p) => (on ? [...new Set([...p, ...pagesFor([k])])] : p.filter((n) => !pages.includes(n))));
+  };
+  const emailChanged = editing && email.trim().toLowerCase() !== String(person.email || "").toLowerCase();
+  const sendAccess = async (action) => {
+    setError(null); setNote(null); setSaving(true);
+    try {
+      const r = await teamFetch("/api/team/people", { method: "PATCH", body: JSON.stringify({ action, ids: [person._id] }) });
+      if (r?.problems?.length) setError(r.problems.join("; "));
+      else setNote(action === "send_setup" ? `Setup email sent to ${person.email}` : `Password reset link sent to ${person.email}`);
+    } catch (e) { setError(e.message); } finally { setSaving(false); }
   };
   const toggleNames = data.toggles.flatMap((t) => [t.perm, t.viewOnly].filter(Boolean));
   const extra = role ? perms.filter((n) => toggleNames.includes(n)).sort().join() !== role.permissions.filter((n) => toggleNames.includes(n)).sort().join() : false;
@@ -306,7 +326,7 @@ export default function EmployeePanel({ data, person, onClose, onSaved }) {
     const problem = scheduleProblem(schedule);
     if (problem) return setError(problem);
     setSaving(true);
-    const body = { name: `${first.trim()} ${last.trim()}`.trim(), email: email.trim(), phone, role_id: roleId, departments: [dept],
+    const body = { name: `${first.trim()} ${last.trim()}`.trim(), email: email.trim(), phone, role_id: roleId, departments: depts, send_sign_in: emailChanged && sendSignIn,
       work_schedule: scheduleOut(schedule), login_disabled: !active,
       permissions: perms.filter((n) => toggleNames.includes(n)), away: awayOut(away) };
     if (!away.kind) delete body.away;
@@ -329,7 +349,9 @@ export default function EmployeePanel({ data, person, onClose, onSaved }) {
           <div className="row g-2">
             <div className="col-6"><div className="emp_lbl">First Name *</div><Form.Control size="sm" value={first} onChange={(e) => setFirst(e.target.value)} /></div>
             <div className="col-6"><div className="emp_lbl">Last Name *</div><Form.Control size="sm" value={last} onChange={(e) => setLast(e.target.value)} /></div>
-            <div className="col-6"><div className="emp_lbl">Email *</div><Form.Control size="sm" type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+            <div className="col-6"><div className="emp_lbl">Email *</div><Form.Control size="sm" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              {emailChanged && <Form.Check type="checkbox" id="emp-send-sign-in" className="small mt-1" label="Send the sign-in details to the new email"
+                checked={sendSignIn} onChange={(e) => setSendSignIn(e.target.checked)} />}</div>
             <div className="col-6"><div className="emp_lbl">Phone</div><Form.Control size="sm" value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
           </div>
         </section>
@@ -338,9 +360,10 @@ export default function EmployeePanel({ data, person, onClose, onSaved }) {
           <h5><i className="fa-regular fa-building" />Department &amp; Role</h5>
           <div className="row g-2">
             <div className="col-6"><div className="emp_lbl">Department *</div>
-              <Form.Select size="sm" value={dept} onChange={(e) => { setDept(e.target.value); setRoleId(""); }}>
-                {DEPTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-              </Form.Select></div>
+              <div className="d-flex gap-3 flex-wrap pt-1">
+                {DEPTS.map(([k, l]) => <Form.Check key={k} type="checkbox" id={`emp-dept-${k}`} label={l} checked={depts.includes(k)}
+                  onChange={(e) => tickDept(k, e.target.checked)} />)}
+              </div></div>
             <div className="col-6"><div className="emp_lbl">Job Role *</div>
               <Form.Select size="sm" value={roleId} onChange={(e) => pickRole(e.target.value)}>
                 <option value="">Pick a role</option>
@@ -375,12 +398,23 @@ export default function EmployeePanel({ data, person, onClose, onSaved }) {
             checked={perms.includes(USE_AI)} onChange={(e) => tick([USE_AI], e.target.checked)} />
           <Form.Check type="checkbox" id="emp-mgr" label="Manager Access (Reports, Employees, Settings)" disabled={!role || (limit && MANAGER_ACCESS.some((n) => !limit.includes(n)))}
             checked={MANAGER_ACCESS.every((n) => perms.includes(n))} onChange={(e) => tick(MANAGER_ACCESS, e.target.checked)} />
-          {role && editing && (
+          {role && (
             <button type="button" className="btn btn-link btn-sm px-0" onClick={() => setShowAll((v) => !v)}>
               {showAll ? "Hide" : "Extra access for this person"}{extra ? " (changed from the role)" : ""}
             </button>
           )}
-          {role && editing && showAll && <AccessToggles toggles={data.toggles} value={perms} onChange={setPerms} limit={limit} disabled={saving} />}
+          {role && showAll && <AccessToggles toggles={data.toggles} value={perms} onChange={setPerms} limit={limit} disabled={saving} />}
+          {editing && (
+            <div className="d-flex gap-2 flex-wrap mt-2">
+              <Button size="sm" variant="outline-secondary" disabled={saving || emailChanged} onClick={() => sendAccess("send_setup")}
+                title={emailChanged ? "Save the new email first" : `Sends a new password to ${person.email}`}>
+                <i className="fa-regular fa-envelope me-1" />Resend setup email</Button>
+              <Button size="sm" variant="outline-secondary" disabled={saving || emailChanged} onClick={() => sendAccess("send_reset")}
+                title={emailChanged ? "Save the new email first" : `Sends a link to ${person.email} to set a new password (valid 1 hour)`}>
+                <i className="fa-solid fa-key me-1" />Send password reset link</Button>
+            </div>
+          )}
+          {note && <div className="alert alert-success py-2 small mt-2 mb-0">{note}</div>}
         </section>
         {error && <div className="alert alert-danger py-2 small mb-0">{error}</div>}
       </div>
