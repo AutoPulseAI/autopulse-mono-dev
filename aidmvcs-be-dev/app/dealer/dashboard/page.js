@@ -803,23 +803,17 @@ function Dashboard() {
 
   // Betsy, 27 Oct 2026: the Appointments Made card opens exactly the bookings it counted (made in the range,
   // whatever the lead's status is now), not leads that came in on these dates.
-  const getAppointmentsMadeLink = () => {
-    const range = getRangeParams() || getTodayDateParams();  // no range picked: the card shows today
-    return `/dealer/booking?${range.replace('startDate=', 'madeStartDate=').replace('endDate=', 'madeEndDate=')}`;
-  };
+  const getAppointmentsMadeLink = () => getFunnelLink('made');
 
   // Every appointment counted on the card: on these dates, whatever its status became since (Betsy, 28 Oct 2026 meeting:
   // the card said 5 and the list showed 2 - the no-shows and the unsold had dropped out; "it shouldn't go away").
-  const getAppointmentsForLink = () => {
-    const range = getRangeParams() || getTodayDateParams();
-    return `/dealer/booking?${range.replace('startDate=', 'bookingStartDate=').replace('endDate=', 'bookingEndDate=')}`;
-  };
+  const getAppointmentsForLink = () => getFunnelLink('scheduled');
 
   // The Showed / Sold cards' own leads (app/lib/appointmentFunnel.js funnelLeadIds).
-  const getFunnelLink = (step) => {
-    const range = getRangeParams() || getTodayDateParams();
-    return `/dealer/booking?funnel=${step}&${range.replace('startDate=', 'funnelStartDate=').replace('endDate=', 'funnelEndDate=')}`;
-  };
+  function getFunnelLink(step) {
+    const range = getRangeParams();
+    return `/dealer/booking?funnel=${step}${range ? `&${range.replace('startDate=', 'funnelStartDate=').replace('endDate=', 'funnelEndDate=')}` : ''}`;
+  }
 
   return (
     <div className="page_content">
@@ -956,9 +950,9 @@ function Dashboard() {
         {contactedSplit?.by_lead_day && (
           <div className="dashboard_counts reply_breakdown">
             <h3 className="reply_breakdown_title"><AppIcon name="reply" className="me-2" />CUSTOMER REPLIES BY LEAD AGE
-              <small className="ms-2">{contactedSplit.new_leads} + {contactedSplit.older_leads} = {contactedCount} customer replied</small>
+              <small className="ms-2">{dateRange.startDate ? `${contactedSplit.new_leads} + ${contactedSplit.older_leads} = ` : ''}{contactedCount} customer replied</small>
             </h3>
-            <div className="row gx-2 gx-lg-4">
+            {dateRange.startDate && <div className="row gx-2 gx-lg-4">
               <CountCard tone="light_orange" colClass="col col-md-6 col-12" icon="date"
                 count={contactedSplit.new_leads} label={isTodayRange ? "Replied from Today's Leads" : "Replied from These Dates' Leads"}
                 link={deptLink(withRange('/dealer/leads?status=Contacted&reply_age=new'))}
@@ -967,7 +961,7 @@ function Dashboard() {
                 count={contactedSplit.older_leads} label="Replied from Past Leads"
                 link={deptLink(withRange('/dealer/leads?status=Contacted&reply_age=older'))}
                 description={`Leads that came in before ${isTodayRange ? 'today' : 'these dates'}`} />
-            </div>
+            </div>}
             <small className="text-muted d-block mb-2">
               All {contactedCount} by how old the lead was when the customer replied - the day it came in is day 1.
             </small>

@@ -147,8 +147,10 @@ export async function GET(request) {
         replied_by = await repliedSplit(leads, range.$gte, range.$lte, { tz: dealerTimezone });
       } else if (fe_lead_status === 'Contacted') {
         const { fe_lead_status: _ignored, ...inRange } = statusQuery;
-        const ids = (await Lead.find(inRange).select('_id').lean()).map((l) => l._id);
-        status_count = (await contactedLeadIds(ids)).length;
+        const leads = await Lead.find(inRange).select('_id createdAt').lean();
+        const contacted = new Set((await contactedLeadIds(leads.map((l) => l._id))).map(String));
+        status_count = contacted.size;
+        replied_by = await repliedSplit(leads.filter((l) => contacted.has(String(l._id))), null, null, { tz: dealerTimezone });
       } else {
         status_count = await Lead.countDocuments(statusQuery);
       }
