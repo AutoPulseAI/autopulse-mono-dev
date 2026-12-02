@@ -110,7 +110,7 @@ export async function GET(req) {
     const bookingEndDate = url.searchParams.get("bookingEndDate");
     const madeStartDate = url.searchParams.get("madeStartDate");
     const madeEndDate = url.searchParams.get("madeEndDate");
-    const funnelStep = ['showed', 'sold'].includes(url.searchParams.get("funnel")) ? url.searchParams.get("funnel") : null;
+    const funnelStep = ['made', 'scheduled', 'showed', 'sold'].includes(url.searchParams.get("funnel")) ? url.searchParams.get("funnel") : null;
     const funnelStartDate = url.searchParams.get("funnelStartDate");
     const funnelEndDate = url.searchParams.get("funnelEndDate");
     const messageFilter = url.searchParams.get("message_filter");
@@ -505,6 +505,15 @@ export async function GET(req) {
       if (repliedBy) {
         const by = new Set((await repliedLeadIds(contacted, null, null, { channel: repliedBy })).map((r) => String(r._id)));
         contacted = contacted.filter((id) => by.has(String(id)));
+      }
+      const replyAge = url.searchParams.get("reply_age");
+      if (replyAge && REPLY_AGE_GROUPS.some(([k]) => k === replyAge)) {
+        const replies = await repliedLeadIds(contacted, null, null);
+        const created = new Map((await Lead.find({ _id: { $in: replies.map((r) => r._id) } }).select('createdAt').lean())
+          .map((l) => [String(l._id), l.createdAt]));
+        const keep = new Set(replies.filter((r) => replyAgeGroup(created.get(String(r._id)), r.first_reply_at, dealerTimezone) === replyAge)
+          .map((r) => String(r._id)));
+        contacted = contacted.filter((id) => keep.has(String(id)));
       }
       query._id = { $in: contacted };
     }

@@ -86,8 +86,13 @@ export async function funnelLeadIds({ dealerId, start, end, step, leadIds = null
     const booked = ids.length ? await Booking.distinct('lead_id', { dealer_id, lead_id: { $in: ids } }) : [];
     return booked.map(String);
   }
+  if (step === 'made') {
+    const made = (await Booking.find({ dealer_id, ...(range ? { createdAt: range } : {}) }).select('lead_id').lean()).filter(ok);
+    return [...new Set(made.map((b) => String(b.lead_id)))];
+  }
   const scheduled = await Booking.find({ dealer_id, booking_status: { $ne: 'cancelled' },
     ...(range ? { bookingDate: range } : {}) }).select('lead_id showed booking_status').lean().then((r) => r.filter(ok));
+  if (step === 'scheduled') return [...new Set(scheduled.map((b) => String(b.lead_id)))];
   const status = await leadStatuses(scheduled.map((b) => b.lead_id));
   return [...new Set(scheduled.filter((b) => bookingShowed(b, status.get(String(b.lead_id))))
     .map((b) => String(b.lead_id)))];
