@@ -173,9 +173,6 @@ function LeadManagementContent() {
       <div className="page_body">
         {selectedLead ? (
           <>
-            <Button variant="outline-secondary" className="mb-3" onClick={handleBack}>
-              <i className="fa-solid fa-arrow-left me-2"></i>Back to appointments
-            </Button>
             <ViewConversations
               lead={selectedLead}
               onBack={handleBack}
@@ -187,6 +184,7 @@ function LeadManagementContent() {
               }}
               activeLeadId={selectedLead?._id}
               embedded
+              fullLayout
             />
           </>
         ) : editLead ? (

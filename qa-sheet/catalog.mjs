@@ -119,7 +119,7 @@ export const SECTIONS = [
       { id: "merge", title: "Merge or mark not the same person", steps: ["Open a test pair.", "Pick the customer to keep → Preview → Confirm.", "Undo from Recent merges.", "On another pair press Not the same person."], expect: "Nothing merges without Confirm; the merge moves leads and history to the kept customer; Undo restores both; a pair marked not the same is not listed again." }] },
   { id: "dealer/booking", area: "sales", title: "Appointments", open: "Menu → Sales → Appointments", who: "Everyone", tracker: ["G-030", "G-031"],
     features: [
-      { id: "list", title: "Appointment list and filters", steps: ["Filter Sales / Service, date range, status.", "Open an appointment's lead.", "Press the clock icon (history)."], expect: "Only matching appointments list; the lead opens in full; history shows booked / moved / cancelled with who and when." },
+      { id: "list", title: "Appointment list and filters", steps: ["Filter Sales / Service, date range, status.", "Open an appointment's lead.", "Press the clock icon (history)."], expect: "Only matching appointments list; the lead opens in the same lead page as Leads (top bar, Engagement Progress, Conversations, Next Action with the appointment); its back arrow returns to Appointments; history shows booked / moved / cancelled with who and when." },
       { id: "book", title: "Book, move and cancel (test lead)", steps: ["Book a test lead for tomorrow.", "Move it to another time.", "Cancel it."], expect: "One appointment only (moving never makes a second); the customer gets one confirmation in their language; the history lists each step." },
     ] },
   { id: "dealer/booking/calendar", area: "sales", title: "Lead calendar", open: "Appointments → Calendar", who: "Everyone",
@@ -159,7 +159,8 @@ export const SECTIONS = [
   { id: "dealer/campaigns/[id]/report", area: "marketing", title: "Campaign report", open: "Campaigns → a campaign → Report", who: "Managers",
     features: [{ id: "report", title: "Overview, reach, engagement, clicked links", steps: ["Read every block; change dates if shown."], expect: "Numbers add up (sent ≥ delivered ≥ opened); no error." }] },
   { id: "dealer/conversations", area: "marketing", title: "Conversations", open: "/dealer/conversations", who: "Everyone",
-    features: [{ id: "search", title: "Search conversations", steps: ["Search by sender / recipient / text; clear."], expect: "Matching conversations list; the search stays in the address." }] },
+    features: [{ id: "search", title: "Search conversations", steps: ["Search by sender / recipient / text; clear."], expect: "Matching conversations list; the search stays in the address." },
+      { id: "open-lead", title: "A conversation opens the lead page", about: "The user, 3 Dec 2026.", steps: ["Open a conversation of a lead.", "Press the back arrow."], expect: "The same lead page as Leads opens (top bar, Engagement Progress, Conversations, Next Action); a conversation with no lead opens the message thread as before; back returns to the list." }] },
   { id: "dealer/report-schedule", area: "marketing", title: "Report scheduling", open: "Menu → Admin → Report Scheduling", who: "Managers", tracker: ["G-048", "G-052", "G-053"],
     features: [{ id: "schedule", title: "Schedule rules and report email", steps: ["Add your own email as recipient.", "Pick days and time, save.", "Enter a wrong email."], expect: "Saved schedule shows after a refresh; a wrong email is refused with a message." }] },
   { id: "dealer/reports", area: "marketing", title: "Reports (old link)", open: "/dealer/reports", who: "—",

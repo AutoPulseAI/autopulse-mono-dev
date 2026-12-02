@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T20:52:27.955Z",
+ "generatedAt": "2026-12-02T21:08:48.745Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,10 +55,10 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-12-02T02:08:43.379Z",
+ "inventoryAt": "2026-12-02T20:34:14.471Z",
  "totals": {
   "sections": 87,
-  "features": 264,
+  "features": 265,
   "buttons": 276,
   "fields": 230
  },
@@ -3056,7 +3056,7 @@
       "Open an appointment's lead.",
       "Press the clock icon (history)."
      ],
-     "expect": "Only matching appointments list; the lead opens in full; history shows booked / moved / cancelled with who and when.",
+     "expect": "Only matching appointments list; the lead opens in the same lead page as Leads (top bar, Engagement Progress, Conversations, Next Action with the appointment); its back arrow returns to Appointments; history shows booked / moved / cancelled with who and when.",
      "stepParts": [
       [
        "Filter Sales / Service, date range, status"
@@ -3070,7 +3070,8 @@
      ],
      "expectList": [
       "Only matching appointments list",
-      "the lead opens in full",
+      "the lead opens in the same lead page as Leads (top bar, Engagement Progress, Conversations, Next Action with the appointment)",
+      "its back arrow returns to Appointments",
       "history shows booked / moved / cancelled with who and when"
      ],
      "status": "live",
@@ -4523,6 +4524,33 @@
      "auto": [],
      "access": null,
      "code": "CON-01"
+    },
+    {
+     "id": "dealer/conversations.f.open-lead",
+     "title": "A conversation opens the lead page",
+     "about": "The user, 3 Dec 2026.",
+     "steps": [
+      "Open a conversation of a lead.",
+      "Press the back arrow."
+     ],
+     "expect": "The same lead page as Leads opens (top bar, Engagement Progress, Conversations, Next Action); a conversation with no lead opens the message thread as before; back returns to the list.",
+     "stepParts": [
+      [
+       "Open a conversation of a lead"
+      ],
+      [
+       "Press the back arrow"
+      ]
+     ],
+     "expectList": [
+      "The same lead page as Leads opens (top bar, Engagement Progress, Conversations, Next Action)",
+      "a conversation with no lead opens the message thread as before",
+      "back returns to the list"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "CON-02"
     }
    ],
    "buttons": [
@@ -9975,10 +10003,10 @@
      "code": "APA-B05"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria1705326026-r-0-tab-general",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria8452199192-r-0-tab-general",
      "label": "General",
      "kind": "tab",
-     "el": "#react-aria1705326026-_r_0_-tab-general",
+     "el": "#react-aria8452199192-_r_0_-tab-general",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'General' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -9988,10 +10016,10 @@
      "code": "APA-B06"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria1705326026-r-0-tab-features",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria8452199192-r-0-tab-features",
      "label": "Features",
      "kind": "tab",
-     "el": "#react-aria1705326026-_r_0_-tab-features",
+     "el": "#react-aria8452199192-_r_0_-tab-features",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'Features' part of Packages. (in the window / menu that 'Add Package' opens)",
