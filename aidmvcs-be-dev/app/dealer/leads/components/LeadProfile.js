@@ -94,7 +94,7 @@ function PersonPick({ label, icon, value, staff, canEdit, onPick }) {
   );
 }
 
-export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, timezone, onBack, onStatus, onNote, onAdf, onEdit, onPrev, onNext, navigating, listOpen, onToggleList, showCheckIn, inProfile = false, viewOnly = null, takeSlot = null }) {
+export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, timezone, onBack, onStatus, onNote, onAdf, onEdit, onPrev, onNext, navigating, listOpen, onToggleList, showCheckIn, inProfile = false, noList = false, viewOnly = null, takeSlot = null }) {
   const canAssign = useCan("Assign Leads") && !viewOnly;
   const deals = c360?.deals?.length || 0;
   const services = c360?.repair_orders?.length || 0;
@@ -113,7 +113,7 @@ export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, tim
   return (
     <div className="lp_top" ref={topRef}>
       <div className="lp_strip">
-        {!inProfile && <button type="button" className="lp_icon" onClick={onToggleList} aria-pressed={listOpen} title={listOpen ? "Hide the lead list" : "Show the lead list"}>
+        {!inProfile && !noList && <button type="button" className="lp_icon" onClick={onToggleList} aria-pressed={listOpen} title={listOpen ? "Hide the lead list" : "Show the lead list"}>
           <i className={`fa-solid ${listOpen ? "fa-angles-left" : "fa-list"}`} />
         </button>}
         <span className="lp_num">Lead #{leadNumber(lead)}</span>
@@ -128,7 +128,7 @@ export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, tim
           <PersonPick label="Sales" icon="fa-solid fa-user" value={lead?.assigned_to} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ assigned_to: id })} />
           <PersonPick label="BDC Agent" icon="fa-solid fa-headset" value={lead?.bdc_agent} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ bdc_agent: id })} />
           <PersonPick label="Manager" icon="fa-solid fa-user-tie" value={lead?.manager} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ manager: id })} />
-          {!inProfile && <span className="lp_nav">
+          {!inProfile && !noList && <span className="lp_nav">
             <button type="button" className="lp_icon" onClick={onPrev} disabled={navigating} title="Previous lead"><i className="fa-solid fa-chevron-left" /></button>
             <button type="button" className="lp_icon" onClick={onNext} disabled={navigating} title="Next lead"><i className="fa-solid fa-chevron-right" /></button>
           </span>}

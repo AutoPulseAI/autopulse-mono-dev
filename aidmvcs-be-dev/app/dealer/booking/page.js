@@ -187,6 +187,7 @@ function LeadManagementContent() {
               }}
               activeLeadId={selectedLead?._id}
               embedded
+              fullLayout
             />
           </>
         ) : editLead ? (

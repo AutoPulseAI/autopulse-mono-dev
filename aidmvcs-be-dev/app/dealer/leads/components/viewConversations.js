@@ -66,6 +66,7 @@ export default function ViewConversations({
   isMobile,
   embedded = false,
   inProfile = false,
+  fullLayout = false,
   onLeadSaved,
   actionsTarget = null,
 }) {
@@ -105,7 +106,7 @@ export default function ViewConversations({
   const [showInfo, setShowInfo] = useState(false);
   const [showAdf, setShowAdf] = useState(false);
   const leadTab = "conversation";
-  const tabbed = !embedded || inProfile;
+  const tabbed = !embedded || inProfile || fullLayout;
   const [glance, setGlance] = useState({ chips: [], summary: null });
   const [glanceOpen, setGlanceOpen] = useState(false);
   useEffect(() => {
@@ -835,7 +836,7 @@ export default function ViewConversations({
             <LeadTopBar lead={lead} staff={lp.staff} c360={lp.c360} onSave={saveLead} onHot={saveHot} onDepartment={saveDepartment} timezone={dealerTimezone} onBack={handleClose}
               onStatus={() => setShowStatusModal(true)} onNote={() => setShowNotesModal(true)} onAdf={() => setShowAdf(true)}
               onEdit={() => setEditTick((t) => t + 1)} onPrev={handlePrevLead} onNext={handleNextLead} navigating={isNavigating}
-              listOpen={listOpen && !isMobile} onToggleList={isMobile ? toggleSidebar : toggleList} showCheckIn={showCheckIn} inProfile={inProfile} viewOnly={othersLead ? lockReason : null}
+              listOpen={listOpen && !isMobile} onToggleList={isMobile ? toggleSidebar : toggleList} showCheckIn={showCheckIn} inProfile={inProfile} noList={embedded} viewOnly={othersLead ? lockReason : null}
               takeSlot={<TakeLeadButton lead={lead} me={me} className="lp_btn" onTaken={(l) => { onLeadSelected({ ...lead, assigned_to: l.assigned_to }); onLeadSaved?.({ assigned_to: l.assigned_to }); lp.reload(); }} />} />
           )}
           <div className={tabbed ? "lp_grid" : "row gx-3"}>
