@@ -83,6 +83,7 @@ const UserSchema = new mongoose.Schema(
     login_disabled: { type: Boolean, default: undefined },
     is_deleted: { type: Boolean, default: undefined },
     deleted_at: { type: Date, default: undefined },
+    deleted_email: { type: String, default: undefined },
     away: { type: new mongoose.Schema({ kind: { type: String, enum: ['sick', 'vacation', 'other'] }, since: Date,
       return_at: { type: Date, default: null }, note: String, set_by: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
       set_by_name: String, time_off_id: { type: mongoose.Schema.Types.ObjectId, default: undefined } }, { _id: false }), default: undefined },

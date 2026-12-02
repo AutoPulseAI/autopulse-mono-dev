@@ -23,6 +23,7 @@ export async function POST(req) {
       $expr: { $eq: [{ $toLower: "$email" }, emailNormalized] },
       resetToken: token,
       resetTokenExpires: { $gt: Date.now() },
+      is_deleted: { $ne: true },
     });
 
     if (!user) {

@@ -61,6 +61,7 @@ export function scopePermissions(scope, viewOnly) {
 const P = PAGE_PERMISSIONS;
 const SALES_PAGES = [P.sales_dashboard, P.desk_log, P.sold_customers, P.inventory];
 const SERVICE_PAGES = [P.service_dashboard, P.service_customers, P.service_appointments, P.parts_inventory];
+export const DEPARTMENT_PAGES = Object.freeze({ sales: SALES_PAGES, service: [P.service_dashboard, P.service_customers, P.service_appointments], parts: [P.parts_inventory] });
 const WORK = ['Manage Appoinment', 'Manage Customer Conversation', USE_AI];
 const MANAGER = ['Manage Leads', 'Assign Leads', 'Bulk Reassign Leads', 'Dismiss Tasks', 'Manage Employee', 'Page: Activity', ASSIGN_RULES, ...WORK];
 

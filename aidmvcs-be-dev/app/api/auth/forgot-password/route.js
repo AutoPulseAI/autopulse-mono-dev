@@ -23,6 +23,7 @@ export async function POST(req) {
     const user = await User.findOne({
       $expr: { $eq: [{ $toLower: "$email" }, emailNormalized] },
       type: typeNormalized,
+      is_deleted: { $ne: true },
     });
     if (!user) {
       return new Response(
