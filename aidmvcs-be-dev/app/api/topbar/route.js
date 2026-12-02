@@ -1,14 +1,3 @@
-// The dealer portal's top bar (19 Nov 2026, SOW reference B4 - DealerSocket's header: mail, chat and notification
-// icons on every page). One read for the whole bar, re-read every minute while the tab is open:
-//   GET /api/topbar[?dealer_id=]
-//   unread.email / unread.sms  leads with a customer email / text nobody has opened yet - the same count as the Leads
-//                              page's "Unread" filter (app/api/leads/route.js), per channel
-//   alerts                     AI alerts that need a person (the AI Alerts page / the sidebar's count), newest first
-//   calls                      call tasks to make now (Call Tasks > Open)
-//   new_leads                  the last 24 hours: new leads (dealer / managers), or leads given to me (assigned-only
-//                              staff: created for me or reassigned to me)
-// Staff who see only their own leads get only their own leads in every number, as on the pages the icons open. An
-// AI service that can't be reached leaves its two parts empty (`ai_unavailable`); the rest still shows. Read-only.
 
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
@@ -16,6 +5,7 @@ import Email from "@models/Email";
 import Lead from "@models/Lead";
 import ActivityLog from "@models/ActivityLog";
 import NotificationClear from "@models/NotificationClear";
+import Notification from "@models/Notification";
 import LeadReminder from "@models/LeadReminder";
 import User from "@models/User";
 import { loadResponsibilityScope, newLeadFilter, responsibilityFor } from "@lib/responsibility";
@@ -25,7 +15,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const LIST = 5; // rows per part in the bell's dropdown
+const LIST = 50;
 const NEW_LEADS_HOURS = 24;
 
 async function unreadLeads(dealerId, channel, onlyUserId) {
@@ -43,7 +33,6 @@ async function aiPart(path, query, pick) {
   return pick(result.body) || [];
 }
 
-// Only the rows this person is responsible for (app/lib/responsibility.js), each with why and whose it is.
 async function keepResponsible(rows, dealerId, scope) {
   if (!rows?.length) return rows ? [] : null;
   const ids = [...new Set(rows.map((r) => r.lead_id).filter((id) => mongoose.isValidObjectId(id)))];
@@ -58,7 +47,6 @@ async function keepResponsible(rows, dealerId, scope) {
   return out;
 }
 
-// What this user cleared from the bell (app/models/NotificationClear.js).
 async function clearedFor(userId, dealerId) {
   const rows = await NotificationClear.find({ user_id: userId, dealer_id: dealerId }).select("key at").lean().catch(() => []);
   return { keys: new Set(rows.map((r) => r.key)), allAt: rows.find((r) => r.key === "all")?.at || null };
@@ -90,7 +78,6 @@ async function newLeads(dealerId, scope, cleared) {
   return { count: total, items: rows.slice(0, LIST), mine: scope.role === "staff" };
 }
 
-// A manager override that took one of my leads (last 7 days, not undone) - the old owner hears about it in the bell.
 async function takenFromMe(dealerId, userId, cleared) {
   if (!userId) return { count: 0, items: [] };
   const since = later(new Date(Date.now() - 7 * 24 * 3_600_000), cleared.allAt);
@@ -103,8 +90,6 @@ async function takenFromMe(dealerId, userId, cleared) {
   return { count: items.length, items: items.slice(0, LIST) };
 }
 
-// Tasks staff escalated (Actions > Tasks > Escalate) and not yet done, last 14 days: the account admin hears about
-// every one, a manager about their team's and unowned ones. The person who escalated it is not told again.
 async function escalatedTasks(dealerId, scope, userId, cleared) {
   if (scope.role === "staff") return { count: 0, items: [] };
   const since = later(new Date(Date.now() - 14 * 24 * 3_600_000), cleared.allAt);
@@ -126,8 +111,9 @@ export async function GET(req) {
   if (session.error) return session.error;
   const { dealerId, user } = session;
 
+  import("@lib/leadAssignment").then((m) => m.sweepNoResponse(dealerId)).catch(() => null);
   const scope = await loadResponsibilityScope(user, dealerId);
-  const onlyUserId = scope.role === "staff" ? scope.userId : null; // unread counts: staff see their own leads only
+  const onlyUserId = scope.role === "staff" ? scope.userId : null;
   const cleared = await clearedFor(user._id, dealerId);
   const [email, sms, allAlerts, allCalls, fresh] = await Promise.all([
     unreadLeads(dealerId, "email", onlyUserId),
@@ -140,7 +126,6 @@ export async function GET(req) {
   ]);
   const taken = await takenFromMe(dealerId, user?._id, cleared).catch(() => ({ count: 0, items: [] }));
   const escalated = await escalatedTasks(dealerId, scope, user?._id, cleared).catch(() => ({ count: 0, items: [] }));
-  // Cleared from this user's bell only: the alert / task itself stays open on its page.
   const [myAlerts, myCalls] = await Promise.all([keepResponsible(allAlerts, dealerId, scope), keepResponsible(allCalls, dealerId, scope)]);
   const alerts = myAlerts && myAlerts.filter((a) => !cleared.keys.has(`alert:${a.id}`));
   const calls = myCalls && myCalls.filter((t) => !cleared.keys.has(`call:${t.id}`));
@@ -154,10 +139,15 @@ export async function GET(req) {
   const names = await leadSummaries(dealerId, firstRows.map((r) => r.lead_id));
   const nameOf = (row) => row.customer_name || names[row.lead_id]?.name || null;
 
+  const storedRows = await Notification.find({ user_id: user._id, dealer_id: String(dealerId), cleared_at: null })
+    .sort({ at: -1 }).limit(LIST).lean().catch(() => []);
+  const storedCount = await Notification.countDocuments({ user_id: user._id, dealer_id: String(dealerId), cleared_at: null }).catch(() => 0);
+
   return NextResponse.json({
+    stored: { count: storedCount, items: storedRows.map((n) => ({ key: `n:${n._id}`, kind: n.kind, lead_id: n.lead_id ? String(n.lead_id) : null,
+      name: n.name, text: n.text, by: n.by_name, at: n.at, read: Boolean(n.read_at) })) },
     unread: { email, sms },
     alerts: alerts && {
-      // Leads that need a person, once each - the count the sidebar shows (app/api/dealer-ai/alerts).
       count: new Set(alerts.map((a) => a.lead_id)).size,
       items: alerts.slice(0, LIST).map((a) => ({ key: `alert:${a.id}`, id: a.id, lead_id: a.lead_id, kind: a.kind, text: a.text || null,
         at: a.at || null, name: nameOf(a), whose: whose(a) })),
@@ -171,7 +161,8 @@ export async function GET(req) {
     role: scope.role,
     taken,
     escalated,
-    clear_keys: [...(alerts || []).map((a) => `alert:${a.id}`), ...(calls || []).map((t) => `call:${t.id}`)].slice(0, 1000),
+    clear_keys: [...(alerts || []).map((a) => `alert:${a.id}`), ...(calls || []).map((t) => `call:${t.id}`),
+      ...storedRows.map((n) => `n:${n._id}`)].slice(0, 1000),
     ai_unavailable: !alerts || !calls,
   });
 }

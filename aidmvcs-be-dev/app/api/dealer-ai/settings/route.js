@@ -27,6 +27,8 @@
 import { NextResponse } from "next/server";
 import { AI_MODES, effectiveAiMode, invalidateDealerAiMode } from "@lib/ai/aiMode";
 import User from "@models/User";
+import jwt from "jsonwebtoken";
+import { logActivity } from "@lib/activityLog";
 import FollowUpJob from "@models/FollowUpJob";
 import "@models/Role";
 import "@models/Permission";
@@ -69,18 +71,31 @@ function describe(dealer) {
     links: dealerLinksView(dealer), // Betsy, 22 Oct 2026: the links the AI can share (AutoPulse sets them)
     // Betsy, 19 Nov 2026: per dealer, AutoPulse values (Vehicle Databases) or the dealer's own link (lib/tradeValueSource).
     trade_values: tradeValueSource(dealer),
+    connect_enabled: dealer.connect_enabled === true,
+    connect_changed: dealer.connect_changed || null,
   };
 }
 
 // Client, 8 Oct 2026 meeting: only AutoPulse super admins change AI settings (dealers view them, so they can't drive
 // up costs) - a super admin signed in directly or inside the dealer account (app/lib/apiAuth.js).
+async function superAdminWho(req) {
+  try {
+    const decoded = jwt.verify(String(req.headers.get("authorization") || "").replace(/^Bearer\s+/, ""), process.env.JWT_SECRET);
+    const id = decoded.impersonated_by || decoded.userId;
+    const who = await User.findById(id).select("name email").lean();
+    return { id: who?._id || null, name: who?.name || who?.email || "AutoPulse admin" };
+  } catch {
+    return { id: null, name: "AutoPulse admin" };
+  }
+}
+
 async function canChange(req) {
   return (await loadSettingsEditor(req)).superAdmin;
 }
 
 async function loadDealer(dealerId) {
   return User.findOne({ _id: dealerId, type: "dealer" })
-    .select("name ai_mode setting ai_mms_enabled dealer_account_information")
+    .select("name ai_mode setting ai_mms_enabled dealer_account_information connect_enabled connect_changed")
     .lean();
 }
 
@@ -148,6 +163,13 @@ export async function PUT(req) {
     if (!TRADE_VALUE_SOURCES.includes(body.trade_values)) return jsonError(`trade_values must be one of ${TRADE_VALUE_SOURCES.join(", ")}`, 422);
     set["dealer_account_information.trade_value_source"] = body.trade_values;
   }
+  let connectBy = null;
+  if (body.connect_enabled !== undefined) {
+    if (typeof body.connect_enabled !== "boolean") return jsonError("connect_enabled must be true or false", 422);
+    set.connect_enabled = body.connect_enabled;
+    connectBy = await superAdminWho(req);
+    set.connect_changed = { on: body.connect_enabled, at: new Date(), by_id: connectBy.id, by_name: connectBy.name };
+  }
   if (!Object.keys(set).length) return jsonError("Nothing to change", 400);
 
   const before = await loadDealer(session.dealerId);
@@ -155,6 +177,11 @@ export async function PUT(req) {
   // strict: false - ai_mms_enabled isn't in the shared User schema yet (see stream_C2.md).
   await User.updateOne({ _id: session.dealerId, type: "dealer" }, { $set: set }, { strict: false });
   invalidateDealerAiMode(session.dealerId);
+  if (connectBy && (before.connect_enabled === true) !== set.connect_enabled) {
+    await logActivity({ dealer_id: session.dealerId, actor_type: "staff", actor_id: connectBy.id, actor_name: `${connectBy.name} (AutoPulse)`,
+      action: "connect_switched", from: before.connect_enabled === true ? "On" : "Off", to: set.connect_enabled ? "On" : "Off",
+      detail: `AutoPulse Connect turned ${set.connect_enabled ? "on" : "off"}` });
+  }
 
   let followUpJobsCleared = 0;
   if (set.ai_mode === "live" && before.ai_mode !== "live") {

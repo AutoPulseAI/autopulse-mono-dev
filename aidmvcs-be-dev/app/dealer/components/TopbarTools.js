@@ -1,15 +1,21 @@
 "use client";
-// The top bar's quick tools, on every dealer page (19 Nov 2026, SOW reference B4 - DealerSocket's header): the store
-// you are in (and, for an AutoPulse admin or agency inside a store through "login as", a menu to go to another store),
-// a bell with what needs a person now, and Help. Each opens the page where the work
-// is done - the Leads list, AI Alerts, Call Tasks - in the same tab. Numbers come from /api/topbar, re-read every minute
-// while the tab is open.
 import { forwardRef, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Dropdown, Form, Spinner } from "react-bootstrap";
 import { useCan } from "../../hooks/PermissionsContext";
 import useLiveRefresh from "../../hooks/useLiveRefresh";
-import { ALERTS_CHANGED_EVENT, aiFetch, alertKind, fromNow, leadHref } from "../ai/components/aiShared";
+import { ALERTS_CHANGED_EVENT, aiFetch, leadHref } from "../ai/components/aiShared";
+import { clearFeed, feedCount, feedFrom, kindOf, whenText } from "./bellFeed";
+
+function dropKey(d, key) {
+  const drop = (part) => (part?.items?.some((i) => i.key === key) ? { ...part, items: part.items.filter((i) => i.key !== key), count: Math.max(0, (part.count || 0) - 1) } : part);
+  return { ...d, alerts: drop(d.alerts), calls: drop(d.calls), taken: drop(d.taken), escalated: drop(d.escalated), new_leads: drop(d.new_leads), stored: drop(d.stored) };
+}
+
+function dropAll(d) {
+  const empty = (part) => part && { ...part, items: [], count: 0 };
+  return { ...d, alerts: empty(d.alerts), calls: empty(d.calls), taken: empty(d.taken), escalated: empty(d.escalated), new_leads: empty(d.new_leads), stored: empty(d.stored) };
+}
 
 const REFRESH_MS = 60_000;
 
@@ -45,7 +51,7 @@ function StoreMenu({ storeName }) {
     try {
       const data = await aiFetch("/api/login-as/switch", { method: "POST", body: JSON.stringify({ dealerId: id }) });
       localStorage.setItem("dealertoken", data.token);
-      window.location.assign("/dealer/dashboard"); // a fresh page: every screen reloads for the new store
+      window.location.assign("/dealer/dashboard");
     } catch (e) {
       setError(e.message);
       setBusy(false);
@@ -76,37 +82,6 @@ function StoreMenu({ storeName }) {
   );
 }
 
-function Section({ title, icon, count, more, children, empty }) {
-  return (
-    <div className="tb_section">
-      <div className="tb_section_head">
-        <i className={icon} />{title}{count ? <span className="tb_section_count">{count}</span> : null}
-        {more && <Link href={more} className="ms-auto small">See all</Link>}
-      </div>
-      {children}
-      {!count && <div className="tb_empty">{empty}</div>}
-    </div>
-  );
-}
-
-// One notification: click opens the lead and clears it; x clears it without leaving the page.
-function Row({ href, title, text, at, whose, onClear }) {
-  return (
-    <div className="tb_row_wrap">
-      <Dropdown.Item as={Link} href={href} className="tb_row" onClick={onClear}>
-        <span className="tb_row_title">{title || "Unknown customer"}</span>
-        {text && <span className="tb_row_text">{text}</span>}
-        {whose && <span className="tb_row_whose"><i className="fa-regular fa-user me-1" />{whose}</span>}
-        {at && <span className="tb_row_at">{fromNow(at)}</span>}
-      </Dropdown.Item>
-      <button type="button" className="tb_row_clear" title="Clear" aria-label={`Clear ${title || "notification"}`}
-        onClick={(e) => { e.preventDefault(); e.stopPropagation(); onClear(); }}>
-        <i className="fa-solid fa-xmark" />
-      </button>
-    </div>
-  );
-}
-
 export default function TopbarTools({ storeName }) {
   const canManageLeads = useCan("Manage Leads");
   const canViewAssigned = useCan("View Assigned Leads");
@@ -121,7 +96,7 @@ export default function TopbarTools({ storeName }) {
     try {
       setData(await aiFetch("/api/topbar"));
     } catch {
-      // the icons stay without numbers until the next read
+      return;
     }
   }, [canSeeLeads]);
 
@@ -133,102 +108,61 @@ export default function TopbarTools({ storeName }) {
   }, [load]);
   useLiveRefresh(load, { everyMs: REFRESH_MS });
 
-  // Clearing only hides it from this user's bell; the alert or task stays on its page until the work is done.
-  const sendClear = useCallback(async (body) => {
-    const res = await fetch("/api/topbar/clear", { method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("dealertoken")}` },
-      body: JSON.stringify(body) });
-    if (!res.ok) throw new Error("not cleared");
-  }, []);
-  const clearOne = useCallback((key) => {
-    const drop = (part) => {
-      if (!part?.items?.some((i) => i.key === key)) return part;
-      return { ...part, items: part.items.filter((i) => i.key !== key), count: Math.max(0, (part.count || 0) - 1) };
-    };
-    setData((d) => d && { ...d, alerts: drop(d.alerts), calls: drop(d.calls), taken: drop(d.taken), escalated: drop(d.escalated), new_leads: drop(d.new_leads) });
-    sendClear({ keys: [key] }).catch(() => null).finally(load);
-  }, [load, sendClear]);
+  const feed = useMemo(() => feedFrom(data), [data]);
+  const bellCount = feedCount(data);
+  const clearOne = useCallback((row) => {
+    setData((d) => d && dropKey(d, row.key));
+    clearFeed({ keys: [row.key], items: [row] }).catch(() => null).finally(load);
+  }, [load]);
   const clearAll = useCallback(() => {
     const keys = data?.clear_keys || [];
-    const empty = (part) => part && { ...part, items: [], count: 0 };
-    setData((d) => d && { ...d, alerts: empty(d.alerts), calls: empty(d.calls), taken: empty(d.taken), escalated: empty(d.escalated), new_leads: empty(d.new_leads) });
-    sendClear({ all: true, keys }).catch(() => null).finally(load);
-  }, [data, load, sendClear]);
-
-
-  const alerts = data?.alerts;
-  const calls = data?.calls;
-  const fresh = data?.new_leads;
-  const taken = data?.taken;
-  const escalated = data?.escalated;
-  const bellCount = (alerts?.count || 0) + (calls?.count || 0) + (fresh?.count || 0) + (taken?.count || 0) + (escalated?.count || 0);
+    setData((d) => d && dropAll(d));
+    clearFeed({ all: true, keys, items: feed }).catch(() => null).finally(load);
+  }, [data, feed, load]);
+  const unread = (data?.unread?.sms || 0) + (data?.unread?.email || 0);
 
   return (
     <div className="tb_tools">
       <StoreMenu storeName={storeName} />
       {canSeeLeads && (
-        <>
-          {/* Opens to the right, under the bell: it used to open left, under the side menu (21 Nov 2026). */}
-          <Dropdown align="start" onToggle={(open) => { if (open) load(); }}>
-            <Dropdown.Toggle as={IconToggle} title="Notifications" aria-label="Notifications">
-              <i className="fa-regular fa-bell" /><Count n={bellCount} />
-            </Dropdown.Toggle>
-            <Dropdown.Menu className="tb_menu tb_bell">
-              {loading && !data && <div className="text-center py-2"><Spinner size="sm" /></div>}
-              {data && (alerts?.count > 0 || calls?.count > 0 || taken?.count > 0 || escalated?.count > 0 || fresh?.count > 0) && (
-                <div className="tb_bell_head">
-                  <strong>Notifications</strong>
-                  <button type="button" className="btn btn-link btn-sm p-0 ms-auto" onClick={clearAll}>Clear all</button>
+        <Dropdown align="start" onToggle={(open) => { if (open) load(); }}>
+          <Dropdown.Toggle as={IconToggle} title="Notifications" aria-label="Notifications">
+            <i className="fa-regular fa-bell" /><Count n={bellCount} />
+          </Dropdown.Toggle>
+          <Dropdown.Menu className="tb_menu tb_bell nb_menu">
+            <div className="nb_head">
+              <strong>Notifications</strong>{bellCount > 0 && <span className="nb_count">{bellCount}</span>}
+              {feed.length > 0 && <button type="button" className="btn btn-link btn-sm p-0 ms-auto" onClick={clearAll}>Clear all</button>}
+            </div>
+            {loading && !data && <div className="text-center py-3"><Spinner size="sm" /></div>}
+            {data?.ai_unavailable && <div className="nb_warn">AI alerts and call tasks can&apos;t be loaded right now.</div>}
+            {unread > 0 && (
+              <Dropdown.Item as={Link} href="/dealer/leads?message_filter=unread" className="nb_unread">
+                <i className="fa-regular fa-envelope me-2" />{unread} customer {unread === 1 ? "message" : "messages"} not read yet
+                <span className="ms-auto small">{data.unread.sms ? `${data.unread.sms} text` : ""}{data.unread.sms && data.unread.email ? " · " : ""}{data.unread.email ? `${data.unread.email} email` : ""}</span>
+              </Dropdown.Item>
+            )}
+            {data && !feed.length && <div className="nb_empty"><i className="fa-regular fa-circle-check" />You&apos;re all caught up</div>}
+            {feed.slice(0, 8).map((row) => {
+              const k = kindOf(row.kind);
+              return (
+                <div key={row.key} className="nb_row_wrap">
+                  <Dropdown.Item as={Link} href={row.lead_id ? leadHref(row.lead_id) : "/dealer/notifications"} className="nb_row" onClick={() => clearOne(row)}>
+                    <span className={`nb_icon ${k.tone}`}><i className={`fa-solid ${k.icon}`} /></span>
+                    <span className="nb_body">
+                      <span className="nb_line"><b>{row.name || "A customer"}</b><span className="nb_kind">{k.label}</span></span>
+                      {row.text && <span className="nb_text">{row.text}</span>}
+                      <span className="nb_meta">{whenText(row.at)}{row.whose ? ` · ${row.whose}` : ""}</span>
+                    </span>
+                  </Dropdown.Item>
+                  <button type="button" className="nb_x" title="Clear" aria-label={`Clear ${row.name || "notification"}`}
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); clearOne(row); }}><i className="fa-solid fa-xmark" /></button>
                 </div>
-              )}
-              {data?.ai_unavailable && (
-                <div className="tb_empty text-warning">AI alerts and call tasks can&apos;t be loaded right now.</div>
-              )}
-              {alerts && (
-                <Section title="Needs a person" icon="fa-regular fa-triangle-exclamation" count={alerts.count}
-                  more="/dealer/ai/actions?tab=dar" empty="Nothing waiting">
-                  {alerts.items.map((a) => (
-                    <Row key={a.key} href={leadHref(a.lead_id)} title={a.name} text={a.text || alertKind(a.kind).label} at={a.at} whose={a.whose} onClear={() => clearOne(a.key)} />
-                  ))}
-                </Section>
-              )}
-              {calls && (
-                <Section title="Calls to make" icon="fa-regular fa-phone-volume" count={calls.count}
-                  more="/dealer/ai/actions?tab=tasks" empty="No calls due">
-                  {calls.items.map((t) => (
-                    <Row key={t.key} href={leadHref(t.lead_id)} title={t.name} text={t.reason} at={t.due_at} whose={t.whose} onClear={() => clearOne(t.key)} />
-                  ))}
-                </Section>
-              )}
-              {escalated?.count > 0 && (
-                <Section title="Escalated to you" icon="fa-regular fa-arrow-up" count={escalated.count}
-                  more="/dealer/ai/actions?tab=tasks" empty="">
-                  {escalated.items.map((t) => (
-                    <Row key={t.key} href={leadHref(t.lead_id)} title={t.name} onClear={() => clearOne(t.key)}
-                      text={`${t.by || "Staff"} escalated: ${t.text}`} at={t.at} />
-                  ))}
-                </Section>
-              )}
-              {taken?.count > 0 && (
-                <Section title="Taken over from you" icon="fa-regular fa-user-shield" count={taken.count} empty="">
-                  {taken.items.map((t) => (
-                    <Row key={t.key} href={leadHref(t.lead_id)} title={t.name} onClear={() => clearOne(t.key)}
-                      text={`${t.by || "A manager"} took it over${t.why ? `: ${t.why}` : ""}`} at={t.at} />
-                  ))}
-                </Section>
-              )}
-              {fresh && (
-                <Section title={fresh.mine ? "New leads for you (24 h)" : "New leads to assign (24 h)"} icon="fa-regular fa-user-plus"
-                  count={fresh.count} more={`/dealer/leads?assignment=${fresh.mine ? "my" : "unassigned"}`} empty="No new leads">
-                  {fresh.items.map((l) => (
-                    <Row key={l.key} href={leadHref(l.lead_id)} title={l.name} onClear={() => clearOne(l.key)}
-                      text={l.why === "reassigned" ? `Reassigned to you${l.by ? ` by ${l.by}` : ""}` : "New lead"} at={l.at} />
-                  ))}
-                </Section>
-              )}
-            </Dropdown.Menu>
-          </Dropdown>
-        </>
+              );
+            })}
+            <Dropdown.Item as={Link} href="/dealer/notifications" className="nb_all">See all notifications{feed.length > 8 ? ` (${feed.length})` : ""}<i className="fa-solid fa-arrow-right ms-2" /></Dropdown.Item>
+          </Dropdown.Menu>
+        </Dropdown>
       )}
       {canSupport && (
         <Link href="/dealer/support" className="tb_icon" title="Help Center (support tickets)" aria-label="Help Center">

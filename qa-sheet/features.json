@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T01:28:10.914Z",
+ "generatedAt": "2026-12-02T01:46:36.661Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,12 +55,12 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-12-01T01:28:10.849Z",
+ "inventoryAt": "2026-12-02T01:46:36.551Z",
  "totals": {
-  "sections": 82,
-  "features": 234,
-  "buttons": 265,
-  "fields": 215
+  "sections": 87,
+  "features": 261,
+  "buttons": 276,
+  "fields": 230
  },
  "sections": [
   {
@@ -293,6 +293,38 @@
      "auto": [],
      "access": null,
      "code": "DMA-09"
+    },
+    {
+     "id": "dealer/_menu.f.connect",
+     "title": "Autopulse Chat opens AutoPulse Connect",
+     "about": "Shown only when a super admin turned AutoPulse Connect on in Settings → AI for this dealership.",
+     "steps": [
+      "In a test dealership with Connect off, look at the menu.",
+      "Turn Connect on (super admin, Login as → Admin → Settings → AI), refresh, press Autopulse Chat.",
+      "Press Cancel, then press it again and press Open Connect."
+     ],
+     "expect": "With Connect off there is no Autopulse Chat item; with it on, a pop-up says you are leaving AutoPulse CRM; Cancel closes it; Open Connect opens connect.autopulse.ai in a new tab already signed in as you, with your Connect role.",
+     "stepParts": [
+      [
+       "In a test dealership with Connect off, look at the menu"
+      ],
+      [
+       "Turn Connect on (super admin, Login as → Admin → Settings → AI), refresh, press Autopulse Chat"
+      ],
+      [
+       "Press Cancel, then press it again and press Open Connect"
+      ]
+     ],
+     "expectList": [
+      "With Connect off there is no Autopulse Chat item",
+      "with it on, a pop-up says you are leaving AutoPulse CRM",
+      "Cancel closes it",
+      "Open Connect opens connect.autopulse.ai in a new tab already signed in as you, with your Connect role"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DMA-10"
     }
    ],
    "buttons": [],
@@ -332,6 +364,32 @@
      "auto": [],
      "access": null,
      "code": "SAM-01"
+    },
+    {
+     "id": "admin/_menu.f.connect",
+     "title": "Autopulse Chat opens AutoPulse Connect as super admin",
+     "steps": [
+      "Press Autopulse Chat, then Cancel.",
+      "Press it again, then Open Connect."
+     ],
+     "expect": "A pop-up says you are leaving AutoPulse CRM; Cancel closes it; Open Connect opens connect.autopulse.ai in a new tab signed in as super admin.",
+     "stepParts": [
+      [
+       "Press Autopulse Chat, then Cancel"
+      ],
+      [
+       "Press it again, then Open Connect"
+      ]
+     ],
+     "expectList": [
+      "A pop-up says you are leaving AutoPulse CRM",
+      "Cancel closes it",
+      "Open Connect opens connect.autopulse.ai in a new tab signed in as super admin"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "SAM-02"
     }
    ],
    "buttons": [
@@ -414,6 +472,19 @@
      "code": "SAM-B06"
     },
     {
+     "id": "admin/_menu.b.x.autopulse-chat",
+     "label": "Autopulse Chat",
+     "kind": "link",
+     "el": null,
+     "href": null,
+     "panel": "",
+     "about": "Autopulse Chat.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "SAM-B07"
+    },
+    {
      "id": "admin/_menu.b.x.manage-vehicle.admin-vehicle",
      "label": "Manage Vehicle",
      "kind": "link",
@@ -424,7 +495,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "SAM-B07"
+     "code": "SAM-B08"
     },
     {
      "id": "admin/_menu.b.x.report-cron-service.admin-cron",
@@ -437,7 +508,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "SAM-B08"
+     "code": "SAM-B09"
     }
    ],
    "fields": [],
@@ -868,6 +939,88 @@
    "skipped": null,
    "features": [
     {
+     "id": "dealer/leads.f.bucket",
+     "title": "Bucket: leads nobody owns",
+     "about": "1 Dec 2026: first contact takes it; reps take, BDC and managers also assign.",
+     "steps": [
+      "Press Bucket (n) as a Salesperson.",
+      "Use the date range and department filters.",
+      "Press Take it on one; text another Bucket lead from its page."
+     ],
+     "expect": "Only unassigned leads of the person's department (managers: theirs, General Manager: all); Take it or the first staff text / email / call makes it theirs, saved in the history; the BDC agent and managers get a bell notice; AI messages never take a lead.",
+     "stepParts": [
+      [
+       "Press Bucket (n) as a Salesperson"
+      ],
+      [
+       "Use the date range and department filters"
+      ],
+      [
+       "Press Take it on one",
+       "text another Bucket lead from its page"
+      ]
+     ],
+     "expectList": [
+      "Only unassigned leads of the person's department (managers: theirs, General Manager: all)",
+      "Take it or the first staff text / email / call makes it theirs, saved in the history",
+      "the BDC agent and managers get a bell notice",
+      "AI messages never take a lead"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LEA-01"
+    },
+    {
+     "id": "dealer/leads.f.take-over",
+     "title": "Take over someone else's lead (reps)",
+     "steps": [
+      "As a Salesperson search another rep's customer and open the lead.",
+      "Try to text; press Take over this lead."
+     ],
+     "expect": "The lead opens view only (Add Note, Check in, Forms, View ADF stay; text, call, status, edit, appointment and the AI switch are hidden; the server refuses a text); Take over asks to confirm, the lead becomes theirs, the old owner, BDC agent and managers are told and it shows in Activity.",
+     "stepParts": [
+      [
+       "As a Salesperson search another rep's customer and open the lead"
+      ],
+      [
+       "Try to text",
+       "press Take over this lead"
+      ]
+     ],
+     "expectList": [
+      "The lead opens view only (Add Note, Check in, Forms, View ADF stay; text, call, status, edit, appointment and the AI switch are hidden; the server refuses a text)",
+      "Take over asks to confirm, the lead becomes theirs, the old owner, BDC agent and managers are told and it shows in Activity"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LEA-02"
+    },
+    {
+     "id": "dealer/leads.f.role-scope",
+     "title": "Who sees which leads",
+     "steps": [
+      "Sign in as Salesperson, Sales Manager, Service BDC Agent and Technician."
+     ],
+     "expect": "Salesperson: own leads (search finds anyone); Sales Manager and BDC: their department; General Manager: all; Technician: no Leads page.",
+     "stepParts": [
+      [
+       "Sign in as Salesperson, Sales Manager, Service BDC Agent and Technician"
+      ]
+     ],
+     "expectList": [
+      "Salesperson: own leads (search finds anyone)",
+      "Sales Manager and BDC: their department",
+      "General Manager: all",
+      "Technician: no Leads page"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LEA-03"
+    },
+    {
      "id": "dealer/leads.f.list",
      "title": "Lead list, search and filters",
      "steps": [
@@ -905,7 +1058,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-01"
+     "code": "LEA-04"
     },
     {
      "id": "dealer/leads.f.one-search",
@@ -934,7 +1087,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-02"
+     "code": "LEA-05"
     },
     {
      "id": "dealer/leads.f.assigned-to",
@@ -959,7 +1112,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-03"
+     "code": "LEA-06"
     },
     {
      "id": "dealer/leads.f.bulk-reassign-permission",
@@ -984,7 +1137,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-04"
+     "code": "LEA-07"
     },
     {
      "id": "dealer/leads.f.details-row",
@@ -1026,7 +1179,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-05"
+     "code": "LEA-08"
     },
     {
      "id": "dealer/leads.f.adf-trade-in-lead",
@@ -1060,7 +1213,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-06"
+     "code": "LEA-09"
     },
     {
      "id": "dealer/leads.f.view-adf-row",
@@ -1086,7 +1239,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-07"
+     "code": "LEA-10"
     },
     {
      "id": "dealer/leads.f.lead-tabs",
@@ -1147,7 +1300,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-08"
+     "code": "LEA-11"
     },
     {
      "id": "dealer/leads.f.chat-reply",
@@ -1178,7 +1331,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-09"
+     "code": "LEA-12"
     },
     {
      "id": "dealer/leads.f.inbox-list",
@@ -1214,7 +1367,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-10"
+     "code": "LEA-13"
     },
     {
      "id": "dealer/leads.f.inbox-bulk",
@@ -1256,7 +1409,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-11"
+     "code": "LEA-14"
     },
     {
      "id": "dealer/leads.f.what-we-know",
@@ -1292,7 +1445,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-12"
+     "code": "LEA-15"
     },
     {
      "id": "dealer/leads.f.ai-working",
@@ -1317,7 +1470,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-13"
+     "code": "LEA-16"
     },
     {
      "id": "dealer/leads.f.grouped-bubbles",
@@ -1338,7 +1491,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-14"
+     "code": "LEA-17"
     },
     {
      "id": "dealer/leads.f.responsive",
@@ -1360,7 +1513,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-15"
+     "code": "LEA-18"
     },
     {
      "id": "dealer/leads.f.chat-plus",
@@ -1391,7 +1544,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-16"
+     "code": "LEA-19"
     },
     {
      "id": "dealer/leads.f.vehicle-photos",
@@ -1423,7 +1576,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-17"
+     "code": "LEA-20"
     },
     {
      "id": "dealer/leads.f.dealer-links",
@@ -1445,7 +1598,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-18"
+     "code": "LEA-21"
     },
     {
      "id": "dealer/leads.f.open-lead",
@@ -1475,7 +1628,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-19"
+     "code": "LEA-22"
     },
     {
      "id": "dealer/leads.f.reply",
@@ -1497,7 +1650,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-20"
+     "code": "LEA-23"
     },
     {
      "id": "dealer/leads.f.edit-lead",
@@ -1522,7 +1675,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-21"
+     "code": "LEA-24"
     },
     {
      "id": "dealer/leads.f.actions-menu",
@@ -1556,7 +1709,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-22"
+     "code": "LEA-25"
     },
     {
      "id": "dealer/leads.f.staff-opted-out",
@@ -1587,7 +1740,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-23"
+     "code": "LEA-26"
     },
     {
      "id": "dealer/leads.f.stopped",
@@ -1607,7 +1760,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-24"
+     "code": "LEA-27"
     },
     {
      "id": "dealer/leads.t.G-006",
@@ -1621,7 +1774,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-25"
+     "code": "LEA-28"
     },
     {
      "id": "dealer/leads.t.G-009",
@@ -1635,7 +1788,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-26"
+     "code": "LEA-29"
     },
     {
      "id": "dealer/leads.t.G-010",
@@ -1649,7 +1802,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-27"
+     "code": "LEA-30"
     },
     {
      "id": "dealer/leads.t.G-027",
@@ -1663,7 +1816,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-28"
+     "code": "LEA-31"
     },
     {
      "id": "dealer/leads.t.G-082",
@@ -1677,7 +1830,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-29"
+     "code": "LEA-32"
     },
     {
      "id": "dealer/leads.t.G-083",
@@ -1691,7 +1844,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-30"
+     "code": "LEA-33"
     },
     {
      "id": "dealer/leads.t.M25-03",
@@ -1705,7 +1858,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-31"
+     "code": "LEA-34"
     },
     {
      "id": "dealer/leads.t.M25-07",
@@ -1719,7 +1872,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-32"
+     "code": "LEA-35"
     },
     {
      "id": "dealer/leads.t.M25-10",
@@ -1733,7 +1886,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-33"
+     "code": "LEA-36"
     },
     {
      "id": "dealer/leads.t.M25-11",
@@ -1747,7 +1900,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-34"
+     "code": "LEA-37"
     },
     {
      "id": "dealer/leads.t.M25-12",
@@ -1761,7 +1914,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-35"
+     "code": "LEA-38"
     },
     {
      "id": "dealer/leads.t.M25-16",
@@ -1775,7 +1928,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-36"
+     "code": "LEA-39"
     },
     {
      "id": "dealer/leads.t.M25-17",
@@ -1789,7 +1942,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-37"
+     "code": "LEA-40"
     },
     {
      "id": "dealer/leads.t.M25-18",
@@ -1803,7 +1956,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-38"
+     "code": "LEA-41"
     },
     {
      "id": "dealer/leads.t.M25-31",
@@ -1817,7 +1970,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-39"
+     "code": "LEA-42"
     },
     {
      "id": "dealer/leads.t.M25-32",
@@ -1831,7 +1984,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-40"
+     "code": "LEA-43"
     },
     {
      "id": "dealer/leads.t.M25-33",
@@ -1845,7 +1998,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-41"
+     "code": "LEA-44"
     },
     {
      "id": "dealer/leads.t.M25-34",
@@ -1859,7 +2012,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-42"
+     "code": "LEA-45"
     }
    ],
    "buttons": [
@@ -5449,6 +5602,43 @@
      "code": "SET-01"
     },
     {
+     "id": "dealer/settings.f.connect-switch",
+     "title": "AI tab: AutoPulse Connect switch (super admin only)",
+     "access": "admin",
+     "steps": [
+      "As a super admin, Login as a test dealer → Admin → Settings → AI.",
+      "Turn AutoPulse Connect on, refresh the page, then turn it off.",
+      "Sign in as the dealer itself and open the AI tab.",
+      "Open the dealer's Activity (type Other) and Admin → Dealers → that dealer's details."
+     ],
+     "expect": "The switch saves by itself and stays after a refresh; under it: Turned on/off by <your name> on <date>; the Autopulse Chat menu item appears only while it is on; the dealer and its staff never see the switch; Activity shows <name> (AutoPulse): AutoPulse Connect turned on / off; Dealers details shows AutoPulse Connect On/Off with who and when.",
+     "stepParts": [
+      [
+       "As a super admin, Login as a test dealer → Admin → Settings → AI"
+      ],
+      [
+       "Turn AutoPulse Connect on, refresh the page, then turn it off"
+      ],
+      [
+       "Sign in as the dealer itself and open the AI tab"
+      ],
+      [
+       "Open the dealer's Activity (type Other) and Admin → Dealers → that dealer's details"
+      ]
+     ],
+     "expectList": [
+      "The switch saves by itself and stays after a refresh",
+      "under it: Turned on/off by <your name> on <date>",
+      "the Autopulse Chat menu item appears only while it is on",
+      "the dealer and its staff never see the switch",
+      "Activity shows <name> (AutoPulse): AutoPulse Connect turned on / off",
+      "Dealers details shows AutoPulse Connect On/Off with who and when"
+     ],
+     "status": "live",
+     "auto": [],
+     "code": "SET-02"
+    },
+    {
      "id": "dealer/settings.f.intelligence",
      "title": "Dealer Intelligence: Yes / No / Not configured",
      "access": "admin",
@@ -5467,7 +5657,7 @@
      ],
      "status": "live",
      "auto": [],
-     "code": "SET-02"
+     "code": "SET-03"
     },
     {
      "id": "dealer/settings.t.G-072",
@@ -5481,7 +5671,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "SET-03"
+     "code": "SET-04"
     },
     {
      "id": "dealer/settings.t.G-075",
@@ -5495,7 +5685,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "SET-04"
+     "code": "SET-05"
     }
    ],
    "buttons": [
@@ -5795,9 +5985,9 @@
   {
    "id": "dealer/staff",
    "area": "dealer-admin",
-   "title": "Employee management",
+   "title": "Employees (team, roles, schedules, time off)",
    "open": "Menu → Admin → Employee Management",
-   "who": "Dealer account and managers",
+   "who": "Dealer account, General Manager and managers",
    "access": null,
    "go": {
     "url": "https://www.autopulse.ai/dealer/staff",
@@ -5807,6 +5997,330 @@
    "landed": "/dealer",
    "skipped": null,
    "features": [
+    {
+     "id": "dealer/staff.f.employees-page",
+     "title": "Employees page like Betsy's picture",
+     "about": "Betsy, 29 Nov 2026 (Employee Away Management) and the 1 Dec 2026 grilling.",
+     "steps": [
+      "Open Employees as the General Manager.",
+      "Click Sales then Service in Departments.",
+      "Search a name.",
+      "Open a row's ⋯ menu.",
+      "Use the pages under the table and change 10 / 25 / 50 per page.",
+      "Close one Employee Away notice with its X.",
+      "Scroll down; close and open Sales Roles / Service Roles.",
+      "Open Bulk Actions with nobody ticked, then Select everyone on this page.",
+      "Press Coverage View, then List View.",
+      "Repeat on a phone and a tablet: open the ⋯ menu on the first and last row, Bulk Actions, the Add Employee panel and every tab."
+     ],
+     "expect": "Every menu opens right next to its button (below it, or above it near the bottom of the screen), stays there while scrolling, closes on a click outside or Esc, and never goes off screen; nothing makes the page scroll sideways; on a phone the header scrolls away instead of taking half the screen; The title, tabs, counters, search and Add Employee stay at the top while the page scrolls; role groups open by default and close with their arrow; Bulk Actions always opens (actions greyed until someone is ticked); Coverage View shows per department who is working now, later today, off, and away with who covers them, in the dealership's time; Tabs Employees, Departments, Job Roles, Schedules, Time Off & Coverage; counters Total / Sales / Service; Sales people first then Service, managers on top; the table shows department, job role, schedule days and hours and Active / Away; pages show Showing 1–10 of N; the ⋯ menu has Edit, Set as Away, Change Schedule, Reassign Leads, View Activity, View as, Delete; one Employee Away notice per away person (up to 3; with more than 3, one notice N employees are away, with View in Time Off & Coverage); each closes with X, all hide by themselves after 1 minute, and stay hidden until someone new goes away.",
+     "stepParts": [
+      [
+       "Open Employees as the General Manager"
+      ],
+      [
+       "Click Sales then Service in Departments"
+      ],
+      [
+       "Search a name"
+      ],
+      [
+       "Open a row's ⋯ menu"
+      ],
+      [
+       "Use the pages under the table and change 10 / 25 / 50 per page"
+      ],
+      [
+       "Close one Employee Away notice with its X"
+      ],
+      [
+       "Scroll down",
+       "close and open Sales Roles / Service Roles"
+      ],
+      [
+       "Open Bulk Actions with nobody ticked, then Select everyone on this page"
+      ],
+      [
+       "Press Coverage View, then List View"
+      ],
+      [
+       "Repeat on a phone and a tablet: open the ⋯ menu on the first and last row, Bulk Actions, the Add Employee panel and every tab"
+      ]
+     ],
+     "expectList": [
+      "Every menu opens right next to its button (below it, or above it near the bottom of the screen), stays there while scrolling, closes on a click outside or Esc, and never goes off screen",
+      "nothing makes the page scroll sideways",
+      "on a phone the header scrolls away instead of taking half the screen",
+      "The title, tabs, counters, search and Add Employee stay at the top while the page scrolls",
+      "role groups open by default and close with their arrow",
+      "Bulk Actions always opens (actions greyed until someone is ticked)",
+      "Coverage View shows per department who is working now, later today, off, and away with who covers them, in the dealership's time",
+      "Tabs Employees, Departments, Job Roles, Schedules, Time Off & Coverage",
+      "counters Total / Sales / Service",
+      "Sales people first then Service, managers on top",
+      "the table shows department, job role, schedule days and hours and Active / Away",
+      "pages show Showing 1–10 of N",
+      "the ⋯ menu has Edit, Set as Away, Change Schedule, Reassign Leads, View Activity, View as, Delete",
+      "one Employee Away notice per away person (up to 3; with more than 3, one notice N employees are away, with View in Time Off & Coverage)",
+      "each closes with X, all hide by themselves after 1 minute, and stay hidden until someone new goes away"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "EMP-01"
+    },
+    {
+     "id": "dealer/staff.f.add-employee",
+     "title": "Add Employee panel",
+     "steps": [
+      "Press Add Employee.",
+      "Check the panel opens beside the list (the list stays visible) and scrolls with the page, Cancel / Add Employee always visible at the bottom.",
+      "Fill names and email, pick Sales and Salesperson; Standard Schedule shows the dealership days and hours, change them.",
+      "Open Status: Active, Away – Sick, Away – Vacation, Away – Other with icons.",
+      "Switch Use AutoPulse AI off, press Add Employee."
+     ],
+     "expect": "The person is added with the role's access, reports to the Sales Manager automatically, gets a sign-in email; the Schedule column shows their days and hours; changed ticks are kept as their own extra access (Edit Employee shows Extra access).",
+     "stepParts": [
+      [
+       "Press Add Employee"
+      ],
+      [
+       "Check the panel opens beside the list (the list stays visible) and scrolls with the page, Cancel / Add Employee always visible at the bottom"
+      ],
+      [
+       "Fill names and email, pick Sales and Salesperson",
+       "Standard Schedule shows the dealership days and hours, change them"
+      ],
+      [
+       "Open Status: Active, Away – Sick, Away – Vacation, Away – Other with icons"
+      ],
+      [
+       "Switch Use AutoPulse AI off, press Add Employee"
+      ]
+     ],
+     "expectList": [
+      "The person is added with the role's access, reports to the Sales Manager automatically, gets a sign-in email",
+      "the Schedule column shows their days and hours",
+      "changed ticks are kept as their own extra access (Edit Employee shows Extra access)"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "EMP-02"
+    },
+    {
+     "id": "dealer/staff.f.job-roles",
+     "title": "Job roles: which leads, permission table, what they see",
+     "about": "The user, 2 Dec 2026 (Job Roles grilling Q1-Q9).",
+     "steps": [
+      "Open Job Roles as the dealer account, pick Salesperson.",
+      "Check the table columns Permission / Access / View only and the Leads / Customers / Pages / Admin headings.",
+      "Change Which leads to Whole department and switch View only on; switch Inventory off; watch What they see; Save.",
+      "Sign in as a Salesperson.",
+      "Open Activity, type Other."
+     ],
+     "expect": "Which leads is one choice (Own leads + Bucket, Whole department, Everything, No leads) with View only beside it; What they see updates as you switch; the Salesperson's menu loses Inventory and its address shows You don't have access; Activity shows who changed the role and what; Undo puts the screen back before saving.",
+     "stepParts": [
+      [
+       "Open Job Roles as the dealer account, pick Salesperson"
+      ],
+      [
+       "Check the table columns Permission / Access / View only and the Leads / Customers / Pages / Admin headings"
+      ],
+      [
+       "Change Which leads to Whole department and switch View only on",
+       "switch Inventory off",
+       "watch What they see",
+       "Save"
+      ],
+      [
+       "Sign in as a Salesperson"
+      ],
+      [
+       "Open Activity, type Other"
+      ]
+     ],
+     "expectList": [
+      "Which leads is one choice (Own leads + Bucket, Whole department, Everything, No leads) with View only beside it",
+      "What they see updates as you switch",
+      "the Salesperson's menu loses Inventory and its address shows You don't have access",
+      "Activity shows who changed the role and what",
+      "Undo puts the screen back before saving"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "EMP-03"
+    },
+    {
+     "id": "dealer/staff.f.job-roles-who",
+     "title": "Who can change which role",
+     "steps": [
+      "Open Job Roles as the General Manager, then as the Sales Manager, then as a Salesperson."
+     ],
+     "expect": "Only the dealership account can change the General Manager role (the GM sees it locked); the Sales Manager can change Salesperson, BDC Agent, F&I Manager and their own new Sales roles, cannot pick Everything and cannot switch on access they don't have; Service roles are locked for them; a Salesperson has no Job Roles tab.",
+     "stepParts": [
+      [
+       "Open Job Roles as the General Manager, then as the Sales Manager, then as a Salesperson"
+      ]
+     ],
+     "expectList": [
+      "Only the dealership account can change the General Manager role (the GM sees it locked)",
+      "the Sales Manager can change Salesperson, BDC Agent, F&I Manager and their own new Sales roles, cannot pick Everything and cannot switch on access they don't have",
+      "Service roles are locked for them",
+      "a Salesperson has no Job Roles tab"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "EMP-04"
+    },
+    {
+     "id": "dealer/staff.f.job-roles-add-delete",
+     "title": "Add a role from a copy; delete moves people",
+     "steps": [
+      "Add role: name it, pick Sales, Copy access from Salesperson, add it, switch one more thing on, Save.",
+      "Delete a role that has people: pick a role to move them to."
+     ],
+     "expect": "The new role opens with the Salesperson's access; the deleted role's people now have the picked role; the role is soft-deleted; both show in Activity.",
+     "stepParts": [
+      [
+       "Add role: name it, pick Sales, Copy access from Salesperson, add it, switch one more thing on, Save"
+      ],
+      [
+       "Delete a role that has people: pick a role to move them to"
+      ]
+     ],
+     "expectList": [
+      "The new role opens with the Salesperson's access",
+      "the deleted role's people now have the picked role",
+      "the role is soft-deleted",
+      "both show in Activity"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "EMP-05"
+    },
+    {
+     "id": "dealer/staff.f.role-mapping",
+     "title": "Only Betsy's roles: older roles move into them",
+     "about": "The user, 2 Dec 2026.",
+     "steps": [
+      "On a dealer that had Dealer Owner, Sales Agent, BDC / Sales, Service or other old roles, open Employees then Job Roles and Admin > Employee Roles."
+     ],
+     "expect": "Only General Manager, the 4 Sales roles and the 5 Service roles are listed, plus any role with Admin or Read-only in its name; each older role's people now have the matching role (Dealer Owner → General Manager, Sales Agent → Salesperson, BDC / Sales → BDC Agent, Service → Service Advisor); the old role is soft-deleted; roles the dealer adds afterwards stay.",
+     "stepParts": [
+      [
+       "On a dealer that had Dealer Owner, Sales Agent, BDC / Sales, Service or other old roles, open Employees then Job Roles and Admin > Employee Roles"
+      ]
+     ],
+     "expectList": [
+      "Only General Manager, the 4 Sales roles and the 5 Service roles are listed, plus any role with Admin or Read-only in its name",
+      "each older role's people now have the matching role (Dealer Owner → General Manager, Sales Agent → Salesperson, BDC / Sales → BDC Agent, Service → Service Advisor)",
+      "the old role is soft-deleted",
+      "roles the dealer adds afterwards stay"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "EMP-06"
+    },
+    {
+     "id": "dealer/staff.f.away",
+     "title": "Time off with From and To; Are you back? only when the return is unknown",
+     "about": "The user, 2 Dec 2026 (time off grilling Q1-Q7).",
+     "steps": [
+      "⋯ → Set as Away / Time Off on a test person: Vacation, From today, To today.",
+      "On another: Sick, From tomorrow, To the day after.",
+      "On a third: Other, From today, no To.",
+      "Sign in as the third person; close the pop-up, then send a text.",
+      "Open Time Off & Coverage."
+     ],
+     "expect": "The first is Away now and shows Returns tomorrow; the second stays Active with Off <dates> under the status and is listed under Planned; managers and BDC get a bell notice when it is planned and again the day it starts; the third gets Are you back? and any real action sets them Active; Cancel / End removes a time off and keeps it in history; two time offs on the same days are refused; dates follow the dealership's time zone.",
+     "stepParts": [
+      [
+       "⋯ → Set as Away / Time Off on a test person: Vacation, From today, To today"
+      ],
+      [
+       "On another: Sick, From tomorrow, To the day after"
+      ],
+      [
+       "On a third: Other, From today, no To"
+      ],
+      [
+       "Sign in as the third person",
+       "close the pop-up, then send a text"
+      ],
+      [
+       "Open Time Off & Coverage"
+      ]
+     ],
+     "expectList": [
+      "The first is Away now and shows Returns tomorrow",
+      "the second stays Active with Off <dates> under the status and is listed under Planned",
+      "managers and BDC get a bell notice when it is planned and again the day it starts",
+      "the third gets Are you back? and any real action sets them Active",
+      "Cancel / End removes a time off and keeps it in history",
+      "two time offs on the same days are refused",
+      "dates follow the dealership's time zone"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "EMP-07"
+    },
+    {
+     "id": "dealer/staff.f.my-time-off",
+     "title": "Plan my own time off (profile menu)",
+     "steps": [
+      "Sign in as a Salesperson; profile menu (top right) → Plan time off.",
+      "Plan tomorrow off; then cancel it."
+     ],
+     "expect": "Saved without approval; their manager and BDC agent get a bell notice; it shows on Employees under the person and in Time Off & Coverage → Planned; Cancel removes it; Login as cannot change someone's time off.",
+     "stepParts": [
+      [
+       "Sign in as a Salesperson",
+       "profile menu (top right) → Plan time off"
+      ],
+      [
+       "Plan tomorrow off",
+       "then cancel it"
+      ]
+     ],
+     "expectList": [
+      "Saved without approval",
+      "their manager and BDC agent get a bell notice",
+      "it shows on Employees under the person and in Time Off & Coverage → Planned",
+      "Cancel removes it",
+      "Login as cannot change someone's time off"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "EMP-08"
+    },
+    {
+     "id": "dealer/staff.f.soft-delete",
+     "title": "Delete keeps the history",
+     "steps": [
+      "Delete a test employee."
+     ],
+     "expect": "They disappear from lists and can't sign in; their history stays.",
+     "stepParts": [
+      [
+       "Delete a test employee"
+      ]
+     ],
+     "expectList": [
+      "They disappear from lists and can't sign in",
+      "their history stays"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "EMP-09"
+    },
     {
      "id": "dealer/staff.f.staff",
      "title": "Add, edit and switch off a user",
@@ -5830,7 +6344,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "EMM-01"
+     "code": "EMP-10"
     },
     {
      "id": "dealer/staff.f.view-as",
@@ -5863,7 +6377,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "EMM-02"
+     "code": "EMP-11"
     },
     {
      "id": "dealer/staff.t.M25-21",
@@ -5877,7 +6391,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "EMM-03"
+     "code": "EMP-12"
     }
    ],
    "buttons": [
@@ -5892,7 +6406,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "EMM-B01"
+     "code": "EMP-B01"
     },
     {
      "id": "dealer/staff.b.x.log-in",
@@ -5905,7 +6419,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "EMM-B02"
+     "code": "EMP-B02"
     }
    ],
    "fields": [
@@ -5932,13 +6446,671 @@
     "Dealer Log in"
    ],
    "parts": [],
-   "code": "EMM"
+   "code": "EMP"
+  },
+  {
+   "id": "dealer/notifications",
+   "area": "sales",
+   "title": "Notifications",
+   "open": "Bell → See all notifications",
+   "who": "Everyone",
+   "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/notifications",
+    "how": null
+   },
+   "autoScreen": "UI-dealer/notifications",
+   "landed": "/dealer",
+   "skipped": null,
+   "features": [
+    {
+     "id": "dealer/notifications.f.bell",
+     "title": "Bell dropdown",
+     "steps": [
+      "Press the bell."
+     ],
+     "expect": "One list, newest first, icon + customer + what happened + time; unread customer messages on top; at most 8 lines and See all notifications; x clears one, Clear all clears every one.",
+     "stepParts": [
+      [
+       "Press the bell"
+      ]
+     ],
+     "expectList": [
+      "One list, newest first, icon + customer + what happened + time",
+      "unread customer messages on top",
+      "at most 8 lines and See all notifications",
+      "x clears one, Clear all clears every one"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "NOT-01"
+    },
+    {
+     "id": "dealer/notifications.f.page",
+     "title": "Notifications page: New and Activities",
+     "steps": [
+      "Open See all notifications.",
+      "Filter by Taken over & reassigned and a date.",
+      "Press Mark read on one, then open Activities."
+     ],
+     "expect": "New lists every notification with type and date filters; Mark read moves it to Activities, which keeps everything cleared (nothing is deleted).",
+     "stepParts": [
+      [
+       "Open See all notifications"
+      ],
+      [
+       "Filter by Taken over & reassigned and a date"
+      ],
+      [
+       "Press Mark read on one, then open Activities"
+      ]
+     ],
+     "expectList": [
+      "New lists every notification with type and date filters",
+      "Mark read moves it to Activities, which keeps everything cleared (nothing is deleted)"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "NOT-02"
+    }
+   ],
+   "buttons": [
+    {
+     "id": "dealer/notifications.b.x.back-to-home",
+     "label": "Back To Home",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "",
+     "about": "Back To Home.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "NOT-B01"
+    },
+    {
+     "id": "dealer/notifications.b.x.log-in",
+     "label": "Log in",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Dealer Log in",
+     "about": "Log in.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "NOT-B02"
+    }
+   ],
+   "fields": [
+    {
+     "label": "Email",
+     "kind": "input:email",
+     "panel": "Dealer Log in",
+     "tip": ""
+    },
+    {
+     "label": "Password",
+     "kind": "input:password",
+     "panel": "Dealer Log in",
+     "tip": ""
+    },
+    {
+     "label": "Remember this device",
+     "kind": "input:checkbox",
+     "panel": "Dealer Log in",
+     "tip": ""
+    }
+   ],
+   "panels": [
+    "Dealer Log in"
+   ],
+   "parts": [],
+   "code": "NOT"
+  },
+  {
+   "id": "dealer/leads/assignment",
+   "area": "sales",
+   "title": "Lead Assignment Rules",
+   "open": "Menu → Sales → Leads → Lead Assignment",
+   "who": "Super admin and General Manager (all rules); Sales / Service Manager (own department); anyone the admin switches Lead assignment rules on for",
+   "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/leads/assignment",
+    "how": null
+   },
+   "autoScreen": "UI-dealer/leads/assignment",
+   "landed": "/dealer",
+   "skipped": null,
+   "features": [
+    {
+     "id": "dealer/leads/assignment.f.layout",
+     "title": "Page like Betsy's picture",
+     "about": "Betsy's Lead Assignment Dashboard; the user, 2 Dec 2026 grilling.",
+     "steps": [
+      "Open Leads → Lead Assignment.",
+      "Click each tab, each rule and each method."
+     ],
+     "expect": "Tabs Lead Assignment Rules / Assignment Groups / Coverage & Fallback / Assignment History; Assignment Status, Total Rules, Active Groups, Unassigned Leads (opens the Bucket); rules list, Rule Details (sources, department, method, Apply To New Leads Only, Skip Away), Assigned To (role, status, current load, last assigned), the 5 methods, Additional Options, Cancel / Save Rule.",
+     "stepParts": [
+      [
+       "Open Leads → Lead Assignment"
+      ],
+      [
+       "Click each tab, each rule and each method"
+      ]
+     ],
+     "expectList": [
+      "Tabs Lead Assignment Rules / Assignment Groups / Coverage & Fallback / Assignment History",
+      "Assignment Status, Total Rules, Active Groups, Unassigned Leads (opens the Bucket)",
+      "rules list, Rule Details (sources, department, method, Apply To New Leads Only, Skip Away), Assigned To (role, status, current load, last assigned), the 5 methods, Additional Options, Cancel / Save Rule"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LAR-01"
+    },
+    {
+     "id": "dealer/leads/assignment.f.off-default",
+     "title": "Off by default; leads wait in the Bucket",
+     "steps": [
+      "On a fresh dealer open the page.",
+      "Add a test lead."
+     ],
+     "expect": "Assignment Status is Off; the lead has no owner and is in the Bucket; only the General Manager or dealer account can switch it on (with a confirm).",
+     "stepParts": [
+      [
+       "On a fresh dealer open the page"
+      ],
+      [
+       "Add a test lead"
+      ]
+     ],
+     "expectList": [
+      "Assignment Status is Off",
+      "the lead has no owner and is in the Bucket",
+      "only the General Manager or dealer account can switch it on (with a confirm)"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LAR-02"
+    },
+    {
+     "id": "dealer/leads/assignment.f.auto",
+     "title": "Switched on: new leads get an owner",
+     "steps": [
+      "Switch it on; add three test leads.",
+      "Mark one rule member Away; add another lead.",
+      "Open Assignment History."
+     ],
+     "expect": "Leads go to rule members in turn (Round Robin), the away person is skipped, each owner gets a bell notice, History shows rule, method and why; a Manual Assignment rule leaves the lead in the Bucket and tells the manager.",
+     "stepParts": [
+      [
+       "Switch it on",
+       "add three test leads"
+      ],
+      [
+       "Mark one rule member Away",
+       "add another lead"
+      ],
+      [
+       "Open Assignment History"
+      ]
+     ],
+     "expectList": [
+      "Leads go to rule members in turn (Round Robin), the away person is skipped, each owner gets a bell notice, History shows rule, method and why",
+      "a Manual Assignment rule leaves the lead in the Bucket and tells the manager"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LAR-03"
+    },
+    {
+     "id": "dealer/leads/assignment.f.methods",
+     "title": "Methods and options",
+     "steps": [
+      "Try Least Active, Weighted (shares must total 100%), Previous Owner.",
+      "Set Reassign if no response within to 1 day."
+     ],
+     "expect": "Each picks as described; after the days with no text, email, call or note from the owner the lead moves to the department BDC agent, then the manager, then the General Manager, then the Bucket; the AI keeps working the lead; Take over stays available.",
+     "stepParts": [
+      [
+       "Try Least Active, Weighted (shares must total 100%), Previous Owner"
+      ],
+      [
+       "Set Reassign if no response within to 1 day"
+      ]
+     ],
+     "expectList": [
+      "Each picks as described",
+      "after the days with no text, email, call or note from the owner the lead moves to the department BDC agent, then the manager, then the General Manager, then the Bucket",
+      "the AI keeps working the lead",
+      "Take over stays available"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LAR-04"
+    },
+    {
+     "id": "dealer/leads/assignment.f.groups",
+     "title": "Groups and the Add / Remove pop-up",
+     "steps": [
+      "Assigned To → Add / Remove: search a group, tick it, tick extra people, make a New group from ticked people, Also add ticked people to a group.",
+      "Delete a group used by a rule."
+     ],
+     "expect": "Members show once even if in two groups; group members are marked with the group name; an empty group can't be used; deleting a used group is refused and names the rules.",
+     "stepParts": [
+      [
+       "Assigned To → Add / Remove: search a group, tick it, tick extra people, make a New group from ticked people, Also add ticked people to a group"
+      ],
+      [
+       "Delete a group used by a rule"
+      ]
+     ],
+     "expectList": [
+      "Members show once even if in two groups",
+      "group members are marked with the group name",
+      "an empty group can't be used",
+      "deleting a used group is refused and names the rules"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LAR-05"
+    },
+    {
+     "id": "dealer/leads/assignment.f.move",
+     "title": "Bulk reassign from Employees",
+     "steps": [
+      "Employees → tick two people → Bulk Actions → Reassign leads.",
+      "Pick people or a group and a method; read the preview; Move; Undo."
+     ],
+     "expect": "A Move open leads box shows the count per receiver before moving; after moving everyone involved gets a bell notice and History lists each lead; Undo puts back the leads nobody worked since (7 days).",
+     "stepParts": [
+      [
+       "Employees → tick two people → Bulk Actions → Reassign leads"
+      ],
+      [
+       "Pick people or a group and a method",
+       "read the preview",
+       "Move",
+       "Undo"
+      ]
+     ],
+     "expectList": [
+      "A Move open leads box shows the count per receiver before moving",
+      "after moving everyone involved gets a bell notice and History lists each lead",
+      "Undo puts back the leads nobody worked since (7 days)"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LAR-06"
+    },
+    {
+     "id": "dealer/leads/assignment.f.coverage",
+     "title": "Coverage & Fallback",
+     "steps": [
+      "Open the tab with someone away."
+     ],
+     "expect": "Per department: Rep → BDC agent → Manager → General Manager → Bucket with today's names; away people greyed with their return date.",
+     "stepParts": [
+      [
+       "Open the tab with someone away"
+      ]
+     ],
+     "expectList": [
+      "Per department: Rep → BDC agent → Manager → General Manager → Bucket with today's names",
+      "away people greyed with their return date"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LAR-07"
+    }
+   ],
+   "buttons": [
+    {
+     "id": "dealer/leads/assignment.b.x.back-to-home",
+     "label": "Back To Home",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "",
+     "about": "Back To Home.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "LAR-B01"
+    },
+    {
+     "id": "dealer/leads/assignment.b.x.log-in",
+     "label": "Log in",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Dealer Log in",
+     "about": "Log in.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "LAR-B02"
+    }
+   ],
+   "fields": [
+    {
+     "label": "Email",
+     "kind": "input:email",
+     "panel": "Dealer Log in",
+     "tip": ""
+    },
+    {
+     "label": "Password",
+     "kind": "input:password",
+     "panel": "Dealer Log in",
+     "tip": ""
+    },
+    {
+     "label": "Remember this device",
+     "kind": "input:checkbox",
+     "panel": "Dealer Log in",
+     "tip": ""
+    }
+   ],
+   "panels": [
+    "Dealer Log in"
+   ],
+   "parts": [],
+   "code": "LAR"
+  },
+  {
+   "id": "dealer/leads/new",
+   "area": "sales",
+   "title": "Add Lead",
+   "open": "Menu → Sales → Leads → Add Lead",
+   "who": "Everyone who works leads",
+   "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/leads/new",
+    "how": null
+   },
+   "autoScreen": "UI-dealer/leads/new",
+   "landed": "/dealer",
+   "skipped": null,
+   "features": [
+    {
+     "id": "dealer/leads/new.f.add",
+     "title": "Add a lead on its own page",
+     "steps": [
+      "Open Add Lead, fill a test lead, save."
+     ],
+     "expect": "The same form as before; saving goes back to the Lead List with the new lead.",
+     "stepParts": [
+      [
+       "Open Add Lead, fill a test lead, save"
+      ]
+     ],
+     "expectList": [
+      "The same form as before",
+      "saving goes back to the Lead List with the new lead"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "ADL-01"
+    }
+   ],
+   "buttons": [
+    {
+     "id": "dealer/leads/new.b.x.back-to-home",
+     "label": "Back To Home",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "",
+     "about": "Back To Home.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "ADL-B01"
+    },
+    {
+     "id": "dealer/leads/new.b.x.log-in",
+     "label": "Log in",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Dealer Log in",
+     "about": "Log in.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "ADL-B02"
+    }
+   ],
+   "fields": [
+    {
+     "label": "Email",
+     "kind": "input:email",
+     "panel": "Dealer Log in",
+     "tip": ""
+    },
+    {
+     "label": "Password",
+     "kind": "input:password",
+     "panel": "Dealer Log in",
+     "tip": ""
+    },
+    {
+     "label": "Remember this device",
+     "kind": "input:checkbox",
+     "panel": "Dealer Log in",
+     "tip": ""
+    }
+   ],
+   "panels": [
+    "Dealer Log in"
+   ],
+   "parts": [],
+   "code": "ADL"
+  },
+  {
+   "id": "dealer/leads/import",
+   "area": "sales",
+   "title": "Import Leads",
+   "open": "Menu → Sales → Leads → Import Leads",
+   "who": "Managers (Manage Leads)",
+   "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/leads/import",
+    "how": null
+   },
+   "autoScreen": "UI-dealer/leads/import",
+   "landed": "/dealer",
+   "skipped": null,
+   "features": [
+    {
+     "id": "dealer/leads/import.f.import",
+     "title": "Import a CSV on its own page",
+     "steps": [
+      "Open Import Leads, upload a small test CSV."
+     ],
+     "expect": "The same importer as before; closing or finishing goes back to the Lead List.",
+     "stepParts": [
+      [
+       "Open Import Leads, upload a small test CSV"
+      ]
+     ],
+     "expectList": [
+      "The same importer as before",
+      "closing or finishing goes back to the Lead List"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "IML-01"
+    }
+   ],
+   "buttons": [
+    {
+     "id": "dealer/leads/import.b.x.back-to-home",
+     "label": "Back To Home",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "",
+     "about": "Back To Home.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "IML-B01"
+    },
+    {
+     "id": "dealer/leads/import.b.x.log-in",
+     "label": "Log in",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Dealer Log in",
+     "about": "Log in.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "IML-B02"
+    }
+   ],
+   "fields": [
+    {
+     "label": "Email",
+     "kind": "input:email",
+     "panel": "Dealer Log in",
+     "tip": ""
+    },
+    {
+     "label": "Password",
+     "kind": "input:password",
+     "panel": "Dealer Log in",
+     "tip": ""
+    },
+    {
+     "label": "Remember this device",
+     "kind": "input:checkbox",
+     "panel": "Dealer Log in",
+     "tip": ""
+    }
+   ],
+   "panels": [
+    "Dealer Log in"
+   ],
+   "parts": [],
+   "code": "IML"
+  },
+  {
+   "id": "dealer/activity",
+   "area": "sales",
+   "title": "Activity (who did what)",
+   "open": "Menu → Activity",
+   "who": "Whoever the admin switches Activity on for (General Manager and managers by default)",
+   "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/activity",
+    "how": null
+   },
+   "autoScreen": "UI-dealer/activity",
+   "landed": "/dealer",
+   "skipped": null,
+   "features": [
+    {
+     "id": "dealer/activity.f.activity",
+     "title": "Today's activity and any date range",
+     "steps": [
+      "Open Activity.",
+      "Press Last 7 days, pick a person and Take overs & reassignments."
+     ],
+     "expect": "Every staff text, email, note, status change, take over, reassignment, check-in and away/back in the time picked, with who and when; managers see their department, the General Manager everything; Open lead opens it.",
+     "stepParts": [
+      [
+       "Open Activity"
+      ],
+      [
+       "Press Last 7 days, pick a person and Take overs & reassignments"
+      ]
+     ],
+     "expectList": [
+      "Every staff text, email, note, status change, take over, reassignment, check-in and away/back in the time picked, with who and when",
+      "managers see their department, the General Manager everything",
+      "Open lead opens it"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "ACT-01"
+    }
+   ],
+   "buttons": [
+    {
+     "id": "dealer/activity.b.x.back-to-home",
+     "label": "Back To Home",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "",
+     "about": "Back To Home.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "ACT-B01"
+    },
+    {
+     "id": "dealer/activity.b.x.log-in",
+     "label": "Log in",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Dealer Log in",
+     "about": "Log in.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "ACT-B02"
+    }
+   ],
+   "fields": [
+    {
+     "label": "Email",
+     "kind": "input:email",
+     "panel": "Dealer Log in",
+     "tip": ""
+    },
+    {
+     "label": "Password",
+     "kind": "input:password",
+     "panel": "Dealer Log in",
+     "tip": ""
+    },
+    {
+     "label": "Remember this device",
+     "kind": "input:checkbox",
+     "panel": "Dealer Log in",
+     "tip": ""
+    }
+   ],
+   "panels": [
+    "Dealer Log in"
+   ],
+   "parts": [],
+   "code": "ACT"
   },
   {
    "id": "dealer/roles",
    "area": "dealer-admin",
-   "title": "Employee roles",
-   "open": "Menu → Admin → Employee Roles",
+   "title": "Employee roles (moved)",
+   "open": "Old address /dealer/roles",
    "who": "Dealer account",
    "access": null,
    "go": {
@@ -5950,23 +7122,25 @@
    "skipped": null,
    "features": [
     {
-     "id": "dealer/roles.f.roles",
-     "title": "Roles and permissions",
+     "id": "dealer/roles.f.moved",
+     "title": "Opens Employees → Job Roles",
+     "about": "The user, 2 Dec 2026: one place for roles.",
      "steps": [
-      "Add standard roles.",
-      "Edit a test role's permissions."
+      "Open /dealer/roles, and Administration → Teams / roles.",
+      "Check the Admin menu."
      ],
-     "expect": "Users with the role see only what it allows (e.g. dismiss a task).",
+     "expect": "Both open Employees on the Job Roles tab; the Admin menu has no Employee Roles item, only Employee Management.",
      "stepParts": [
       [
-       "Add standard roles"
+       "Open /dealer/roles, and Administration → Teams / roles"
       ],
       [
-       "Edit a test role's permissions"
+       "Check the Admin menu"
       ]
      ],
      "expectList": [
-      "Users with the role see only what it allows (e.g. dismiss a task)"
+      "Both open Employees on the Job Roles tab",
+      "the Admin menu has no Employee Roles item, only Employee Management"
      ],
      "status": "live",
      "auto": [],
@@ -5974,24 +7148,17 @@
      "code": "EMR-01"
     },
     {
-     "id": "dealer/roles.f.bulk-reassign",
-     "title": "Bulk Reassign Leads permission",
+     "id": "dealer/roles.t.G-054",
+     "title": "G-054 · Role model and tenant isolation",
+     "about": "SOW v6 item (Not in Betsy order): Done · live: Yes (main, 19 Nov 2026).",
      "steps": [
-      "Open Rooftop Admin and Sales Manager; open a BDC role."
+      "Go to: Employee Roles > Add standard roles",
+      "Use it as described there."
      ],
-     "expect": "Bulk Reassign Leads is ticked for Rooftop Admin and Sales Manager, not for other roles until an admin ticks it.",
-     "stepParts": [
-      [
-       "Open Rooftop Admin and Sales Manager",
-       "open a BDC role"
-      ]
-     ],
-     "expectList": [
-      "Bulk Reassign Leads is ticked for Rooftop Admin and Sales Manager, not for other roles until an admin ticks it"
-     ],
+     "expect": "Works as described in 'Go to'; numbers match their lists; no error message.",
      "status": "live",
-     "auto": [],
      "access": null,
+     "auto": [],
      "code": "EMR-02"
     },
     {
@@ -8707,10 +9874,10 @@
      "code": "APA-B05"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria6391454729-r-0-tab-general",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria5956072881-r-0-tab-general",
      "label": "General",
      "kind": "tab",
-     "el": "#react-aria6391454729-_r_0_-tab-general",
+     "el": "#react-aria5956072881-_r_0_-tab-general",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'General' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -8720,10 +9887,10 @@
      "code": "APA-B06"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria6391454729-r-0-tab-features",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria5956072881-r-0-tab-features",
      "label": "Features",
      "kind": "tab",
-     "el": "#react-aria6391454729-_r_0_-tab-features",
+     "el": "#react-aria5956072881-_r_0_-tab-features",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'Features' part of Packages. (in the window / menu that 'Add Package' opens)",

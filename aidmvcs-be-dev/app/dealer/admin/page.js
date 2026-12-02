@@ -30,7 +30,7 @@ export default function AdministrationPage() {
     ["Dealership setup", "fa-store", [
       { label: "Dealership contact information and store hours", onClick: fire("open-dealer-setup"), show: can.account,
         about: "Name, address, phone, website, time zone and opening hours" },
-      { label: "Teams / roles and role-based permissions", href: "/dealer/roles", show: can.roles,
+      { label: "Teams / roles and role-based permissions", href: "/dealer/staff?tab=roles", show: can.roles,
         about: "Roles and what each one may see and do" },
       { label: "Dealership users and work schedules", href: "/dealer/staff", show: can.staff,
         about: "Staff accounts, departments and each person's working hours" },

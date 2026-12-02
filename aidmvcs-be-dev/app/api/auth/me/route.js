@@ -10,12 +10,14 @@ import Package from "@models/Package";
 import { DISMISS_TASKS, ensureDismissPermission } from "@lib/taskPermission";
 import { dealershipBlockedMessage } from "@lib/dealerAccountStatus";
 import { BULK_REASSIGN, ensureBulkReassignPermission } from "@lib/bulkPermission";
+import { ASSIGN_RULES, NEW_PERMISSIONS, permissionsWithLegacyPages, awayLabel, dueBack } from "@lib/jobRoles";
+import { ensureDealerJobRoles, ensureJobPermissions } from "@lib/teamAccess";
+import { syncDealerTimeOff } from "@lib/timeOff";
 
 export async function GET(req) {
   try {
     await dbConnect();
 
-    // Extract Token
     const authHeader = req.headers.get("Authorization");
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return new Response(
@@ -33,7 +35,6 @@ export async function GET(req) {
       );
     }
 
-    // Verify Token
     let decoded;
     try {
       decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -45,12 +46,11 @@ export async function GET(req) {
       );
     }
 
-    // Fetch User with all necessary relationships
     const user = await User.findById(decoded.userId)
       .select("-password")
       .populate({
         path: "role",
-        populate: { path: "permissions" },
+        populate: [{ path: "permissions" }, { path: "base_role", select: "name level department job_role lead_scope" }],
       })
       .populate({
         path: "current_subscription",
@@ -59,7 +59,6 @@ export async function GET(req) {
           select: "name price duration max_dealers features"
         }
       })
-      
 
     if (!user) {
       return new Response(
@@ -67,10 +66,7 @@ export async function GET(req) {
         { status: 404 }
       );
     }
-    // IP restriction (lib/ipRestriction.js): checked on every page load, so a sign-in made at the dealership stops
-    // working elsewhere. "login as" (AutoPulse / agency) is never restricted.
     if (await ipBlocked(req, user, { impersonated: Boolean(decoded.impersonated_by), where: "page" })) return ipBlockedResponse();
-    // A paused / deactivated dealership: its sessions stop here; AutoPulse's "login as" still opens it.
     if (!decoded.impersonated_by) {
       const pausedMessage = await dealershipBlockedMessage(user);
       if (pausedMessage) {
@@ -78,16 +74,21 @@ export async function GET(req) {
       }
     }
 
-    // Extract permissions
-    const permissions = user.role?.permissions?.map((p) => p.permission_name) || [];
-    // Dismiss Tasks (app/lib/taskPermission.js): the dealership account itself and a super admin signed in as it
-    // always hold it, as the server's check does.
+    await ensureJobPermissions().catch(() => null);
+    if (user.type === "dealer") await ensureDealerJobRoles(String(user.parent_id || user._id)).catch(() => null);
+    if (user.type === "dealer" && user.parent_id && await syncDealerTimeOff(String(user.parent_id)).catch(() => 0)) {
+      user.away = (await User.findById(user._id).select("away").lean())?.away || undefined;
+    }
+    const roleShape = user.role?.base_role || user.role;
+    const permissions = user.type === "dealer"
+      ? (user.parent_id ? permissionsWithLegacyPages(user.role?.permissions?.map((p) => p.permission_name) || [], roleShape)
+        : [...new Set([...(user.role?.permissions?.map((p) => p.permission_name) || []), ...NEW_PERMISSIONS, ASSIGN_RULES])])
+      : user.role?.permissions?.map((p) => p.permission_name) || [];
     await ensureDismissPermission().catch(() => null);
     if (user.type === "dealer" && !user.parent_id && !permissions.includes(DISMISS_TASKS)) permissions.push(DISMISS_TASKS);
     await ensureBulkReassignPermission().catch(() => null);
     if (user.type === "dealer" && !user.parent_id && !permissions.includes(BULK_REASSIGN)) permissions.push(BULK_REASSIGN);
 
-    // Prepare subscription data
     let subscriptionData = null;
     if (user.current_subscription) {
       subscriptionData = {
@@ -107,11 +108,10 @@ export async function GET(req) {
       };
     }
 
-    // A sign-in in use is renewed (app/lib/session.js): the page stores the new token, the cookie comes with it.
+    const connectEnabled = user.type === "dealer"
+      ? (user.parent_id ? (await User.findById(user.parent_id).select("connect_enabled").lean())?.connect_enabled === true : user.connect_enabled === true)
+      : false;
     const renewed = renewedToken(decoded, process.env.JWT_SECRET);
-
-    // Prepare parent data if exists
-    
 
     return new Response(
       JSON.stringify({
@@ -121,12 +121,18 @@ export async function GET(req) {
         phone: user.phone,
         website: user.website,
         type: user.type,
-        role: user.role?.name || "Guest",
+        role: roleShape?.name || "Guest",
+        job_role: roleShape?.job_role || null,
+        impersonated: Boolean(decoded.impersonated_by || decoded.view_as),
+        role_level: roleShape?.level || null,
+        role_department: roleShape?.department || null,
+        away: user.away?.kind ? { ...user.away.toObject?.() ?? user.away, label: awayLabel(user), due_back: dueBack(user) } : null,
         permissions,
+        connect_enabled: connectEnabled,
         subscription: subscriptionData,
         parent_id:user.parent_id||null,
         vendor_id:user.vendor_id||null,
-        departments: user.departments || [], // sales / service / parts (Employee Management)
+        departments: user.departments || [],
         dealer_account_information: user.dealer_account_information || null,
         setting: user.setting || null,
         package_expiry: user.package_expiry,

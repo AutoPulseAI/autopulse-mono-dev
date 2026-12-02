@@ -132,3 +132,5 @@
 .lp_actions .opp_dots { border: 1px solid #1565d8; color: #1565d8; background: #fff; border-radius: 8px; padding: 5px 10px; height: 34px; }
 .lp_actions .opp_menu { z-index: 1060; }
 .lp_details_tools:empty { display: none; }
+
+.lp_viewonly { display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; color: #92400e; background: #fef3c7; border-radius: 999px; padding: 3px 10px; }

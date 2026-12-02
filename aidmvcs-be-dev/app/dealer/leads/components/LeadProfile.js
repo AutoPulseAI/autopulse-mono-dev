@@ -94,8 +94,8 @@ function PersonPick({ label, icon, value, staff, canEdit, onPick }) {
   );
 }
 
-export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, timezone, onBack, onStatus, onNote, onAdf, onEdit, onPrev, onNext, navigating, listOpen, onToggleList, showCheckIn, inProfile = false }) {
-  const canAssign = useCan("Assign Leads");
+export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, timezone, onBack, onStatus, onNote, onAdf, onEdit, onPrev, onNext, navigating, listOpen, onToggleList, showCheckIn, inProfile = false, viewOnly = null, takeSlot = null }) {
+  const canAssign = useCan("Assign Leads") && !viewOnly;
   const deals = c360?.deals?.length || 0;
   const services = c360?.repair_orders?.length || 0;
   const history = [deals ? `${deals} car${deals === 1 ? "" : "s"} bought` : null, services ? `${services} service visit${services === 1 ? "" : "s"}` : null].filter(Boolean).join(" · ");
@@ -117,7 +117,8 @@ export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, tim
           <i className={`fa-solid ${listOpen ? "fa-angles-left" : "fa-list"}`} />
         </button>}
         <span className="lp_num">Lead #{leadNumber(lead)}</span>
-        <button type="button" className="lp_status_pill" onClick={onStatus} title="Change the status"><i className="fa-regular fa-calendar-check" />{status}</button>
+        <button type="button" className="lp_status_pill" onClick={viewOnly ? undefined : onStatus} disabled={!!viewOnly} title="Change the status"><i className="fa-regular fa-calendar-check" />{status}</button>
+        {viewOnly && <span className="lp_viewonly"><i className="fa-solid fa-lock me-1" />{viewOnly}</span>}
         {lead?.customer_id && !inProfile && (
           <a className="lp_profile_btn" href={`/dealer/customers/${lead.customer_id}`} title="The customer's whole history before you call">
             <i className="fa-solid fa-user" />View PulseLoop360<sup>™</sup> Profile{history ? <small>{history}</small> : null}
@@ -136,12 +137,14 @@ export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, tim
       <div className="lp_bar">
         {!inProfile && <button type="button" className="lp_back" onClick={onBack} title="Back to the lead list"><i className="fa-solid fa-arrow-left" /></button>}
         <span className="lp_name">{lead?.name || "Lead"}</span>
-        <button type="button" className="lp_pencil" onClick={onEdit} title="Edit the lead's details"><i className="fa-solid fa-pen" /></button>
-        <button type="button" className="lp_status" onClick={onStatus}><span className="lp_dot" />{status}<i className="fa-solid fa-chevron-down" /></button>
-        <button type="button" className={`lp_hot${lead?.hot ? " on" : ""}`} onClick={() => onHot?.(!lead?.hot)} aria-pressed={!!lead?.hot}
-          title={lead?.hot ? "Marked hot - click to unmark" : "Mark this lead hot"}><i className="fa-solid fa-fire" />{lead?.hot ? "HOT" : "Mark hot"}</button>
+        {!viewOnly && <button type="button" className="lp_pencil" onClick={onEdit} title="Edit the lead's details"><i className="fa-solid fa-pen" /></button>}
+        {viewOnly ? <span className="lp_status"><span className="lp_dot" />{status}</span>
+          : <button type="button" className="lp_status" onClick={onStatus}><span className="lp_dot" />{status}<i className="fa-solid fa-chevron-down" /></button>}
+        {!viewOnly && <button type="button" className={`lp_hot${lead?.hot ? " on" : ""}`} onClick={() => onHot?.(!lead?.hot)} aria-pressed={!!lead?.hot}
+          title={lead?.hot ? "Marked hot - click to unmark" : "Mark this lead hot"}><i className="fa-solid fa-fire" />{lead?.hot ? "HOT" : "Mark hot"}</button>}
         <div className="lp_actions">
-          <button type="button" className="lp_btn" onClick={onStatus}><i className="fa-solid fa-sliders" />Change Status</button>
+          {takeSlot}
+          {!viewOnly && <button type="button" className="lp_btn" onClick={onStatus}><i className="fa-solid fa-sliders" />Change Status</button>}
           <button type="button" className="lp_btn" onClick={onNote}><i className="fa-regular fa-file-lines" />Add Note</button>
           <button type="button" className="lp_btn lp_btn_dark" onClick={onAdf}><i className="fa-regular fa-file-code" />View ADF</button>
           {showCheckIn && (
@@ -152,8 +155,8 @@ export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, tim
             <ExportFormButton customerId={String(lead.customer_id)} dealerId={lead.dealer_id} leadId={lead._id}
               pill={{ label: "Forms", title: "Fill in one of the dealership's forms for this customer", className: "lp_btn" }} />
           )}
-          {lead?.phone && <CallButton phone={lead.phone} leadId={lead._id} dealerId={lead.dealer_id} size="sm" variant="link" label="Call" className="lp_btn" />}
-          <OpportunityMenu lead={lead} timezone={timezone} onDepartment={onDepartment} hideAdf />
+          {lead?.phone && !viewOnly && <CallButton phone={lead.phone} leadId={lead._id} dealerId={lead.dealer_id} size="sm" variant="link" label="Call" className="lp_btn" />}
+          {!viewOnly && <OpportunityMenu lead={lead} timezone={timezone} onDepartment={onDepartment} hideAdf />}
         </div>
       </div>
     </div>
@@ -237,7 +240,7 @@ export function LeadLeftColumn({ lead, c360, car, plan, details, timezone, onTex
         {lead?._id && <OpportunityActions part="vehicles" lead={lead} onChanged={onChanged} />}
       </Fold>
       <div className="lp_card">
-        <div className="lp_card_title">LEAD DETAILS<button type="button" className="lp_pencil ms-auto" onClick={onEdit} title="Edit the lead's details"><i className="fa-solid fa-pen" /></button></div>
+        <div className="lp_card_title">LEAD DETAILS{onEdit && <button type="button" className="lp_pencil ms-auto" onClick={onEdit} title="Edit the lead's details"><i className="fa-solid fa-pen" /></button>}</div>
         <dl className="lp_facts lp_facts_tight">
           <dt>Lead date</dt><dd>{shortStamp(lead?.createdAt, timezone)}</dd>
           <dt>Owner</dt><dd>{lead?.assigned_to?.name || "Unassigned"}</dd>
@@ -297,7 +300,7 @@ export function intentScore({ lead, times, glance, c360, inbound }) {
   return { level, reasons, points };
 }
 
-export function LeadRightColumn({ lead, c360, times, glance, inbound, staff, timezone, onSaved, onReload, consent, aiPanel, onPlan }) {
+export function LeadRightColumn({ lead, c360, times, glance, inbound, staff, timezone, onSaved, onReload, consent, aiPanel, onPlan, viewOnly = false }) {
   const now = Date.now();
   const booking = (c360?.bookings || []).filter((b) => String(b.lead_id || "") === String(lead?._id) && b.at && new Date(b.at).getTime() >= now
     && !["Cancelled", "Shown", "No show", "Completed"].includes(b.status)).sort((a, b) => new Date(a.at) - new Date(b.at))[0]
@@ -315,9 +318,9 @@ export function LeadRightColumn({ lead, c360, times, glance, inbound, staff, tim
         <span title="How many times this lead moved to another person"><i className="fa-solid fa-rotate" />Reassigned: {reassigned ? `${reassigned}x` : "No"}</span>
       </div>
       <div className="lp_card">
-        <div className="lp_card_title"><i className="fa-solid fa-bullseye" />Next Action<span className="ms-auto">{aiPanel}</span></div>
+        <div className="lp_card_title"><i className="fa-solid fa-bullseye" />Next Action<span className="ms-auto">{viewOnly ? null : aiPanel}</span></div>
         {lead?._id && <LeadNextStep key={`n-${lead._id}-${lead.fe_lead_status || ""}`} lead={lead} timezone={timezone} hideFacts onPlan={onPlan} />}
-        <a className="lp_big_btn" href={`/dealer/booking?selectedLead=true&leadId=${lead?._id}`}><i className="fa-regular fa-calendar-plus" />Set Appointment</a>
+        {!viewOnly && <a className="lp_big_btn" href={`/dealer/booking?selectedLead=true&leadId=${lead?._id}`}><i className="fa-regular fa-calendar-plus" />Set Appointment</a>}
         <OwnerLine lead={lead} onSaved={onSaved} />
       </div>
       <div className="lp_card">

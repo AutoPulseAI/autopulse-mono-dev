@@ -1,5 +1,5 @@
 {
- "crawledAt": "2026-12-01T01:28:10.849Z",
+ "crawledAt": "2026-12-02T01:46:36.551Z",
  "app": "http://localhost:3100",
  "screens": {
   "admin/ai-studio": {
@@ -126,6 +126,13 @@
      "kind": "link",
      "panel": "",
      "href": "/admin/ai-studio"
+    },
+    {
+     "label": "Autopulse Chat",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": null
     },
     {
      "label": "Manage Vehicle",
@@ -1050,14 +1057,14 @@
     },
     {
      "label": "General",
-     "id": "react-aria6391454729-_r_0_-tab-general",
+     "id": "react-aria5956072881-_r_0_-tab-general",
      "kind": "tab",
      "panel": "Add Package",
      "href": null
     },
     {
      "label": "Features",
-     "id": "react-aria6391454729-_r_0_-tab-features",
+     "id": "react-aria5956072881-_r_0_-tab-features",
      "kind": "tab",
      "panel": "Add Package",
      "href": null
@@ -1829,6 +1836,55 @@
      "name": null,
      "kind": "select",
      "panel": "Agency List"
+    }
+   ]
+  },
+  "dealer/activity": {
+   "route": "/dealer/activity",
+   "url": "/dealer/activity",
+   "landed": "/dealer",
+   "title": "Dealer Log in",
+   "panels": [
+    "Dealer Log in"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Back To Home",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Log in",
+     "id": null,
+     "kind": "button",
+     "panel": "Dealer Log in",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Email",
+     "id": "authEmail",
+     "name": null,
+     "kind": "input:email",
+     "panel": "Dealer Log in"
+    },
+    {
+     "label": "Password",
+     "id": "authPass",
+     "name": null,
+     "kind": "input:password",
+     "panel": "Dealer Log in"
+    },
+    {
+     "label": "Remember this device",
+     "id": null,
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Dealer Log in"
     }
    ]
   },
@@ -2910,9 +2966,205 @@
     }
    ]
   },
+  "dealer/leads/assignment": {
+   "route": "/dealer/leads/assignment",
+   "url": "/dealer/leads/assignment",
+   "landed": "/dealer",
+   "title": "Dealer Log in",
+   "panels": [
+    "Dealer Log in"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Back To Home",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Log in",
+     "id": null,
+     "kind": "button",
+     "panel": "Dealer Log in",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Email",
+     "id": "authEmail",
+     "name": null,
+     "kind": "input:email",
+     "panel": "Dealer Log in"
+    },
+    {
+     "label": "Password",
+     "id": "authPass",
+     "name": null,
+     "kind": "input:password",
+     "panel": "Dealer Log in"
+    },
+    {
+     "label": "Remember this device",
+     "id": null,
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Dealer Log in"
+    }
+   ]
+  },
   "dealer/leads/bulk-history": {
    "route": "/dealer/leads/bulk-history",
    "url": "/dealer/leads/bulk-history",
+   "landed": "/dealer",
+   "title": "Dealer Log in",
+   "panels": [
+    "Dealer Log in"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Back To Home",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Log in",
+     "id": null,
+     "kind": "button",
+     "panel": "Dealer Log in",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Email",
+     "id": "authEmail",
+     "name": null,
+     "kind": "input:email",
+     "panel": "Dealer Log in"
+    },
+    {
+     "label": "Password",
+     "id": "authPass",
+     "name": null,
+     "kind": "input:password",
+     "panel": "Dealer Log in"
+    },
+    {
+     "label": "Remember this device",
+     "id": null,
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Dealer Log in"
+    }
+   ]
+  },
+  "dealer/leads/import": {
+   "route": "/dealer/leads/import",
+   "url": "/dealer/leads/import",
+   "landed": "/dealer",
+   "title": "Dealer Log in",
+   "panels": [
+    "Dealer Log in"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Back To Home",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Log in",
+     "id": null,
+     "kind": "button",
+     "panel": "Dealer Log in",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Email",
+     "id": "authEmail",
+     "name": null,
+     "kind": "input:email",
+     "panel": "Dealer Log in"
+    },
+    {
+     "label": "Password",
+     "id": "authPass",
+     "name": null,
+     "kind": "input:password",
+     "panel": "Dealer Log in"
+    },
+    {
+     "label": "Remember this device",
+     "id": null,
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Dealer Log in"
+    }
+   ]
+  },
+  "dealer/leads/new": {
+   "route": "/dealer/leads/new",
+   "url": "/dealer/leads/new",
+   "landed": "/dealer",
+   "title": "Dealer Log in",
+   "panels": [
+    "Dealer Log in"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Back To Home",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Log in",
+     "id": null,
+     "kind": "button",
+     "panel": "Dealer Log in",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Email",
+     "id": "authEmail",
+     "name": null,
+     "kind": "input:email",
+     "panel": "Dealer Log in"
+    },
+    {
+     "label": "Password",
+     "id": "authPass",
+     "name": null,
+     "kind": "input:password",
+     "panel": "Dealer Log in"
+    },
+    {
+     "label": "Remember this device",
+     "id": null,
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Dealer Log in"
+    }
+   ]
+  },
+  "dealer/notifications": {
+   "route": "/dealer/notifications",
+   "url": "/dealer/notifications",
    "landed": "/dealer",
    "title": "Dealer Log in",
    "panels": [

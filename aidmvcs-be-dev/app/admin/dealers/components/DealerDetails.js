@@ -44,6 +44,17 @@ export default function DealerDetails({ selectedDealer }) {
               <label>Created At</label>
               <p>{formatTimestamp(selectedDealer.createdAt) || "N/A"}</p>
             </Col>
+            <Col lg={12}>
+              <label>AutoPulse Connect</label>
+              <p>
+                {selectedDealer.connect_enabled ? "On" : "Off"}
+                {selectedDealer.connect_changed?.at && (
+                  <span className="text-muted small ms-2">
+                    turned {selectedDealer.connect_changed.on ? "on" : "off"} by {selectedDealer.connect_changed.by_name} on {formatTimestamp(selectedDealer.connect_changed.at)}
+                  </span>
+                )}
+              </p>
+            </Col>
           </Row>
         </div>
       </Col>

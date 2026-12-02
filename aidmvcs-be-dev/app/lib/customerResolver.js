@@ -402,7 +402,7 @@ export async function linkCustomerToLead(savedLead, { source, smsOptIn } = {}) {
     // start unassigned (or differently assigned) under an already-assigned
     // customer - see app/api/customers/[id]/route.js PUT, which cascades the
     // other direction (assigning the customer reassigns its existing leads).
-    savedLead.assigned_to = customerResolution.assignedTo || null;
+    savedLead.assigned_to = customerResolution.assignedTo || savedLead.assigned_to || null;
     await savedLead.save();
   } catch (linkError) {
     console.error(`Failed to set customer_id on lead ${savedLead._id}:`, linkError);

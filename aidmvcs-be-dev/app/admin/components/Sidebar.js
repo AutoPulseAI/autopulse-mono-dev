@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import OpenConnectLink from "../../components/connect/OpenConnectLink";
 //import { useCan } from "../../hooks/usecan";
 import { useCan } from "../../hooks/AdminPermissionsContext";
 import { usePathname } from "next/navigation";  // Use usePathname instead of useRouter
@@ -84,6 +85,9 @@ const Sidebar = ({ isOpen, onClose }) => {
           <Link href="/admin/ai-studio" className={getLinkClass("/admin/ai-studio")}>
             <i className="fa-regular fa-robot"></i>AI Studio
           </Link>
+        </li>
+        <li>
+          <OpenConnectLink tokenKey="token" />
         </li>
 
         {useCan("Manage Agency") && (
