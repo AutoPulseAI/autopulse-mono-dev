@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T01:46:36.661Z",
+ "generatedAt": "2026-12-02T02:08:44.878Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,7 +55,7 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-12-02T01:46:36.551Z",
+ "inventoryAt": "2026-12-02T02:08:43.379Z",
  "totals": {
   "sections": 87,
   "features": 261,
@@ -9874,10 +9874,10 @@
      "code": "APA-B05"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria5956072881-r-0-tab-general",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria1705326026-r-0-tab-general",
      "label": "General",
      "kind": "tab",
-     "el": "#react-aria5956072881-_r_0_-tab-general",
+     "el": "#react-aria1705326026-_r_0_-tab-general",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'General' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -9887,10 +9887,10 @@
      "code": "APA-B06"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria5956072881-r-0-tab-features",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria1705326026-r-0-tab-features",
      "label": "Features",
      "kind": "tab",
-     "el": "#react-aria5956072881-_r_0_-tab-features",
+     "el": "#react-aria1705326026-_r_0_-tab-features",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'Features' part of Packages. (in the window / menu that 'Add Package' opens)",
