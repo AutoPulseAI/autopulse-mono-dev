@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T21:08:48.745Z",
+ "generatedAt": "2026-12-02T21:30:38.948Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -2395,7 +2395,7 @@
       "Press View ADF.",
       "Press Edit beside the lead's name; use the ... menu.",
       "Click Appointment, Reminder, Phone call, Other task (cancel each); then Call, Add Note, Update Status on the lead card.",
-      "Press Check in at the top of the profile (Desk Log users).",
+      "Press Check in at the top of the profile (any role, Salesperson too).",
       "Add a vehicle of interest; mark Hot.",
       "Send a test text and a test email from the message box; Add Note; Update Status."
      ],
@@ -2418,7 +2418,7 @@
        "then Call, Add Note, Update Status on the lead card"
       ],
       [
-       "Press Check in at the top of the profile (Desk Log users)"
+       "Press Check in at the top of the profile (any role, Salesperson too)"
       ],
       [
        "Add a vehicle of interest",
