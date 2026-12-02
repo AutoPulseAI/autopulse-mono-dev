@@ -15,6 +15,7 @@ import FormCorrection from '@models/FormCorrection';
 import { savedFieldsFor } from '@lib/forms/reuse';
 import { SOURCES, isSource, sourceLabel } from '@lib/forms/sources';
 import { saveFile } from '@lib/forms/storage';
+import { uniqueName } from '@lib/forms/naming';
 
 export const runtime = 'nodejs';
 
@@ -93,6 +94,9 @@ export async function PATCH(req, { params }) {
   if (body.name !== undefined) {
     const name = String(body.name || '').trim().slice(0, 120);
     if (!name) return fail('Give the form a name', 400);
+    if (name.toLowerCase() !== t.name.toLowerCase() && (await uniqueName(FormTemplate, found.dealerId, name, t._id)) !== name) {
+      return fail(`A form named "${name}" already exists`, 409);
+    }
     if (name !== t.name) { t.history.push({ ...actor, action: 'renamed', detail: `"${t.name}" -> "${name}"` }); t.name = name; }
   }
   if (body.fields !== undefined) {
@@ -108,6 +112,10 @@ export async function PATCH(req, { params }) {
       await FormCorrection.insertMany(done.changes.map((c) => ({ dealer_id: found.dealerId, template_id: t._id,
         version: v.version, field_id: c.id, action: c.action, before: c.before, after: c.after, by: actor.by, by_name: actor.by_name })));
     }
+  }
+  if (body.category !== undefined) {
+    const category = String(body.category || 'Other').trim().slice(0, 40) || 'Other';
+    if (category !== t.category) { t.history.push({ ...actor, action: 'category', detail: `${t.category || 'Other'} -> ${category}` }); t.category = category; }
   }
   if (body.active !== undefined && Boolean(body.active) !== (t.active !== false)) {
     t.active = Boolean(body.active);
@@ -133,9 +141,11 @@ export async function POST(req, { params }) {
   const saved = await savedFieldsFor(found2.fingerprint, found.dealerId);
   const fields = saved ? saved.fields : found2.fields;
   const fileId = await saveFile(found2.buffer, { filename: found2.filename, dealerId: found.dealerId, kind: 'form' });
+  const originalId = found2.original ? await saveFile(found2.original, { filename: found2.filename, dealerId: found.dealerId, kind: 'form-original' }) : null;
+  const cleanedNote = { original_file_id: originalId, cleared: found2.cleared || [], review: 'needs_review' };
   const version = Math.max(0, ...t.versions.map((x) => x.version)) + 1;
   t.versions.push({ version, source_file_id: fileId, source_filename: found2.filename || null, fillable: found2.fillable,
-    pages: found2.pages, fields, fingerprint: found2.fingerprint, ...(saved ? { reused_from: saved.reused_from } : {}),
+    pages: found2.pages, fields, fingerprint: found2.fingerprint, ...(saved ? { reused_from: saved.reused_from } : {}), ...cleanedNote,
     created_by: actor.by, created_by_name: actor.by_name });
   t.current_version = version;
   t.history.push({ ...actor, action: 'new version', detail: `v${version}: ${found2.filename || 'PDF'}, ${fields.length} blanks`

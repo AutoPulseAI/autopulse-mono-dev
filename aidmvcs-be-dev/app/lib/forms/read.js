@@ -11,10 +11,12 @@
 //   - Word, HEIC and other files: refused with what to upload instead
 // Locked, password-protected, damaged and LiveCycle (XFA-only) PDFs are refused by detectFields with what to do.
 import { PDFDocument } from 'pdf-lib';
-import { MAX_BYTES, describe, detectFields, fail } from './detect.js';
+import { MAX_BYTES, describe, detectFields, fail, readPages } from './detect.js';
 import { scanRead } from './scanRead.js';
 import { aiAvailable, aiLocate } from './aiLocate.js';
 import { savedScanFieldsFor } from './reuse.js';
+import { clearFillable } from './clean.js';
+import { findPrefilled, removeText } from './strip.js';
 
 const isJpg = (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
 const isPng = (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
@@ -41,10 +43,25 @@ export async function asPdf(buffer, filename = '') {
  * @returns {Promise<{ buffer, filename, fillable, pages, fields, fingerprint, found_by_ai: boolean, found_by: string|null,
  *   reused_scan?: object }>}  found_by: null (read from the PDF), 'ocr' (our scan reader), 'ai' (the model, once).
  */
+export async function cleanCopy(buffer, found, keep = []) {
+  if (found.fillable) return clearFillable(buffer);
+  if (found.scan) return { buffer, cleared: [] };
+  const targets = findPrefilled(await readPages(buffer))
+    .filter((t) => !keep.some((k) => k.page === t.page && Math.abs(k.ux - t.ux) < 1 && Math.abs(k.uy - t.uy) < 1));
+  if (!targets.length) return { buffer, cleared: [] };
+  const out = await removeText(buffer, targets);
+  const cleared = [...out.removed, ...out.boxed].map((t) => ({ page: t.page, kind: t.kind, label: t.label || null, value: t.str,
+    ux: t.ux, uy: t.uy, w: t.w, size: t.size, boxed: out.boxed.includes(t) }));
+  return { buffer: out.buffer, cleared };
+}
+
 export async function readForm(rawBuffer, rawFilename) {
-  const { buffer, filename } = await asPdf(rawBuffer, rawFilename);
-  const found = await detectFields(buffer);
-  if (found.fields.length) return { buffer, filename, ...found, found_by_ai: false, found_by: null };
+  const pdf = await asPdf(rawBuffer, rawFilename);
+  const { filename } = pdf;
+  const original = await detectFields(pdf.buffer);
+  const { buffer, cleared } = await cleanCopy(pdf.buffer, original);
+  const found = cleared.length ? { ...(await detectFields(buffer)), fingerprint: original.fingerprint, cleared } : { ...original, cleared };
+  if (found.fields.length) return { buffer, original: cleared.length ? pdf.buffer : null, filename, ...found, found_by_ai: false, found_by: null };
   if (!found.scan) throw fail('No blanks to fill were found on this form.', 422);
 
   const before = await savedScanFieldsFor(found.fingerprint);
