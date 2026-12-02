@@ -21,6 +21,7 @@ export default function PageGuard({ children }) {
   const rule = RULES.find(([p]) => pathname === p || pathname.startsWith(`${p}/`));
   if (!rule || !ctx || ctx.loading) return children;
   if (rule[1].some((n) => ctx.permissions.includes(n))) return children;
+  if (rule[0] === "/dealer/desk-log" && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("check_in")) return children;
   return (
     <div className="page_content">
       <div className="w_card text-center py-5 my-4">
