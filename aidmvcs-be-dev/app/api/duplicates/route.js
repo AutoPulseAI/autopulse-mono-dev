@@ -15,7 +15,7 @@ import { MergeError, mergeLeads, mergePreview, unmergeLead } from '@lib/leadMerg
 
 export const runtime = 'nodejs';
 const fail = (error, status) => Response.json({ error }, { status });
-const PAGE = 25;
+const PAGE = 20;
 const DAY = 86400000;
 
 async function access(req, dealerId) {
@@ -124,7 +124,7 @@ export async function GET(req) {
   else {
     rows = applyFilters(groups, f).sort((x, y) => (f.sort === 'oldest' ? x.found_at - y.found_at : y.found_at - x.found_at));
   }
-  return Response.json({ tab, stats, total: rows.length, page, pages: Math.max(1, Math.ceil(rows.length / PAGE)),
+  return Response.json({ tab, stats, total: rows.length, page, size: PAGE, pages: Math.max(1, Math.ceil(rows.length / PAGE)),
     rows: rows.slice((page - 1) * PAGE, page * PAGE), options: options(groups) });
 }
 
