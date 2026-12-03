@@ -7,7 +7,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useSidebarTitles } from "../../hooks/useSidebar";
 import { ALERTS_CHANGED_EVENT, aiFetch } from "../ai/components/aiShared";
 import { deskLogMenuVisible } from "../desk-log/deskLogAccess";
-import { PAGE_PERMISSIONS as PG, USE_AI } from "../../lib/jobRoles";
+import { LEAD_PAGES as LP, PAGE_PERMISSIONS as PG, USE_AI } from "../../lib/jobRoles";
 
 const AI_ALERT_COUNT_REFRESH_MS = 120_000;
 
@@ -35,7 +35,9 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
   };
   const useAi = useCan(USE_AI);
   const connectEnabled = useConnectEnabled();
-  const leadMenu = useLeadMenu();
+  const leadTop = useLeadMenu();
+  const lp = { panel: useCan(LP.lead_panel), list: useCan(LP.lead_list), add: useCan(LP.add_lead), imp: useCan(LP.import_leads), sources: useCan(LP.lead_sources) };
+  const leadMenu = leadTop || lp.panel;
 
   const pathname = usePathname();
   const onLeadPages = /^\/dealer\/(leads|lead-sources)(\/|$)/.test(pathname || "");
@@ -131,11 +133,11 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
               </div>
               {leadsOpen && (
                 <ul className="lead_menu_list list-unstyled">
-                  <li><Link href={leadsHref} className={getLinkClass("/dealer/leads")}>Lead List</Link></li>
-                  <li><Link href="/dealer/leads/new" className={getLinkClass("/dealer/leads/new")}>Add Lead</Link></li>
-                  {hasManageLeads && <li><Link href="/dealer/leads/import" className={getLinkClass("/dealer/leads/import")}>Import Leads</Link></li>}
+                  {(leadTop || lp.list) && <li><Link href={leadsHref} className={getLinkClass("/dealer/leads")}>Lead List</Link></li>}
+                  {(leadTop || lp.add) && <li><Link href="/dealer/leads/new" className={getLinkClass("/dealer/leads/new")}>Add Lead</Link></li>}
+                  {(leadTop || lp.imp) && <li><Link href="/dealer/leads/import" className={getLinkClass("/dealer/leads/import")}>Import Leads</Link></li>}
                   {canAssignRules && <li><Link href="/dealer/leads/assignment" className={getLinkClass("/dealer/leads/assignment")}>Lead Assignment</Link></li>}
-                  {hasManageLeads && <li><Link href="/dealer/lead-sources" className={getLinkClass("/dealer/lead-sources")}>Lead Sources</Link></li>}
+                  {(leadTop || lp.sources) && <li><Link href="/dealer/lead-sources" className={getLinkClass("/dealer/lead-sources")}>Lead Sources</Link></li>}
                 </ul>
               )}
             </li>

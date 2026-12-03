@@ -261,7 +261,7 @@ export default function EmployeesPage() {
                               <MenuItem icon="fa-regular fa-calendar" disabled={!p.can_edit} onClick={() => { setModalError(null); setSchedValue(scheduleFrom(p.work_schedule, data.dealer_hours)); setSchedFor(p); }}>Change Schedule</MenuItem>
                               <MenuItem icon="fa-regular fa-people-arrows" href={`/dealer/leads/assignment?move=${p._id}`}>Reassign Leads</MenuItem>
                               <MenuItem icon="fa-regular fa-chart-simple" onClick={() => setActivity(p)}>View Activity</MenuItem>
-                              <MenuItem icon="fa-regular fa-eye" onClick={() => startViewAs({ _id: p._id, name: p.name, email: p.email }).catch((e) => window.alert(e.message))}>View as {p.name.split(" ")[0]}</MenuItem>
+                              <MenuItem icon="fa-regular fa-eye" disabled={!p.can_act_as} onClick={() => startViewAs({ _id: p._id, name: p.name, email: p.email }).catch((e) => window.alert(e.message))}>View as {p.name.split(" ")[0]}</MenuItem>
                               {data.me.top && <><MenuDivider /><MenuItem icon="fa-regular fa-trash" danger onClick={() => setDeleting(p)}>Delete</MenuItem></>}
                             </ActionMenu>
                           </td>

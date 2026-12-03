@@ -84,7 +84,6 @@ export async function requireSuperAdmin(req) {
 async function readOnlyStaffWrite(req, user) {
   const method = String(req?.method || 'GET').toUpperCase();
   if (method === 'GET' || method === 'HEAD') return false;
-  if (user?.$locals?.viewAs) return true;
   if (!user?.parent_id || user.type !== 'dealer' || !user.role) return false;
   const full = await User.findById(user._id).select('role').populate({ path: 'role', populate: { path: 'permissions' } }).lean();
   return isReadOnly((full?.role?.permissions || []).map((p) => p?.permission_name).filter(Boolean));

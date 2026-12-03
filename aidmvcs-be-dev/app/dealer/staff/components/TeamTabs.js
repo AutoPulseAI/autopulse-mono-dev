@@ -13,7 +13,7 @@ function seesList(scope, viewOnly, perms, toggles) {
   const out = [];
   if (scope !== "none") out.push(["fa-users", `Leads – ${SCOPE_TEXT[scope]}${viewOnly ? " (view only)" : ""}`]);
   if (scope !== "none") out.push(["fa-comments", perms.includes("Manage Customer Conversation") ? "Conversations – can text, email, call" : "Conversations – read only"]);
-  const icon = { customers: "fa-user", pages: "fa-file-lines", admin: "fa-gear", leads: "fa-list-check" };
+  const icon = { customers: "fa-user", pages: "fa-file-lines", admin: "fa-gear", leads: "fa-list-check", lead_panel: "fa-magnet" };
   toggles.filter((t) => t.group !== "scope" && t.group !== "customers" && perms.includes(t.perm)).forEach((t) => out.push([icon[t.group], t.label]));
   if (perms.includes("Manage Appoinment")) out.push(["fa-calendar-check", "Appointments"]);
   if (perms.includes("Use AutoPulse AI")) out.push(["fa-robot", "AutoPulse AI pages"]);

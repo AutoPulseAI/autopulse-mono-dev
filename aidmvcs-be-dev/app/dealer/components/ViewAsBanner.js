@@ -1,6 +1,4 @@
 "use client";
-// The bar shown while "viewing as" an employee (app/lib/viewAs.js; Betsy, 25 Nov 2026): whose view it is, that nothing
-// can be changed, and the way back to one's own account.
 import { useEffect, useState } from "react";
 import { Button } from "react-bootstrap";
 import { tokenPayload } from "../../lib/viewAs";
@@ -33,7 +31,7 @@ export default function ViewAsBanner() {
   const [name, setName] = useState("");
   useEffect(() => {
     let p = null;
-    try { p = tokenPayload(localStorage.getItem("dealertoken")); } catch { /* no storage */ }
+    try { p = tokenPayload(localStorage.getItem("dealertoken")); } catch { p = null; }
     if (!p?.view_as) return;
     setView(p);
     fetch("/api/auth/me", { headers: { Authorization: `Bearer ${localStorage.getItem("dealertoken")}` } })
@@ -43,7 +41,7 @@ export default function ViewAsBanner() {
   return (
     <div className="alert alert-info d-flex flex-wrap align-items-center gap-2 py-2 small mb-2" role="status" data-testid="view-as-banner">
       <i className="fa-duotone fa-eye" aria-hidden="true" />
-      <span>You are viewing the CRM as <strong>{name || "this employee"}</strong>: what they see. Nothing can be changed here.</span>
+      <span>You are working as <strong>{name || "this employee"}</strong>. Everything you do is saved as <strong>{view.viewer_name || "you"} (as {name || "them"})</strong>.</span>
       <Button size="sm" variant="custom" className="ms-auto" onClick={endViewAs}>Back to my account</Button>
     </div>
   );

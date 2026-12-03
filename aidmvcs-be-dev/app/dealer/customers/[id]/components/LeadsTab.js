@@ -14,6 +14,8 @@ import { DEPARTMENT_NAMES, leadDepartment } from "@lib/departmentNames";
 import ViewAdfModal, { isAdfLead } from "../../../leads/components/ViewAdfModal";
 import { Modal } from "react-bootstrap";
 import LeadForm from "../../../leads/components/LeadForm";
+import MergeLeads, { MergeDoneToast } from "../../../leads/components/MergeLeads";
+import { useCan } from "../../../../hooks/PermissionsContext";
 
 const defaultLeadsPagination = {
   currentPage: 1,
@@ -75,6 +77,9 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
   const [milestones, setMilestones] = useState({});
   const [details, setDetails] = useState({});
   const [newLead, setNewLead] = useState(null);
+  const [mergeOpen, setMergeOpen] = useState(false);
+  const [mergeDone, setMergeDone] = useState(null);
+  const canMerge = useCan("Merge Duplicates");
   const hasAutoOpenedRef = useRef(false);
 
   const fetchLeads = useCallback(async (page = 1) => {
@@ -145,13 +150,23 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
     <div className="w_card">
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h3 className="w_card_title mb-0">Leads</h3>
+        <div className="d-flex gap-2">
+        {canMerge && (leadsPagination.totalItems || leads.length) > 1 && (
+          <Button size="sm" variant="outline-custom" onClick={() => setMergeOpen(true)}>
+            <i className="fa-solid fa-code-merge me-1" />Merge leads
+          </Button>
+        )}
         {leads.length > 0 && (
           <Button size="sm" variant="outline-custom" onClick={() => setNewLead({ name: leads[0].name || "",
             email: leads[0].email || "", phone: leads[0].phone || "", customer_id: leads[0].customer_id || null })}>
             <i className="fa-solid fa-plus me-1" />New lead for this customer
           </Button>
         )}
+        </div>
       </div>
+      <MergeLeads show={mergeOpen} dealerId={activeEntity?.id} customerId={customerId} onHide={() => setMergeOpen(false)}
+        onMerged={(r) => { setMergeOpen(false); setMergeDone(r); fetchLeads(1); onChanged?.(); }} />
+      <MergeDoneToast done={mergeDone} dealerId={activeEntity?.id} onClose={() => setMergeDone(null)} onUndone={() => { fetchLeads(1); onChanged?.(); }} />
 
       {leadsError && (
         <Alert variant="danger" dismissible onClose={() => setLeadsError(null)}>{leadsError}</Alert>
