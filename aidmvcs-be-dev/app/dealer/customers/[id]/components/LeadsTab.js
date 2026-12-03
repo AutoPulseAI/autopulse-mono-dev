@@ -1,4 +1,5 @@
 "use client";
+import { markLeadRead } from "../../../utils/leadProfileLink";
 
 import { leadStatusLabel } from "@lib/statusLabels";
 import moment from "moment-timezone";
@@ -69,6 +70,7 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
   const [leadsLoading, setLeadsLoading] = useState(true);
   const [leadsError, setLeadsError] = useState(null);
   const [activeLeadId, setActiveLeadId] = useState(null);
+  useEffect(() => { if (activeLeadId) markLeadRead(activeLeadId); }, [activeLeadId]);
   const [adfModalLeadId, setAdfModalLeadId] = useState(null);
   const [milestones, setMilestones] = useState({});
   const [details, setDetails] = useState({});
