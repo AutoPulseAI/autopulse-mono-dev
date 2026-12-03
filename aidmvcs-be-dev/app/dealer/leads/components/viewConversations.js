@@ -7,6 +7,7 @@ import { formatTimestamp } from "../../../utils/dateUtils";
 import useFetch from "../../../hooks/useFetch";
 import { Col, Row, Button, Spinner, Nav, Badge, Dropdown, Modal, Form } from "react-bootstrap";
 import EmailReplyModal from "./EmailReplyModal";
+import LanguagePicker from "../../components/LanguagePicker";
 import ChatComposer from "./ChatComposer";
 import "./chat.css";
 import { DEPARTMENT_NAMES, canReplyInDepartment, leadDepartment } from "@lib/departmentNames";
@@ -1404,17 +1405,13 @@ export default function ViewConversations({
         <Modal.Body>
           <Form.Group className="mb-3">
             <Form.Label className="small fw-semibold">From</Form.Label>
-            <Form.Select value={translationAsk?.from || ""} onChange={(e) => setTranslationAsk((a) => ({ ...a, from: e.target.value }))}>
-              {[...new Set([latestConversationUserLanguageLabel, ...agentLanguageOptions])].map((lang) => (
-                <option key={lang} value={lang}>{lang === latestConversationUserLanguageLabel ? `${lang} (detected)` : lang}</option>
-              ))}
-            </Form.Select>
+            <LanguagePicker label="From" value={translationAsk?.from || latestConversationUserLanguageLabel} options={agentLanguageOptions}
+              detected={latestConversationUserLanguageLabel} onChange={(v) => setTranslationAsk((a) => ({ ...a, from: v }))} />
           </Form.Group>
           <Form.Group>
             <Form.Label className="small fw-semibold">To</Form.Label>
-            <Form.Select value={translationAsk?.to || "English"} onChange={(e) => setTranslationAsk((a) => ({ ...a, to: e.target.value }))}>
-              {agentLanguageOptions.map((lang) => <option key={lang} value={lang}>{lang}</option>)}
-            </Form.Select>
+            <LanguagePicker label="To" value={translationAsk?.to || "English"} options={agentLanguageOptions}
+              onChange={(v) => setTranslationAsk((a) => ({ ...a, to: v }))} />
           </Form.Group>
         </Modal.Body>
         <Modal.Footer>
