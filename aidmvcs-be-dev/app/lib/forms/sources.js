@@ -1,9 +1,3 @@
-// What a form field can be filled with (SOW v6 Deliverable K, gap G-065): the customer, the opportunity picked (lead),
-// its vehicle, the trade-ins picked (a section set to repeat per trade-in gets one copy each; outside one, the first
-// trade-in), dates, staff and the dealership. Staff can change or complete any value on the form before saving.
-// Only values the CRM already has: an empty value stays empty and is flagged missing - nothing is ever made up.
-// Sensitive values (trade payoff, lienholder) only for staff with "Manage Leads", as on the Trade In tab; the CRM
-// collects no SSN, date of birth, credit or bank data, so no form can be filled with them.
 import mongoose from 'mongoose';
 import moment from 'moment-timezone';
 import Customer from '../../models/Customer.js';
@@ -44,6 +38,21 @@ export const SOURCES = Object.freeze([
   ['dealer.email', 'Dealership', 'Email'], ['dealer.website', 'Dealership', 'Website'],
 ].map(([key, group, label, sensitive]) => ({ key, group, label, sensitive: Boolean(sensitive) })));
 
+export const CHECKABLE = Object.freeze({ 'vehicle.condition': ['New', 'Used'] });
+
+export const LIST_SOURCES = Object.freeze([
+  ['row.customer_name', 'Customer name'], ['row.phone', 'Phone'], ['row.email', 'Email'], ['row.vehicle', 'Vehicle of interest'],
+  ['row.lead_source', 'Lead source'], ['row.status', 'Lead status'], ['row.next_action', 'Next action and when'],
+  ['row.appointment', 'Appointment date and time'], ['row.salesperson', 'Salesperson'],
+].map(([key, label]) => ({ key, group: '', label })));
+
+export const ticks = (field, values) => {
+  const opts = CHECKABLE[field?.source];
+  if (!opts || !field.option) return false;
+  const v = String(values?.[field.source] ?? '').trim().toLowerCase();
+  return Boolean(v) && v === String(field.option).trim().toLowerCase();
+};
+
 const BY_KEY = new Map(SOURCES.map((s) => [s.key, s]));
 export const isSource = (key) => BY_KEY.has(key);
 export const sourceLabel = (key) => (BY_KEY.has(key) ? `${BY_KEY.get(key).group}: ${BY_KEY.get(key).label}` : key);
@@ -60,10 +69,6 @@ function primary(list) {
 }
 
 
-/**
- * Every source's value for one customer + opportunity + trade-ins, as it would print.
- * @returns {Promise<{values: Record<string,string>, trades: Record<string,string>[], lead: object|null}>}
- */
 export async function collectValues({ dealerId, customerId, leadId, tradeInIds = [], user, canSeeFinance, tz }) {
   const customer = await Customer.findOne({ _id: customerId, dealer_id: dealerId }).lean();
   if (!customer) throw Object.assign(new Error('Customer not found'), { status: 404 });
@@ -81,8 +86,6 @@ export async function collectValues({ dealerId, customerId, leadId, tradeInIds =
   const day = (d) => (d ? moment(d).tz(tz).format('MM/DD/YYYY') : '');
 
   const name = text(customer.name) || text(lead?.name);
-  // The customer's first / middle / last as saved (staff, the DMS or the lead provider), else split from the full name
-  // (app/lib/personName.js, 19 Nov 2026).
   const parts = namePartsOf(customer.name || customer.first_name || customer.last_name ? customer : { name });
   const first = text(parts.first_name);
   const middle = text(parts.middle_name);
@@ -135,7 +138,6 @@ export async function collectValues({ dealerId, customerId, leadId, tradeInIds =
     offer: money(t.trade_offer_amount), acv: money(t.trade_acv_amount),
     payoff: canSeeFinance ? money(t.payoff_amount) : '', lienholder: canSeeFinance ? text(t.lienholder) : '',
   });
-  // One map per trade-in picked: 'trade.year' -> value. Outside a repeated section a trade field takes the first one.
   const tradeMaps = trades.map((t) => Object.fromEntries(Object.entries(tradeValues(t)).map(([k, val]) => [`trade.${k}`, val])));
   for (const [k] of TRADE_FIELDS) values[`trade.${k}`] = tradeMaps[0]?.[`trade.${k}`] || '';
   return { values, lead, trades: tradeMaps };

@@ -68,6 +68,15 @@ export default function FormsLibraryPage() {
       } catch (e) { setRow(row.key, { state: "failed", note: e.message }); }
     }
   };
+  const readAgain = async (t) => {
+    const key = `again-${t.id}-${Date.now()}`;
+    setUploads((u) => [{ key, name: `${t.name} (read again more carefully)`, state: "reading" }, ...u].slice(0, 12));
+    try {
+      const { template } = await formsSend(`/api/forms/templates/${t.id}`, "PATCH", { dealer_id: dealerId, reread: true });
+      setRow(key, { state: "done", note: `${template.name}: ${template.auto_filled} auto-filled, ${template.to_check} to check` });
+      await load();
+    } catch (e) { setRow(key, { state: "failed", note: e.message }); }
+  };
   const run = async (fn) => {
     setBusy(true); setError(null);
     try { await fn(); await load(); } catch (e) { setError(e.message); } finally { setBusy(false); }
@@ -174,6 +183,7 @@ export default function FormsLibraryPage() {
                     {can && <>
                       <Dropdown.Item onClick={() => setEditing({ id: t.id, name: t.name })}>Rename</Dropdown.Item>
                       <Dropdown.Item onClick={() => { replacing.current = t; replaceInput.current?.click(); }}>Replace with a new version</Dropdown.Item>
+                      <Dropdown.Item onClick={() => readAgain(t)}>Read again more carefully</Dropdown.Item>
                       <Dropdown.Divider />
                       <Dropdown.Item className="text-danger" onClick={() => remove(t)}>Delete</Dropdown.Item>
                     </>}
