@@ -18,5 +18,5 @@ export async function GET(req) {
   if (before && mongoose.isValidObjectId(before)) q._id = { $lt: before };
   const rows = await Notification.find(q).sort({ at: -1, _id: -1 }).limit(100).lean();
   return Response.json({ items: rows.map((n) => ({ key: `n:${n._id}`, id: String(n._id), kind: n.kind, lead_id: n.lead_id ? String(n.lead_id) : null,
-    name: n.name, text: n.text, by: n.by_name, whose: n.whose, at: n.at, cleared_at: n.cleared_at })) });
+    name: n.name, text: n.text, by: n.by_name, whose: n.whose, at: n.at, cleared_at: n.cleared_at, href: n.href || null })) });
 }

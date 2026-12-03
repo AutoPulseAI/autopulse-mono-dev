@@ -11,6 +11,8 @@ export const KINDS = {
   new: { group: "leads", label: "New lead", icon: "fa-user-plus", tone: "green" },
   moved: { group: "leads", label: "Assigned to you", icon: "fa-user-check", tone: "green" },
   away: { group: "away", label: "Away / coverage", icon: "fa-plane", tone: "purple" },
+  duplicates: { group: "leads", label: "Duplicates", icon: "fa-clone", tone: "orange" },
+  lead_merged: { group: "takeovers", label: "Lead merged", icon: "fa-code-merge", tone: "blue" },
 };
 
 export const GROUPS = [["", "All"], ["person", "AI needs a person"], ["tasks", "Tasks"], ["leads", "New & assigned leads"],
@@ -27,7 +29,7 @@ export function feedFrom(data) {
   for (const t of data.taken?.items || []) rows.push({ key: t.key, kind: "taken", lead_id: t.lead_id, name: t.name, text: `${t.by || "A manager"} took it over${t.why ? `: ${t.why}` : ""}`, at: t.at });
   for (const l of data.new_leads?.items || []) rows.push({ key: l.key, kind: l.why === "reassigned" ? "moved" : "new", lead_id: l.lead_id, name: l.name,
     text: l.why === "reassigned" ? `Reassigned to you${l.by ? ` by ${l.by}` : ""}` : "New lead came in", at: l.at });
-  for (const n of data.stored?.items || []) rows.push({ key: n.key, kind: n.kind, lead_id: n.lead_id, name: n.name, text: n.text, at: n.at, read: n.read });
+  for (const n of data.stored?.items || []) rows.push({ key: n.key, kind: n.kind, lead_id: n.lead_id, name: n.name, text: n.text, at: n.at, read: n.read, href: n.href || null });
   return rows.sort((a, b) => new Date(b.at || 0) - new Date(a.at || 0));
 }
 

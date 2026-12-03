@@ -27,7 +27,7 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
   const canSupport = useCan("Manage Support Ticket");
   const canManageDealer = useCan("manage_dealer");
   const canEmailAccounts = useCan("Manage Email Accounts");
-  const canForms = useCan("Manage Account Information");
+  const canForms = useCan("Manage Forms");
   const pg = {
     salesDash: useCan(PG.sales_dashboard), serviceDash: useCan(PG.service_dashboard), deskLog: useCan(PG.desk_log),
     serviceCustomers: useCan(PG.service_customers), serviceAppts: useCan(PG.service_appointments),

@@ -145,7 +145,7 @@ export async function GET(req) {
 
   return NextResponse.json({
     stored: { count: storedCount, items: storedRows.map((n) => ({ key: `n:${n._id}`, kind: n.kind, lead_id: n.lead_id ? String(n.lead_id) : null,
-      name: n.name, text: n.text, by: n.by_name, at: n.at, read: Boolean(n.read_at) })) },
+      name: n.name, text: n.text, by: n.by_name, at: n.at, read: Boolean(n.read_at), href: n.href || null })) },
     unread: { email, sms },
     alerts: alerts && {
       count: new Set(alerts.map((a) => a.lead_id)).size,

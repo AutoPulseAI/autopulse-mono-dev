@@ -60,7 +60,7 @@ export default function PulseLoopProfile({ customerId, previous, next, adjacentL
   });
   const [showCheckIn, setShowCheckIn] = useState(false);
   const [tradeInCount, setTradeInCount] = useState(null);
-  const canMerge = useCan("Manage Leads");
+  const canMerge = useCan("Merge Duplicates");
   const canAssign = useCan("Assign Leads");
   useEffect(() => { setShowCheckIn(deskLogMenuVisible()); }, []);
 
@@ -70,7 +70,7 @@ export default function PulseLoopProfile({ customerId, previous, next, adjacentL
       const u = new URL(window.location.href);
       if (key === "overview") u.searchParams.delete("tab"); else u.searchParams.set("tab", key);
       window.history.replaceState(null, "", u.toString());
-    } catch { /* the tab still changes */ }
+    } catch {  }
   };
 
   const load = useCallback(async () => {
@@ -164,7 +164,7 @@ export default function PulseLoopProfile({ customerId, previous, next, adjacentL
       const lead = leads[0];
       setReplyTo({ lead: { ...lead, phone: channel === "sms" ? tel || lead.phone : lead.phone || tel, email: lead.email || email }, channel });
     } else {
-      setMessageLead({ name: customer.name || "", email: email || "", phone: tel || "", source: "dealervault" });
+      setMessageLead({ name: customer.name || "", email: email || "", phone: tel || "", source: "dealervault", customer_id: customer._id });
     }
   };
   const searchFor = encodeURIComponent([customer.name, liveAddresses(customer)[0]?.city].filter(Boolean).join(" "));

@@ -94,6 +94,45 @@ function PersonPick({ label, icon, value, staff, canEdit, onPick }) {
   );
 }
 
+function AiHoldControls({ lead, timezone, viewOnly }) {
+  const [until, setUntil] = useState(lead?.ai_hold_until || null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => { setUntil(lead?.ai_hold_until || null); }, [lead?._id, lead?.ai_hold_until]);
+  if (!lead?.added_manually) return null;
+  const tz = timezone || "America/New_York";
+  const dayOf = (d) => new Date(d).toLocaleDateString("en-CA", { timeZone: tz });
+  const held = until && new Date(until).getTime() > Date.now();
+  const today = lead.createdAt && dayOf(lead.createdAt) === dayOf(Date.now());
+  const call = async (method) => {
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/dealer-ai/leads/${lead._id}/hold`, { method, headers: { Authorization: `Bearer ${localStorage.getItem("dealertoken")}` } });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || out.message || "That did not work. Try again.");
+      setUntil(method === "POST" ? out.ai_hold_until : null);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const when = held ? new Date(until).toLocaleString("en-US", { timeZone: tz, weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
+  return (
+    <>
+      <span className="lp_manual_tag" title="Added by hand (Add Lead or Import)">Added manually</span>
+      {held && <span className="lp_hold_chip" title="No AI text or email until then; the AI still answers if the customer writes in">
+        <i className="fa-solid fa-moon me-1" />AI paused until {when}
+        {!viewOnly && <button type="button" onClick={() => call("DELETE")} disabled={busy}>Start AI now</button>}</span>}
+      {!held && today && !viewOnly && <button type="button" className="lp_hold_btn" onClick={() => call("POST")} disabled={busy}
+        title="No AI text or email today; the AI starts at the dealership's opening time tomorrow. It still answers if the customer writes in.">
+        <i className="fa-solid fa-moon me-1" />Suppress AI for today</button>}
+      {error && <span className="text-danger small">{error}</span>}
+    </>
+  );
+}
+
 export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, timezone, onBack, onStatus, onNote, onAdf, onEdit, onPrev, onNext, navigating, listOpen, onToggleList, showCheckIn, inProfile = false, noList = false, viewOnly = null, takeSlot = null }) {
   const canAssign = useCan("Assign Leads") && !viewOnly;
   const deals = c360?.deals?.length || 0;
@@ -119,6 +158,7 @@ export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, tim
         <span className="lp_num">Lead #{leadNumber(lead)}</span>
         <button type="button" className="lp_status_pill" onClick={viewOnly ? undefined : onStatus} disabled={!!viewOnly} title="Change the status"><i className="fa-regular fa-calendar-check" />{status}</button>
         {viewOnly && <span className="lp_viewonly"><i className="fa-solid fa-lock me-1" />{viewOnly}</span>}
+        <AiHoldControls lead={lead} timezone={timezone} viewOnly={viewOnly} />
         {lead?.customer_id && !inProfile && (
           <a className="lp_profile_btn" href={`/dealer/customers/${lead.customer_id}`} title="The customer's whole history before you call">
             <i className="fa-solid fa-user" />View PulseLoop360<sup>™</sup> Profile{history ? <small>{history}</small> : null}

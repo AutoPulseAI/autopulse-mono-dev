@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T12:04:23.972Z",
+ "generatedAt": "2026-12-03T13:50:36.623Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,12 +55,12 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-12-03T12:04:23.856Z",
+ "inventoryAt": "2026-12-03T13:50:36.561Z",
  "totals": {
-  "sections": 87,
-  "features": 271,
-  "buttons": 276,
-  "fields": 230
+  "sections": 88,
+  "features": 288,
+  "buttons": 278,
+  "fields": 233
  },
  "sections": [
   {
@@ -3053,9 +3053,9 @@
   {
    "id": "dealer/customers/duplicates",
    "area": "sales",
-   "title": "Possible duplicate customers",
-   "open": "Customers → Possible duplicates",
-   "who": "Managers",
+   "title": "Possible duplicate customers (moved)",
+   "open": "Old address /dealer/customers/duplicates",
+   "who": "Whoever has Review and merge duplicates",
    "access": null,
    "go": {
     "url": "https://www.autopulse.ai/dealer/customers/duplicates",
@@ -3066,107 +3066,25 @@
    "skipped": null,
    "features": [
     {
-     "id": "dealer/customers/duplicates.f.history-badge",
-     "title": "Sales / service customers marked; who merged",
+     "id": "dealer/customers/duplicates.f.moved",
+     "title": "Opens Leads → Duplicates",
+     "about": "The user, 2 Dec 2026: one Duplicates page for leads and customer profiles.",
      "steps": [
-      "Find a pair with a Sales / service customer badge.",
-      "Merge a test pair; read Recent merges."
+      "Open /dealer/customers/duplicates, and Customers → Possible duplicates."
      ],
-     "expect": "The badge marks customers with DealerVault sales or service; Recent merges shows By (the user who merged) and Undo.",
+     "expect": "Both open Leads → Duplicates.",
      "stepParts": [
       [
-       "Find a pair with a Sales / service customer badge"
-      ],
-      [
-       "Merge a test pair",
-       "read Recent merges"
+       "Open /dealer/customers/duplicates, and Customers → Possible duplicates"
       ]
      ],
      "expectList": [
-      "The badge marks customers with DealerVault sales or service",
-      "Recent merges shows By (the user who merged) and Undo"
+      "Both open Leads → Duplicates"
      ],
      "status": "live",
      "auto": [],
      "access": null,
      "code": "PDC-01"
-    },
-    {
-     "id": "dealer/customers/duplicates.f.merge",
-     "title": "Merge or mark not the same person",
-     "steps": [
-      "Open a test pair.",
-      "Pick the customer to keep → Preview → Confirm.",
-      "Undo from Recent merges.",
-      "On another pair press Not the same person."
-     ],
-     "expect": "Nothing merges without Confirm; the merge moves leads and history to the kept customer; Undo restores both; a pair marked not the same is not listed again.",
-     "stepParts": [
-      [
-       "Open a test pair"
-      ],
-      [
-       "Pick the customer to keep → Preview → Confirm"
-      ],
-      [
-       "Undo from Recent merges"
-      ],
-      [
-       "On another pair press Not the same person"
-      ]
-     ],
-     "expectList": [
-      "Nothing merges without Confirm",
-      "the merge moves leads and history to the kept customer",
-      "Undo restores both",
-      "a pair marked not the same is not listed again"
-     ],
-     "status": "live",
-     "auto": [],
-     "access": null,
-     "code": "PDC-02"
-    },
-    {
-     "id": "dealer/customers/duplicates.t.G-008",
-     "title": "G-008 · Duplicate and orphan review",
-     "about": "SOW v6 item (2 User functions): Done · live: Yes (main).",
-     "steps": [
-      "Go to: Customers > \"Possible duplicates\" button -> merge (preview / confirm / undo)",
-      "Use it as described there."
-     ],
-     "expect": "Works as described in 'Go to'; numbers match their lists; no error message.",
-     "status": "live",
-     "access": null,
-     "auto": [],
-     "code": "PDC-03"
-    },
-    {
-     "id": "dealer/customers/duplicates.t.M25-02",
-     "title": "M25-02 · Lead linked, not merged, to a sales/service customer (manager confirms)",
-     "about": "SOW v6 item (Meeting 25 Nov): Done · live: After merge.",
-     "steps": [
-      "Go to: Customer profile > Possible match; Customers > Possible duplicates",
-      "Use it as described there."
-     ],
-     "expect": "Works as described in 'Go to'; numbers match their lists; no error message.",
-     "status": "live",
-     "access": null,
-     "auto": [],
-     "code": "PDC-04"
-    },
-    {
-     "id": "dealer/customers/duplicates.t.M25-06",
-     "title": "M25-06 · Merge / unmerge duplicates, who merged",
-     "about": "SOW v6 item (Meeting 25 Nov): Done · live: After merge.",
-     "steps": [
-      "Go to: Customers > Possible duplicates > Recent merges (By column, Undo)",
-      "Use it as described there."
-     ],
-     "expect": "Works as described in 'Go to'; numbers match their lists; no error message.",
-     "status": "live",
-     "access": null,
-     "auto": [],
-     "code": "PDC-05"
     }
    ],
    "buttons": [
@@ -6087,7 +6005,7 @@
    "area": "dealer-admin",
    "title": "Forms Library",
    "open": "Menu → Admin → Forms Library",
-   "who": "Dealer account and managers",
+   "who": "Dealer account and whoever has the Forms library toggle (everyone who had Dealership settings gets it)",
    "access": null,
    "go": {
     "url": "https://www.autopulse.ai/dealer/forms",
@@ -7203,24 +7121,186 @@
    "features": [
     {
      "id": "dealer/leads/new.f.add",
-     "title": "Add a lead on its own page",
+     "title": "New customer: profile created",
+     "about": "Bibi, 2 Dec 2026: a lead added by hand made no customer profile.",
      "steps": [
-      "Open Add Lead, fill a test lead, save."
+      "Open Add Lead, type a test name with a phone and email nobody has, save."
      ],
-     "expect": "The same form as before; saving goes back to the Lead List with the new lead.",
+     "expect": "Lead added. A new customer profile was created. Go to Lead List / Add another lead; the lead opens with its customer profile.",
      "stepParts": [
       [
-       "Open Add Lead, fill a test lead, save"
+       "Open Add Lead, type a test name with a phone and email nobody has, save"
       ]
      ],
      "expectList": [
-      "The same form as before",
-      "saving goes back to the Lead List with the new lead"
+      "Lead added. A new customer profile was created. Go to Lead List / Add another lead",
+      "the lead opens with its customer profile"
      ],
      "status": "live",
      "auto": [],
      "access": null,
      "code": "ADL-01"
+    },
+    {
+     "id": "dealer/leads/new.f.add-suppress-ai",
+     "title": "Suppress AI for today on Add Lead and on the lead",
+     "about": "Betsy / client, 3 Dec 2026: leads added by hand can hold the AI until the next day's opening time.",
+     "steps": [
+      "Add a test lead with the Suppress AI for today switch on.",
+      "Open it: look for the Added manually tag and the AI paused until chip.",
+      "Press Start AI now.",
+      "Add another test lead with the switch off, open it, press Suppress AI for today."
+     ],
+     "expect": "With the switch on no AI message goes out today and the chip shows tomorrow's opening time; Start AI now starts it at once; the button on the lead pauses it until tomorrow's opening; each step is on the timeline; a customer reply is always answered and ends the pause.",
+     "stepParts": [
+      [
+       "Add a test lead with the Suppress AI for today switch on"
+      ],
+      [
+       "Open it: look for the Added manually tag and the AI paused until chip"
+      ],
+      [
+       "Press Start AI now"
+      ],
+      [
+       "Add another test lead with the switch off, open it, press Suppress AI for today"
+      ]
+     ],
+     "expectList": [
+      "With the switch on no AI message goes out today and the chip shows tomorrow's opening time",
+      "Start AI now starts it at once",
+      "the button on the lead pauses it until tomorrow's opening",
+      "each step is on the timeline",
+      "a customer reply is always answered and ends the pause"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "ADL-02"
+    },
+    {
+     "id": "dealer/leads/new.f.match",
+     "title": "Phone or email already in the CRM",
+     "about": "The user, 2 Dec 2026: warn before saving; nothing links by itself.",
+     "steps": [
+      "Type a test customer's phone, leave the field (Tab).",
+      "Read the box; press Add lead to <name>; save."
+     ],
+     "expect": "Nothing happens while typing; after leaving the field a box shows the customer, what matched, their open leads with Open that lead; Save waits for a choice; the lead is added to that customer.",
+     "stepParts": [
+      [
+       "Type a test customer's phone, leave the field (Tab)"
+      ],
+      [
+       "Read the box",
+       "press Add lead to <name>",
+       "save"
+      ]
+     ],
+     "expectList": [
+      "Nothing happens while typing",
+      "after leaving the field a box shows the customer, what matched, their open leads with Open that lead",
+      "Save waits for a choice",
+      "the lead is added to that customer"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "ADL-03"
+    },
+    {
+     "id": "dealer/leads/new.f.different",
+     "title": "Different person",
+     "steps": [
+      "Type a test customer's email; press Different person, new customer; save."
+     ],
+     "expect": "A new customer profile is created and the pair shows in Leads → Duplicates.",
+     "stepParts": [
+      [
+       "Type a test customer's email",
+       "press Different person, new customer",
+       "save"
+      ]
+     ],
+     "expectList": [
+      "A new customer profile is created and the pair shows in Leads → Duplicates"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "ADL-04"
+    },
+    {
+     "id": "dealer/leads/new.f.conflict",
+     "title": "Phone of one customer, email of another",
+     "steps": [
+      "Type the phone of test customer A and the email of test customer B; leave the field."
+     ],
+     "expect": "Both customers are listed; pick one or a new customer.",
+     "stepParts": [
+      [
+       "Type the phone of test customer A and the email of test customer B",
+       "leave the field"
+      ]
+     ],
+     "expectList": [
+      "Both customers are listed",
+      "pick one or a new customer"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "ADL-05"
+    },
+    {
+     "id": "dealer/leads/new.f.customer-page",
+     "title": "New lead from a customer profile",
+     "steps": [
+      "Customer profile → New lead for this customer; save."
+     ],
+     "expect": "No match box; the lead goes to that customer.",
+     "stepParts": [
+      [
+       "Customer profile → New lead for this customer",
+       "save"
+      ]
+     ],
+     "expectList": [
+      "No match box",
+      "the lead goes to that customer"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "ADL-06"
+    },
+    {
+     "id": "dealer/leads/new.t.G-005",
+     "title": "G-005 · Independent multi-opportunity model",
+     "about": "SOW v6 item (2 User functions): Done · live: Yes (on main by 17 Nov 2026).",
+     "steps": [
+      "Go to: Customer > Leads tab: each lead shows its owner; a lead the AI carries in the customer's one conversation says on which lead; \"New lead for this customer\" button",
+      "Use it as described there."
+     ],
+     "expect": "Works as described in 'Go to'; numbers match their lists; no error message.",
+     "status": "live",
+     "access": null,
+     "auto": [],
+     "code": "ADL-07"
+    },
+    {
+     "id": "dealer/leads/new.t.G-008",
+     "title": "G-008 · Duplicate and orphan review",
+     "about": "SOW v6 item (2 User functions): Done · live: Yes (main).",
+     "steps": [
+      "Go to: Customers > \"Possible duplicates\" button -> merge (preview / confirm / undo)",
+      "Use it as described there."
+     ],
+     "expect": "Works as described in 'Go to'; numbers match their lists; no error message.",
+     "status": "live",
+     "access": null,
+     "auto": [],
+     "code": "ADL-08"
     }
    ],
    "buttons": [
@@ -7296,22 +7376,103 @@
      "id": "dealer/leads/import.f.import",
      "title": "Import a CSV on its own page",
      "steps": [
-      "Open Import Leads, upload a small test CSV."
+      "Open Import Leads, upload a small test CSV with one row using a test customer's phone."
      ],
-     "expect": "The same importer as before; closing or finishing goes back to the Lead List.",
+     "expect": "Every row gets its own customer profile; nothing links to an existing customer by itself; the row with the known phone shows in Leads → Duplicates.",
      "stepParts": [
       [
-       "Open Import Leads, upload a small test CSV"
+       "Open Import Leads, upload a small test CSV with one row using a test customer's phone"
       ]
      ],
      "expectList": [
-      "The same importer as before",
-      "closing or finishing goes back to the Lead List"
+      "Every row gets its own customer profile",
+      "nothing links to an existing customer by itself",
+      "the row with the known phone shows in Leads → Duplicates"
      ],
      "status": "live",
      "auto": [],
      "access": null,
      "code": "IML-01"
+    },
+    {
+     "id": "dealer/leads/import.f.import-old-crm-export",
+     "title": "Import an old CRM export (Name \"Last, First\", Vehicle, Source, Date In, Salesperson)",
+     "about": "Bibi / b singh, 3 Dec 2026: Pristine's prospect files hung on upload; each file goes under the BDC agent it is named for.",
+     "steps": [
+      "Upload a test export in that layout (a Source-only row under a lead is its sub-source).",
+      "Pick a test employee in Assign to and press Import Leads.",
+      "Watch the progress bar; open two of the leads."
+     ],
+     "expect": "Names split into first/last, \"2020 U Lexus ES 350\" becomes 2020 / used / Lexus / ES 350, source and sub-source set, the lead date is the file's Date In, the old salesperson is an internal note; the employee is owner and BDC Agent; status stays New Lead; rows with no phone and no email are still added.",
+     "stepParts": [
+      [
+       "Upload a test export in that layout (a Source-only row under a lead is its sub-source)"
+      ],
+      [
+       "Pick a test employee in Assign to and press Import Leads"
+      ],
+      [
+       "Watch the progress bar",
+       "open two of the leads"
+      ]
+     ],
+     "expectList": [
+      "Names split into first/last, \"2020 U Lexus ES 350\" becomes 2020 / used / Lexus / ES 350, source and sub-source set, the lead date is the file's Date In, the old salesperson is an internal note",
+      "the employee is owner and BDC Agent",
+      "status stays New Lead",
+      "rows with no phone and no email are still added"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "IML-02"
+    },
+    {
+     "id": "dealer/leads/import.f.import-round-robin",
+     "title": "Import: round robin between all BDC agents",
+     "steps": [
+      "Upload a test file with Assign to = Round robin between all BDC agents."
+     ],
+     "expect": "The window lists each BDC agent with how many leads they got; the leads go to them in turn, evenly.",
+     "stepParts": [
+      [
+       "Upload a test file with Assign to = Round robin between all BDC agents"
+      ]
+     ],
+     "expectList": [
+      "The window lists each BDC agent with how many leads they got",
+      "the leads go to them in turn, evenly"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "IML-03"
+    },
+    {
+     "id": "dealer/leads/import.f.import-suppress-ai",
+     "title": "Import: Suppress AI for today",
+     "steps": [
+      "Upload a test file with Suppress AI for today on.",
+      "Text in from one test lead's phone."
+     ],
+     "expect": "No AI text or email goes out today; the leads show \"AI paused until\" tomorrow's opening time; the lead that wrote in gets its AI answer and its pause ends.",
+     "stepParts": [
+      [
+       "Upload a test file with Suppress AI for today on"
+      ],
+      [
+       "Text in from one test lead's phone"
+      ]
+     ],
+     "expectList": [
+      "No AI text or email goes out today",
+      "the leads show \"AI paused until\" tomorrow's opening time",
+      "the lead that wrote in gets its AI answer and its pause ends"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "IML-04"
     }
    ],
    "buttons": [
@@ -7367,6 +7528,318 @@
    ],
    "parts": [],
    "code": "IML"
+  },
+  {
+   "id": "dealer/leads/duplicates",
+   "area": "sales",
+   "title": "Duplicate Leads",
+   "open": "Leads → Duplicates (N), the bell, or Actions → Possible duplicate",
+   "who": "Whoever has Review and merge duplicates (managers, General Manager, admins by default)",
+   "access": null,
+   "go": {
+    "url": "https://www.autopulse.ai/dealer/leads/duplicates",
+    "how": null
+   },
+   "autoScreen": "UI-dealer/leads/duplicates",
+   "landed": "/dealer",
+   "skipped": null,
+   "features": [
+    {
+     "id": "dealer/leads/duplicates.f.layout",
+     "title": "Page like Lead Assignment",
+     "about": "The user, 2-3 Dec 2026 grilling.",
+     "steps": [
+      "Open Leads → Duplicates.",
+      "Click each of the 4 cards."
+     ],
+     "expect": "Tabs To review / Merged / Not duplicates; To review shows all; Found today filters to today; Merged this month opens Merged for this month; Oldest waiting sorts the oldest first.",
+     "stepParts": [
+      [
+       "Open Leads → Duplicates"
+      ],
+      [
+       "Click each of the 4 cards"
+      ]
+     ],
+     "expectList": [
+      "Tabs To review / Merged / Not duplicates",
+      "To review shows all",
+      "Found today filters to today",
+      "Merged this month opens Merged for this month",
+      "Oldest waiting sorts the oldest first"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DUL-01"
+    },
+    {
+     "id": "dealer/leads/duplicates.f.rule",
+     "title": "What counts as a duplicate",
+     "steps": [
+      "Add two test leads for one customer, same department and car.",
+      "Add a third for a different car."
+     ],
+     "expect": "The first two show as one row (Same customer, Same phone / email, Same vehicle); the different car is not listed; Sales and Service leads are never paired.",
+     "stepParts": [
+      [
+       "Add two test leads for one customer, same department and car"
+      ],
+      [
+       "Add a third for a different car"
+      ]
+     ],
+     "expectList": [
+      "The first two show as one row (Same customer, Same phone / email, Same vehicle)",
+      "the different car is not listed",
+      "Sales and Service leads are never paired"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DUL-02"
+    },
+    {
+     "id": "dealer/leads/duplicates.f.filters",
+     "title": "Filters",
+     "steps": [
+      "Use search (name, phone, email, stock #), date range, department, owner, source, sub-source, type, sort; Clear filters."
+     ],
+     "expect": "Each filter narrows the list; Clear filters shows Last 30 days again.",
+     "stepParts": [
+      [
+       "Use search (name, phone, email, stock #), date range, department, owner, source, sub-source, type, sort",
+       "Clear filters"
+      ]
+     ],
+     "expectList": [
+      "Each filter narrows the list",
+      "Clear filters shows Last 30 days again"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DUL-03"
+    },
+    {
+     "id": "dealer/leads/duplicates.f.merge",
+     "title": "Merge and unmerge",
+     "steps": [
+      "On a test row press Merge…, read the preview, Confirm.",
+      "Open the kept lead.",
+      "Merged tab → Unmerge."
+     ],
+     "expect": "The lead tagged Keeps (latest customer message; the one the AI works) stays; messages, notes, appointments, trade-ins and open tasks move into it; the other lead leaves the Lead List; the AI keeps working the kept lead only; the other owner gets a bell notice; Unmerge brings both leads back as they were; Activity, the lead and the customer show who did it.",
+     "stepParts": [
+      [
+       "On a test row press Merge…, read the preview, Confirm"
+      ],
+      [
+       "Open the kept lead"
+      ],
+      [
+       "Merged tab → Unmerge"
+      ]
+     ],
+     "expectList": [
+      "The lead tagged Keeps (latest customer message; the one the AI works) stays",
+      "messages, notes, appointments, trade-ins and open tasks move into it",
+      "the other lead leaves the Lead List",
+      "the AI keeps working the kept lead only",
+      "the other owner gets a bell notice",
+      "Unmerge brings both leads back as they were",
+      "Activity, the lead and the customer show who did it"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DUL-04"
+    },
+    {
+     "id": "dealer/leads/duplicates.f.not",
+     "title": "Not a duplicate / Flag again",
+     "steps": [
+      "Press Not a duplicate on a test row.",
+      "Not duplicates tab → Flag again."
+     ],
+     "expect": "The row leaves To review and is not flagged again; Flag again puts it back.",
+     "stepParts": [
+      [
+       "Press Not a duplicate on a test row"
+      ],
+      [
+       "Not duplicates tab → Flag again"
+      ]
+     ],
+     "expectList": [
+      "The row leaves To review and is not flagged again",
+      "Flag again puts it back"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DUL-05"
+    },
+    {
+     "id": "dealer/leads/duplicates.f.customers",
+     "title": "Two customer profiles",
+     "steps": [
+      "Find a row with Two customer profiles; press Merge…"
+     ],
+     "expect": "The customer merge review opens (pick the one to keep → Preview → Merge).",
+     "stepParts": [
+      [
+       "Find a row with Two customer profiles",
+       "press Merge…"
+      ]
+     ],
+     "expectList": [
+      "The customer merge review opens (pick the one to keep → Preview → Merge)"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DUL-06"
+    },
+    {
+     "id": "dealer/leads/duplicates.f.bell",
+     "title": "Bell notice",
+     "steps": [
+      "Add a duplicate test lead."
+     ],
+     "expect": "People with Duplicate alerts in that department get one bell item for the day: \"N duplicate leads found today, require action\"; clicking it opens this page. Old duplicates never ring the bell.",
+     "stepParts": [
+      [
+       "Add a duplicate test lead"
+      ]
+     ],
+     "expectList": [
+      "People with Duplicate alerts in that department get one bell item for the day: \"N duplicate leads found today, require action\"",
+      "clicking it opens this page. Old duplicates never ring the bell"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DUL-07"
+    },
+    {
+     "id": "dealer/leads/duplicates.f.toggles",
+     "title": "Who can see and merge",
+     "steps": [
+      "Employees → Job Roles: switch Review and merge duplicates / Duplicate alerts on for BDC Agent; sign in as a BDC agent."
+     ],
+     "expect": "Off by default for reps and BDC; once on, the agent sees Duplicates (N) and the page, and gets the bell notice for their department.",
+     "stepParts": [
+      [
+       "Employees → Job Roles: switch Review and merge duplicates / Duplicate alerts on for BDC Agent",
+       "sign in as a BDC agent"
+      ]
+     ],
+     "expectList": [
+      "Off by default for reps and BDC",
+      "once on, the agent sees Duplicates (N) and the page, and gets the bell notice for their department"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DUL-08"
+    },
+    {
+     "id": "dealer/leads/duplicates.t.G-005",
+     "title": "G-005 · Independent multi-opportunity model",
+     "about": "SOW v6 item (2 User functions): Done · live: Yes (on main by 17 Nov 2026).",
+     "steps": [
+      "Go to: Customer > Leads tab: each lead shows its owner; a lead the AI carries in the customer's one conversation says on which lead; \"New lead for this customer\" button",
+      "Use it as described there."
+     ],
+     "expect": "Works as described in 'Go to'; numbers match their lists; no error message.",
+     "status": "live",
+     "access": null,
+     "auto": [],
+     "code": "DUL-09"
+    },
+    {
+     "id": "dealer/leads/duplicates.t.G-008",
+     "title": "G-008 · Duplicate and orphan review",
+     "about": "SOW v6 item (2 User functions): Done · live: Yes (main).",
+     "steps": [
+      "Go to: Customers > \"Possible duplicates\" button -> merge (preview / confirm / undo)",
+      "Use it as described there."
+     ],
+     "expect": "Works as described in 'Go to'; numbers match their lists; no error message.",
+     "status": "live",
+     "access": null,
+     "auto": [],
+     "code": "DUL-10"
+    },
+    {
+     "id": "dealer/leads/duplicates.t.M25-06",
+     "title": "M25-06 · Merge / unmerge duplicates, who merged",
+     "about": "SOW v6 item (Meeting 25 Nov): Done · live: After merge.",
+     "steps": [
+      "Go to: Customers > Possible duplicates > Recent merges (By column, Undo)",
+      "Use it as described there."
+     ],
+     "expect": "Works as described in 'Go to'; numbers match their lists; no error message.",
+     "status": "live",
+     "access": null,
+     "auto": [],
+     "code": "DUL-11"
+    }
+   ],
+   "buttons": [
+    {
+     "id": "dealer/leads/duplicates.b.x.back-to-home",
+     "label": "Back To Home",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "",
+     "about": "Back To Home.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "DUL-B01"
+    },
+    {
+     "id": "dealer/leads/duplicates.b.x.log-in",
+     "label": "Log in",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Dealer Log in",
+     "about": "Log in.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "DUL-B02"
+    }
+   ],
+   "fields": [
+    {
+     "label": "Email",
+     "kind": "input:email",
+     "panel": "Dealer Log in",
+     "tip": ""
+    },
+    {
+     "label": "Password",
+     "kind": "input:password",
+     "panel": "Dealer Log in",
+     "tip": ""
+    },
+    {
+     "label": "Remember this device",
+     "kind": "input:checkbox",
+     "panel": "Dealer Log in",
+     "tip": ""
+    }
+   ],
+   "panels": [
+    "Dealer Log in"
+   ],
+   "parts": [],
+   "code": "DUL"
   },
   {
    "id": "dealer/activity",
@@ -10232,10 +10705,10 @@
      "code": "APA-B05"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria9054645097-r-0-tab-general",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria2267588149-r-0-tab-general",
      "label": "General",
      "kind": "tab",
-     "el": "#react-aria9054645097-_r_0_-tab-general",
+     "el": "#react-aria2267588149-_r_0_-tab-general",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'General' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -10245,10 +10718,10 @@
      "code": "APA-B06"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria9054645097-r-0-tab-features",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria2267588149-r-0-tab-features",
      "label": "Features",
      "kind": "tab",
-     "el": "#react-aria9054645097-_r_0_-tab-features",
+     "el": "#react-aria2267588149-_r_0_-tab-features",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'Features' part of Packages. (in the window / menu that 'Add Package' opens)",

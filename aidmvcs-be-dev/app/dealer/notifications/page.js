@@ -90,7 +90,8 @@ export default function NotificationsPage() {
                     <span className="nb_meta">{whenText(r.at)}{r.whose ? ` · ${r.whose}` : ""}{r.cleared_at ? ` · cleared ${whenText(r.cleared_at)}` : ""}</span>
                   </span>
                   <span className="np_actions">
-                    {r.lead_id && <Link href={leadHref(r.lead_id)} className="btn btn-sm btn-outline-custom">Open lead</Link>}
+                    {r.href ? <Link href={r.href} className="btn btn-sm btn-outline-custom">Open</Link>
+                      : r.lead_id && <Link href={leadHref(r.lead_id)} className="btn btn-sm btn-outline-custom">Open lead</Link>}
                     {tab === "new" && <Button size="sm" variant="outline-secondary" onClick={() => clear(r)}>Mark read</Button>}
                   </span>
                 </div>

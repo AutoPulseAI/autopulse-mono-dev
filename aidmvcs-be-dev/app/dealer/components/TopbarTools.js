@@ -147,7 +147,7 @@ export default function TopbarTools({ storeName }) {
               const k = kindOf(row.kind);
               return (
                 <div key={row.key} className="nb_row_wrap">
-                  <Dropdown.Item as={Link} href={row.lead_id ? leadHref(row.lead_id) : "/dealer/notifications"} className="nb_row" onClick={() => clearOne(row)}>
+                  <Dropdown.Item as={Link} href={row.href || (row.lead_id ? leadHref(row.lead_id) : "/dealer/notifications")} className="nb_row" onClick={() => clearOne(row)}>
                     <span className={`nb_icon ${k.tone}`}><i className={`fa-solid ${k.icon}`} /></span>
                     <span className="nb_body">
                       <span className="nb_line"><b>{row.name || "A customer"}</b><span className="nb_kind">{k.label}</span></span>

@@ -1,10 +1,4 @@
 "use client";
-// Actions (SOW Deliverables B b3 + D; approved by the user, 24 Nov 2026): the one place for work that needs a person.
-//   Dealer Action Required   the AI's alerts (/api/dealer-ai/alerts)
-//   Tasks                    AI call tasks + staff reminders, by status (/api/dealer-ai/call-tasks, actions?tab=reminders)
-//   Stuck leads              open leads nobody is moving (actions?tab=stuck)
-//   Team board               who is responsible for what (actions?tab=board)
-// Same call outcome prompt, Mark handled and date picker as before. It never messages a customer.
 import Link from "next/link";
 import moment from "moment-timezone";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
@@ -41,9 +35,9 @@ const REASON_ICON = { "First response late": "overdue", "No owner": "noOwner", "
 const REASON_BG = { "First response late": "danger", "No owner": "warning", "No-show recovery": "primary", "Possible duplicate": "info", "No next step": "secondary", "Unsold follow-up": "dark" };
 const FIX_ICON = { Assign: "fa-user-plus", "Add task": "fa-plus", "Review merge": "fa-code-merge", "Open lead": "fa-arrow-up-right-from-square" };
 const AGE = (at, now) => { const d = (now - new Date(at)) / 86400000; return d <= 7 ? "Up to 7 days" : d <= 30 ? "8-30 days" : "Over 30 days"; };
-const PENDING_KEY = "aiPendingCallTask"; // shared with the call prompt, so a call survives a reload
+const PENDING_KEY = "aiPendingCallTask";
 const read = () => { try { return JSON.parse(localStorage.getItem(PENDING_KEY) || "null"); } catch { return null; } };
-const write = (t) => { try { if (t) localStorage.setItem(PENDING_KEY, JSON.stringify(t)); else localStorage.removeItem(PENDING_KEY); } catch { /* the prompt still opens */ } };
+const write = (t) => { try { if (t) localStorage.setItem(PENDING_KEY, JSON.stringify(t)); else localStorage.removeItem(PENDING_KEY); } catch {  } };
 
 const callWhy = (t) => (t.requested ? "Customer asked for a call" : t.source === "daily" ? `Day ${t.day} call` : "No reply to text or email");
 const callStatus = (view, t, now) => (view === "open" ? (t.due_by && new Date(t.due_by) < now ? "overdue" : "open")
@@ -99,7 +93,6 @@ function GoToPage({ page, pages, onPage }) {
   );
 }
 
-// Choices every list has, even before it has rows (25 Nov 2026: the filters looked empty on an empty list).
 const FIXED_OPTIONS = {
   dar: { pri: ["Escalated", "Normal"] },
   tasks: { pri: ["High", "Normal"], made: ["AI"] },
@@ -156,7 +149,6 @@ function ReminderModal({ item, staff, onHide, onSaved }) {
   );
 }
 
-// Stuck leads: assign an owner, or add the next step, without leaving the list. No customer is messaged.
 function FixModal({ item, staff, dealerId, onHide, onSaved }) {
   const [owner, setOwner] = useState("");
   const [note, setNote] = useState("");
@@ -238,10 +230,8 @@ function ActionsContent() {
   const [sort, setSort] = useState("");
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
-  // "Dismiss Tasks" (app/lib/taskPermission.js): only these people see Dismiss and Undo dismiss.
   const canDismiss = useCan(DISMISS_TASKS);
   const [dismissing, setDismissing] = useState(null);
-  // Below a tablet's width each table row is a card with its column names (from the colleague's phone layouts, 25 Nov 2026).
   const phone = useIsMobile(992);
   useEffect(() => {
     document.querySelectorAll(".act_table table").forEach((t) => {
@@ -249,7 +239,7 @@ function ActionsContent() {
       t.querySelectorAll("tbody tr").forEach((row) => [...row.children].forEach((td, i) => { if (heads[i]) td.setAttribute("data-label", heads[i]); }));
     });
   });
-  const [moreFilters, setMoreFilters] = useState(false); // phones: the filters fold away so the list stays in view
+  const [moreFilters, setMoreFilters] = useState(false);
 
   const load = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
@@ -279,7 +269,6 @@ function ActionsContent() {
   }, [tzOffset]);
 
   useEffect(() => { load(); }, [load]);
-  // Refreshes every 2 minutes while the tab is in view (not in a hidden tab), and at once when it comes back.
   useLiveRefresh(() => load({ silent: true }), { everyMs: 120000, paused: loading || !!pending || !!editing || !!fixing });
   useEffect(() => { setPending(read()); }, []);
   useEffect(() => { setPage(1); }, [tab, scope, ownerF, query, range, status, f, perPage, sort]);
@@ -302,7 +291,6 @@ function ActionsContent() {
     lead_status: x.status || r.lead_status || r.status_raw || null, source: r.source || x.source || null, department: r.department || x.department || "sales" }; };
 
   const alertRows = useMemo(() => alerts.map((a) => ({ ...withFacts({ ...a, owner_id: facts[a.lead_id]?.owner_id }), kindLabel: alertKind(a.kind).label, name: a.lead?.name || "Unknown customer",
-    // A customer asking for service is Service work, whatever department their lead is in (e.g. a sold car's first service).
     ...(a.kind === "service_request" ? { department: "service" } : {}),
     vehicle: a.lead?.vehicle, escalated: a.still_no_reply || ["handoff", "no_staff_response", "person_requested"].includes(a.kind) })), [alerts, facts, staffNames]); // eslint-disable-line react-hooks/exhaustive-deps
   const taskRows = useMemo(() => [
@@ -311,8 +299,6 @@ function ActionsContent() {
   ], [calls, reminders, facts, staffNames]); // eslint-disable-line react-hooks/exhaustive-deps
   const stuckRows = useMemo(() => stuck.rows.map((r) => ({ ...r, lead_status: r.status })), [stuck]);
 
-  // Sales / Service / Parts (25 Nov 2026: "how does this page tell sales and service tasks apart"): the lead's
-  // department, as on the Leads page. Applies to every list and every count on the tab.
   const deptName = (r) => DEPT[r.department] || "Sales";
   const inDept = (r) => !dept || deptName(r) === DEPT[dept];
   const preDept = {
@@ -323,7 +309,6 @@ function ActionsContent() {
   const baseAlerts = preDept.dar.filter(inDept);
   const baseTasks = preDept.tasks.filter(inDept);
   const baseStuck = preDept.stuck.filter(inDept);
-  // How many items each department has in the list shown (this tab and status) - the department buttons' numbers.
   const inStatus = { dar: (a) => (status.dar === "handled" ? a.handled : !a.handled), tasks: (t) => t.status === status.tasks, stuck: () => true };
   const deptCount = (d) => (preDept[tab] || []).filter(inStatus[tab] || (() => true)).filter((r) => !d || deptName(r) === DEPT[d]).length;
   const match = (r, keys) => keys.every(([k, get]) => !f[`${tab}.${k}`] || get(r) === f[`${tab}.${k}`]);
@@ -361,7 +346,6 @@ function ActionsContent() {
       : [["mine", "Mine", "customer"]];
   useEffect(() => { if (me?.role === "staff") setScope("mine"); }, [me?.role]);
 
-  // The tab lives in the URL (Back works); no server round trip is needed to change it.
   const showTab = (key) => window.history.pushState(null, "", `/dealer/ai/actions?tab=${key}`);
   const pickTab = (key) => { setSort(""); setOwnerF(""); showTab(key); };
   const openFromBoard = (id, key, st) => {
@@ -402,7 +386,7 @@ function ActionsContent() {
   const recordOutcome = (t) => { write(t.raw); setPending(t.raw); };
   const clearFilters = () => { setF({}); setOwnerF(""); setQuery(""); setRange({ startDate: null, endDate: null, preset: "all_time" }); };
   const filtered = Object.keys(f).some((k) => k.startsWith(`${tab}.`) && f[k]) || ownerF || query || range.startDate;
-  const fixHref = (x) => (x.reason === "Possible duplicate" ? "/dealer/customers/duplicates" : leadHref(x.lead_id));
+  const fixHref = (x) => (x.reason === "Possible duplicate" ? "/dealer/leads/duplicates" : leadHref(x.lead_id));
 
   return (
     <div className="page_content">

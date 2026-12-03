@@ -147,7 +147,7 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
         <h3 className="w_card_title mb-0">Leads</h3>
         {leads.length > 0 && (
           <Button size="sm" variant="outline-custom" onClick={() => setNewLead({ name: leads[0].name || "",
-            email: leads[0].email || "", phone: leads[0].phone || "" })}>
+            email: leads[0].email || "", phone: leads[0].phone || "", customer_id: leads[0].customer_id || null })}>
             <i className="fa-solid fa-plus me-1" />New lead for this customer
           </Button>
         )}

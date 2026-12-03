@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Form, Button, Row, Col, Alert, Spinner } from "react-bootstrap";
 import { useUser } from "../../context/UserContext";
 import LeadSourcePicker from "./LeadSourcePicker";
+import MatchBox from "./MatchBox";
 
 export default function LeadForm({ setEditLead, editLead }) {
     const { user, dealerParent } = useUser();
@@ -20,24 +21,52 @@ export default function LeadForm({ setEditLead, editLead }) {
         vehicle_year: "",
         vin: "",
         comments: "",
-        dealer_id: "", // Initialize dealer_id
-        ...editLead // Spread existing lead data if editing
+        dealer_id: "",
+        ...editLead
     });
 
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
+    const [match, setMatch] = useState(null);
+    const [choice, setChoice] = useState(() => (!isEditMode && editLead?.customer_id ? String(editLead.customer_id) : ""));
+    const [checkedKey, setCheckedKey] = useState("");
+    const [saved, setSaved] = useState(null);
+    const [suppressAi, setSuppressAi] = useState(false);
+    const fixedCustomer = !isEditMode && Boolean(editLead?.customer_id);
 
-    // Helper function to check if field is editable (blank or name field)
+    const contactKey = (data) => {
+        const d = String(data.phone || "").replace(/\D/g, "");
+        const e = String(data.email || "").trim().toLowerCase();
+        return `${d.length >= 10 ? d.slice(-10) : ""}|${/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : ""}`;
+    };
+
+    const checkContacts = async () => {
+        if (isEditMode || fixedCustomer || !dealerParent?.id) return;
+        const key = contactKey(formData);
+        if (key === "|" || key === checkedKey) return;
+        setCheckedKey(key);
+        const [phone, email] = key.split("|");
+        try {
+            const res = await fetch(`/api/leads/match?dealer_id=${dealerParent.id}&phone=${encodeURIComponent(phone)}&email=${encodeURIComponent(email)}`, {
+                headers: { Authorization: `Bearer ${localStorage.getItem("dealertoken")}` },
+            });
+            if (!res.ok) return;
+            const body = await res.json();
+            setMatch(body.matches?.length ? body : null);
+            setChoice("");
+        } catch {
+            setMatch(null);
+        }
+    };
+
     const isFieldEditable = (fieldName, fieldValue) => {
-        if (!isEditMode) return true; // All fields editable in create mode
-        if (fieldName === 'name') return true; // Name always editable
-        // Only editable if field is blank/empty
+        if (!isEditMode) return true;
+        if (fieldName === 'name') return true;
         return !fieldValue || fieldValue.toString().trim() === '';
     };
 
     useEffect(() => {
-        // Wait for dealerParent to load
         if (dealerParent?.id) {
             setFormData(prev => ({
                 ...prev,
@@ -50,20 +79,16 @@ export default function LeadForm({ setEditLead, editLead }) {
     const validateField = (name, value) => {
         const stringValue = value ? value.toString().trim() : "";
         
-        // No required validations - everything is optional
         switch (name) {
             case "name":
-                // Only validate format if value exists
                 if (stringValue && !/^[a-zA-Z\s]+$/.test(stringValue)) 
                     return "Only letters and spaces allowed";
                 return "";
             case "email":
-                // Only validate format if value exists
                 if (stringValue && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(stringValue)) 
                     return "Invalid email format";
                 return "";
             case "phone":
-                // Only validate format if value exists
                 if (stringValue && !/^\d+$/.test(stringValue.replace(/\D/g, ''))) 
                     return "Invalid phone format";
                 return "";
@@ -84,7 +109,6 @@ export default function LeadForm({ setEditLead, editLead }) {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
         
-        // Clear error when user types
         if (errors[name]) {
             setErrors(prev => ({ ...prev, [name]: "" }));
         }
@@ -100,7 +124,6 @@ export default function LeadForm({ setEditLead, editLead }) {
             contact_type: !isEditMode && !formData.contact_type ? "Choose how the lead came in" : ""
         };
 
-        // Only validate format if phone has value
         if (formData.phone?.trim()) {
             const digitsOnly = formData.phone.replace(/\D/g, '');
             if (digitsOnly.length < 10) {
@@ -125,24 +148,59 @@ export default function LeadForm({ setEditLead, editLead }) {
                 headers: { "Content-Type": "application/json" ,'Authorization': `Bearer ${localStorage.getItem('dealertoken')}`},
                 body: JSON.stringify({
                     ...formData,
-                    dealer_id: dealerParent.id, // Ensure we're using the latest dealer_id
+                    dealer_id: dealerParent.id,
                     ...(leadId && editLead?.updatedAt ? { if_updated_at: editLead.updatedAt } : {}),
+                    ...(!leadId && choice ? { customer_choice: choice } : {}),
+                    ...(!leadId && suppressAi ? { suppress_ai: true } : {}),
                 })
             });
 
+            if (response.status === 409 && !leadId) {
+                const body = await response.json().catch(() => ({}));
+                if (body.error === "possible_match") {
+                    setMatch(body);
+                    setChoice("");
+                    setCheckedKey(contactKey(formData));
+                    return;
+                }
+            }
             if (!response.ok) {
                 const text = await response.text();
                 let message = text;
-                try { message = JSON.parse(text).error || text; } catch { /* plain text */ }
+                try { message = JSON.parse(text).error || text; } catch {  }
                 throw new Error(message);
             }
-            setEditLead(null); // Close form on success
+            if (!leadId && !fixedCustomer) {
+                const picked = match?.matches?.find((m) => m._id === choice);
+                setSaved(picked ? `Lead added to ${picked.name || "the existing customer"}.` : "Lead added. A new customer profile was created.");
+                return;
+            }
+            setEditLead(null);
         } catch (err) {
             setErrors(prev => ({ ...prev, form: err.message || "Submission failed" }));
         } finally {
             setIsSubmitting(false);
         }
     };
+
+    const resetForm = () => {
+        setFormData((prev) => ({ ...prev, name: "", email: "", phone: "", contact_type: "", lead_source: "", vehicle_make: "", vehicle_model: "", vehicle_year: "", vin: "", comments: "" }));
+        setMatch(null);
+        setChoice("");
+        setCheckedKey("");
+        setSaved(null);
+    };
+
+    if (saved) {
+        return (
+            <div className="w_card text-center py-4">
+                <i className="fa-solid fa-circle-check text-success fs-2 mb-2" />
+                <h5 className="mb-3">{saved}</h5>
+                <Button variant="custom" className="me-2" onClick={() => setEditLead(null)}>Go to Lead List</Button>
+                <Button variant="outline-custom" onClick={resetForm}>Add another lead</Button>
+            </div>
+        );
+    }
 
     if (isLoading) {
         return (
@@ -169,7 +227,6 @@ export default function LeadForm({ setEditLead, editLead }) {
 
             <Form onSubmit={handleSubmit}>
                 <Row>
-                    {/* Contact Information */}
                     <Form.Group as={Col} lg={4} md={6} className="mb-3">
                         <Form.Label>Name</Form.Label>
                         <Form.Control
@@ -191,6 +248,7 @@ export default function LeadForm({ setEditLead, editLead }) {
                             name="email"
                             value={formData.email || ""}
                             onChange={handleChange}
+                            onBlur={checkContacts}
                             isInvalid={!!errors.email}
                             placeholder="john@example.com"
                             disabled={!isFieldEditable('email', formData.email)}
@@ -208,6 +266,7 @@ export default function LeadForm({ setEditLead, editLead }) {
                             name="phone"
                             value={formData.phone || ""}
                             onChange={handleChange}
+                            onBlur={checkContacts}
                             isInvalid={!!errors.phone}
                             placeholder="1234567890"
                             maxLength="10"
@@ -233,7 +292,6 @@ export default function LeadForm({ setEditLead, editLead }) {
                     </Form.Group>
 
                     <Form.Group as={Col} lg={4} md={6} className="mb-3">
-                        {/* Betsy, 27 Oct 2026 meeting: how the lead came in, so a manual lead is never mistaken for an internet one. */}
                         <Form.Label>Lead Type</Form.Label>
                         <Form.Select
                             name="contact_type"
@@ -250,14 +308,12 @@ export default function LeadForm({ setEditLead, editLead }) {
                     </Form.Group>
 
                     <Form.Group as={Col} lg={4} md={6} className="mb-3">
-                        {/* Gap G-009: the dealer's own source list (Referral, Radio, ...). */}
                         <Form.Label>Lead Source</Form.Label>
                         <LeadSourcePicker dealerId={dealerParent?.id} value={formData.lead_source || ""}
                             disabled={!isFieldEditable('lead_source', editLead?.lead_source)}
                             onChange={(v) => setFormData((prev) => ({ ...prev, lead_source: v }))} />
                     </Form.Group>
 
-                    {/* Vehicle Information */}
                     <Form.Group as={Col} lg={4} md={6} className="mb-3">
                         <Form.Label>Vehicle Make</Form.Label>
                         <Form.Control
@@ -316,7 +372,6 @@ export default function LeadForm({ setEditLead, editLead }) {
                         </Form.Control.Feedback>
                     </Form.Group>
 
-                    {/* Comments */}
                     <Form.Group as={Col} lg={12} className="mb-3">
                         <Form.Label>Comments</Form.Label>
                         <Form.Control
@@ -331,12 +386,22 @@ export default function LeadForm({ setEditLead, editLead }) {
                         />
                     </Form.Group>
 
-                    {/* Form Actions */}
+                    {match && !isEditMode && (
+                        <Col lg={12}>
+                            <MatchBox match={match} choice={choice} onChoose={setChoice} />
+                        </Col>
+                    )}
+
                     <Col lg={12} className="text-center mt-0 mt-md-3">
+                        {!isEditMode && (
+                            <Form.Check type="switch" id="suppress-ai-today" className="d-inline-flex align-items-center gap-2 me-3 align-middle"
+                                label="Suppress AI for today" checked={suppressAi} onChange={(e) => setSuppressAi(e.target.checked)}
+                                title="No AI text or email today; the AI starts at the dealership's opening time tomorrow. It still answers if the customer writes in." />
+                        )}
                         <Button 
                             variant="custom" 
                             type="submit" 
-                            disabled={isSubmitting}
+                            disabled={isSubmitting || (Boolean(match) && !choice && !isEditMode)}
                             className="me-2"
                         >
                             {isSubmitting ? "Saving..." : "Save Lead"}

@@ -1,6 +1,9 @@
 export const USE_AI = 'Use AutoPulse AI';
 export const ASSIGN_RULES = 'Lead assignment rules';
-export const ADDED_DEFAULTS = Object.freeze([ASSIGN_RULES]);
+export const MERGE_DUPLICATES = 'Merge Duplicates';
+export const DUPLICATE_ALERTS = 'Duplicate Alerts';
+export const MANAGE_FORMS = 'Manage Forms';
+export const ADDED_DEFAULTS = Object.freeze([ASSIGN_RULES, MERGE_DUPLICATES, DUPLICATE_ALERTS, MANAGE_FORMS]);
 
 export const PAGE_PERMISSIONS = Object.freeze({
   sales_dashboard: 'Page: Sales Dashboard',
@@ -15,6 +18,7 @@ export const PAGE_PERMISSIONS = Object.freeze({
 });
 
 export const NEW_PERMISSIONS = Object.freeze([USE_AI, ...Object.values(PAGE_PERMISSIONS)]);
+export const TOP_DEFAULTS = Object.freeze([ASSIGN_RULES, MERGE_DUPLICATES, DUPLICATE_ALERTS, MANAGE_FORMS]);
 
 export const READ_ONLY_LEADS = 'View All Leads (Read Only)';
 
@@ -25,6 +29,8 @@ export const TOGGLES = Object.freeze([
   { perm: 'View Assigned Leads', label: 'Work their own leads', group: 'scope' },
   { perm: 'Assign Leads', label: 'Assign / reassign a lead', group: 'leads' },
   { perm: 'Bulk Reassign Leads', label: 'Reassign many leads at once', group: 'leads' },
+  { perm: MERGE_DUPLICATES, label: 'Review and merge duplicates', group: 'leads' },
+  { perm: DUPLICATE_ALERTS, label: 'Duplicate alerts', group: 'leads' },
   { perm: 'Dismiss Tasks', label: 'Dismiss tasks', group: 'leads' },
   { perm: 'Manage Customer Conversation', label: 'Text, email and call customers', group: 'customers' },
   { perm: 'Manage Appoinment', label: 'Appointments', group: 'customers' },
@@ -42,7 +48,8 @@ export const TOGGLES = Object.freeze([
   { perm: ASSIGN_RULES, label: 'Lead assignment rules', group: 'admin' },
   { perm: "Manage Employee's  Role", label: 'Job roles and permissions', group: 'admin' },
   { perm: 'Manage Follow-up setting', label: 'Settings and report schedule', group: 'admin' },
-  { perm: 'Manage Account Information', label: 'Forms and account information', group: 'admin' },
+  { perm: MANAGE_FORMS, label: 'Forms library', group: 'admin' },
+  { perm: 'Manage Account Information', label: 'Dealership settings', group: 'admin' },
   { perm: 'Manage Email Accounts', label: 'Email accounts', group: 'admin' },
   { perm: 'Manage Message Template', label: 'Message templates', group: 'admin' },
   { perm: 'Manage Subscription', label: 'Subscription', group: 'admin' },
@@ -63,12 +70,13 @@ const SALES_PAGES = [P.sales_dashboard, P.desk_log, P.sold_customers, P.inventor
 const SERVICE_PAGES = [P.service_dashboard, P.service_customers, P.service_appointments, P.parts_inventory];
 export const DEPARTMENT_PAGES = Object.freeze({ sales: SALES_PAGES, service: [P.service_dashboard, P.service_customers, P.service_appointments], parts: [P.parts_inventory] });
 const WORK = ['Manage Appoinment', 'Manage Customer Conversation', USE_AI];
-const MANAGER = ['Manage Leads', 'Assign Leads', 'Bulk Reassign Leads', 'Dismiss Tasks', 'Manage Employee', 'Page: Activity', ASSIGN_RULES, ...WORK];
+const MANAGER = ['Manage Leads', 'Assign Leads', 'Bulk Reassign Leads', 'Dismiss Tasks', 'Manage Employee', 'Page: Activity', ASSIGN_RULES,
+  MERGE_DUPLICATES, DUPLICATE_ALERTS, ...WORK];
 
 export const JOB_ROLES = Object.freeze([
   { key: 'general_manager', name: 'General Manager', department: null, level: 'gm',
     permissions: [...new Set([...MANAGER, ...SALES_PAGES, ...SERVICE_PAGES, "Manage Employee's  Role",
-      'Manage Follow-up setting', 'Manage Account Information', 'Manage Email Accounts', 'Manage Message Template',
+      'Manage Follow-up setting', 'Manage Account Information', MANAGE_FORMS, 'Manage Email Accounts', 'Manage Message Template',
       'Manage Subscription', 'Manage Support Ticket'])] },
   { key: 'sales_manager', name: 'Sales Manager', department: 'sales', level: 'manager',
     permissions: [...MANAGER, ...SALES_PAGES, 'Manage Follow-up setting'] },

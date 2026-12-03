@@ -1,0 +1,11 @@
+.lf_match { border: 1px solid #f59e0b; background: #fffbeb; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+.lf_match_done { border-color: #bbf7d0; background: #f0fdf4; display: flex; align-items: center; flex-wrap: wrap; }
+.lf_match_head { display: flex; align-items: center; margin-bottom: 8px; color: #92400e; }
+.lf_match_row { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; background: #fff; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; flex-wrap: wrap; }
+.lf_match_who { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 280px; }
+.lf_match_meta { font-size: 13px; color: #4b5563; overflow-wrap: anywhere; }
+.lf_match_on { font-size: 12px; font-weight: 600; color: #b45309; }
+.lf_match_note { font-size: 12px; color: #6b7280; }
+.lf_match_lead { font-size: 13px; color: #111827; padding-left: 10px; border-left: 3px solid #fcd34d; margin-top: 4px; }
+.lf_match_actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.lf_match_new { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }

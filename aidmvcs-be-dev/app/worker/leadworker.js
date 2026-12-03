@@ -1,4 +1,3 @@
-// leadworker.js
 import { Worker } from 'bullmq';
 import { legacyAutoReplyOn, withoutLegacyStatus } from '../lib/legacyAutoReply.js';
 
@@ -10,17 +9,20 @@ import Lead from '../models/Lead.js';
 import User from '../models/User.js';
 import Email from '../models/Email.js';
 import EmailAccount from '../models/EmailAccount.js';
-import FollowUpJob from '../models/FollowUpJob.js'; // Using same Email model for SMS too
+import FollowUpJob from '../models/FollowUpJob.js';
 import { onLeadStatusChange ,onFollowUpEvent} from '../lib/followupService.js';
 import { checkLeadByIdentifiers } from '../lib/dealersocket-worknote.js';
 import { cancelAllRemindersForLead } from '../lib/appointmentReminderService.js';
 import { linkCustomerToLead } from '../lib/customerResolver.js';
 import { aiRouting, getDealerAiMode } from '../lib/ai/aiMode.js';
 import { leadChannel, notifyAiOfNewLead } from '../lib/ai/aiDispatch.js';
+import { releaseAiHold, scheduleAiRelease } from '../lib/ai/aiHoldRelease.js';
+import { holdActive } from '../lib/aiHold.js';
 
 export const processLead = async (job) => {
-  const { leadData, action, dealer,jobData } = job.data;
+  const { leadData, action, dealer, jobData, customerChoice, note } = job.data;
   await dbConnect();
+  if (action === 'ai_release') return releaseAiHold({ leadId: job.data.leadId, until: job.data.until, reason: 'time' });
   
   try {
     let leadId = null;
@@ -28,11 +30,10 @@ export const processLead = async (job) => {
     let statusJustChanged = false;
     let autoReplyEnabled = true;
     if (action === 'create') {
-      // Validate required fields
-      if (!leadData.name) throw new Error('Name is required');
-      if (!leadData.email && !leadData.phone) throw new Error('Email or phone is required');
+      if (!leadData.import_id && !leadData.name) throw new Error('Name is required');
+      if (!leadData.import_id && !leadData.email && !leadData.phone) throw new Error('Email or phone is required');
+      if (leadData.import_id && leadData._id && await Lead.exists({ _id: leadData._id })) return { skipped: 'already imported' };
 
-      // Check auto-reply settings
       
       if(dealer?.setting){
           if(dealer?.setting?.autoReplyEnabled ===false ){
@@ -44,14 +45,9 @@ export const processLead = async (job) => {
       const dealerEmailAccount = await EmailAccount.findOne({ dealer_id: dealer._id });
       console.log(leadData)
       
-      // AI mode (app/lib/ai/aiMode.js). In `live` the AI service replies, so
-      // n8n is not called: its outputs are replaced by safe defaults and the
-      // reply below is skipped. `shadow` runs today's flow AND tells the AI.
       const aiMode = await getDealerAiMode(dealer._id);
       const routing = aiRouting(aiMode);
 
-      // Call Ollama API for processing first to get user_language
-      // No n8n unless LEGACY_N8N_AUTOREPLY=true (client, 10 Oct 2026): the lead is saved from its own data.
       const ollamaResponse = routing.callN8n && legacyAutoReplyOn()
         ? withoutLegacyStatus(await callOllama(jobData))
         : { response: null, response_mode: leadChannel(leadData), user_language: leadData.user_language || 'english' };
@@ -67,7 +63,6 @@ export const processLead = async (job) => {
         user_language = 'english'
       } = ollamaResponse;
       
-      // Create new lead with user_language from Ollama response
       lead = new Lead({
         ...leadData,
         lead_status: 'New',
@@ -79,9 +74,15 @@ export const processLead = async (job) => {
       const savedLead = await lead.save();
       leadId = savedLead._id;
 
-      await linkCustomerToLead(savedLead);
+      await linkCustomerToLead(savedLead, customerChoice ? { choice: customerChoice } : {});
+      if (note?.text) {
+        await Email.create({ sender: note.by || 'Staff', recipient: 'staff', subject: 'Lead Note', mail_content: note.text, dealer_id: String(dealer._id),
+          lead_id: savedLead._id, status: 'sent', communication_type: 'note', timestamp: new Date(), is_note: true, internal_use: true,
+          message_by: note.by_id || undefined, message_id: `note_import_${savedLead._id}` }).catch((e) => console.error('[import] note not saved', e?.message));
+      }
+      const held = holdActive(savedLead);
+      if (held) await scheduleAiRelease(savedLead._id, savedLead.ai_hold_until);
 
-      // Update lead with Ollama response if needed
       const updates = {};
       if (fe_lead_status) {
         updates.fe_lead_status = fe_lead_status;
@@ -89,14 +90,11 @@ export const processLead = async (job) => {
         statusJustChanged = true;
       }
       
-      // Always update user_language (add or update in all cases)
       if (user_language) {
         updates.user_language = user_language.toLowerCase();
       }
 
-      // Handle appointment cancellation
       if (appointment_cancellation_requested === true) {
-        // Cancel all reminders for this lead
         try {
           await cancelAllRemindersForLead(lead._id);
           console.log('Appointment reminders cancelled for lead:', lead._id);
@@ -104,7 +102,6 @@ export const processLead = async (job) => {
           console.error('Error cancelling appointment reminders:', cancelError);
         }
         
-        // Clear booking date and time
         updates.booking = {
           booking_date: null,
           booking_time: null
@@ -124,7 +121,6 @@ export const processLead = async (job) => {
         await Lead.findByIdAndUpdate(lead._id, updates);
       }
 
-      // Send initial communication if auto-reply is enabled
       let communicationRecord;
       
         const communicationType =response_mode;
@@ -136,9 +132,7 @@ export const processLead = async (job) => {
         const content = response ? await stripTagsRegex(response): 'Thank you for contacting us. We will get back to you soon.';
         let status = 'sent';
         if (routing.aiReplies) {
-          // AI live: save only the lead's own message. The AI service sends
-          // the reply and records it via POST /api/internal/ai/messages.
-          await new Email({
+          if (String(leadData.comments || '').trim() || !leadData.import_id) await new Email({
             message_id: `lead-${lead._id}`,
             recipient: sender,
             parent_message_id: null,
@@ -155,7 +149,6 @@ export const processLead = async (job) => {
           }).save();
         } else try {
           let messageId;
-          // n8n's first reply only when LEGACY_N8N_AUTOREPLY=true (app/lib/legacyAutoReply.js).
           if (autoReplyEnabled && legacyAutoReplyOn()) {
             try {
               if (communicationType === 'sms') {
@@ -200,9 +193,8 @@ export const processLead = async (job) => {
             await baserecord.save();
           }
 
-          // Add delay between first and second email
           const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-          await delay(1000); // 2 second delay
+          await delay(1000);
           
           communicationRecord = new Email({
             message_id: messageId || `msg-${Date.now()}`,
@@ -264,7 +256,6 @@ export const processLead = async (job) => {
         await communicationRecord.save();
       }
 
-      // DealerSocket work note insert (best-effort)
       try {
         const updatedLead = await Lead.findById(lead._id);
         const updatedDealer = await User.findById(dealer._id);
@@ -294,9 +285,7 @@ export const processLead = async (job) => {
         console.warn('DealerSocket work note insert failed (leadworker):', dsErr?.message || dsErr);
       }
 
-      // Tell the AI service about the new lead (shadow and live). The lead,
-      // its Customer link and its first message are all saved by now.
-      if (routing.sendEvent) {
+      if (routing.sendEvent && !held) {
         await notifyAiOfNewLead({
           lead: savedLead,
           dealerId: dealer._id,
@@ -305,9 +294,7 @@ export const processLead = async (job) => {
         });
       }
 
-      // Trigger follow-up system (not for AI live dealers: the AI service
-      // owns follow-ups for them, architecture §6).
-      if(autoReplyEnabled && !routing.aiReplies){
+      if(autoReplyEnabled && !routing.aiReplies && !held){
         if (statusJustChanged) {
           await onLeadStatusChange(lead._id);
         } else {
@@ -329,17 +316,13 @@ export const processLead = async (job) => {
 };
 
 async function callsmsOllama(leadData) {
-    //const url = 'http://olama.jugaadtravel.com:5678/webhook/incoming-lead-messages';
     const url = process.env.N8N_SMS_API
   
-  // Format
     try {
       const response = await fetch(url, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          // Add authentication if required:
-          // 'Authorization': `Bearer ${process.env.OLLAMA_KEY}`
         },
         body: JSON.stringify({
           leadData,
@@ -348,7 +331,6 @@ async function callsmsOllama(leadData) {
       });
   
       if (!response.ok) {
-        // More detailed error logging:
         console.error('Ollama API Error:', {
           status: response.status,
           statusText: response.statusText,
@@ -367,7 +349,6 @@ async function callsmsOllama(leadData) {
         endpoint: url,
         payload: leadData
       });
-      // Fallback response when API fails
       return {
         response: 'Thank you for contacting us. We will get back to you soon.',
         fe_lead_status: 'Lead'
@@ -387,29 +368,28 @@ async function callOllama( currentEmail) {
 
   try {
     const response = await fetch(url, {
-      method: 'POST', // Explicitly set method to POST
+      method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(payload) // Convert payload to JSON string
+      body: JSON.stringify(payload)
     });
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
 
-    const result = await response.json(); // Parse JSON response
+    const result = await response.json();
     return result;
   } catch (error) {
     console.error('Error calling Ollama API:', error);
-    throw error; // Re-throw the error for the caller to handle
+    throw error;
   }
 }
 
 function formatBookingTime(timeStr) {
   if (!timeStr) return null;
   
-  // Convert time to 24-hour format if needed
   if (timeStr.match(/^\d{1,2}\s?(AM|PM)$/i)) {
     const [hour, period] = timeStr.split(/(?=[AP]M)/i);
     let hours = parseInt(hour);
