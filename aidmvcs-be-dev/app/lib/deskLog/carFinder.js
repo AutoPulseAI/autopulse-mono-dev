@@ -12,7 +12,7 @@ const norm = (s) => String(s || '').trim().toLowerCase();
 
 export async function checkCarFinder({ db = mongoose.connection.db, now = new Date(), alert = notifyManagers } = {}) {
   const since = new Date(now.getTime() - CAR_FINDER_DAYS * 864e5);
-  const visits = await db.collection('desklogentries').find({ outcome: 'UNSOLD', unsold_reason: 'Car Finder',
+  const visits = await db.collection('desklogentries').find({ outcome: 'UNSOLD', unsold_reason: 'Car Finder', is_deleted: { $ne: true },
     outcome_at: { $gte: since }, 'vehicle.make': { $nin: [null, ''] } }).toArray();
   const summary = { visits: visits.length, matches: 0 };
   for (const v of visits) {

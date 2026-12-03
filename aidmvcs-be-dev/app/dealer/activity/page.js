@@ -23,6 +23,7 @@ function say(r) {
     case "lead_reassigned": return r.detail === "Taken over" ? `${who} took over${lead} from ${r.from || "someone"}`
       : String(r.detail || "").includes("Bucket") ? `${who} took${lead} from the Bucket` : `${who} reassigned${lead}: ${r.from || "nobody"} → ${r.to || "nobody"}`;
     case "showroom_check_in": return `${who} checked in${lead}`;
+    case "desk_log_check_in_deleted": return `${who} deleted the check-in of${lead}${r.detail ? ` (${r.detail})` : ""}`;
     case "went_away": return `${who} went away (${r.detail || "away"})`;
     case "came_back": return `${who} came back ${r.detail || ""}`;
     default: return `${who}: ${String(r.action || "").replace(/_/g, " ")}${lead}${r.detail ? ` – ${r.detail}` : ""}`;

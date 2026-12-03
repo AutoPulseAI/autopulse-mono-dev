@@ -81,6 +81,7 @@ export function staffEntry(a) {
     : a.action === "desk_log_stage" ? `moved the showroom visit to ${a.to}${a.from ? ` (was ${a.from})` : ""} on the Desk Log`
     : a.action === "desk_log_person" ? `set the ${a.detail} to ${a.to} on the Desk Log`
     : a.action === "desk_log_note" ? `added a Desk Log note: "${a.detail}"`
+    : a.action === "desk_log_check_in_deleted" ? `deleted the Desk Log check-in${a.detail ? ` (${a.detail})` : ""}`
     : a.action === "showroom_check_in" ? `checked the customer in on the Desk Log${a.detail?.includes("appointment") ? " - appointment showed" : ""}`
     : a.action === "reminder_set" ? `set a reminder for ${a.to ? new Date(a.to).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "later"}`
     : a.action === "reminder_done" ? "marked a reminder done"

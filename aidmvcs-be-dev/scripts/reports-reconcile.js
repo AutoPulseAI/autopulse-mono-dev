@@ -304,7 +304,7 @@ async function rawCounts(db, { dealerId, start, end, tz, now }) {
   R['sales.proxy_closed_lost'] = firstInto(statusRegexFor(['CLOSED_LOST']));
   // Desk Log visits: checked in during the range, on a lead that still exists. "Reached" a stage = it is the current
   // stage or a stage change went to it.
-  const desk = await col('desklogentries').find({ dealer_id: { $in: forms }, checked_in_at: { $gte: start, $lte: end } })
+  const desk = await col('desklogentries').find({ dealer_id: { $in: forms }, is_deleted: { $ne: true }, checked_in_at: { $gte: start, $lte: end } })
     .toArray();
   await loadLeads(desk.map((v) => v.lead_id));
   const visits = desk.filter((v) => leadById.get(str(v.lead_id)));
@@ -619,7 +619,7 @@ async function rawCounts(db, { dealerId, start, end, tz, now }) {
   R['bdc.dial_attempts'] = callNotes.filter((n) => ownLead(n.lead_id)).length;
   R['bdc.assigned_as_of'] = cohort.length;
   const cutoff = now < end ? now : end;
-  const overdue = await col('desklogentries').find({ dealer_id: d, next_step_at: { $ne: null, $lt: cutoff },
+  const overdue = await col('desklogentries').find({ dealer_id: d, is_deleted: { $ne: true }, next_step_at: { $ne: null, $lt: cutoff },
     outcome: { $nin: ['SOLD PENDING', 'SOLD DELIVERED'] }, unsold_reason: { $ne: 'DND' } },
   { projection: { lead_id: 1 } }).toArray();
   await loadLeads(overdue.map((e) => e.lead_id));

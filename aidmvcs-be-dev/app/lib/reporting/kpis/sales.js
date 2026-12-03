@@ -32,7 +32,7 @@ const proxy = (id, label, groups, what) => ({
 export async function deskVisits(args, ctx) {
   return memo(ctx, 'desk_visits', async () => {
     const w = await windowFor(args);
-    const visits = await collection('desklogentries').find({ dealer_id: { $in: dealerForms(args.dealerId) },
+    const visits = await collection('desklogentries').find({ dealer_id: { $in: dealerForms(args.dealerId) }, is_deleted: { $ne: true },
       checked_in_at: { $gte: w.start, $lte: w.end } }).sort({ checked_in_at: 1, _id: 1 }).toArray();
     const pass = await passingLeads(args, visits.map((v) => String(v.lead_id)));
     const kept = visits.filter((v) => !pass || pass.has(String(v.lead_id)));

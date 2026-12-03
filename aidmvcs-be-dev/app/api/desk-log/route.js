@@ -127,6 +127,7 @@ export async function POST(req) {
     // Connected to the CRM: the day's appointment marked showed, the lead and timeline updated, the AI told.
     const visit = await recordShowroomVisit({ lead, dealerId: String(dealerId), user: access.user, checkedIn,
       department: entry.department || 'sales' });
+    await DeskLogEntry.updateOne({ _id: entry._id }, { $set: { before: visit.before } });
     return json({ entry: { id: String(entry._id) }, appointment: visit.appointment, lead_id: String(lead._id),
       created: Boolean(body.new_customer), lead_moved: Boolean(moved?.moved) }, 201);
   } catch (error) {

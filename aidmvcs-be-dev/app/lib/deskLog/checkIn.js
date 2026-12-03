@@ -46,13 +46,15 @@ export async function markShowed(booking, { actor, at = new Date(), via = 'desk_
 const NO_AI_VISIT = Object.freeze(['Sold', 'Sold Pending', 'Sold Delivered', 'Closed - No Longer Owns', 'DND']);
 
 export async function recordShowroomVisit({ lead, dealerId, user, checkedIn, department = 'sales', logger = console }) {
-  const out = { appointment: null };
+  const out = { appointment: null, before: { lead_status: lead.fe_lead_status || null, ai_told: false } };
   const actor = { type: 'staff', id: user?._id ? String(user._id) : null, name: user?.name || user?.email || null };
   try {
     const dealer = await User.findById(dealerId).select('dealer_account_information').lean();
     const tz = dealerTimezone(dealer);
     const booking = await appointmentOnDay(lead._id, tz, checkedIn);
     if (booking) {
+      out.before.booking_id = booking._id;
+      out.before.booking_status = booking.booking_status;
       const changed = await markShowed(booking, { actor, at: checkedIn });
       out.appointment = { id: String(booking._id), showed: true, changed };
       await Lead.updateOne({ _id: lead._id }, { $set: { appointment_showed_at: checkedIn, appointment_showed_booking: booking._id } });
@@ -65,7 +67,8 @@ export async function recordShowroomVisit({ lead, dealerId, user, checkedIn, dep
     detail: out.appointment ? 'Checked in on the Desk Log - appointment showed' : 'Checked in on the Desk Log (walk-in)' });
   if (department === 'service' || NO_AI_VISIT.includes(lead.fe_lead_status)) return out;
   try {
-    await notifyAiOfStaffStatus({ leadId: String(lead._id), dealerId: String(dealerId), status: 'Visited' });
+    const told = await notifyAiOfStaffStatus({ leadId: String(lead._id), dealerId: String(dealerId), status: 'Visited' });
+    out.before.ai_told = !['off', 'skipped', 'not_needed'].includes(told?.status);
   } catch (error) {
     logger.error?.('[desk-log] could not tell the AI about the visit', { lead: String(lead._id), error: error?.message });
   }

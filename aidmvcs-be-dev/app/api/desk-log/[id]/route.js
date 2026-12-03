@@ -21,6 +21,7 @@ import { logActivity } from '@lib/activityLog';
 import { PUT as changeLeadStatus } from '../../conversations/lead/status/route.js';
 import { PUT as updateLead } from '../../leads/[id]/route.js';
 import { noteOnLead } from '@lib/deskLog/sync';
+import { describeRemoval, planRemoval, removeCheckIn } from '@lib/deskLog/remove';
 
 async function staffName(id) {
   if (!id || !mongoose.isValidObjectId(String(id))) return null;
@@ -45,6 +46,21 @@ export async function GET(req, { params }) {
   const found = await load(req, params);
   if (found.response) return found.response;
   return json({ entry: { ...found.entry, id: String(found.entry._id) }, ...(await deskLogDetail(found.entry)) });
+}
+
+export async function DELETE(req, { params }) {
+  const found = await load(req, params);
+  if (found.response) return found.response;
+  try {
+    if (new URL(req.url).searchParams.get('preview')) {
+      return json({ confirm: describeRemoval(await planRemoval(found.entry)) });
+    }
+    const done = await removeCheckIn({ entry: found.entry, user: found.user });
+    return json({ deleted: true, ...done });
+  } catch (error) {
+    console.error('desk-log DELETE failed:', error?.message);
+    return json({ message: 'Could not delete the check-in' }, 500);
+  }
 }
 
 /** The lead status change, through the existing route with this request's sign-in. */

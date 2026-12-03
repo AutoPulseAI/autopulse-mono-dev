@@ -17,6 +17,7 @@ import { STAGES, STALLED_MINUTES } from "../../../lib/deskLog/constants";
 import { rememberBack } from "../../components/backLink";
 import { deskLogUpdate } from "../deskLogApi";
 import OutcomeModal from "./OutcomeModal";
+import DeleteCheckInModal from "./DeleteCheckInModal";
 import ColorPick from "./ColorPick";
 import CallButton from "../../components/CallButton";
 import Customer360Panel from "../../components/Customer360Panel";
@@ -26,7 +27,7 @@ import { NO_OUTCOME_STYLE, NO_STAGE_STYLE, OUTCOME_CHOICES, STAGE_STYLE, TYPE_LA
 // Column widths (px), in the order of the columns. The table is laid out fixed, so a long value never pushes the
 // next column over: it is cut and shows in full on hover.
 // 24 Nov 2026: tightened to the design so the whole row fits a laptop screen; Actions and Outcome stay pinned right.
-const COLS = [4, 30, 60, 124, 68, 112, 108, 86, 116, 112, 114, 114, 114, 140, 112, 156];
+const COLS = [4, 30, 60, 124, 68, 112, 108, 86, 116, 112, 114, 114, 114, 140, 152, 156];
 const TABLE_WIDTH = COLS.reduce((a, b) => a + b, 0);
 // 24 Nov 2026 (responsive): each column is its share of the table, so the table fills a big screen and shrinks with
 // zoom; below TABLE_WIDTH it scrolls sideways instead of crushing, with Actions and Outcome pinned.
@@ -56,6 +57,7 @@ export default function DeskTable({ rows, staff, tz, onChanged, onOpen, empty, d
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
   const [pending, setPending] = useState(null); // { row, choice }
+  const [removing, setRemoving] = useState(null);
   const [selected, setSelected] = useState(() => new Set());
   const [bulk, setBulk] = useState({ field: "salesperson_id", value: "" });
   const [sort, setSort] = useState({ key: null, dir: 1 });
@@ -259,7 +261,6 @@ export default function DeskTable({ rows, staff, tz, onChanged, onOpen, empty, d
                     )}
                   </td>
                   <td className="dl_pin dl_pin_act">
-                    {/* Always the same four, in the same place; greyed with the reason when one can't be used. */}
                     <div className="dl_actions">
                       {!dnd && row.phone ? <CallButton phone={row.phone} leadId={row.lead_id} dealerId={dealerId}
                         variant="link" size="sm" className="dl_act" iconOnly />
@@ -277,6 +278,8 @@ export default function DeskTable({ rows, staff, tz, onChanged, onOpen, empty, d
                       ) : <span className="dl_act off" title="Do not contact (DND)"><i className="fa-regular fa-calendar-plus"></i></span>}
                       <button type="button" className="dl_act" title="Details, notes and history" aria-label="Details"
                         onClick={() => onOpen({ id: row.id, name: row.customer })}><i className="fa-solid fa-ellipsis-vertical"></i></button>
+                      <button type="button" className="dl_act dl_act_del" title="Delete this check-in" aria-label="Delete check-in"
+                        onClick={() => setRemoving(row)}><i className="fa-regular fa-trash-can"></i></button>
                     </div>
                   </td>
                   <td className="dl_pin dl_pin_out">
@@ -306,6 +309,10 @@ export default function DeskTable({ rows, staff, tz, onChanged, onOpen, empty, d
       </div>
       <Customer360Panel show={!!panel360} onHide={() => setPanel360(null)} customerId={panel360?.customerId}
         leadId={panel360?.leadId} name={panel360?.name} dnd={panel360?.dnd} />
+      {removing && (
+        <DeleteCheckInModal row={removing} onHide={() => setRemoving(null)}
+          onDeleted={async () => { setRemoving(null); setNotice(`${removing.customer || "Visit"}: check-in deleted.`); await onChanged(); }} />
+      )}
       {pending && (
         <OutcomeModal row={pending.row} choice={pending.choice} tz={tz} rules={rules} onHide={() => setPending(null)}
           onSave={async (body) => {

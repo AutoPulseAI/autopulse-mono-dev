@@ -119,6 +119,13 @@ export async function notifyAiOfStaffStatus({
   return sendIfAiActive('lead-paused', event, { dealerId, mode, send, logger });
 }
 
+export async function notifyAiOfVisitRemoved({ leadId, dealerId, entryId, toldAt = null, mode, send = sendAiEvent,
+  logger = console }) {
+  const event = leadId && dealerId ? { event_id: safeId(`visit-removed-${entryId}`), dealer_id: String(dealerId),
+    lead_id: String(leadId), checked_in_at: toldAt ? new Date(toldAt).toISOString() : null } : null;
+  return sendIfAiActive('visit-removed', event, { dealerId, mode, send, logger });
+}
+
 // Staff cancelled or moved a booking in the CRM (PUT /api/booking, or the status screen taking a lead off
 // "Appointment Booked"): the AI cancels or re-plans the appointment's messages at once instead of when the
 // next one falls due (PLAN_4 stream S). Never for the AI's own booking changes (the caller checks), so there
