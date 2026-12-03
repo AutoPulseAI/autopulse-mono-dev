@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T13:50:36.623Z",
+ "generatedAt": "2026-12-03T14:16:40.912Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,10 +55,10 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-12-03T13:50:36.561Z",
+ "inventoryAt": "2026-12-03T14:16:40.840Z",
  "totals": {
   "sections": 88,
-  "features": 288,
+  "features": 289,
   "buttons": 278,
   "fields": 233
  },
@@ -7600,6 +7600,42 @@
      "code": "DUL-02"
     },
     {
+     "id": "dealer/leads/duplicates.f.compact-rows",
+     "title": "Each duplicate is one short row; details open on click; pages of 20",
+     "about": "The user, 3 Dec 2026: the list printed every profile and lead in full, with no visible paging.",
+     "steps": [
+      "Open Leads → Duplicates with many to review.",
+      "Click a row's arrow or name.",
+      "In a group with more than 5 profiles or leads press Show all.",
+      "Use the first / previous / next / last buttons above and below the list."
+     ],
+     "expect": "Rows show name, match tags, profile and lead counts, phone and email (+N more), newest lead and found date, with Merge… and Not a duplicate; a click opens the profiles and leads tables (5 each, Show all for the rest); the range (1–20 of N) and page number show at the top and bottom; tags say how many profiles match.",
+     "stepParts": [
+      [
+       "Open Leads → Duplicates with many to review"
+      ],
+      [
+       "Click a row's arrow or name"
+      ],
+      [
+       "In a group with more than 5 profiles or leads press Show all"
+      ],
+      [
+       "Use the first / previous / next / last buttons above and below the list"
+      ]
+     ],
+     "expectList": [
+      "Rows show name, match tags, profile and lead counts, phone and email (+N more), newest lead and found date, with Merge… and Not a duplicate",
+      "a click opens the profiles and leads tables (5 each, Show all for the rest)",
+      "the range (1–20 of N) and page number show at the top and bottom",
+      "tags say how many profiles match"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DUL-03"
+    },
+    {
      "id": "dealer/leads/duplicates.f.filters",
      "title": "Filters",
      "steps": [
@@ -7619,7 +7655,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DUL-03"
+     "code": "DUL-04"
     },
     {
      "id": "dealer/leads/duplicates.f.merge",
@@ -7653,7 +7689,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DUL-04"
+     "code": "DUL-05"
     },
     {
      "id": "dealer/leads/duplicates.f.not",
@@ -7678,7 +7714,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DUL-05"
+     "code": "DUL-06"
     },
     {
      "id": "dealer/leads/duplicates.f.customers",
@@ -7699,7 +7735,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DUL-06"
+     "code": "DUL-07"
     },
     {
      "id": "dealer/leads/duplicates.f.bell",
@@ -7720,7 +7756,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DUL-07"
+     "code": "DUL-08"
     },
     {
      "id": "dealer/leads/duplicates.f.toggles",
@@ -7742,7 +7778,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DUL-08"
+     "code": "DUL-09"
     },
     {
      "id": "dealer/leads/duplicates.t.G-005",
@@ -7756,7 +7792,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DUL-09"
+     "code": "DUL-10"
     },
     {
      "id": "dealer/leads/duplicates.t.G-008",
@@ -7770,7 +7806,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DUL-10"
+     "code": "DUL-11"
     },
     {
      "id": "dealer/leads/duplicates.t.M25-06",
@@ -7784,7 +7820,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DUL-11"
+     "code": "DUL-12"
     }
    ],
    "buttons": [
@@ -10705,10 +10741,10 @@
      "code": "APA-B05"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria2267588149-r-0-tab-general",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria5561025814-r-0-tab-general",
      "label": "General",
      "kind": "tab",
-     "el": "#react-aria2267588149-_r_0_-tab-general",
+     "el": "#react-aria5561025814-_r_0_-tab-general",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'General' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -10718,10 +10754,10 @@
      "code": "APA-B06"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria2267588149-r-0-tab-features",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria5561025814-r-0-tab-features",
      "label": "Features",
      "kind": "tab",
-     "el": "#react-aria2267588149-_r_0_-tab-features",
+     "el": "#react-aria5561025814-_r_0_-tab-features",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'Features' part of Packages. (in the window / menu that 'Add Package' opens)",

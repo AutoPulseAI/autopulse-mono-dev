@@ -189,7 +189,7 @@ async function customerGroups(dealerId) {
   }
   return groups.map((g) => {
     const shared = new Set(g.pairs.flatMap((p) => p.shared));
-    const chips = ['Two customer profiles'];
+    const chips = [g.customers.length === 2 ? 'Two customer profiles' : `${g.customers.length} customer profiles`];
     if ([...shared].some((s) => s.includes('@'))) chips.push('Same email');
     if ([...shared].some((s) => !s.includes('@'))) chips.push('Same phone');
     const rows = g.customers.flatMap((c) => (byCustomer.get(c._id) || []).map((r) => ({ ...r, customer_name: c.name })));
