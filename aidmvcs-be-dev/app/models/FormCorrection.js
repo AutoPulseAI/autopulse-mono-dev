@@ -8,7 +8,7 @@ const formCorrectionSchema = new mongoose.Schema({
   template_id: { type: mongoose.Schema.Types.ObjectId, ref: 'FormTemplate', required: true, index: true },
   version: Number,
   field_id: String,
-  action: { type: String, enum: ['changed', 'deleted'], required: true },
+  action: { type: String, enum: ['changed', 'deleted', 'added'], required: true },
   before: { type: Object, default: null },
   after: { type: Object, default: null },
   by: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },

@@ -38,34 +38,61 @@ const detail = (t) => {
     contexts: CONTEXTS, reused_from: v.reused_from || null, history: t.history.slice(-20).reverse() };
 };
 
+const DRAWN_TYPES = ['text', 'checkbox', 'signature', 'initials'];
+
+function newField(fields, c) {
+  const [page, x, y, w, h] = ['page', 'x', 'y', 'w', 'h'].map((k) => Number(c[k]));
+  if (![page, x, y, w, h].every(Number.isFinite) || page < 1 || page > 500 || x < 0 || y < 0 || x > 5000 || y > 5000
+    || w < 4 || h < 4 || w > 5000 || h > 2000) return { error: 'The new blank is not on the page' };
+  let n = fields.length + 1;
+  while (fields.some((f) => f.id === `m${n}`)) n += 1;
+  const f = { id: `m${n}`, kind: 'blank', label: 'New blank', page, x, y, w, h, size: 10,
+    field_type: DRAWN_TYPES.includes(c.field_type) ? c.field_type : 'text', context: 'buyer', source: null, fill_policy: 'person', found_by: 'person', rot: 0 };
+  fields.push(f);
+  return { i: fields.length - 1 };
+}
+
 function correctFields(v, list) {
   if (!Array.isArray(list)) return { error: 'fields must be a list' };
   const plain = (f) => (f?.toObject ? f.toObject() : { ...f });
   const fields = (v.fields || []).map(plain);
   const changes = [];
   for (const c of list) {
-    const i = fields.findIndex((f) => f.id === c?.id);
+    let i;
+    if (c?.add) {
+      const made = newField(fields, c);
+      if (made.error) return made;
+      i = made.i;
+    } else i = fields.findIndex((f) => f.id === c?.id);
     if (i < 0) return { error: `Blank ${c?.id} is not on this form` };
-    const before = { ...fields[i] };
-    if (c.delete) { fields.splice(i, 1); changes.push({ id: c.id, action: 'deleted', before, after: null }); continue; }
+    const before = c.add ? null : { ...fields[i] };
+    const id = fields[i].id;
+    if (c.delete) { fields.splice(i, 1); changes.push({ id, action: 'deleted', before, after: null }); continue; }
     const f = fields[i];
-    if (c.label !== undefined) f.label = String(c.label || '').trim().slice(0, 80);
+    if (c.label !== undefined) f.label = String(c.label || '').trim().slice(0, 80) || f.label;
     if (c.context !== undefined) { if (!CONTEXTS.includes(c.context)) return { error: `Unknown part of the form: ${c.context}` }; f.context = c.context; }
+    if (c.field_type !== undefined && f.kind !== 'pdf_field' && f.field_type !== 'radio') {
+      if (!DRAWN_TYPES.includes(c.field_type)) return { error: `Unknown kind of blank: ${c.field_type}` };
+      f.field_type = c.field_type;
+    }
     if (c.source !== undefined) { if (c.source && !isSource(c.source)) return { error: `Unknown data: ${c.source}` }; f.source = c.source || null; }
     if (c.fill_policy !== undefined) f.fill_policy = c.fill_policy === 'person' ? 'person' : 'automatic';
-    for (const k of ['x', 'y', 'w']) {
-      if (c[k] === undefined) continue;
+    for (const k of ['x', 'y', 'w', 'h']) {
+      if (c[k] === undefined || c.add) continue;
+      if (f.kind === 'pdf_field') return { error: `Blank "${f.label}" is part of the PDF and can't be moved` };
       const n = Number(c[k]);
-      if (!Number.isFinite(n) || n < 0 || n > 5000 || (k === 'w' && n < 4)) return { error: `Bad ${k} for blank ${c.id}` };
+      if (!Number.isFinite(n) || n < 0 || n > 5000 || (['w', 'h'].includes(k) && n < 4)) return { error: `Bad ${k} for blank ${id}` };
       f[k] = Math.round(n * 10) / 10;
     }
+    if (f.kind !== 'pdf_field' && (c.h !== undefined || c.add)) f.size = Math.round(Math.max(6, Math.min(12, (f.h || 10) - 2)) * 10) / 10;
+    for (const k of ['x', 'y', 'w', 'h']) if (Number.isFinite(f[k])) f[k] = Math.round(f[k] * 10) / 10;
     if (c.option !== undefined && ['checkbox', 'radio'].includes(f.field_type)) f.option = String(c.option || '').trim().slice(0, 40) || null;
     if (['signature', 'initials'].includes(f.field_type) || (['checkbox', 'radio'].includes(f.field_type) && !(CHECKABLE[f.source] && f.option))
       || (f.context === 'co_buyer' && !f.source?.startsWith('co_buyer.'))) f.source = null;
     if (!f.source) f.fill_policy = 'person';
     f.bbox = [f.x, f.y, f.x + (f.w || 0), f.y + (f.h || f.size || 0)].map((n) => Math.round(n * 10) / 10);
     f.corrected = true; f.confidence = 1;
-    changes.push({ id: c.id, action: 'changed', before, after: { ...f } });
+    changes.push({ id, action: c.add ? 'added' : 'changed', before, after: { ...f } });
   }
   v.fields = fields;
   return { changes };
@@ -110,7 +137,7 @@ export async function PATCH(req, { params }) {
       v.corrected_at = new Date();
       t.markModified('versions');
       t.history.push({ ...actor, action: 'blanks corrected', detail: `${done.changes.length} blank(s): `
-        + done.changes.map((c) => `${c.action === 'deleted' ? 'removed' : 'changed'} "${c.before?.label || c.id}"`).join(', ').slice(0, 300) });
+        + done.changes.map((c) => `${c.action === 'deleted' ? 'removed' : c.action} "${c.before?.label || c.after?.label || c.id}"`).join(', ').slice(0, 300) });
       await FormCorrection.insertMany(done.changes.map((c) => ({ dealer_id: found.dealerId, template_id: t._id,
         version: v.version, field_id: c.id, action: c.action, before: c.before, after: c.after, by: actor.by, by_name: actor.by_name })));
     }
