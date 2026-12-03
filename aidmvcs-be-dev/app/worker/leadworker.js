@@ -132,7 +132,7 @@ export const processLead = async (job) => {
         const content = response ? await stripTagsRegex(response): 'Thank you for contacting us. We will get back to you soon.';
         let status = 'sent';
         if (routing.aiReplies) {
-          if (String(leadData.comments || '').trim() || !leadData.import_id) await new Email({
+          await new Email({
             message_id: `lead-${lead._id}`,
             recipient: sender,
             parent_message_id: null,

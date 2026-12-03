@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T14:16:40.912Z",
+ "generatedAt": "2026-12-03T15:21:27.029Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,10 +55,10 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-12-03T14:16:40.840Z",
+ "inventoryAt": "2026-12-03T15:21:26.969Z",
  "totals": {
   "sections": 88,
-  "features": 289,
+  "features": 291,
   "buttons": 278,
   "fields": 233
  },
@@ -1516,6 +1516,32 @@
      "code": "LEA-18"
     },
     {
+     "id": "dealer/leads.f.translation-send-as-typed",
+     "title": "Translation not working: Send as typed or Cancel",
+     "about": "Maria (Pristine), 3 Dec 2026: texts to a Spanish customer were blocked with \"Couldn't put this message into the customer's language\".",
+     "steps": [
+      "On a test lead whose customer speaks Spanish, send a text.",
+      "If translation fails, read the yellow box and press Send as typed; try again and press Cancel."
+     ],
+     "expect": "Normally the text goes out in Spanish. When translation fails nothing is lost: Send as typed sends exactly what was typed, Cancel keeps it in the box.",
+     "stepParts": [
+      [
+       "On a test lead whose customer speaks Spanish, send a text"
+      ],
+      [
+       "If translation fails, read the yellow box and press Send as typed",
+       "try again and press Cancel"
+      ]
+     ],
+     "expectList": [
+      "Normally the text goes out in Spanish. When translation fails nothing is lost: Send as typed sends exactly what was typed, Cancel keeps it in the box"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LEA-19"
+    },
+    {
      "id": "dealer/leads.f.message-box-layout",
      "title": "Message box: one line lines up; several lines put the text on top and the buttons in one row below",
      "about": "Client, 3 Dec 2026: in the customer profile the placeholder was cut off, small scroll arrows showed, and with several lines Text / Email floated in the middle.",
@@ -1543,7 +1569,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-19"
+     "code": "LEA-20"
     },
     {
      "id": "dealer/leads.f.lead-opens-customer-profile",
@@ -1587,7 +1613,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-20"
+     "code": "LEA-21"
     },
     {
      "id": "dealer/leads.f.lead-menu-admin-only",
@@ -1624,7 +1650,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-21"
+     "code": "LEA-22"
     },
     {
      "id": "dealer/leads.f.draft-translation",
@@ -1663,7 +1689,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-22"
+     "code": "LEA-23"
     },
     {
      "id": "dealer/leads.f.chat-plus",
@@ -1694,7 +1720,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-23"
+     "code": "LEA-24"
     },
     {
      "id": "dealer/leads.f.vehicle-photos",
@@ -1726,7 +1752,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-24"
+     "code": "LEA-25"
     },
     {
      "id": "dealer/leads.f.dealer-links",
@@ -1748,7 +1774,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-25"
+     "code": "LEA-26"
     },
     {
      "id": "dealer/leads.f.open-lead",
@@ -1778,7 +1804,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-26"
+     "code": "LEA-27"
     },
     {
      "id": "dealer/leads.f.reply",
@@ -1800,7 +1826,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-27"
+     "code": "LEA-28"
     },
     {
      "id": "dealer/leads.f.edit-lead",
@@ -1825,7 +1851,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-28"
+     "code": "LEA-29"
     },
     {
      "id": "dealer/leads.f.actions-menu",
@@ -1859,7 +1885,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-29"
+     "code": "LEA-30"
     },
     {
      "id": "dealer/leads.f.staff-opted-out",
@@ -1890,7 +1916,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-30"
+     "code": "LEA-31"
     },
     {
      "id": "dealer/leads.f.stopped",
@@ -1910,7 +1936,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-31"
+     "code": "LEA-32"
     },
     {
      "id": "dealer/leads.t.G-006",
@@ -1924,7 +1950,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-32"
+     "code": "LEA-33"
     },
     {
      "id": "dealer/leads.t.G-009",
@@ -1938,7 +1964,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-33"
+     "code": "LEA-34"
     },
     {
      "id": "dealer/leads.t.G-010",
@@ -1952,7 +1978,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-34"
+     "code": "LEA-35"
     },
     {
      "id": "dealer/leads.t.G-027",
@@ -1966,7 +1992,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-35"
+     "code": "LEA-36"
     },
     {
      "id": "dealer/leads.t.G-082",
@@ -1980,7 +2006,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-36"
+     "code": "LEA-37"
     },
     {
      "id": "dealer/leads.t.G-083",
@@ -1994,7 +2020,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-37"
+     "code": "LEA-38"
     },
     {
      "id": "dealer/leads.t.M25-03",
@@ -2008,7 +2034,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-38"
+     "code": "LEA-39"
     },
     {
      "id": "dealer/leads.t.M25-07",
@@ -2022,7 +2048,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-39"
+     "code": "LEA-40"
     },
     {
      "id": "dealer/leads.t.M25-10",
@@ -2036,7 +2062,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-40"
+     "code": "LEA-41"
     },
     {
      "id": "dealer/leads.t.M25-11",
@@ -2050,7 +2076,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-41"
+     "code": "LEA-42"
     },
     {
      "id": "dealer/leads.t.M25-12",
@@ -2064,7 +2090,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-42"
+     "code": "LEA-43"
     },
     {
      "id": "dealer/leads.t.M25-16",
@@ -2078,7 +2104,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-43"
+     "code": "LEA-44"
     },
     {
      "id": "dealer/leads.t.M25-17",
@@ -2092,7 +2118,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-44"
+     "code": "LEA-45"
     },
     {
      "id": "dealer/leads.t.M25-18",
@@ -2106,7 +2132,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-45"
+     "code": "LEA-46"
     },
     {
      "id": "dealer/leads.t.M25-31",
@@ -2120,7 +2146,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-46"
+     "code": "LEA-47"
     },
     {
      "id": "dealer/leads.t.M25-32",
@@ -2134,7 +2160,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-47"
+     "code": "LEA-48"
     },
     {
      "id": "dealer/leads.t.M25-33",
@@ -2148,7 +2174,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-48"
+     "code": "LEA-49"
     },
     {
      "id": "dealer/leads.t.M25-34",
@@ -2162,7 +2188,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-49"
+     "code": "LEA-50"
     }
    ],
    "buttons": [
@@ -4160,6 +4186,36 @@
      "auto": [],
      "access": null,
      "code": "CAT-01"
+    },
+    {
+     "id": "dealer/ai/call-tasks.f.spoke-note-for-ai",
+     "title": "Spoke with the customer: the note is required and the AI reads it",
+     "about": "Client, 3 Dec 2026: after a call the AI should carry on from what was discussed, same as Change Status → Contact Made - No Next Action.",
+     "steps": [
+      "Record a test call as Spoke with the customer and try to save without notes.",
+      "Write notes and save.",
+      "Open the lead's conversation."
+     ],
+     "expect": "Saving is blocked until notes are written; the conversation shows the internal call summary and a lead note \"<name> spoke with the customer: <notes>\" that the AI reads.",
+     "stepParts": [
+      [
+       "Record a test call as Spoke with the customer and try to save without notes"
+      ],
+      [
+       "Write notes and save"
+      ],
+      [
+       "Open the lead's conversation"
+      ]
+     ],
+     "expectList": [
+      "Saving is blocked until notes are written",
+      "the conversation shows the internal call summary and a lead note \"<name> spoke with the customer: <notes>\" that the AI reads"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "CAT-02"
     }
    ],
    "buttons": [
@@ -10741,10 +10797,10 @@
      "code": "APA-B05"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria5561025814-r-0-tab-general",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria6685701196-r-0-tab-general",
      "label": "General",
      "kind": "tab",
-     "el": "#react-aria5561025814-_r_0_-tab-general",
+     "el": "#react-aria6685701196-_r_0_-tab-general",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'General' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -10754,10 +10810,10 @@
      "code": "APA-B06"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria5561025814-r-0-tab-features",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria6685701196-r-0-tab-features",
      "label": "Features",
      "kind": "tab",
-     "el": "#react-aria5561025814-_r_0_-tab-features",
+     "el": "#react-aria6685701196-_r_0_-tab-features",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'Features' part of Packages. (in the window / menu that 'Add Package' opens)",

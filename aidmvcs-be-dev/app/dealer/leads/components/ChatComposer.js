@@ -33,6 +33,7 @@ export default function ChatComposer({ lead, channel, onChannel, canText, canEma
   const [cars, setCars] = useState([]);
   const [busy, setBusy] = useState(null); // 'send' | 'upload' | 'cars'
   const [error, setError] = useState("");
+  const [untranslated, setUntranslated] = useState(null);
   const [sentNote, setSentNote] = useState("");
   const [templates, setTemplates] = useState([]);
   const [showAI, setShowAI] = useState(false);
@@ -98,10 +99,10 @@ export default function ChatComposer({ lead, channel, onChannel, canText, canEma
   };
   useEffect(() => { if (panel === "car" && !cars.length) findCars(); }, [panel]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const send = async () => {
+  const send = async (asTyped = false) => {
     if (!text.trim()) { setError("Type a message first."); return; }
     if (channel === "email" && !subject.trim()) { setError("An email needs a subject."); return; }
-    setBusy("send"); setError("");
+    setBusy("send"); setError(""); setUntranslated(null);
     try {
       const res = await fetch("/api/conversations/reply", {
         method: "POST",
@@ -110,9 +111,11 @@ export default function ChatComposer({ lead, channel, onChannel, canText, canEma
           dealerId, leadId: lead._id, parent_message_id: latest?.message_id, content: text, communicationType: channel,
           recipient: latest?.sender, originalMessage: latest?.mail_content || latest?.sms_content,
           ...(channel === "email" ? { subject } : {}), ...(media.length ? { media_urls: media } : {}),
+          ...(asTyped ? { send_as_typed: true } : {}),
         }),
       });
       const body = await res.json().catch(() => ({}));
+      if (res.status === 422 && body.code === "translation_failed") { setUntranslated(body.language || "the customer's language"); return; }
       if (!res.ok) throw new Error(body.message || "The message was not sent.");
       setText(""); setFiles([]); setCarPhotos([]); setCar(null); setPanel(null);
       setSentNote(channel === "sms" ? "Text sent" : "Email sent");
@@ -131,6 +134,15 @@ export default function ChatComposer({ lead, channel, onChannel, canText, canEma
   return (
     <div className="chat_composer" data-testid="chat-composer">
       {error && <Alert variant="danger" className="py-1 px-2 small mb-2" dismissible onClose={() => setError("")}>{error}</Alert>}
+      {untranslated && (
+        <Alert variant="warning" className="py-2 px-2 small mb-2 chat_untranslated">
+          <span>Translation into {untranslated} isn&apos;t working right now. Send it as you typed it?</span>
+          <span className="chat_untranslated_btns">
+            <Button size="sm" variant="custom" disabled={busy === "send"} onClick={() => send(true)}>Send as typed</Button>
+            <Button size="sm" variant="outline-secondary" onClick={() => setUntranslated(null)}>Cancel</Button>
+          </span>
+        </Alert>
+      )}
       {sentNote && <div className="small text-success mb-1"><i className="fa-solid fa-check me-1"></i>{sentNote}</div>}
 
       {panel === "menu" && (
@@ -238,7 +250,7 @@ export default function ChatComposer({ lead, channel, onChannel, canText, canEma
           disabled={Boolean(disabledReason) || !channelOk || busy === "send"}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && channel === "sms") { e.preventDefault(); send(); } }} />
-        <button type="button" className="chat_send" onClick={send} aria-label="Send"
+        <button type="button" className="chat_send" onClick={() => send()} aria-label="Send"
           disabled={Boolean(disabledReason) || !channelOk || busy === "send" || busy === "upload" || !text.trim()}>
           {busy === "send" ? <Spinner size="sm" /> : <i className="fa-solid fa-paper-plane"></i>}
         </button>
