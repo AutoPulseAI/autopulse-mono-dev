@@ -38,6 +38,8 @@ export default function EmailReplyModal({
     selectedConversation,
     communicationType = "email", // "email" or "sms",
     leadUserLanguage = "English",
+    agentViewLanguage = null,
+    showTranslationEnabled = false,
     onReplySuccess,
     conversationThread = [],
     lead = null
@@ -465,6 +467,7 @@ export default function EmailReplyModal({
                 dealerId={dealer_id}
                 defaultLanguage={leadUserLanguage || "English"}
                 lockLanguage
+                translateTo={showTranslationEnabled && agentViewLanguage && agentViewLanguage !== leadUserLanguage ? agentViewLanguage : null}
                 conversationThread={conversationThread}
                 onDraftReady={(draft, subjectLine) => {
                     setContent(draft || "");
