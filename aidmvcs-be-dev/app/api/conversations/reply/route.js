@@ -16,6 +16,7 @@ import { claimIfUnassigned, othersLeadMessage } from "@lib/leadClaim";
 import { DEPARTMENT_NAMES, canReplyInDepartment, leadDepartment } from '@lib/departmentNames';
 import { cleanStaffMedia, emailWithPhotoLinks } from '@lib/staffMedia';
 import { mediaAttachments } from '@lib/ai/aiMessageRecord';
+import { normalizeMessage, translateMessages } from '@lib/translateMessages';
 
 function normalizeUserLanguage(raw) {
   const v = raw == null ? '' : String(raw).trim();
@@ -27,43 +28,25 @@ function toDisplayLanguageName(rawLower) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-async function translateOutgoing({ translateUrl, targetLanguage, sourceHint, subject, content, authHeader }) {
+async function translateOutgoing({ targetLanguage, subject, content }) {
   const messages = [{ id: 'body', text: content }];
   if (subject) messages.push({ id: 'subject', text: subject });
-
-  const headers = { 'Content-Type': 'application/json' };
-  if (authHeader) headers.Authorization = authHeader;
-
-  const res = await fetch(translateUrl, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ targetLanguage, sourceHint, messages }),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data?.error || 'Failed to translate outgoing message.');
-  }
-  if (!data?.translations?.body) throw new Error('No translation came back.');
-  return {
-    subject: data?.translations?.subject || subject,
-    content: data.translations.body,
-  };
+  const { translations } = await translateMessages(messages.map(normalizeMessage).filter(Boolean), targetLanguage);
+  if (!translations.body) throw new Error('No translation came back.');
+  return { subject: translations.subject || subject, content: translations.body };
 }
 
 export async function POST(request) {
   try {
     await dbConnect();
-    const translateUrl = new URL('/api/conversations/translate', request.url).toString();
 
     let currentUser = null;
     let messageBy = null;
-    let authHeaderForDownstream = null;
 
     const signedIn = await requireUser(request);
     if (signedIn.response) return signedIn.response;
     currentUser = signedIn.user;
     messageBy = currentUser._id;
-    authHeaderForDownstream = request.headers.get("Authorization") || null;
 
     const {
         leadId,
@@ -73,6 +56,7 @@ export async function POST(request) {
       communicationType,
       originalMessage,
       media_urls: rawMediaUrls,
+      send_as_typed,
     } = await request.json();
     const mediaUrls = cleanStaffMedia(rawMediaUrls);
 
@@ -215,39 +199,20 @@ export async function POST(request) {
       } catch { /* keep the lead's own language */ }
     }
     const leadUserLanguageDisplay = toDisplayLanguageName(leadUserLanguageRaw);
-    const sourceHint = '';
-
     let contentToSend = content;
     let subjectToSend = subject;
-    const needsTranslation = leadUserLanguageRaw !== 'english';
-    try {
-      if (!needsTranslation) {
-      } else if (communicationType === 'email') {
-        const translated = await translateOutgoing({
-          translateUrl,
-          targetLanguage: leadUserLanguageDisplay,
-          sourceHint,
-          subject: subjectToSend,
-          content: contentToSend,
-          authHeader: authHeaderForDownstream,
-        });
-        subjectToSend = translated.subject;
+    const needsTranslation = leadUserLanguageRaw !== 'english' && send_as_typed !== true;
+    if (needsTranslation && (communicationType === 'email' || communicationType === 'sms')) {
+      try {
+        const translated = await translateOutgoing({ targetLanguage: leadUserLanguageDisplay,
+          subject: communicationType === 'email' ? subjectToSend : null, content: contentToSend });
+        if (communicationType === 'email') subjectToSend = translated.subject;
         contentToSend = translated.content;
-      } else if (communicationType === 'sms') {
-        const translated = await translateOutgoing({
-          translateUrl,
-          targetLanguage: leadUserLanguageDisplay,
-          sourceHint,
-          subject: null,
-          content: contentToSend,
-          authHeader: authHeaderForDownstream,
-        });
-        contentToSend = translated.content;
+      } catch (trErr) {
+        console.warn('Outgoing translation failed, message not sent:', trErr?.message || trErr);
+        return NextResponse.json({ code: 'translation_failed', language: leadUserLanguageDisplay,
+          message: `Translation into ${leadUserLanguageDisplay} isn't working right now.` }, { status: 422 });
       }
-    } catch (trErr) {
-      console.warn('Outgoing translation failed, message not sent:', trErr?.message || trErr);
-      return NextResponse.json({ message: `Couldn't put this message into the customer's language (${leadUserLanguageDisplay}), so it was not sent. Please try again.` },
-        { status: 422 });
     }
 
     try {
