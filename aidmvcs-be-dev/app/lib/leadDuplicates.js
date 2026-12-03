@@ -239,6 +239,9 @@ export function applyFilters(groups, f) {
     if (f.source && !any(g, (r) => r.source === f.source)) return false;
     if (f.sub_source && !any(g, (r) => r.sub_source === f.sub_source)) return false;
     if (f.type && !any(g, (r) => r.contact_type === f.type)) return false;
+    if (f.customer && String(g.customer_id) !== String(f.customer) && !any(g, (r) => r.customer_id === String(f.customer))
+      && !(g.customers || []).some((c) => String(c._id) === String(f.customer))) return false;
+    if (f.lead && !any(g, (r) => r._id === String(f.lead))) return false;
     if (q) {
       const hay = [g.name, ...g.leads.flatMap((r) => [r.name, r.email, r.vehicle]), ...(g.customers || []).flatMap((c) => [c.name, ...(c.emails || [])])]
         .map(lower).join(' ');

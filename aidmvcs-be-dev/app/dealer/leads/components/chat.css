@@ -289,3 +289,6 @@
 .lead_details_row .ldr_owner .lead_owner { margin-top: 0 !important; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .lead_details_row .ldr_owner .lead_owner .btn { width: auto !important; margin-top: 0 !important; padding: 2px 10px !important; }
 .lead_details_row .ldr_owner p { margin: 0 !important; }
+.chat_chan_tag { display: inline-flex; align-items: center; gap: 3px; font-size: 0.66rem; font-weight: 700; padding: 0 6px; border-radius: 999px; line-height: 1.5; }
+.chat_chan_tag.sms { background: #ccfbf1; color: #0f766e; }
+.chat_chan_tag.email { background: #ede9fe; color: #6d28d9; }

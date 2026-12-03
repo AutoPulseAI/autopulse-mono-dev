@@ -108,7 +108,7 @@ export async function GET(req) {
   if (a.response) return a.response;
   const groups = (await allGroups(dealerId)).filter(inScope(a.caller));
   if (p.get('count') === '1') return Response.json({ to_review: groups.length });
-  const f = Object.fromEntries(['q', 'from', 'to', 'department', 'owner', 'source', 'sub_source', 'type', 'sort'].map((k) => [k, p.get(k) || '']));
+  const f = Object.fromEntries(['q', 'from', 'to', 'department', 'owner', 'source', 'sub_source', 'type', 'sort', 'customer', 'lead'].map((k) => [k, p.get(k) || '']));
   const { start } = await dayStart(dealerId);
   const month = await monthStart(dealerId);
   const mergedThisMonth = (await mergedRows(dealerId, { from: month.toISOString() })).filter((r) => !r.undone_at).length;
