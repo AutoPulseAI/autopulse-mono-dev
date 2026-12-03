@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T02:40:09.344Z",
+ "generatedAt": "2026-12-03T03:43:01.138Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,10 +55,10 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-12-02T20:34:14.471Z",
+ "inventoryAt": "2026-12-03T03:43:00.876Z",
  "totals": {
   "sections": 87,
-  "features": 267,
+  "features": 269,
   "buttons": 276,
   "fields": 230
  },
@@ -1516,6 +1516,87 @@
      "code": "LEA-18"
     },
     {
+     "id": "dealer/leads.f.lead-opens-customer-profile",
+     "title": "Opening a lead anywhere opens the customer profile on that lead",
+     "about": "Client, 3 Dec 2026: clicking a lead on the Leads list, Dashboard numbers, Appointments, Conversations, Desk Log, AI pages, Notifications or an alert link opens the customer 360 profile with that lead open, not the lead page.",
+     "steps": [
+      "On the Leads list click a lead.",
+      "On the Dashboard click Total leads, then a lead in the list.",
+      "On Appointments (list and calendar) click a lead; on Conversations open a conversation that has a lead.",
+      "On the Desk Log, an AI page and Notifications press the lead's name or Open lead.",
+      "Open a customer with more than five leads from a lead that is not among the first five.",
+      "Press the browser Back button."
+     ],
+     "expect": "Each opens the customer profile on the Leads & Communications tab with that lead open (scrolled to it when it is not the first); Back returns to the page you came from; a lead with no customer still opens the old lead page.",
+     "stepParts": [
+      [
+       "On the Leads list click a lead"
+      ],
+      [
+       "On the Dashboard click Total leads, then a lead in the list"
+      ],
+      [
+       "On Appointments (list and calendar) click a lead",
+       "on Conversations open a conversation that has a lead"
+      ],
+      [
+       "On the Desk Log, an AI page and Notifications press the lead's name or Open lead"
+      ],
+      [
+       "Open a customer with more than five leads from a lead that is not among the first five"
+      ],
+      [
+       "Press the browser Back button"
+      ]
+     ],
+     "expectList": [
+      "Each opens the customer profile on the Leads & Communications tab with that lead open (scrolled to it when it is not the first)",
+      "Back returns to the page you came from",
+      "a lead with no customer still opens the old lead page"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LEA-19"
+    },
+    {
+     "id": "dealer/leads.f.lead-menu-admin-only",
+     "title": "The Leads menu in the sidebar shows only for the dealership account and a super admin",
+     "about": "Client, 3 Dec 2026: hide the Leads navigation from everyone except admin and super admin; they reach leads from the customer profile.",
+     "steps": [
+      "Sign in as the dealership account: the sidebar shows Leads with Lead List, Add Lead, Import Leads, Lead Assignment and Lead Sources.",
+      "Sign in as an employee (General Manager, Sales Manager, Salesperson, BDC Agent): there is no Leads menu; Customers and Appointments are still there.",
+      "As that employee open a customer, then the Leads tab, then a lead; also open a lead from the Desk Log, Appointments and Conversations.",
+      "As a super admin use Login as on an employee."
+     ],
+     "expect": "Only the dealership account and a super admin see the Leads menu; employees open every lead as before from the customer profile and other pages; nothing is blocked or redirected.",
+     "stepParts": [
+      [
+       "Sign in as the dealership account: the sidebar shows Leads with Lead List, Add Lead, Import Leads, Lead Assignment and Lead Sources"
+      ],
+      [
+       "Sign in as an employee (General Manager, Sales Manager, Salesperson, BDC Agent): there is no Leads menu",
+       "Customers and Appointments are still there"
+      ],
+      [
+       "As that employee open a customer, then the Leads tab, then a lead",
+       "also open a lead from the Desk Log, Appointments and Conversations"
+      ],
+      [
+       "As a super admin use Login as on an employee"
+      ]
+     ],
+     "expectList": [
+      "Only the dealership account and a super admin see the Leads menu",
+      "employees open every lead as before from the customer profile and other pages",
+      "nothing is blocked or redirected"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LEA-20"
+    },
+    {
      "id": "dealer/leads.f.draft-translation",
      "title": "Show translation asks From / To; Write with AI and the message box translate the same way",
      "about": "Betsy, 3 Dec 2026: the AI draft was not translated into the language picked in Show translation.",
@@ -1552,7 +1633,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-19"
+     "code": "LEA-21"
     },
     {
      "id": "dealer/leads.f.chat-plus",
@@ -1583,7 +1664,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-20"
+     "code": "LEA-22"
     },
     {
      "id": "dealer/leads.f.vehicle-photos",
@@ -1615,7 +1696,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-21"
+     "code": "LEA-23"
     },
     {
      "id": "dealer/leads.f.dealer-links",
@@ -1637,7 +1718,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-22"
+     "code": "LEA-24"
     },
     {
      "id": "dealer/leads.f.open-lead",
@@ -1667,7 +1748,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-23"
+     "code": "LEA-25"
     },
     {
      "id": "dealer/leads.f.reply",
@@ -1689,7 +1770,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-24"
+     "code": "LEA-26"
     },
     {
      "id": "dealer/leads.f.edit-lead",
@@ -1714,7 +1795,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-25"
+     "code": "LEA-27"
     },
     {
      "id": "dealer/leads.f.actions-menu",
@@ -1748,7 +1829,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-26"
+     "code": "LEA-28"
     },
     {
      "id": "dealer/leads.f.staff-opted-out",
@@ -1779,7 +1860,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-27"
+     "code": "LEA-29"
     },
     {
      "id": "dealer/leads.f.stopped",
@@ -1799,7 +1880,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-28"
+     "code": "LEA-30"
     },
     {
      "id": "dealer/leads.t.G-006",
@@ -1813,7 +1894,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-29"
+     "code": "LEA-31"
     },
     {
      "id": "dealer/leads.t.G-009",
@@ -1827,7 +1908,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-30"
+     "code": "LEA-32"
     },
     {
      "id": "dealer/leads.t.G-010",
@@ -1841,7 +1922,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-31"
+     "code": "LEA-33"
     },
     {
      "id": "dealer/leads.t.G-027",
@@ -1855,7 +1936,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-32"
+     "code": "LEA-34"
     },
     {
      "id": "dealer/leads.t.G-082",
@@ -1869,7 +1950,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-33"
+     "code": "LEA-35"
     },
     {
      "id": "dealer/leads.t.G-083",
@@ -1883,7 +1964,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-34"
+     "code": "LEA-36"
     },
     {
      "id": "dealer/leads.t.M25-03",
@@ -1897,7 +1978,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-35"
+     "code": "LEA-37"
     },
     {
      "id": "dealer/leads.t.M25-07",
@@ -1911,7 +1992,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-36"
+     "code": "LEA-38"
     },
     {
      "id": "dealer/leads.t.M25-10",
@@ -1925,7 +2006,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-37"
+     "code": "LEA-39"
     },
     {
      "id": "dealer/leads.t.M25-11",
@@ -1939,7 +2020,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-38"
+     "code": "LEA-40"
     },
     {
      "id": "dealer/leads.t.M25-12",
@@ -1953,7 +2034,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-39"
+     "code": "LEA-41"
     },
     {
      "id": "dealer/leads.t.M25-16",
@@ -1967,7 +2048,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-40"
+     "code": "LEA-42"
     },
     {
      "id": "dealer/leads.t.M25-17",
@@ -1981,7 +2062,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-41"
+     "code": "LEA-43"
     },
     {
      "id": "dealer/leads.t.M25-18",
@@ -1995,7 +2076,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-42"
+     "code": "LEA-44"
     },
     {
      "id": "dealer/leads.t.M25-31",
@@ -2009,7 +2090,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-43"
+     "code": "LEA-45"
     },
     {
      "id": "dealer/leads.t.M25-32",
@@ -2023,7 +2104,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-44"
+     "code": "LEA-46"
     },
     {
      "id": "dealer/leads.t.M25-33",
@@ -2037,7 +2118,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-45"
+     "code": "LEA-47"
     },
     {
      "id": "dealer/leads.t.M25-34",
@@ -2051,7 +2132,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-46"
+     "code": "LEA-48"
     }
    ],
    "buttons": [
@@ -10081,10 +10162,10 @@
      "code": "APA-B05"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria8452199192-r-0-tab-general",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria144849748-r-0-tab-general",
      "label": "General",
      "kind": "tab",
-     "el": "#react-aria8452199192-_r_0_-tab-general",
+     "el": "#react-aria144849748-_r_0_-tab-general",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'General' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -10094,10 +10175,10 @@
      "code": "APA-B06"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria8452199192-r-0-tab-features",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria144849748-r-0-tab-features",
      "label": "Features",
      "kind": "tab",
-     "el": "#react-aria8452199192-_r_0_-tab-features",
+     "el": "#react-aria144849748-_r_0_-tab-features",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'Features' part of Packages. (in the window / menu that 'Add Package' opens)",

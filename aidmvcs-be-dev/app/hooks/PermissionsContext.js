@@ -8,6 +8,7 @@ export function PermissionsProvider({ children }) {
   const [permissions, setPermissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [connectEnabled, setConnectEnabled] = useState(false);
+  const [leadMenu, setLeadMenu] = useState(false);
 
   useEffect(() => {
     const fetchPermissions = async () => {
@@ -21,6 +22,7 @@ export function PermissionsProvider({ children }) {
         if (res.ok) {
           setPermissions(data.permissions || []);
           setConnectEnabled(data.connect_enabled === true);
+          setLeadMenu(data.lead_menu === true);
         }
       } catch (error) {
         console.error("Error fetching permissions:", error);
@@ -31,7 +33,7 @@ export function PermissionsProvider({ children }) {
     fetchPermissions();
   }, []);
   return (
-    <PermissionsContext.Provider value={{ permissions, loading, connectEnabled }}>
+    <PermissionsContext.Provider value={{ permissions, loading, connectEnabled, leadMenu }}>
       {children}
     </PermissionsContext.Provider>
   );
@@ -47,4 +49,8 @@ export function useCan(permission) {
 export function useConnectEnabled() {
   const { connectEnabled, loading } = useContext(PermissionsContext);
   return !loading && connectEnabled === true;
+}
+export function useLeadMenu() {
+  const { leadMenu, loading } = useContext(PermissionsContext);
+  return !loading && leadMenu === true;
 }

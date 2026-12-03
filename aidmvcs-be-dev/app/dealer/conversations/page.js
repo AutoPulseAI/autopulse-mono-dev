@@ -6,6 +6,7 @@ import EmailConversationsList from "./components/EmailConversationsList";
 import ViewConversations from "./components/viewConversations";
 import LeadPage from "../leads/components/viewConversations";
 import { useRouter, useSearchParams } from "next/navigation";
+import { customerLeadHref } from "../utils/leadProfileLink";
 
 // Component that uses useSearchParams - needs to be wrapped in Suspense
 function EmailConversationsContent() {
@@ -23,6 +24,11 @@ function EmailConversationsContent() {
                 const data = await res.json().catch(() => ({}));
                 if (res.ok && data.lead) lead = data.lead;
             } catch {}
+        }
+        const href = customerLeadHref(lead);
+        if (href) {
+            router.push(href);
+            return;
         }
         setSelectedLead(lead);
         setSelectedEmail(conv);

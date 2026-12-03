@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCan, useConnectEnabled } from "../../hooks/PermissionsContext";
+import { useCan, useConnectEnabled, useLeadMenu } from "../../hooks/PermissionsContext";
 import OpenConnectLink from "../../components/connect/OpenConnectLink";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -35,6 +35,7 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
   };
   const useAi = useCan(USE_AI);
   const connectEnabled = useConnectEnabled();
+  const leadMenu = useLeadMenu();
 
   const pathname = usePathname();
   const onLeadPages = /^\/dealer\/(leads|lead-sources)(\/|$)/.test(pathname || "");
@@ -119,7 +120,7 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
           )}
 
           {canSeeAi && <TasksLink active={pathname === "/dealer/ai/actions"} alerts={aiAlertCount} />}
-          {(hasManageLeads || hasViewAssigned) && (
+          {leadMenu && (hasManageLeads || hasViewAssigned) && (
             <li className="lead_menu">
               <div className="d-flex align-items-center">
                 <Link href={leadsHref} className={`${getLinkClass("/dealer/leads")} flex-grow-1`}>

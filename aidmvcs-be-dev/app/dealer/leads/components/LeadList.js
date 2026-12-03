@@ -14,7 +14,7 @@ import StatusModal from "./StatusModal";
 import LeadDetailsSidebar from "./LeadDetailsSidebar";
 import AppIcon, { Avatar, IconLabel, statusIconName } from "../../components/AppIcon";
 import { useRouter, useSearchParams } from "next/navigation";
-import { backFor } from "../../components/backLink";
+import { customerLeadHref, markLeadRead } from "../../utils/leadProfileLink";
 import Customer360Panel from "../../components/Customer360Panel";
 import DeleteConfirmModal from "../../components/DeleteConfirmModal";
 import { BulkBar, BulkScope, BulkPanel, BulkNotice, undoBulk, exportBulk } from "./BulkAssign";
@@ -862,10 +862,10 @@ const LeadList = forwardRef(({ setEditLead, onLeadSelected, activeLeadId, select
   };
 
   const handleLeadClick = useCallback(async (lead) => {
-    const cameFrom = backFor(window.location);
-    if (cameFrom?.back === '/dealer/dashboard' && new URLSearchParams(window.location.search).get('status') === 'Contacted'
-      && lead?.customer_id) {
-      router.push(`/dealer/customers/${lead.customer_id}?tab=leads&lead=${lead._id}`);
+    const profileHref = customerLeadHref(lead);
+    if (profileHref) {
+      markLeadRead(lead._id);
+      router.push(profileHref);
       return;
     }
     justHandledDirectionRef.current = false;

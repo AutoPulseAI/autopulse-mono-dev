@@ -1,6 +1,6 @@
 {
- "crawledAt": "2026-12-02T20:34:14.471Z",
- "app": "http://127.0.0.1:3101",
+ "crawledAt": "2026-12-03T03:43:00.876Z",
+ "app": "http://127.0.0.1:3102",
  "screens": {
   "admin/ai-studio": {
    "route": "/admin/ai-studio",
@@ -1057,14 +1057,14 @@
     },
     {
      "label": "General",
-     "id": "react-aria8452199192-_r_0_-tab-general",
+     "id": "react-aria144849748-_r_0_-tab-general",
      "kind": "tab",
      "panel": "Add Package",
      "href": null
     },
     {
      "label": "Features",
-     "id": "react-aria8452199192-_r_0_-tab-features",
+     "id": "react-aria144849748-_r_0_-tab-features",
      "kind": "tab",
      "panel": "Add Package",
      "href": null
