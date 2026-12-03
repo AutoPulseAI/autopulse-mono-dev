@@ -112,8 +112,15 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
 
   useEffect(() => {
     if (!hasAutoOpenedRef.current && leads.length > 0) {
+      const found = initialLeadId && leads.some((l) => String(l._id) === String(initialLeadId));
+      const page = leadsPagination.currentPage || 1;
+      if (initialLeadId && !found && page < (leadsPagination.totalPages || 1) && page < 20) {
+        fetchLeads(page + 1);
+        return;
+      }
       hasAutoOpenedRef.current = true;
-      setActiveLeadId(leads.some((l) => String(l._id) === String(initialLeadId)) ? initialLeadId : leads[0]._id);
+      setActiveLeadId(found ? initialLeadId : leads[0]._id);
+      if (found && (page > 1 || String(leads[0]._id) !== String(initialLeadId))) setTimeout(() => document.getElementById(`lead-${initialLeadId}`)?.scrollIntoView({ block: "start", behavior: "smooth" }), 300);
     }
   }, [leads]);
 
@@ -156,7 +163,7 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
         <Accordion activeKey={activeLeadId} onSelect={(key) => setActiveLeadId(key)}>
           {leads.map((lead) => {
             return (
-              <Accordion.Item eventKey={lead._id} key={lead._id}>
+              <Accordion.Item eventKey={lead._id} key={lead._id} id={`lead-${lead._id}`}>
                 <Accordion.Header>
                   <Row className="align-items-center w-100 me-2 small">
                     <Col md={3} className="p_bold">{lead.name || "Unnamed lead"}</Col>

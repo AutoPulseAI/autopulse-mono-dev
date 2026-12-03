@@ -1,4 +1,5 @@
 "use client";
+import { customerLeadHref } from "../../utils/leadProfileLink";
 import { forwardRef, useImperativeHandle, useState, useEffect, Suspense, useCallback, useRef } from "react";
 import { formatTimestamp } from "../../../utils/dateUtils";
 import { Button, ListGroup, Row, Col, Offcanvas, Form, Alert, Badge, Pagination, Spinner } from "react-bootstrap";
@@ -587,6 +588,11 @@ const LeadListContent = forwardRef(({ setEditLead, onLeadSelected, activeLeadId,
 
   // Helper function to handle lead click and update URL with selectedLead=true and leadId
   const handleLeadClick = useCallback((lead) => {
+    const profileHref = customerLeadHref(lead);
+    if (profileHref) {
+      router.push(profileHref);
+      return;
+    }
     // Clear direction from ref and state (manual click overrides direction)
     paginationDirectionRef.current = null;
     setPaginationDirection(null);

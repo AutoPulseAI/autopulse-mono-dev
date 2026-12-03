@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Alert, Dropdown, Modal } from "react-bootstrap";
 import { useUser } from "../../../context/UserContext";
 import { useCan } from "../../../../hooks/PermissionsContext";
@@ -37,8 +37,10 @@ export default function PulseLoopProfile({ customerId, previous, next, adjacentL
   const router = useRouter();
   const { user, dealerParent, loadingParent } = useUser();
   const activeEntity = dealerParent || (user?.parent_id ? null : user);
-  const [urlParams] = useState(() => (typeof window === "undefined" ? new URLSearchParams() : new URLSearchParams(window.location.search)));
-  const [tab, setTabState] = useState(urlParams.get("tab") || "overview");
+  const urlParams = useSearchParams();
+  const urlTab = urlParams.get("tab");
+  const [tab, setTabState] = useState(urlTab || "overview");
+  useEffect(() => { if (urlTab) setTabState(urlTab); }, [urlTab]);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

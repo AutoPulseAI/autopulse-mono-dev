@@ -1,5 +1,6 @@
 // page.js
 "use client";
+import { customerLeadHref, customerLeadHrefById } from "../utils/leadProfileLink";
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import LeadList from "./components/LeadList";
@@ -77,7 +78,12 @@ function LeadManagementContent() {
   };
 
   // Handle lead selection with URL state
-  const handleLeadSelect = (lead) => {
+  const handleLeadSelect = async (lead) => {
+    const href = customerLeadHref(lead) || (lead?._id ? (await customerLeadHrefById(lead._id)).href : null);
+    if (href) {
+      if (new URLSearchParams(window.location.search).get('leadId')) router.replace(href); else router.push(href);
+      return;
+    }
     setSelectedLead(lead);
     // On mobile, close sidebar when lead is selected. On desktop, keep it open.
     if (isMobile) {
