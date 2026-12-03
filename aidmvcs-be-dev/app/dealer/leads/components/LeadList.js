@@ -19,6 +19,7 @@ import { customerLeadHref, markLeadRead } from "../../utils/leadProfileLink";
 import Customer360Panel from "../../components/Customer360Panel";
 import DeleteConfirmModal from "../../components/DeleteConfirmModal";
 import { BulkBar, BulkScope, BulkPanel, BulkNotice, undoBulk, exportBulk } from "./BulkAssign";
+import MergeLeads, { MergeDoneToast } from "./MergeLeads";
 import LeadDetailsPanel from "./LeadDetailsPanel";
 function inboxTime(at, tz) {
   if (!at) return "";
@@ -203,7 +204,7 @@ const LeadList = forwardRef(({ setEditLead, onLeadSelected, activeLeadId, select
     const ro = new ResizeObserver(() => fitRef.current?.());
     ro.observe(box);
     return () => { clearTimeout(timer); ro.disconnect(); fitRef.current = null; };
-  }, [compact, leads.length > 1]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [compact, leads.length > 1]);
 
   const [inputValues, setInputValues] = useState({
     q: filters.q,
@@ -345,7 +346,7 @@ const LeadList = forwardRef(({ setEditLead, onLeadSelected, activeLeadId, select
 
   useEffect(() => {
     if (selectMode && scope === 'all' && matching.key && matching.key !== listFilterQuery()) selectScope('all');
-  }, [filters, assignmentFilter]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [filters, assignmentFilter]);
 
   useLiveRefresh(() => (activeEntity?.id ? fetchLeadsForPage(filters.page, { silent: true }) : null), {
     paused: loading || showDetails || showStatusModal || showDeleteModal || showImportModal || selectMode,
@@ -613,7 +614,10 @@ const LeadList = forwardRef(({ setEditLead, onLeadSelected, activeLeadId, select
     status: l.fe_lead_status || null, department: l.department || null, lead_source: l.lead_source || null,
     campaign: l.campaign || null, sub_source: l.sub_source || null, contact_type: l.contact_type || null });
   const [bulkExporting, setBulkExporting] = useState(false);
+  const [mergeOpen, setMergeOpen] = useState(false);
+  const [mergeDone, setMergeDone] = useState(null);
   const bulkAction = async (kind) => {
+    if (kind === 'merge') { setMergeOpen(true); return; }
     if (kind !== 'export') { setBulkPanel(kind); return; }
     setBulkExporting(true);
     try { await exportBulk(dealerParent?.id || activeEntity?.id, [...selected.keys()]); }
@@ -787,7 +791,6 @@ const LeadList = forwardRef(({ setEditLead, onLeadSelected, activeLeadId, select
       applyFilters();
     }, 400);
     return () => clearTimeout(searchDebounceRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     inputValues.q,
     inputValues.name,
@@ -1787,7 +1790,7 @@ useImperativeHandle(ref, () => ({
         )}
         {selectMode && (
           <div className={compact ? "mt-2 inbox_bulk" : "mt-2"}>
-            <BulkBar count={selected.size} canAssign={canBulkReassign} canChangeStatus={canManageLeads}
+            <BulkBar count={selected.size} canAssign={canBulkReassign} canChangeStatus={canManageLeads} canMerge={canMergeDuplicates}
               busy={scopeLoading} exporting={bulkExporting} onAction={bulkAction} onClose={stopSelecting} />
             <BulkScope scope={scope} count={selected.size} pageCount={leads.length} perPage={pagination.itemsPerPage || 10}
               matching={matching.leads ? matching.total : pagination.totalItems} capped={matching.capped}
@@ -2141,6 +2144,10 @@ useImperativeHandle(ref, () => ({
         )
       )}
       <BulkNotice result={bulkResult} onClose={closeBulkNotice} onUndo={bulkUndo} onRetry={bulkRetry} />
+      <MergeLeads show={mergeOpen} dealerId={dealerParent?.id || activeEntity?.id} leadIds={[...selected.keys()]}
+        onHide={() => setMergeOpen(false)}
+        onMerged={(r) => { setMergeOpen(false); setMergeDone(r); setSelectMode(false); setSelected(new Map()); setUnticked(0); fetchLeads(); }} />
+      <MergeDoneToast done={mergeDone} dealerId={dealerParent?.id || activeEntity?.id} onClose={() => setMergeDone(null)} onUndone={() => fetchLeads()} />
 
       <LeadDetailsSidebar
         show={showDetails}

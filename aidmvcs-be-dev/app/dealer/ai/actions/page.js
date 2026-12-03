@@ -292,11 +292,11 @@ function ActionsContent() {
 
   const alertRows = useMemo(() => alerts.map((a) => ({ ...withFacts({ ...a, owner_id: facts[a.lead_id]?.owner_id }), kindLabel: alertKind(a.kind).label, name: a.lead?.name || "Unknown customer",
     ...(a.kind === "service_request" ? { department: "service" } : {}),
-    vehicle: a.lead?.vehicle, escalated: a.still_no_reply || ["handoff", "no_staff_response", "person_requested"].includes(a.kind) })), [alerts, facts, staffNames]); // eslint-disable-line react-hooks/exhaustive-deps
+    vehicle: a.lead?.vehicle, escalated: a.still_no_reply || ["handoff", "no_staff_response", "person_requested"].includes(a.kind) })), [alerts, facts, staffNames]);
   const taskRows = useMemo(() => [
     ...Object.entries(calls).flatMap(([v, list]) => list.map((t) => withFacts(fromCall(v, t, now)))),
     ...reminders.map((r) => withFacts(fromReminder(r, now))),
-  ], [calls, reminders, facts, staffNames]); // eslint-disable-line react-hooks/exhaustive-deps
+  ], [calls, reminders, facts, staffNames]);
   const stuckRows = useMemo(() => stuck.rows.map((r) => ({ ...r, lead_status: r.status })), [stuck]);
 
   const deptName = (r) => DEPT[r.department] || "Sales";
@@ -386,7 +386,7 @@ function ActionsContent() {
   const recordOutcome = (t) => { write(t.raw); setPending(t.raw); };
   const clearFilters = () => { setF({}); setOwnerF(""); setQuery(""); setRange({ startDate: null, endDate: null, preset: "all_time" }); };
   const filtered = Object.keys(f).some((k) => k.startsWith(`${tab}.`) && f[k]) || ownerF || query || range.startDate;
-  const fixHref = (x) => (x.reason === "Possible duplicate" ? "/dealer/leads/duplicates" : leadHref(x.lead_id));
+  const fixHref = (x) => (x.reason === "Possible duplicate" ? `/dealer/leads/duplicates?lead=${x.lead_id}` : leadHref(x.lead_id));
 
   return (
     <div className="page_content">

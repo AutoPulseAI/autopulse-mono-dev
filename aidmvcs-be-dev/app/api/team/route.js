@@ -2,7 +2,7 @@ import Role from '@models/Role';
 import User from '@models/User';
 import { teamCaller } from './_shared';
 import { READ_ONLY_LEADS, TOGGLES, awayLabel, leadScopeLevel, permissionsWithLegacyPages } from '@lib/jobRoles';
-import { canEditRole, canManagePerson, ensureDealerJobRoles, roleShape } from '@lib/teamAccess';
+import { canActAs, canEditRole, canManagePerson, ensureDealerJobRoles, roleShape } from '@lib/teamAccess';
 import { liveEntries, rangeLabel, syncDealerTimeOff } from '@lib/timeOff';
 
 export const runtime = 'nodejs';
@@ -35,7 +35,7 @@ export async function GET(req) {
         now: Boolean(s.away?.time_off_id && String(s.away.time_off_id) === String(e._id)), set_by_name: e.set_by_name || null })).sort((a, b) => a.from_day.localeCompare(b.from_day)), reports_to: s.reports_to || null,
       reports_to_name: s.reports_to ? nameOf.get(String(s.reports_to)) || null : null,
       login_disabled: s.login_disabled === true, personal: Boolean(s.role?.personal_for), permissions: names,
-      can_edit: canManagePerson(caller, { ...s, role: s.role }), created_at: s.createdAt,
+      can_edit: canManagePerson(caller, { ...s, role: s.role }), can_act_as: canActAs(caller, { ...s, type: 'dealer', parent_id: dealerId, role: s.role }), created_at: s.createdAt,
     };
   });
   const count = (id) => staff.filter((s) => String(roleShape(s.role)._id || '') === String(id)).length;

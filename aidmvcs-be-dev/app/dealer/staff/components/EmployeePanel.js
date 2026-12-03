@@ -241,9 +241,9 @@ export function AccessToggles({ toggles, value, onChange, limit, disabled, scope
             <tr className="emp_perm_group"><td colSpan={3}>{label}</td></tr>
             {rows.map((t) => (
               <tr key={t.perm}>
-                <td>{t.label}</td>
+                <td className={t.parent ? "ps-4" : undefined}>{t.label}</td>
                 <td className="text-center"><Form.Check type="switch" className="emp_sw" id={`tg-${t.perm}`} aria-label={`${t.label}: access`}
-                  disabled={locked(t.perm)} checked={has(t.perm)} onChange={(e) => flip(t.perm, e.target.checked)} /></td>
+                  disabled={locked(t.perm) || (t.parent && !has(t.parent))} checked={has(t.perm) && (!t.parent || has(t.parent))} onChange={(e) => flip(t.perm, e.target.checked)} /></td>
                 <td className="text-center text-muted" title="View only is not available for this yet">—</td>
               </tr>
             ))}

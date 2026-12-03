@@ -22,7 +22,7 @@ export async function othersLeadMessage(user, leadId) {
 
 export async function claimIfUnassigned(leadId, user, how) {
   try {
-    if (!user?.parent_id || user.type !== 'dealer' || user.$locals?.impersonated || user.$locals?.viewAs) return false;
+    if (!user?.parent_id || user.type !== 'dealer') return false;
     const lead = await Lead.findOneAndUpdate({ _id: leadId, $or: [{ assigned_to: null }, { assigned_to: { $exists: false } }] },
       { $set: { assigned_to: user._id } }, { new: true }).select('dealer_id customer_id name first_name last_name department bdc_agent').lean();
     if (!lead) return false;

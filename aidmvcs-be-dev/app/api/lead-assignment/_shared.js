@@ -10,7 +10,6 @@ export async function assignCaller(req) {
   if (signedIn.response) return { response: signedIn.response };
   const user = signedIn.user;
   if (user.type !== 'dealer') return { response: denied(403, 'Open this from a dealership sign-in') };
-  if (user.$locals?.viewAs && req.method !== 'GET') return { response: denied(403, 'View as changes nothing') };
   await ensureJobPermissions();
   const dealerId = String(user.parent_id || user._id);
   await ensureDealerJobRoles(dealerId);

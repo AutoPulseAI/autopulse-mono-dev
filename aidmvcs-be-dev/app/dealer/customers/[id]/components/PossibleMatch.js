@@ -32,7 +32,7 @@ export default function PossibleMatch({ customerId, dealerId }) {
         {" "}shares this customer&apos;s phone or email. Not linked until a manager confirms it is the same person
         (check their ID).
       </span>
-      <Link href="/dealer/leads/duplicates" className="btn btn-sm btn-outline-custom ms-auto">Review match</Link>
+      <Link href={`/dealer/leads/duplicates?customer=${customerId}`} className="btn btn-sm btn-outline-custom ms-auto">Review match</Link>
     </Alert>
   );
 }

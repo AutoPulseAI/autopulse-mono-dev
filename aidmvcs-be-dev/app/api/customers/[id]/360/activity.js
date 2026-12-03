@@ -119,16 +119,20 @@ export async function buildActivity({ dealerId, customerId, customerIds = null, 
       .sort({ at: -1 }).limit(MAX).lean(),
     ids.length ? db.collection("emails").find({ lead_id: { $in: ids } })
       .project({ mail_content: 1, subject: 1, status: 1, communication_type: 1, ai_generated: 1, message_by: 1, department: 1,
-        is_note: 1, timestamp: 1, date: 1, lead_id: 1 })
+        is_note: 1, timestamp: 1, date: 1, lead_id: 1, acted_by_name: 1 })
       .sort({ timestamp: -1, _id: -1 }).limit(MAX).toArray() : [],
     strIds.length ? db.collection("ai_lead_state").find({ lead_id: { $in: strIds } }).project({ lead_id: 1, stage_history: 1 }).toArray() : [],
     db.collection("ai_consent").find({ customer_id: { $in: (customerIds || [customerId]).map(String) }, consent_type: "opt_out" }).sort({ recorded_at: -1 }).limit(50).toArray(),
     strIds.length ? db.collection("bookings").find({ lead_id: { $in: strIds } })
       .project({ lead_id: 1, history: 1, createdAt: 1, created_by: 1, bookingTime: 1, appointment_type: 1 }).limit(MAX).toArray() : [],
   ]);
+  const actedIds = [...new Set(messages.filter((m) => m.acted_by_name && m.message_by).map((m) => String(m.message_by)))];
+  const names = new Map(actedIds.length ? (await db.collection("users").find({ _id: { $in: actedIds.map((x) => new mongoose.Types.ObjectId(x)) } })
+    .project({ name: 1 }).toArray()).map((u) => [String(u._id), u.name]) : []);
+  const tag = (m) => (m.acted_by_name ? { who: `${m.acted_by_name} (as ${names.get(String(m.message_by)) || "staff"})` } : {});
   const entries = [
     ...staff.filter((a) => !(a.actor_type === "ai" && a.action === "status_changed")).map(staffEntry),
-    ...messages.filter((m) => !isRawLeadFile(m.mail_content)).map(messageEntry),
+    ...messages.filter((m) => !isRawLeadFile(m.mail_content)).map((m) => ({ ...messageEntry(m), ...tag(m) })),
     ...states.flatMap(stageEntries),
     ...consents.map(consentEntry),
     ...bookings.flatMap(bookingEntries),

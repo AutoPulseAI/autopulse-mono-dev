@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import Permission from '../models/Permission.js';
 import Role from '../models/Role.js';
 import User from '../models/User.js';
-import { ADDED_DEFAULTS, DUPLICATE_ALERTS, JOB_ROLES, LEVEL_RANK, MANAGE_FORMS, MERGE_DUPLICATES, NEW_PERMISSIONS, TOGGLES, permissionsWithLegacyPages } from './jobRoles.js';
+import { ADDED_DEFAULTS, DUPLICATE_ALERTS, JOB_ROLES, LEAD_PANEL_FOR_ALL, LEAD_PANEL_MANAGERS, LEVEL_RANK, MANAGE_FORMS, MERGE_DUPLICATES, NEW_PERMISSIONS, TOGGLES, permissionsWithLegacyPages } from './jobRoles.js';
 import { ensureDismissPermission } from './taskPermission.js';
 import { ensureBulkReassignPermission } from './bulkPermission.js';
 import { READ_ONLY } from './standardRoles.js';
@@ -116,7 +116,9 @@ async function applyAddedDefaults(dealerId) {
     const has = new Set((role.permissions || []).map((id) => nameOf.get(String(id))).filter(Boolean));
     const wanted = todo.filter((n) => (job && job.permissions.includes(n))
       || (n === MANAGE_FORMS && has.has('Manage Account Information'))
-      || ((n === MERGE_DUPLICATES || n === DUPLICATE_ALERTS) && !job && /admin/i.test(role.name || '')));
+      || ((n === MERGE_DUPLICATES || n === DUPLICATE_ALERTS) && !job && /admin/i.test(role.name || ''))
+      || (!job && LEAD_PANEL_FOR_ALL.includes(n))
+      || (!job && LEAD_PANEL_MANAGERS.includes(n) && has.has('Manage Leads')));
     const add = wanted.map((n) => idOf.get(n)).filter(Boolean);
     const have = new Set((role.permissions || []).map(String));
     role.permissions = [...role.permissions, ...add.filter((id) => !have.has(String(id)))];
@@ -170,6 +172,20 @@ export function canManagePerson(caller, target) {
   const rank = shape.level ? LEVEL_RANK[shape.level] : 1;
   if (rank >= caller.rank) return false;
   const theirs = target?.departments?.length ? target.departments : (shape.department ? [shape.department] : []);
+  if (!caller.departments.length) return true;
+  return theirs.length > 0 && theirs.every((d) => caller.departments.includes(d));
+}
+
+export function canActAs(caller, target) {
+  if (!caller || target?.type !== 'dealer' || !target?.parent_id) return false;
+  if (String(target._id) === String(caller.user._id)) return false;
+  const dealership = String(caller.user.parent_id || caller.user._id);
+  if (String(target.parent_id) !== dealership) return false;
+  if (caller.isTop) return true;
+  if (caller.level !== 'manager') return false;
+  const shape = roleShape(target.role);
+  if (shape.level === 'gm' || shape.level === 'manager') return false;
+  const theirs = target.departments?.length ? target.departments : (shape.department ? [shape.department] : []);
   if (!caller.departments.length) return true;
   return theirs.length > 0 && theirs.every((d) => caller.departments.includes(d));
 }
