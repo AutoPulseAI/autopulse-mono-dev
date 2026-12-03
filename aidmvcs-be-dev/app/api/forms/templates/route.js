@@ -1,5 +1,6 @@
 import dbConnect from '@lib/mongodb';
 import FormTemplate from '@models/FormTemplate';
+import { rereadOldForms } from '@lib/forms/reread';
 import { actorOf, canManageForms, canUseTemplate, fail, formsAccess, json, templateSummary } from '@lib/forms/access';
 import { redetectEmpty } from '@lib/forms/detect';
 import { readForm } from '@lib/forms/read';
@@ -16,6 +17,7 @@ export async function GET(req) {
   if (access.response) return access.response;
   const all = await FormTemplate.find({ dealer_id: access.dealerId, deleted_at: null }).select('-history').sort({ name: 1 }).lean();
   await redetectEmpty(all, { readFile, Model: FormTemplate });
+  rereadOldForms(access.dealerId, all);
   const list = params.get('usable') === '1'
     ? all.filter((t) => t.active !== false && canUseTemplate(access.user, t)).map(templateSummary).filter((t) => t.ready)
     : all.map(templateSummary);

@@ -2,12 +2,12 @@ import mongoose from 'mongoose';
 import dbConnect from '@lib/mongodb';
 import FormTemplate from '@models/FormTemplate';
 import { actorOf, canManageForms, fail, formsAccess, json, templateSummary } from '@lib/forms/access';
-import { readForm, understand } from '@lib/forms/read';
-import { detectFields } from '@lib/forms/detect';
+import { readForm } from '@lib/forms/read';
+import { readAgain } from '@lib/forms/reread';
 import FormCorrection from '@models/FormCorrection';
 import { reuseFor } from '@lib/forms/reuse';
 import { CHECKABLE, SOURCES, isSource, sourceLabel } from '@lib/forms/sources';
-import { readFile, saveFile } from '@lib/forms/storage';
+import { saveFile } from '@lib/forms/storage';
 import { uniqueName } from '@lib/forms/naming';
 
 export const runtime = 'nodejs';
@@ -32,7 +32,8 @@ const detail = (t) => {
       field_type: f.field_type || 'text', context: f.context || 'buyer', fill_policy: f.fill_policy || (f.source ? 'automatic' : 'person'),
       confidence: f.confidence ?? null, corrected: Boolean(f.corrected), kind: KIND_NAME[f.kind] || 'Blank line',
       option: f.option || null, group: f.group || null, section: f.section || null })),
-    tables: v.tables || [], form_kind: v.form_kind || 'customer', read_by: v.read_by ? { how: v.read_by.how, model: v.read_by.model || null, at: v.read_by.at || null, retry: Boolean(v.read_by.retry) } : null,
+    tables: v.tables || [], form_kind: v.form_kind || 'customer', read_by: v.read_by ? { how: v.read_by.how, model: v.read_by.model || null, at: v.read_by.at || null, retry: Boolean(v.read_by.retry), ai_error: v.read_by.ai_error || null } : null,
+    reread: { at: t.ai_reread_at || null, error: t.ai_reread_error || null },
     sources: SOURCES.map((x) => ({ key: x.key, label: `${x.group}: ${x.label}`, sensitive: x.sensitive })),
     contexts: CONTEXTS, reused_from: v.reused_from || null, history: t.history.slice(-20).reverse() };
 };
@@ -68,37 +69,6 @@ function correctFields(v, list) {
   }
   v.fields = fields;
   return { changes };
-}
-
-const overlaps = (a, b) => {
-  if (a.page !== b.page) return false;
-  if (a.pdf_field && b.pdf_field) return a.pdf_field === b.pdf_field && (a.pdf_option || null) === (b.pdf_option || null);
-  const w = Math.min(a.x + (a.w || 0), b.x + (b.w || 0)) - Math.max(a.x, b.x);
-  return w > 0.5 * Math.min(a.w || 1, b.w || 1) && Math.abs(a.y - b.y) < 8;
-};
-
-async function readAgain(t, dealerId, actor) {
-  const v = t.versions.find((x) => x.version === t.current_version);
-  if (!v?.source_file_id) return { error: 'This form needs to be uploaded again' };
-  const buffer = await readFile(v.source_file_id);
-  const found = await detectFields(buffer);
-  let res;
-  try { res = await understand(buffer, found, { filename: v.source_filename, retry: true }); } catch (e) { return { error: e.message, status: e.status || 422 }; }
-  if (res.read_by?.how !== 'ai') return { error: res.read_by?.ai_error || 'The AI that reads forms is not set up on this server.', status: 502 };
-  const old = (v.fields || []).map((f) => (f?.toObject ? f.toObject() : { ...f }));
-  const kept = old.filter((f) => f.corrected);
-  const removed = (await FormCorrection.find({ template_id: t._id, version: v.version, action: 'deleted' }).select('before').lean()).map((c) => c.before).filter(Boolean);
-  const fields = [...res.fields.filter((f) => !kept.some((k) => overlaps(k, f)) && !removed.some((r) => overlaps(r, f))), ...kept];
-  const version = Math.max(0, ...t.versions.map((x) => x.version)) + 1;
-  t.versions.push({ version, source_file_id: v.source_file_id, source_filename: v.source_filename, fillable: v.fillable, pages: v.pages,
-    fields, tables: res.tables, form_kind: res.form_kind, ai_title: res.title, read_by: res.read_by, fingerprint: v.fingerprint,
-    original_file_id: v.original_file_id || null, cleared: v.cleared || [], corrected_at: kept.length ? new Date() : null,
-    created_by: actor.by, created_by_name: actor.by_name });
-  t.current_version = version;
-  t.markModified('versions');
-  t.history.push({ ...actor, action: 'read again', detail: `v${version}: read again more carefully, ${fields.length} blanks`
-    + `${kept.length ? `, ${kept.length} of your corrections kept` : ''}` });
-  return { ok: true };
 }
 
 export async function GET(req, { params }) {

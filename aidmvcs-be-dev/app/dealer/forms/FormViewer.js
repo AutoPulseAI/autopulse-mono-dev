@@ -147,6 +147,7 @@ export default function FormViewer({ form, dealerId, canManage, startChecking, o
               {detail?.form_kind === "list" && (detail.tables || []).length > 0 && (
                 <div className="fv-list">A list form: {detail.tables.map((t) => `${t.label || "rows"} (${t.rows.length})`).join(", ")}.</div>
               )}
+              {detail && <ReadNote detail={detail} />}
               <div className="fv-legend"><span><i className="auto" />From the CRM</span><span><i className="hand" />By hand</span><span><i className="check" />To check</span></div>
             </div>
           )}
@@ -154,4 +155,13 @@ export default function FormViewer({ form, dealerId, canManage, startChecking, o
       </Modal.Body>
     </Modal>
   );
+}
+
+function ReadNote({ detail }) {
+  const r = detail.read_by;
+  const day = (d) => (d ? new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
+  if (r?.how === "ai") return <div className="fv-list">Read by the form reader{r.retry ? " (more carefully)" : ""} on {day(r.at)}.</div>;
+  const error = detail.reread?.error || r?.ai_error;
+  if (error) return <div className="fv-list text-danger">The form reader could not read this form: {error}. Use ⋯ Read again more carefully to try again.</div>;
+  return <div className="fv-list">This form was set up before the new form reader. It is being read now; open it again in a minute, or use ⋯ Read again more carefully.</div>;
 }
