@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import Permission from '../models/Permission.js';
 import Role from '../models/Role.js';
 import User from '../models/User.js';
-import { ADDED_DEFAULTS, JOB_ROLES, LEVEL_RANK, NEW_PERMISSIONS, TOGGLES, permissionsWithLegacyPages } from './jobRoles.js';
+import { ADDED_DEFAULTS, DUPLICATE_ALERTS, JOB_ROLES, LEVEL_RANK, MANAGE_FORMS, MERGE_DUPLICATES, NEW_PERMISSIONS, TOGGLES, permissionsWithLegacyPages } from './jobRoles.js';
 import { ensureDismissPermission } from './taskPermission.js';
 import { ensureBulkReassignPermission } from './bulkPermission.js';
 import { READ_ONLY } from './standardRoles.js';
@@ -106,13 +106,18 @@ export function ensureDealerJobRoles(dealerId) {
 }
 
 async function applyAddedDefaults(dealerId) {
-  const roles = await Role.find({ entity: 'dealer', entity_id: dealerId, job_role: { $exists: true }, personal_for: { $exists: false }, is_deleted: { $ne: true } });
+  const roles = await Role.find({ entity: 'dealer', entity_id: dealerId, personal_for: { $exists: false }, is_deleted: { $ne: true } });
   const idOf = await permissionIds();
+  const nameOf = new Map([...idOf].map(([n, id]) => [String(id), n]));
   for (const role of roles) {
-    const job = JOB_ROLES.find((j) => j.key === role.job_role);
     const todo = ADDED_DEFAULTS.filter((n) => !(role.defaults_applied || []).includes(n));
-    if (!job || !todo.length) continue;
-    const add = todo.filter((n) => job.permissions.includes(n)).map((n) => idOf.get(n)).filter(Boolean);
+    if (!todo.length) continue;
+    const job = JOB_ROLES.find((j) => j.key === role.job_role);
+    const has = new Set((role.permissions || []).map((id) => nameOf.get(String(id))).filter(Boolean));
+    const wanted = todo.filter((n) => (job && job.permissions.includes(n))
+      || (n === MANAGE_FORMS && has.has('Manage Account Information'))
+      || ((n === MERGE_DUPLICATES || n === DUPLICATE_ALERTS) && !job && /admin/i.test(role.name || '')));
+    const add = wanted.map((n) => idOf.get(n)).filter(Boolean);
     const have = new Set((role.permissions || []).map(String));
     role.permissions = [...role.permissions, ...add.filter((id) => !have.has(String(id)))];
     role.defaults_applied = [...(role.defaults_applied || []), ...todo];

@@ -13,6 +13,7 @@ import { AI_EVENT_RETRY_QUEUE, postAiEvent, processAiEventRetryJob } from '../li
 import { AI_OUTBOX_REPLAY_EVERY_MS, noteForStaff, replayAiOutbox } from '../lib/ai/aiOutbox.js';
 import { getDealerAiMode } from '../lib/ai/aiMode.js';
 import dbConnect from '../lib/mongodb.js';
+import { repairOrphanLeadsOnce } from '../lib/repairs/orphanLeads.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -29,10 +30,9 @@ const redis = new Redis({
     return delay;
   },
   enableReadyCheck: true,
-  enableOfflineQueue: false, // Don't queue commands when offline
+  enableOfflineQueue: false,
 });
 
-// Handle Redis connection errors
 redis.on('error', (err) => {
   console.error('❌ Redis connection error:', err.message);
   console.error('⚠️  Make sure Redis is running and accessible');
@@ -50,27 +50,22 @@ redis.on('close', () => {
   console.warn('⚠️  Redis connection closed');
 });
 
-// Create workers for all queues
 const emailWorker = new Worker('emailQueue', processEmail, { connection: redis });
 const smsWorker = new Worker('communicationQueue', processSMS, { connection: redis });
 const leadWorker = new Worker('leadProcessingQueue', processLead, { connection: redis });
-// `make crm-live-db`: on the live database, campaigns and the DealerVault import stay with the live servers.
 const onLiveDb = ['1', 'true', 'yes'].includes(String(process.env.CRM_LIVE_DB || '').toLowerCase());
 const campaignWorker = onLiveDb ? null : setupCampaignWorker(redis);
 if (!onLiveDb) {
   setupDealerVaultWorkers(redis);
   setupDealerVaultSqsConsumer(redis);
-  setupSchedulerWatch(); // a scheduled job that stopped reaching the CRM is emailed (lib/cronHeartbeat.js)
+  setupSchedulerWatch();
 } else {
   console.log('CRM_LIVE_DB: campaign and DealerVault workers are off (the live servers run them).');
 }
 setupAdfTradeWorker(redis);
-// Daily performance email (app/lib/reports/dailyReport.js). Sends only for dealers an admin switched on.
+if (!onLiveDb) dbConnect().then(repairOrphanLeadsOnce).catch(() => null);
 if (!onLiveDb) setupDailyReportWorker(redis);
-// Re-delivers AI-service events that failed on the first try (app/lib/ai/aiEvents.js).
 const aiEventRetryWorker = new Worker(AI_EVENT_RETRY_QUEUE, processAiEventRetryJob, { connection: redis });
-// PLAN_4 stream X3 item 6: events stored after every retry failed (ai_event_outbox) are replayed once the AI
-// service answers again; a day-old one goes to staff as a note instead (the customer is not answered days late).
 setInterval(async () => {
   try {
     await dbConnect();
@@ -85,7 +80,6 @@ setInterval(async () => {
   }
 }, AI_OUTBOX_REPLAY_EVERY_MS).unref?.();
 
-// Shared event listeners (optional)
 const setupWorkerEvents = (worker, queueName) => {
   worker.on('completed', (job) => {
     console.log(`[${queueName}] Job ${job.id} completed`);
@@ -96,7 +90,6 @@ const setupWorkerEvents = (worker, queueName) => {
   });
 };
 
-// Attach listeners to all workers
 setupWorkerEvents(emailWorker, 'emailQueue');
 setupWorkerEvents(smsWorker, 'communicationQueue');
 setupWorkerEvents(leadWorker, 'leadProcessingQueue');

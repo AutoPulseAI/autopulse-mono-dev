@@ -1,5 +1,5 @@
 {
- "crawledAt": "2026-12-03T12:04:23.856Z",
+ "crawledAt": "2026-12-03T13:50:36.561Z",
  "app": "http://127.0.0.1:3102",
  "screens": {
   "admin/ai-studio": {
@@ -1057,14 +1057,14 @@
     },
     {
      "label": "General",
-     "id": "react-aria9054645097-_r_0_-tab-general",
+     "id": "react-aria2267588149-_r_0_-tab-general",
      "kind": "tab",
      "panel": "Add Package",
      "href": null
     },
     {
      "label": "Features",
-     "id": "react-aria9054645097-_r_0_-tab-features",
+     "id": "react-aria2267588149-_r_0_-tab-features",
      "kind": "tab",
      "panel": "Add Package",
      "href": null
@@ -3018,6 +3018,55 @@
   "dealer/leads/bulk-history": {
    "route": "/dealer/leads/bulk-history",
    "url": "/dealer/leads/bulk-history",
+   "landed": "/dealer",
+   "title": "Dealer Log in",
+   "panels": [
+    "Dealer Log in"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Back To Home",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Log in",
+     "id": null,
+     "kind": "button",
+     "panel": "Dealer Log in",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Email",
+     "id": "authEmail",
+     "name": null,
+     "kind": "input:email",
+     "panel": "Dealer Log in"
+    },
+    {
+     "label": "Password",
+     "id": "authPass",
+     "name": null,
+     "kind": "input:password",
+     "panel": "Dealer Log in"
+    },
+    {
+     "label": "Remember this device",
+     "id": null,
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Dealer Log in"
+    }
+   ]
+  },
+  "dealer/leads/duplicates": {
+   "route": "/dealer/leads/duplicates",
+   "url": "/dealer/leads/duplicates",
    "landed": "/dealer",
    "title": "Dealer Log in",
    "panels": [

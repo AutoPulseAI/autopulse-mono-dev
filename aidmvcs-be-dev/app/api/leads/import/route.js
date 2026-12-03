@@ -1,4 +1,3 @@
-// app/api/leads/import/route.js
 import { NextResponse } from "next/server";
 import dbConnect from "@lib/mongodb";
 
@@ -11,11 +10,14 @@ import Redis from 'ioredis';
 import { Readable } from 'stream';
 import csv from 'csv-parser';
 import { requireDealerAccess } from '@lib/apiGuard';
+import mongoose from 'mongoose';
+import Lead from '@models/Lead';
+import { staffFor } from '@lib/leadAssignment';
+import { nextOpening } from '@lib/aiHold';
+import { formatPhone, headerKey, parseImportRows } from '@lib/leadImport';
 
-// POST: Import multiple leads from CSV file
 export async function POST(request) {
     try {
-        // Connect to MongoDB
         await dbConnect();
         
         const formData = await request.formData();
@@ -35,16 +37,9 @@ export async function POST(request) {
                 { status: 400 }
             );
         }
-        // Security fix (Nov 2026): leads are imported only into the caller's own dealer (or its agency's, or by a
-        // super admin); this took any dealer_id with no sign-in.
         const guard = await requireDealerAccess(request, String(dealerId));
         if (guard.response) return guard.response;
 
-        // Convert file to readable stream
-        const buffer = await file.arrayBuffer();
-        const stream = Readable.from(Buffer.from(buffer));
-
-        // Create Redis connection
         const redis = new Redis({
             host: process.env.REDIS_HOST || 'localhost',
             port: process.env.REDIS_PORT || 6379,
@@ -53,12 +48,8 @@ export async function POST(request) {
             maxRetriesPerRequest: null,
         });
 
-        // Create queue for processing
         const leadQueue = new Queue('leadProcessingQueue', { connection: redis });
-        let processedCount = 0;
-        let skippedCount = 0;
 
-        // Get dealer info
         const dealer = await User.findById(dealerId);
         if (!dealer) {
             return NextResponse.json(
@@ -69,7 +60,6 @@ export async function POST(request) {
 
         const dealerEmailAccount = await EmailAccount.findOne({ dealer_id: dealer._id });
 
-        // Check subscription validity
         let subscriptionValid = false;
         if (dealer.vendor_id) {
             const agency = await User.findById(dealer.vendor_id);
@@ -89,117 +79,68 @@ export async function POST(request) {
             );
         }
 
-        // Process CSV stream
-        const processCSV = () => new Promise((resolve, reject) => {
-            stream
-                .pipe(csv())
-                .on('data', async (row) => {
-                    try {
-                        // Pause the stream while we process this row
-                        stream.pause();
-
-                        // Validate required fields
-                        if (!row.name || (!row.email && !row.phone)) {
-                            skippedCount++;
-                            stream.resume();
-                            return;
-                        }
-                        
-                        const followupPref = row.followup_preference === 'sms' && row.phone ? 'sms' : 
-                        row.followup_preference === 'email' && row.email ? 'email' : 
-                        row.phone ? 'sms' : 'email';
-                        
-                       
-                        const sender = followupPref === 'sms' 
-                            ? dealer.dealer_account_information?.sms_conversion_phone 
-                            : dealerEmailAccount?.email_address;
-
-                        const recipient = followupPref === 'sms' ? formatPhoneForTwilio(row.phone) : row.email;
-
-                        // Betsy, 27 Oct 2026 meeting: a new client's last 90 days of leads keep their own dates, so the AI places
-                        // each one on the right day of its cadence. A date in the past year only; anything else is "now".
-                        const given = row.lead_date || row.created_at || row.createdAt || row.date;
-                        const original = given ? new Date(given) : null;
-                        const originalCreatedAt = original && !Number.isNaN(original.getTime()) && original < new Date()
-                            && Date.now() - original.getTime() < 365 * 86400e3 ? original : null;
-
-                        const leadData = {
-                            name: row.name,
-                            email: row.email,
-                            phone: formatPhoneForTwilio(row.phone),
-                            followup_preference: followupPref,
-                            vehicle_make: row.make || row.vehicle_make,
-                            vehicle_model: row.model || row.vehicle_model,
-                            vehicle_year: row.year || row.vehicle_year,
-                            vin: row.vin,
-                            comments: row.comments || row.comment,
-                            dealer_id: dealerId,
-                            source: row.source || 'csv_import',
-                            status: 'New',
-                            ...(originalCreatedAt ? { createdAt: originalCreatedAt } : {}),
-                        };
-
-                        const jobData = {
-                            currentSMS: {
-                                message_id: null,
-                                parent_conversation: null,
-                                sender,
-                                recipient,
-                                name: row.name,
-                                email: row.email,
-                                phone: formatPhoneForTwilio(row.phone),
-                                subject: null,
-                                date: new Date(),
-                                mail_content: row.comments || row.comment,
-                                vehicle_make: row.make || row.vehicle_make,
-                                vehicle_model: row.model || row.vehicle_model,
-                                vehicle_year: row.year || row.vehicle_year,
-                                vin: row.vin,
-                                followup_preference: followupPref,
-                                dealer_id: dealerId,
-                                communication_type: followupPref,
-                                original_created_at: originalCreatedAt ? originalCreatedAt.toISOString() : null,
-                            }
-                        };
-
-                        // Add job to queue
-                        await leadQueue.add('processLead', {
-                            leadData,
-                            action: 'create',
-                            dealer,
-                            jobData
-                        }, {
-                            attempts: 3,
-                            backoff: {
-                                type: 'exponential',
-                                delay: 5000
-                            }
-                        });
-
-                        processedCount++;
-                        stream.resume();
-                    } catch (error) {
-                        console.error('Error processing CSV row:', error);
-                        skippedCount++;
-                        stream.resume();
-                    }
-                })
-                .on('end', () => resolve())
-                .on('error', (error) => reject(error));
+        const buffer = Buffer.from(await file.arrayBuffer());
+        const rows = await new Promise((resolve, reject) => {
+            const out = [];
+            Readable.from(buffer).pipe(csv({ mapHeaders: ({ header }) => headerKey(header) }))
+                .on('data', (row) => out.push(row)).on('end', () => resolve(out)).on('error', reject);
         });
+        const parsed = parseImportRows(rows);
+        if (!parsed.length) return NextResponse.json({ error: "The file has no leads in it" }, { status: 400 });
 
-        await processCSV();
+        const assign = String(formData.get('assign') || '').trim();
+        const staff = await staffFor(String(dealer._id));
+        let owners = [];
+        if (assign === 'rr_bdc') {
+            owners = staff.filter((p) => p.job_role === 'bdc_agent' && !p.disabled).sort((a, b) => a.name.localeCompare(b.name));
+            if (!owners.length) return NextResponse.json({ error: "There is no employee with the BDC Agent job role to share the leads between" }, { status: 400 });
+        } else if (assign) {
+            const one = staff.find((p) => p._id === assign);
+            if (!one) return NextResponse.json({ error: "That employee was not found" }, { status: 400 });
+            owners = [one];
+        }
 
-        return NextResponse.json(
-            { 
-                message: "CSV import processing started",
-                stats: {
-                    processed: processedCount,
-                    skipped: skippedCount
-                }
-            },
-            { status: 202 }
-        );
+        const importer = guard.user || null;
+        const byName = importer?.name || importer?.email || null;
+        const holdUntil = String(formData.get('suppress_ai') || '') === '1' ? nextOpening(dealer) : null;
+        const importId = new mongoose.Types.ObjectId().toString();
+        const now = Date.now();
+        const jobs = parsed.map((row, i) => {
+            const owner = owners.length ? owners[i % owners.length] : null;
+            const phone = formatPhone(row.phone);
+            const email = row.email || null;
+            const followupPref = phone ? 'sms' : 'email';
+            const original = row.lead_date && row.lead_date.getTime() < now && now - row.lead_date.getTime() < 365 * 86400e3 ? row.lead_date : null;
+            const leadData = {
+                name: row.name, first_name: row.first_name || undefined, last_name: row.last_name || undefined,
+                email, phone, followup_preference: followupPref,
+                vehicle_make: row.vehicle_make || undefined, vehicle_model: row.vehicle_model || undefined, vehicle_year: row.vehicle_year || undefined,
+                ...(row.condition ? { condition: row.condition } : {}),
+                vin: row.vin || undefined, comments: row.comments || undefined,
+                dealer_id: dealerId, source: 'csv_import',
+                ...(row.lead_source ? { lead_source: row.lead_source.slice(0, 60) } : {}),
+                ...(row.sub_source ? { sub_source: row.sub_source.slice(0, 80) } : {}),
+                status: 'New', added_manually: true, import_id: importId, _id: new mongoose.Types.ObjectId().toString(),
+                ...(owner ? { assigned_to: owner._id, bdc_agent: owner._id } : {}),
+                ...(holdUntil ? { ai_hold_until: holdUntil, ai_hold_kind: 'new', ai_hold_by_name: byName } : {}),
+                ...(original ? { createdAt: original } : {}),
+            };
+            const sender = followupPref === 'sms' ? dealer.dealer_account_information?.sms_conversion_phone : dealerEmailAccount?.email_address;
+            const jobData = { currentSMS: { message_id: null, parent_conversation: null, sender, recipient: phone || email, name: row.name,
+                email, phone, subject: null, date: new Date(), mail_content: row.comments || '', vehicle_make: row.vehicle_make,
+                vehicle_model: row.vehicle_model, vehicle_year: row.vehicle_year, vin: row.vin, followup_preference: followupPref,
+                dealer_id: dealerId, communication_type: followupPref, original_created_at: original ? original.toISOString() : null } };
+            const note = row.old_salesperson ? { text: `Old CRM salesperson: ${row.old_salesperson}`, by: byName, by_id: importer?._id ? String(importer._id) : null } : null;
+            return { name: 'processLead', data: { leadData, action: 'create', dealer, jobData, customerChoice: 'new', note },
+                opts: { attempts: 3, backoff: { type: 'exponential', delay: 5000 } } };
+        });
+        for (let k = 0; k < jobs.length; k += 200) await leadQueue.addBulk(jobs.slice(k, k + 200));
+        await redis.quit().catch(() => {});
+
+        const shares = owners.map((o) => ({ name: o.name, count: jobs.filter((j) => String(j.data.leadData.assigned_to) === o._id).length }));
+        return NextResponse.json({ message: "Import started", import_id: importId, total: jobs.length,
+            no_contact: jobs.filter((j) => !j.data.leadData.phone && !j.data.leadData.email).length, shares,
+            ai_hold_until: holdUntil }, { status: 202 });
 
     } catch (error) {
         console.error('Error importing leads:', error);
@@ -210,18 +151,14 @@ export async function POST(request) {
     }
 }
 
-function formatPhoneForTwilio(phone) {
-  // Remove all non-digit characters
-  const cleaned = phone.replace(/\D/g, '');
-
-  // If the number starts with a country code (e.g., 91 for India), keep it
-  if (cleaned.length > 10 && cleaned.startsWith('1')) {
-    return `+${cleaned}`; // US numbers with country code
-  } else if (cleaned.length > 10 && !cleaned.startsWith('1')) {
-    return `+${cleaned}`; // Other countries (e.g., India: +919876543210)
-  } else if (cleaned.length === 10) {
-    return `+1${cleaned}`; // Default to US (+1) if 10 digits
-  } else {
-    throw phone;
-  }
+export async function GET(request) {
+    await dbConnect();
+    const url = new URL(request.url);
+    const dealerId = url.searchParams.get('dealer_id');
+    const importId = url.searchParams.get('import_id');
+    if (!dealerId || !importId) return NextResponse.json({ error: 'dealer_id and import_id are required' }, { status: 400 });
+    const guard = await requireDealerAccess(request, String(dealerId));
+    if (guard.response) return guard.response;
+    const done = await Lead.countDocuments({ dealer_id: dealerId, import_id: importId });
+    return NextResponse.json({ done });
 }

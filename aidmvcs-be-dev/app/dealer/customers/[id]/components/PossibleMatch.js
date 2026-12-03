@@ -1,14 +1,11 @@
 "use client";
-// "Possible match" on the customer profile (Betsy, 25 Nov 2026: tethered, not merged - "it's going to show you that
-// this appears to be linked. Do you want to link it?"). Lists the customers that share this one's phone or email;
-// a manager links them from Customers > Possible duplicates (merge review, undo, who merged). Nothing links by itself.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Alert } from "react-bootstrap";
 import { useCan } from "../../../../hooks/PermissionsContext";
 
 export default function PossibleMatch({ customerId, dealerId }) {
-  const canReview = useCan("Manage Leads");
+  const canReview = useCan("Merge Duplicates");
   const [matches, setMatches] = useState([]);
   useEffect(() => {
     if (!canReview || !customerId || !dealerId) return;
@@ -35,7 +32,7 @@ export default function PossibleMatch({ customerId, dealerId }) {
         {" "}shares this customer&apos;s phone or email. Not linked until a manager confirms it is the same person
         (check their ID).
       </span>
-      <Link href="/dealer/customers/duplicates" className="btn btn-sm btn-outline-custom ms-auto">Review match</Link>
+      <Link href="/dealer/leads/duplicates" className="btn btn-sm btn-outline-custom ms-auto">Review match</Link>
     </Alert>
   );
 }

@@ -1,6 +1,3 @@
-// Who may do what in the Forms Library (SOW v6 Deliverable K): the dealership's own staff only (rooftop isolation);
-// the library itself (upload, versions, mapping, who can use a form) by the dealer account and staff with "Manage
-// Account Information"; filling a form by the roles the form allows (none picked = every role).
 import mongoose from 'mongoose';
 import { requireDealerAccess } from '../apiGuard.js';
 import { hasPermission } from '../staffPermission.js';
@@ -16,8 +13,7 @@ export async function formsAccess(req, dealerId) {
   return { user: access.user, dealerId: String(dealerId) };
 }
 
-export const canManageForms = (user) => hasPermission(user, 'Manage Account Information');
-// Payoff and lienholder on a form: managers only, as on the Trade In tab.
+export const canManageForms = (user) => hasPermission(user, 'Manage Forms');
 export const canSeeFinance = (user) => hasPermission(user, 'Manage Leads');
 
 const isOwnerOrAdmin = (user) => user?.type === 'admin' || (user?.type === 'dealer' && !user?.parent_id);
@@ -34,7 +30,6 @@ export async function dealerRoles(dealerId) {
 
 export const actorOf = (user) => ({ by: user?._id || null, by_name: user?.name || user?.email || null });
 
-// One form as the library lists it.
 export function templateSummary(t) {
   const v = (t.versions || []).find((x) => x.version === t.current_version) || {};
   const fields = v.fields || [];

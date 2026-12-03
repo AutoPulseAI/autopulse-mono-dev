@@ -1,7 +1,3 @@
-// Possible duplicate customers of one dealer (SOW B b3, G-008), for the manager's review list. Same rule as the
-// Data Quality report's "Possible duplicate customers" (kpis/dataQuality.js): customers that share a phone number
-// (last 10 digits) or an email address, not already merged into another. Pairs a manager marked "not the same
-// person" (DuplicateReview) are not linked. Customers linked through shared contacts form one group.
 import mongoose from 'mongoose';
 import Customer from '../models/Customer.js';
 import Lead from '../models/Lead.js';
@@ -9,8 +5,6 @@ import DuplicateReview from '../models/DuplicateReview.js';
 import User from '../models/User.js';
 import { primaryAddress } from './customerAddresses.js';
 
-// A sale or a service visit came from DealerVault (same test as app/lib/customerResolver.js): a new lead with this
-// customer's phone / email gets its own customer and waits here for a manager to confirm (Betsy, 25 Nov 2026).
 export function hasDealershipHistory(c) {
   const nums = c?.extra?.dealervault?.customer_numbers;
   return c?.dealervault_upload === true || (Array.isArray(nums) ? nums.length > 0 : typeof nums === 'string');
@@ -33,13 +27,12 @@ export async function duplicateGroups(dealerId, { limit = 100 } = {}) {
       owners.get(k).push(String(c._id));
     }
   }
-  const dismissed = new Set((await DuplicateReview.find({ dealer_id: String(dealerId), decision: 'not_duplicate' })
+  const dismissed = new Set((await DuplicateReview.find({ dealer_id: String(dealerId), decision: 'not_duplicate', reversed_at: null })
     .select('pair').lean()).map((r) => r.pair));
 
-  // Union-find over the shared contacts, skipping dismissed pairs.
   const parent = new Map();
   const find = (x) => { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
-  const shared = new Map(); // pair -> shared contacts
+  const shared = new Map();
   for (const [key, ids] of owners) {
     if (ids.length < 2) continue;
     for (let i = 0; i < ids.length; i += 1) {
@@ -85,7 +78,6 @@ export async function duplicateGroups(dealerId, { limit = 100 } = {}) {
     const latest = Math.max(...customers.map((c) => new Date(c.last_lead_at || c.created_at || 0).getTime()));
     return { customers, pairs, latest };
   }).sort((a, b) => b.latest - a.latest);
-  // Merges done by managers, newest first, so one can be undone (app/api/customers/merge).
   const kept = await Customer.find({ dealer_id: String(dealerId), 'merge_history.0': { $exists: true } })
     .select('name merge_history').lean();
   const mergedIds = kept.flatMap((k) => k.merge_history.map((h) => h.merged_customer_id));
@@ -97,7 +89,6 @@ export async function duplicateGroups(dealerId, { limit = 100 } = {}) {
       merged_name: mergedNames.get(String(h.merged_customer_id))?.name || null, merged_at: h.merged_at || null,
       reason: h.reason || null, merged_by: h.merged_by ? String(h.merged_by) : null })))
     .sort((a, b) => new Date(b.merged_at || 0) - new Date(a.merged_at || 0)).slice(0, 50);
-  // Who merged (Betsy, 25 Nov 2026: "track to see which user merged a customer").
   const byIds = [...new Set(recentMerges.map((m) => m.merged_by).filter((id) => mongoose.isValidObjectId(id)))];
   const byNames = new Map((byIds.length ? await User.find({ _id: { $in: byIds } }).select('name').lean() : [])
     .map((u) => [String(u._id), u.name || null]));
@@ -105,8 +96,6 @@ export async function duplicateGroups(dealerId, { limit = 100 } = {}) {
   return { total: groups.length, groups: groups.slice(0, limit), recent_merges: recentMerges };
 }
 
-// The customers that share a phone or an email with this one (not merged, not marked "not the same person"), for the
-// "Possible match" notice on the customer profile. Uses the same rule as duplicateGroups, for one customer only.
 export async function possibleMatchesFor(dealerId, customerId) {
   const me = await Customer.findOne({ _id: customerId, dealer_id: String(dealerId) }).select('emails phones merged_into').lean();
   if (!me || me.merged_into) return [];
@@ -117,7 +106,7 @@ export async function possibleMatchesFor(dealerId, customerId) {
   const others = await Customer.find({ dealer_id: String(dealerId), _id: { $ne: me._id }, merged_into: { $in: [null] },
     $or: [...(emails.length ? [{ 'emails.value': { $in: emails } }] : []), ...phoneRx.map((rx) => ({ 'phones.value': rx }))] })
     .select('name emails phones dealervault_upload extra.dealervault.customer_numbers').limit(20).lean();
-  const dismissed = new Set((await DuplicateReview.find({ dealer_id: String(dealerId), decision: 'not_duplicate' })
+  const dismissed = new Set((await DuplicateReview.find({ dealer_id: String(dealerId), decision: 'not_duplicate', reversed_at: null })
     .select('pair').lean()).map((r) => r.pair));
   return others.filter((o) => !dismissed.has(pairKey(me._id, o._id))).map((o) => ({
     _id: String(o._id), name: o.name || null, dealership_history: hasDealershipHistory(o),
@@ -126,7 +115,6 @@ export async function possibleMatchesFor(dealerId, customerId) {
   }));
 }
 
-// One customer as the merge review shows it (same shape as a duplicateGroups customer).
 function mergeCard(c, leads) {
   const a = primaryAddress(c);
   return { _id: String(c._id), name: c.name || null, emails: (c.emails || []).map((e) => e.value),
@@ -136,10 +124,6 @@ function mergeCard(c, leads) {
 }
 const escapeRx = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// The profile's "Merge" button (Bibi, 26 Nov 2026: "it will pull up all potential matching customers and dealer will
-// have to select which one they want to merge and what they want to keep"). Potential matches: the same phone or email
-// (as duplicateGroups) or the same full name; `q` instead finds any other customer by name, phone or email. Customers
-// already merged, and pairs marked "not the same person", are left out (the search still finds them by name).
 export async function mergeCandidates(dealerId, customerId, q = '') {
   const dealer = String(dealerId);
   const me = await Customer.findOne({ _id: customerId, dealer_id: dealer })
@@ -164,7 +148,7 @@ export async function mergeCandidates(dealerId, customerId, q = '') {
   }
   const others = await Customer.find(filter)
     .select('name emails phones addresses createdAt dealervault_upload extra.dealervault.customer_numbers').limit(25).lean();
-  const dismissed = query ? new Set() : new Set((await DuplicateReview.find({ dealer_id: dealer, decision: 'not_duplicate' })
+  const dismissed = query ? new Set() : new Set((await DuplicateReview.find({ dealer_id: dealer, decision: 'not_duplicate', reversed_at: null })
     .select('pair').lean()).map((r) => r.pair));
   const list = others.filter((o) => !dismissed.has(pairKey(me._id, o._id)));
   const ids = [me._id, ...list.map((o) => o._id)];

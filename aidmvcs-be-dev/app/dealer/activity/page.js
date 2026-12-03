@@ -23,7 +23,15 @@ function say(r) {
     case "lead_reassigned": return r.detail === "Taken over" ? `${who} took over${lead} from ${r.from || "someone"}`
       : String(r.detail || "").includes("Bucket") ? `${who} took${lead} from the Bucket` : `${who} reassigned${lead}: ${r.from || "nobody"} → ${r.to || "nobody"}`;
     case "showroom_check_in": return `${who} checked in${lead}`;
+    case "ai_suppressed_today": return `${who} suppressed the AI for today on${lead}`;
+    case "ai_hold_released": return `${r.actor ? `${who} started the AI` : "The AI started"} on${lead}${r.detail === "customer replied" ? " (the customer wrote in)" : r.detail === "time" ? " (opening time)" : ""}`;
     case "desk_log_check_in_deleted": return `${who} deleted the check-in of${lead}${r.detail ? ` (${r.detail})` : ""}`;
+    case "lead_merged": return `${who} merged a duplicate lead into${lead}`;
+    case "lead_merged_away": return `${who} merged${lead} into ${r.to || "another lead"}`;
+    case "lead_unmerged": return `${who} unmerged${lead} and ${r.to || "another lead"}`;
+    case "not_duplicate": return `${who} marked${lead} as not a duplicate`;
+    case "customer_merged": return `${who} merged the customer ${r.from || ""} into another profile`;
+    case "customer_merge_undone": return `${who} undid a customer merge (${r.to || "customer"})`;
     case "went_away": return `${who} went away (${r.detail || "away"})`;
     case "came_back": return `${who} came back ${r.detail || ""}`;
     default: return `${who}: ${String(r.action || "").replace(/_/g, " ")}${lead}${r.detail ? ` – ${r.detail}` : ""}`;

@@ -8,6 +8,7 @@ import { avatarStyle, initialsOf } from "../../../lib/avatarColor";
 import { Button, ListGroup, Row, Col, Offcanvas, Modal, Form, Alert, Badge, Pagination, Spinner, Dropdown } from "react-bootstrap";
 import { useUser } from "../../context/UserContext";
 import { useCan } from "../../../hooks/PermissionsContext";
+import Link from "next/link";
 import DateRangePickerComponent from "../../components/DateRangePicker";
 import ImportLeadsModal from "./ImportLeadsModal";
 import StatusModal from "./StatusModal";
@@ -351,11 +352,18 @@ const LeadList = forwardRef(({ setEditLead, onLeadSelected, activeLeadId, select
   });
 
   const [bucketCount, setBucketCount] = useState(null);
+  const [dupCount, setDupCount] = useState(null);
+  const canMergeDuplicates = useCan("Merge Duplicates");
   useEffect(() => {
     if (!activeEntity?.id) return;
-    fetch(`/api/leads?dealer_id=${activeEntity.id}&assignment=unassigned&page=1&limit=1`, { headers: { Authorization: `Bearer ${localStorage.getItem('dealertoken')}` } })
+    const auth = { headers: { Authorization: `Bearer ${localStorage.getItem('dealertoken')}` } };
+    fetch(`/api/leads?dealer_id=${activeEntity.id}&assignment=unassigned&page=1&limit=1`, auth)
       .then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.pagination) setBucketCount(d.pagination.totalItems ?? null); }).catch(() => {});
-  }, [activeEntity?.id, leads]);
+    if (canMergeDuplicates) {
+      fetch(`/api/duplicates?dealer_id=${activeEntity.id}&count=1`, auth)
+        .then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) setDupCount(d.to_review ?? null); }).catch(() => {});
+    }
+  }, [activeEntity?.id, leads, canMergeDuplicates]);
   const takenLead = (updated) => {
     setLeads((list) => (assignmentFilter === 'unassigned' ? list.filter((l) => l._id !== updated._id) : list.map((l) => (l._id === updated._id ? { ...l, assigned_to: updated.assigned_to } : l))));
     showAlert(`${updated.name || 'The lead'} is yours now.`, 'success');
@@ -1476,6 +1484,11 @@ useImperativeHandle(ref, () => ({
               </Button>
             ))}
           </div>
+        )}
+        {canMergeDuplicates && (
+          <Link href="/dealer/leads/duplicates" className="btn btn-sm btn-outline-custom mb-3 ms-md-2 lead_fltr" title="Leads that may be the same person and car">
+            <i className="fa-regular fa-clone me-1"></i>Duplicates{dupCount != null ? ` (${dupCount})` : ''}
+          </Link>
         )}
         {!compact && (
           <div className="btn-group mb-3 ms-md-2 lead_fltr" role="group" aria-label="Department">

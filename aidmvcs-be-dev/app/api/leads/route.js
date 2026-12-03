@@ -40,6 +40,8 @@ import { REPORTS, parseFilterSpec } from '@lib/reporting/filters';
 import { callerSeesFeature, localRange } from '../reports/reply-cohorts/reportAccess.js';
 import { departmentMatch } from '@lib/departmentNames';
 import { leadScopeLevel } from '@lib/jobRoles';
+import { contactMatches } from '@lib/leadDuplicates';
+import { nextOpening } from '@lib/aiHold';
 
 function normalizePhoneForSearch(phone) {
   if (!phone) return '';
@@ -151,7 +153,7 @@ export async function GET(req) {
       }
     }
 
-    let query = { dealer_id: dealerId };
+    let query = { dealer_id: dealerId, merged_into: { $in: [null] } };
     if (customerFilter) query.customer_id = { $in: await customerFamily(customerFilter._id, dealerId) };
     let unassignedFilter = null;
     let orConditions = [];
@@ -776,6 +778,8 @@ export async function POST(req) {
       }
       const dealerGuard = await requireDealerAccess(req, String(dealer._id));
       if (dealerGuard.response) return dealerGuard.response;
+      let currentUser = null;
+      let userPermissions = [];
       try {
         const authHeader = req.headers.get("Authorization");
         if (authHeader && authHeader.startsWith("Bearer ")) {
@@ -821,6 +825,17 @@ export async function POST(req) {
           headers: { 'Content-Type': 'application/json' },
         });
       }
+      const choice = String(data.customer_choice || '').trim();
+      if (choice && choice !== 'new') {
+        if (!mongoose.isValidObjectId(choice) || !(await Customer.exists({ _id: choice, dealer_id: String(dealer._id) }))) {
+          return NextResponse.json({ error: 'That customer was not found' }, { status: 400 });
+        }
+      }
+      if (!choice) {
+        const found = await contactMatches(String(dealer._id), { phone: data.phone, email: data.email });
+        if (found.matches.length) return NextResponse.json({ error: 'possible_match', ...found }, { status: 409 });
+      }
+
       if (data.phone && data.phone.length >= 10) {
         data.followup_preference = 'sms';
       } else if (!data.followup_preference) {
@@ -846,6 +861,9 @@ export async function POST(req) {
         source: data.source || data.followup_preference || 'email',
         contact_type: validContactType(data.contact_type),
         ...(String(data.lead_source || '').trim() ? { lead_source: String(data.lead_source).trim().slice(0, 60) } : {}),
+        added_manually: true,
+        ...(data.suppress_ai === true ? { ai_hold_until: nextOpening(dealer), ai_hold_kind: 'new',
+          ai_hold_by_name: currentUser?.name || currentUser?.email || null } : {}),
       };
 
       const jobData = {
@@ -887,7 +905,8 @@ export async function POST(req) {
         leadData,
         action: 'create',
         dealer: dealer,
-        jobData
+        jobData,
+        customerChoice: choice || null
       }, {
         attempts: 1,
         backoff: {

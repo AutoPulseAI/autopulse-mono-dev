@@ -138,3 +138,7 @@
 .lp_center.inbox_chat > .chat_thread { flex: 0 0 auto; height: max(380px, calc(100vh - var(--header-height, 56px) - 66px - var(--lp-top-h, 96px) - 112px)); min-height: 0; max-height: none; }
 .lp_in_profile .lp_center.inbox_chat > .chat_thread { height: max(380px, calc(100vh - var(--header-height, 56px) - 190px)); }
 button.lp_big_btn { width: 100%; border: 0; }
+.lp_manual_tag { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; color: #475569; background: #eef2f7; border-radius: 999px; padding: 2px 9px; }
+.lp_hold_chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #3730a3; background: #e0e7ff; border-radius: 999px; padding: 3px 4px 3px 10px; }
+.lp_hold_chip button, .lp_hold_btn { border: 0; border-radius: 999px; font-size: 12px; font-weight: 600; padding: 2px 10px; background: #4f46e5; color: #fff; }
+.lp_hold_btn { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }

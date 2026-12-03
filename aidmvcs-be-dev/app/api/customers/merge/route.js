@@ -1,14 +1,3 @@
-// POST /api/customers/merge  merge two customers of one dealership (SOW Deliverable B b3, gap G-008).
-//   body { dealer_id, keep_id, merge_id, reason?, confirm: false | true }   merge `merge_id` INTO `keep_id`
-//   body { dealer_id, merge_id, undo: true }                                   undo a merge
-// What a merge does (app/lib/customerFamily.js): `merge_id` is marked merged into `keep_id`. Nothing is moved or
-// deleted - every lead keeps its own status, owner, conversation, appointments and AI workflow; deals, service
-// records and trade-ins stay as they are. The kept customer's page then shows all of them, the merged customer
-// leaves the Customers list, and new leads with its phone / email go to the kept customer. The kept customer keeps
-// its own name, contacts and owner. Undo clears the mark (leads that came in after the merge stay on the kept one).
-// confirm false (default) = PREVIEW, nothing written.
-// Errors: 401 · 403 not this dealership / no "Manage Leads" · 400 bad request · 404 customer not found ·
-// 409 already merged, or changed meanwhile.
 import mongoose from 'mongoose';
 import dbConnect from '@lib/mongodb';
 import Customer from '@models/Customer';
@@ -51,7 +40,7 @@ export async function POST(req) {
   const dealerId = String(body?.dealer_id || '');
   const access = await requireDealerAccess(req, dealerId);
   if (access.response) return access.response;
-  if (!(await hasPermission(access.user, 'Manage Leads'))) return fail('Only managers can merge customers', 403);
+  if (!(await hasPermission(access.user, 'Merge Duplicates'))) return fail('You do not have access to merge customers', 403);
   const user = access.user;
   const mergeId = String(body.merge_id || '');
   if (!mongoose.isValidObjectId(mergeId)) return fail('merge_id is not valid', 400);
@@ -104,8 +93,6 @@ export async function POST(req) {
   const res = await Customer.updateOne({ _id: mergeId, dealer_id: dealerId, merged_into: { $in: [null] } },
     { $set: { merged_into: keep._id } });
   if (!res.modifiedCount) return fail('That customer was merged by someone else meanwhile', 409);
-  // Merge review: a field the manager took from the other customer. Only the customer record changes (never a lead, so
-  // nothing about who the AI messages); what it replaced is kept on the merge so Undo puts it back.
   const picks = body.picks || {};
   const set = {};
   const taken = [];

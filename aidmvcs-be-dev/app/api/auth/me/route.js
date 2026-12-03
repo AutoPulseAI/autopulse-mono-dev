@@ -10,7 +10,7 @@ import Package from "@models/Package";
 import { DISMISS_TASKS, ensureDismissPermission } from "@lib/taskPermission";
 import { dealershipBlockedMessage } from "@lib/dealerAccountStatus";
 import { BULK_REASSIGN, ensureBulkReassignPermission } from "@lib/bulkPermission";
-import { ASSIGN_RULES, NEW_PERMISSIONS, permissionsWithLegacyPages, awayLabel, dueBack } from "@lib/jobRoles";
+import { TOP_DEFAULTS, NEW_PERMISSIONS, permissionsWithLegacyPages, awayLabel, dueBack } from "@lib/jobRoles";
 import { ensureDealerJobRoles, ensureJobPermissions } from "@lib/teamAccess";
 import { syncDealerTimeOff } from "@lib/timeOff";
 
@@ -82,7 +82,7 @@ export async function GET(req) {
     const roleShape = user.role?.base_role || user.role;
     const permissions = user.type === "dealer"
       ? (user.parent_id ? permissionsWithLegacyPages(user.role?.permissions?.map((p) => p.permission_name) || [], roleShape)
-        : [...new Set([...(user.role?.permissions?.map((p) => p.permission_name) || []), ...NEW_PERMISSIONS, ASSIGN_RULES])])
+        : [...new Set([...(user.role?.permissions?.map((p) => p.permission_name) || []), ...NEW_PERMISSIONS, ...TOP_DEFAULTS])])
       : user.role?.permissions?.map((p) => p.permission_name) || [];
     await ensureDismissPermission().catch(() => null);
     if (user.type === "dealer" && !user.parent_id && !permissions.includes(DISMISS_TASKS)) permissions.push(DISMISS_TASKS);

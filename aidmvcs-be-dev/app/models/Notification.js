@@ -10,6 +10,8 @@ const notificationSchema = new mongoose.Schema({
   name: { type: String, default: null },
   text: { type: String, default: null },
   by_name: { type: String, default: null },
+  href: { type: String, default: null },
+  count: { type: Number, default: undefined },
   at: { type: Date, default: Date.now },
   read_at: { type: Date, default: null },
   cleared_at: { type: Date, default: null },
