@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T04:21:21.811Z",
+ "generatedAt": "2026-12-03T12:04:23.972Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,10 +55,10 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-12-03T04:21:21.614Z",
+ "inventoryAt": "2026-12-03T12:04:23.856Z",
  "totals": {
   "sections": 87,
-  "features": 270,
+  "features": 271,
   "buttons": 276,
   "fields": 230
  },
@@ -1516,6 +1516,36 @@
      "code": "LEA-18"
     },
     {
+     "id": "dealer/leads.f.message-box-layout",
+     "title": "Message box: one line lines up; several lines put the text on top and the buttons in one row below",
+     "about": "Client, 3 Dec 2026: in the customer profile the placeholder was cut off, small scroll arrows showed, and with several lines Text / Email floated in the middle.",
+     "steps": [
+      "Open a customer, Leads & Communications, a lead: look at the empty message box.",
+      "Type several lines with Shift+Enter, then a long sentence that wraps.",
+      "Keep adding lines past about nine, then clear the box."
+     ],
+     "expect": "Empty: +, Text / Email, the full placeholder and Send sit on one line, no scroll arrows. Several lines: the text uses the full width on top; +, Text / Email and Send sit in one row under it. Past about nine lines the text scrolls inside the box. Cleared: back to one line.",
+     "stepParts": [
+      [
+       "Open a customer, Leads & Communications, a lead: look at the empty message box"
+      ],
+      [
+       "Type several lines with Shift+Enter, then a long sentence that wraps"
+      ],
+      [
+       "Keep adding lines past about nine, then clear the box"
+      ]
+     ],
+     "expectList": [
+      "Empty: +, Text / Email, the full placeholder and Send sit on one line, no scroll arrows. Several lines: the text uses the full width on top",
+      "+, Text / Email and Send sit in one row under it. Past about nine lines the text scrolls inside the box. Cleared: back to one line"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LEA-19"
+    },
+    {
      "id": "dealer/leads.f.lead-opens-customer-profile",
      "title": "Opening a lead anywhere opens the customer profile on that lead",
      "about": "Client, 3 Dec 2026: clicking a lead on the Leads list, Dashboard numbers, Appointments, Conversations, Desk Log, AI pages, Notifications or an alert link opens the customer 360 profile with that lead open, not the lead page.",
@@ -1557,7 +1587,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-19"
+     "code": "LEA-20"
     },
     {
      "id": "dealer/leads.f.lead-menu-admin-only",
@@ -1594,7 +1624,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-20"
+     "code": "LEA-21"
     },
     {
      "id": "dealer/leads.f.draft-translation",
@@ -1633,7 +1663,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-21"
+     "code": "LEA-22"
     },
     {
      "id": "dealer/leads.f.chat-plus",
@@ -1664,7 +1694,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-22"
+     "code": "LEA-23"
     },
     {
      "id": "dealer/leads.f.vehicle-photos",
@@ -1696,7 +1726,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-23"
+     "code": "LEA-24"
     },
     {
      "id": "dealer/leads.f.dealer-links",
@@ -1718,7 +1748,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-24"
+     "code": "LEA-25"
     },
     {
      "id": "dealer/leads.f.open-lead",
@@ -1748,7 +1778,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-25"
+     "code": "LEA-26"
     },
     {
      "id": "dealer/leads.f.reply",
@@ -1770,7 +1800,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-26"
+     "code": "LEA-27"
     },
     {
      "id": "dealer/leads.f.edit-lead",
@@ -1795,7 +1825,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-27"
+     "code": "LEA-28"
     },
     {
      "id": "dealer/leads.f.actions-menu",
@@ -1829,7 +1859,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-28"
+     "code": "LEA-29"
     },
     {
      "id": "dealer/leads.f.staff-opted-out",
@@ -1860,7 +1890,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-29"
+     "code": "LEA-30"
     },
     {
      "id": "dealer/leads.f.stopped",
@@ -1880,7 +1910,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-30"
+     "code": "LEA-31"
     },
     {
      "id": "dealer/leads.t.G-006",
@@ -1894,7 +1924,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-31"
+     "code": "LEA-32"
     },
     {
      "id": "dealer/leads.t.G-009",
@@ -1908,7 +1938,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-32"
+     "code": "LEA-33"
     },
     {
      "id": "dealer/leads.t.G-010",
@@ -1922,7 +1952,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-33"
+     "code": "LEA-34"
     },
     {
      "id": "dealer/leads.t.G-027",
@@ -1936,7 +1966,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-34"
+     "code": "LEA-35"
     },
     {
      "id": "dealer/leads.t.G-082",
@@ -1950,7 +1980,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-35"
+     "code": "LEA-36"
     },
     {
      "id": "dealer/leads.t.G-083",
@@ -1964,7 +1994,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-36"
+     "code": "LEA-37"
     },
     {
      "id": "dealer/leads.t.M25-03",
@@ -1978,7 +2008,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-37"
+     "code": "LEA-38"
     },
     {
      "id": "dealer/leads.t.M25-07",
@@ -1992,7 +2022,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-38"
+     "code": "LEA-39"
     },
     {
      "id": "dealer/leads.t.M25-10",
@@ -2006,7 +2036,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-39"
+     "code": "LEA-40"
     },
     {
      "id": "dealer/leads.t.M25-11",
@@ -2020,7 +2050,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-40"
+     "code": "LEA-41"
     },
     {
      "id": "dealer/leads.t.M25-12",
@@ -2034,7 +2064,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-41"
+     "code": "LEA-42"
     },
     {
      "id": "dealer/leads.t.M25-16",
@@ -2048,7 +2078,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-42"
+     "code": "LEA-43"
     },
     {
      "id": "dealer/leads.t.M25-17",
@@ -2062,7 +2092,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-43"
+     "code": "LEA-44"
     },
     {
      "id": "dealer/leads.t.M25-18",
@@ -2076,7 +2106,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-44"
+     "code": "LEA-45"
     },
     {
      "id": "dealer/leads.t.M25-31",
@@ -2090,7 +2120,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-45"
+     "code": "LEA-46"
     },
     {
      "id": "dealer/leads.t.M25-32",
@@ -2104,7 +2134,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-46"
+     "code": "LEA-47"
     },
     {
      "id": "dealer/leads.t.M25-33",
@@ -2118,7 +2148,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-47"
+     "code": "LEA-48"
     },
     {
      "id": "dealer/leads.t.M25-34",
@@ -2132,7 +2162,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-48"
+     "code": "LEA-49"
     }
    ],
    "buttons": [
@@ -10202,10 +10232,10 @@
      "code": "APA-B05"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria1198129820-r-0-tab-general",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria9054645097-r-0-tab-general",
      "label": "General",
      "kind": "tab",
-     "el": "#react-aria1198129820-_r_0_-tab-general",
+     "el": "#react-aria9054645097-_r_0_-tab-general",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'General' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -10215,10 +10245,10 @@
      "code": "APA-B06"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria1198129820-r-0-tab-features",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria9054645097-r-0-tab-features",
      "label": "Features",
      "kind": "tab",
-     "el": "#react-aria1198129820-_r_0_-tab-features",
+     "el": "#react-aria9054645097-_r_0_-tab-features",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'Features' part of Packages. (in the window / menu that 'Add Package' opens)",

@@ -38,6 +38,7 @@ export default function ChatComposer({ lead, channel, onChannel, canText, canEma
   const [showAI, setShowAI] = useState(false);
   const fileRef = useRef(null);
   const boxRef = useRef(null);
+  const [multi, setMulti] = useState(false);
 
   const latest = latestOf(channel);
   const links = DEALER_LINKS.map((l) => ({ ...l, url: dealerLinksView(dealerParent)[l.key] })).filter((l) => l.url);
@@ -50,13 +51,15 @@ export default function ChatComposer({ lead, channel, onChannel, canText, canEma
     fetch(`/api/campaign-templates?dealer_id=${dealerId}&message_type=${channel === "sms" ? "sms" : "email"}`, { headers: auth() })
       .then((r) => (r.ok ? r.json() : null)).then((d) => setTemplates(d?.data || [])).catch(() => setTemplates([]));
   }, [dealerId, channel]);
-  // The box grows with the text, up to about eight lines.
   useEffect(() => {
     const el = boxRef.current;
     if (!el) return;
     el.style.height = "auto";
+    if (!el.scrollHeight) { el.style.height = ""; return; }
     el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
-  }, [text]);
+    el.style.overflowY = el.scrollHeight > 200 ? "auto" : "hidden";
+    setMulti((m) => Boolean(text) && el.scrollHeight > (m ? 33 : 40));
+  }, [text, multi]);
 
   const addLine = (line) => setText((prev) => (prev.trim() ? `${prev.replace(/\s+$/, "")}\n${line}` : line));
   const fill = (s) => String(s || "")
@@ -218,7 +221,7 @@ export default function ChatComposer({ lead, channel, onChannel, canText, canEma
         <Form.Control size="sm" className="mb-1" placeholder="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
       )}
 
-      <div className="chat_input_row">
+      <div className={`chat_input_row${multi ? " multi" : ""}`}>
         <button type="button" className={`chat_plus ${panel ? "open" : ""}`} aria-label="More: attach, car, links, templates, note, call, status"
           aria-expanded={panel === "menu"} onClick={() => setPanel(panel ? null : "menu")}>
           <i className="fa-solid fa-plus"></i>
