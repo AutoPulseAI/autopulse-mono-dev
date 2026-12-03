@@ -1,4 +1,5 @@
 "use client";
+import { markLeadRead } from "../../../utils/leadProfileLink";
 
 import { leadStatusLabel } from "@lib/statusLabels";
 import moment from "moment-timezone";
@@ -69,6 +70,7 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
   const [leadsLoading, setLeadsLoading] = useState(true);
   const [leadsError, setLeadsError] = useState(null);
   const [activeLeadId, setActiveLeadId] = useState(null);
+  useEffect(() => { if (activeLeadId) markLeadRead(activeLeadId); }, [activeLeadId]);
   const [adfModalLeadId, setAdfModalLeadId] = useState(null);
   const [milestones, setMilestones] = useState({});
   const [details, setDetails] = useState({});
@@ -185,7 +187,7 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
                     </Alert>
                   )}
 
-                  {activeLeadId === lead._id && <div className="lp_in_profile"><ViewConversations lead={lead} embedded inProfile onLeadSaved={onChanged} /></div>}
+                  {activeLeadId === lead._id && <div className="lp_in_profile"><ViewConversations lead={lead} embedded inProfile onLeadSaved={onChanged} onLeadSelected={(next) => next?._id && setLeads((list) => list.map((l) => (String(l._id) === String(next._id) ? { ...l, ...next } : l)))} /></div>}
                 </Accordion.Body>
               </Accordion.Item>
             );

@@ -287,6 +287,7 @@ export default function ViewConversations({
     return 'fa-regular fa-file';
   };
   const [showStatusModal, setShowStatusModal] = useState(false);
+  const [statusStart, setStatusStart] = useState(null);
 
   const buildConversationUrl = useCallback((leadId, cursorType, cursorValue, pageLimit = 50) => {
     const params = new URLSearchParams({ lead_id: leadId, limit: String(pageLimit) });
@@ -1390,7 +1391,7 @@ export default function ViewConversations({
               )}
             </Col>
             {tabbed && (
-              <LeadRightColumn viewOnly={Boolean(othersLead)} lead={lead} c360={lp.c360} times={lp.times} glance={glance} staff={lp.staff} timezone={dealerTimezone}
+              <LeadRightColumn viewOnly={Boolean(othersLead)} onSetAppointment={() => { setStatusStart("Appointment Booked"); setShowStatusModal(true); }} lead={lead} c360={lp.c360} times={lp.times} glance={glance} staff={lp.staff} timezone={dealerTimezone}
                 inbound={emails.filter((e) => !isNoteRecord(e) && ["incoming", "received"].includes(String(e.status || "").toLowerCase())).length}
                 onSaved={(saved) => { if (onLeadSelected) onLeadSelected({ ...lead, ...saved }); lp.reload(); }} onReload={lp.reload} onPlan={setAiPlan}
                 consent={[lead?.phone && !stoppedChannels.sms ? "Text" : null, lead?.email && !stoppedChannels.email ? "Email" : null, lead?.phone ? "Call" : null].filter(Boolean).join(" / ") || "None"}
@@ -1442,8 +1443,9 @@ export default function ViewConversations({
       {showStatusModal && (
         <StatusModal
           show={showStatusModal}
-          onHide={() => setShowStatusModal(false)}
+          onHide={() => { setShowStatusModal(false); setStatusStart(null); }}
           currentStatus={lead?.fe_lead_status}
+          startStatus={statusStart}
           onStatusChange={handleStatusChange}
         />
       )}
