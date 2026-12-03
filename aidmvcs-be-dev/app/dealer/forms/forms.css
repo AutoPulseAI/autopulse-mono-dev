@@ -103,3 +103,6 @@
 .fl-pager button.on { background: #1e3a8a; border-color: #1e3a8a; color: #fff; }
 .fl-pager button:disabled { opacity: .45; }
 .fl-pager em { font-style: normal; color: #94a3b8; margin-right: 6px; }
+
+.fv-box.row { pointer-events: none; border-style: dashed; border-width: 1px; }
+.fv-list { margin-top: 10px; font-size: 13px; color: #475569; }

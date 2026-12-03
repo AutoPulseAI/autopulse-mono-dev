@@ -1,4 +1,3 @@
-// Calls to the Forms Library APIs (app/api/forms), with the dealer sign-in.
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("dealertoken")}` });
 
 export async function formsGet(path) {
@@ -17,7 +16,6 @@ export async function formsSend(path, method, body) {
   return data;
 }
 
-// A PDF from the API, opened in a new tab (print = the browser's print dialog there) or saved.
 export async function openPdf(path, { method = "GET", body, download = null } = {}) {
   const res = await fetch(path, { method, headers: body ? { ...auth(), "Content-Type": "application/json" } : auth(),
     body: body ? JSON.stringify(body) : undefined });
