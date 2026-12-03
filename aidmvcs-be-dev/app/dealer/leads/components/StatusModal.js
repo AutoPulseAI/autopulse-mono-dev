@@ -15,9 +15,10 @@ export default function StatusModal({
   show, 
   onHide, 
   currentStatus, 
-  onStatusChange 
+  onStatusChange,
+  startStatus = null
 }) {
-  const [tempStatus, setTempStatus] = useState(currentStatus || "");
+  const [tempStatus, setTempStatus] = useState(startStatus || currentStatus || "");
   const [bookingDate, setBookingDate] = useState("");
   const [bookingTime, setBookingTime] = useState("");
   // Sales or service: each has its own slot capacity (app/lib/bookingService.js). Empty = decided from the lead.
@@ -32,8 +33,8 @@ export default function StatusModal({
   const needsContact = tempStatus === "Contacted - No Next Action" && currentStatus !== tempStatus;
 
   useEffect(() => {
-    setTempStatus(currentStatus || "");
-  }, [currentStatus]);
+    setTempStatus(startStatus || currentStatus || "");
+  }, [currentStatus, startStatus]);
 
   useEffect(() => {
     if (!show) setConflict(null);

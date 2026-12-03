@@ -50,7 +50,14 @@ export default function PulseLoopProfile({ customerId, previous, next, adjacentL
   const [messageLead, setMessageLead] = useState(null);
   const [merging, setMerging] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
-  const [showList, setShowList] = useState(false);
+  const [showList, setShowListState] = useState(() => {
+    try { return localStorage.getItem("customerSideList") !== "closed"; } catch { return true; }
+  });
+  const setShowList = (fn) => setShowListState((v) => {
+    const next = typeof fn === "function" ? fn(v) : fn;
+    try { localStorage.setItem("customerSideList", next ? "open" : "closed"); } catch { /* stays for this page */ }
+    return next;
+  });
   const [showCheckIn, setShowCheckIn] = useState(false);
   const [tradeInCount, setTradeInCount] = useState(null);
   const canMerge = useCan("Manage Leads");
@@ -89,7 +96,26 @@ export default function PulseLoopProfile({ customerId, previous, next, adjacentL
       .then((r) => r.json()).then((b) => setStaffList(b.staff || [])).catch(() => {});
   }, [activeEntity?.id]);
 
-  if (loadingParent || loading) return <div className="w_card text-center py-4">Loading customer...</div>;
+  const header = (
+      <div className="pl_head">
+        <button type="button" className="pl_head_btn" onClick={() => router.push("/dealer/customers")} title="Back to Customers"><i className="fa-solid fa-arrow-left" /></button>
+        <h3>PulseLoop360<span className="tm">™</span> Customer Profile</h3>
+        <button type="button" className="pl_head_btn" onClick={() => setShowList((v) => !v)} aria-pressed={showList}>
+          <i className="fa-solid fa-list me-2" />{showList ? "Hide customer list" : "Customer list"}</button>
+        <button type="button" className="pl_head_btn" disabled={adjacentLoading || !previous} onClick={() => previous && router.push(`/dealer/customers/${previous._id}`)}>
+          <i className="fa-solid fa-arrow-left me-2" />Previous Customer</button>
+        <button type="button" className="pl_head_btn" disabled={adjacentLoading || !next} onClick={() => next && router.push(`/dealer/customers/${next._id}`)}>
+          Next Customer<i className="fa-solid fa-arrow-right ms-2" /></button>
+      </div>
+  );
+  if (loadingParent || loading) {
+    return showList ? (
+      <div className="pl">{header}<div className="pl_layout with_list">
+        <CustomerSideList dealerId={activeEntity?.id} currentId={customerId} onNeighbours={onNeighbours} />
+        <div className="w_card text-center py-4">Loading customer...</div>
+      </div></div>
+    ) : <div className="w_card text-center py-4">Loading customer...</div>;
+  }
   if (error) {
     return (
       <div className="w_card"><Alert variant="danger">{error}</Alert>
@@ -162,16 +188,7 @@ export default function PulseLoopProfile({ customerId, previous, next, adjacentL
 
   return (
     <div className="pl">
-      <div className="pl_head">
-        <button type="button" className="pl_head_btn" onClick={() => router.push("/dealer/customers")} title="Back to Customers"><i className="fa-solid fa-arrow-left" /></button>
-        <h3>PulseLoop360<span className="tm">™</span> Customer Profile</h3>
-        <button type="button" className="pl_head_btn" onClick={() => setShowList((v) => !v)} aria-pressed={showList}>
-          <i className="fa-solid fa-list me-2" />{showList ? "Hide customer list" : "Customer list"}</button>
-        <button type="button" className="pl_head_btn" disabled={adjacentLoading || !previous} onClick={() => previous && router.push(`/dealer/customers/${previous._id}`)}>
-          <i className="fa-solid fa-arrow-left me-2" />Previous Customer</button>
-        <button type="button" className="pl_head_btn" disabled={adjacentLoading || !next} onClick={() => next && router.push(`/dealer/customers/${next._id}`)}>
-          Next Customer<i className="fa-solid fa-arrow-right ms-2" /></button>
-      </div>
+      {header}
 
       <div className={`pl_layout${showList ? " with_list" : ""}`}>
         {showList && <CustomerSideList dealerId={activeEntity?.id} currentId={customerId} onNeighbours={onNeighbours} />}

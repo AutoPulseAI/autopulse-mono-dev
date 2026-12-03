@@ -185,7 +185,7 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
                     </Alert>
                   )}
 
-                  {activeLeadId === lead._id && <div className="lp_in_profile"><ViewConversations lead={lead} embedded inProfile onLeadSaved={onChanged} /></div>}
+                  {activeLeadId === lead._id && <div className="lp_in_profile"><ViewConversations lead={lead} embedded inProfile onLeadSaved={onChanged} onLeadSelected={(next) => next?._id && setLeads((list) => list.map((l) => (String(l._id) === String(next._id) ? { ...l, ...next } : l)))} /></div>}
                 </Accordion.Body>
               </Accordion.Item>
             );

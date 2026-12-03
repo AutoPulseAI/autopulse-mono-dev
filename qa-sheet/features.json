@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T03:43:01.138Z",
+ "generatedAt": "2026-12-03T04:21:21.811Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,10 +55,10 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-12-03T03:43:00.876Z",
+ "inventoryAt": "2026-12-03T04:21:21.614Z",
  "totals": {
   "sections": 87,
-  "features": 269,
+  "features": 270,
   "buttons": 276,
   "fields": 230
  },
@@ -2325,6 +2325,46 @@
    "skipped": null,
    "features": [
     {
+     "id": "dealer/customers.f.profile-side-list",
+     "title": "Customer list beside the profile stays open; lead works in the profile like on the lead page",
+     "about": "Client, 3 Dec 2026: the list closed after each click, a customer from page 2 did not open, and Bibi could not type a message in the profile.",
+     "steps": [
+      "Open a customer: the customer list is open on the left.",
+      "Click another customer, then go to page 2 of the list and click a customer.",
+      "Press Hide customer list, open another customer, then press Customer list.",
+      "In Leads & Communications press Take it on a lead that is not yours (salesperson), then type a message.",
+      "Press Set Appointment under Next Action."
+     ],
+     "expect": "The list stays open and each click opens that customer; once hidden it stays hidden until Customer list is pressed; after Take it the message box opens at once; Set Appointment opens the status window on Appointment Set with date and time, without leaving the profile.",
+     "stepParts": [
+      [
+       "Open a customer: the customer list is open on the left"
+      ],
+      [
+       "Click another customer, then go to page 2 of the list and click a customer"
+      ],
+      [
+       "Press Hide customer list, open another customer, then press Customer list"
+      ],
+      [
+       "In Leads & Communications press Take it on a lead that is not yours (salesperson), then type a message"
+      ],
+      [
+       "Press Set Appointment under Next Action"
+      ]
+     ],
+     "expectList": [
+      "The list stays open and each click opens that customer",
+      "once hidden it stays hidden until Customer list is pressed",
+      "after Take it the message box opens at once",
+      "Set Appointment opens the status window on Appointment Set with date and time, without leaving the profile"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "CUS-01"
+    },
+    {
      "id": "dealer/customers.f.list",
      "title": "Customer list and search",
      "steps": [
@@ -2347,7 +2387,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUS-01"
+     "code": "CUS-02"
     },
     {
      "id": "dealer/customers.f.duplicates",
@@ -2367,7 +2407,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUS-02"
+     "code": "CUS-03"
     },
     {
      "id": "dealer/customers.t.G-004",
@@ -2381,7 +2421,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUS-03"
+     "code": "CUS-04"
     }
    ],
    "buttons": [
@@ -10162,10 +10202,10 @@
      "code": "APA-B05"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria144849748-r-0-tab-general",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria1198129820-r-0-tab-general",
      "label": "General",
      "kind": "tab",
-     "el": "#react-aria144849748-_r_0_-tab-general",
+     "el": "#react-aria1198129820-_r_0_-tab-general",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'General' part of Packages. (in the window / menu that 'Add Package' opens)",
@@ -10175,10 +10215,10 @@
      "code": "APA-B06"
     },
     {
-     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria144849748-r-0-tab-features",
+     "id": "admin/package.b.in-the-window-menu-that-add-package-opens.react-aria1198129820-r-0-tab-features",
      "label": "Features",
      "kind": "tab",
-     "el": "#react-aria144849748-_r_0_-tab-features",
+     "el": "#react-aria1198129820-_r_0_-tab-features",
      "href": null,
      "panel": "Add Package · in the window / menu that 'Add Package' opens",
      "about": "Tab: shows the 'Features' part of Packages. (in the window / menu that 'Add Package' opens)",

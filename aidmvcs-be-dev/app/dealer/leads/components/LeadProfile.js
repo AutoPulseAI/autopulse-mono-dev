@@ -300,7 +300,7 @@ export function intentScore({ lead, times, glance, c360, inbound }) {
   return { level, reasons, points };
 }
 
-export function LeadRightColumn({ lead, c360, times, glance, inbound, staff, timezone, onSaved, onReload, consent, aiPanel, onPlan, viewOnly = false }) {
+export function LeadRightColumn({ lead, c360, times, glance, inbound, staff, timezone, onSaved, onReload, consent, aiPanel, onPlan, viewOnly = false, onSetAppointment = null }) {
   const now = Date.now();
   const booking = (c360?.bookings || []).filter((b) => String(b.lead_id || "") === String(lead?._id) && b.at && new Date(b.at).getTime() >= now
     && !["Cancelled", "Shown", "No show", "Completed"].includes(b.status)).sort((a, b) => new Date(a.at) - new Date(b.at))[0]
@@ -320,7 +320,7 @@ export function LeadRightColumn({ lead, c360, times, glance, inbound, staff, tim
       <div className="lp_card">
         <div className="lp_card_title"><i className="fa-solid fa-bullseye" />Next Action<span className="ms-auto">{viewOnly ? null : aiPanel}</span></div>
         {lead?._id && <LeadNextStep key={`n-${lead._id}-${lead.fe_lead_status || ""}`} lead={lead} timezone={timezone} hideFacts onPlan={onPlan} />}
-        {!viewOnly && <a className="lp_big_btn" href={`/dealer/booking?selectedLead=true&leadId=${lead?._id}`}><i className="fa-regular fa-calendar-plus" />Set Appointment</a>}
+        {!viewOnly && onSetAppointment && <button type="button" className="lp_big_btn" onClick={onSetAppointment}><i className="fa-regular fa-calendar-plus" />Set Appointment</button>}
         <OwnerLine lead={lead} onSaved={onSaved} />
       </div>
       <div className="lp_card">
