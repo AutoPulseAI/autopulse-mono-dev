@@ -124,6 +124,8 @@ export async function GET(req) {
         name: user.name,
         email: user.email,
         phone: user.phone,
+        desk_phone: user.desk_phone || "",
+        desk_extension: user.desk_extension || "",
         website: user.website,
         type: user.type,
         role: roleShape?.name || "Guest",

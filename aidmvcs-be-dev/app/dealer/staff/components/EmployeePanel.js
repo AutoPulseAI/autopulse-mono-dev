@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button, Dropdown, Form, Spinner } from "react-bootstrap";
 import { WEEKDAYS, fromPicker, toPicker } from "@lib/workSchedule";
+import { formatDeskPhone } from "@lib/deskPhone";
 import { DEPARTMENT_PAGES, LEAD_SCOPES, TOGGLE_GROUPS, USE_AI } from "@lib/jobRoles";
 import { DEPTS, SHORT_DAY, teamFetch } from "../team";
 
@@ -261,6 +262,8 @@ export default function EmployeePanel({ data, person, onClose, onSaved }) {
   const [last, setLast] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [deskPhone, setDeskPhone] = useState("");
+  const [deskExt, setDeskExt] = useState("");
   const [depts, setDepts] = useState(["sales"]);
   const [sendSignIn, setSendSignIn] = useState(true);
   const [note, setNote] = useState(null);
@@ -282,6 +285,7 @@ export default function EmployeePanel({ data, person, onClose, onSaved }) {
       const parts = String(person.name || "").split(" ");
       setFirst(parts[0] || ""); setLast(parts.slice(1).join(" "));
       setEmail(person.email || ""); setPhone(person.phone || "");
+      setDeskPhone(formatDeskPhone(person.desk_phone)); setDeskExt(person.desk_extension || "");
       setDepts(person.departments.length ? person.departments : ["sales"]); setRoleId(person.role_id || "");
       setSchedule(scheduleFrom(person.work_schedule, data.dealer_hours));
       setAway({ kind: "", from_day: "", to_day: "" }); setEntries(person.time_off || []);
@@ -326,7 +330,7 @@ export default function EmployeePanel({ data, person, onClose, onSaved }) {
     const problem = scheduleProblem(schedule);
     if (problem) return setError(problem);
     setSaving(true);
-    const body = { name: `${first.trim()} ${last.trim()}`.trim(), email: email.trim(), phone, role_id: roleId, departments: depts, send_sign_in: emailChanged && sendSignIn,
+    const body = { name: `${first.trim()} ${last.trim()}`.trim(), email: email.trim(), phone, desk_phone: deskPhone, desk_extension: deskExt, role_id: roleId, departments: depts, send_sign_in: emailChanged && sendSignIn,
       work_schedule: scheduleOut(schedule), login_disabled: !active,
       permissions: perms.filter((n) => toggleNames.includes(n)), away: awayOut(away) };
     if (!away.kind) delete body.away;
@@ -353,6 +357,10 @@ export default function EmployeePanel({ data, person, onClose, onSaved }) {
               {emailChanged && <Form.Check type="checkbox" id="emp-send-sign-in" className="small mt-1" label="Send the sign-in details to the new email"
                 checked={sendSignIn} onChange={(e) => setSendSignIn(e.target.checked)} />}</div>
             <div className="col-6"><div className="emp_lbl">Phone</div><Form.Control size="sm" value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
+            <div className="col-6"><div className="emp_lbl">Direct desk #</div><Form.Control size="sm" type="tel" placeholder="(631) 555-0100" value={deskPhone}
+              onChange={(e) => setDeskPhone(e.target.value)} onBlur={() => setDeskPhone(formatDeskPhone(deskPhone))} /></div>
+            <div className="col-6"><div className="emp_lbl">Ext.</div><Form.Control size="sm" inputMode="numeric" placeholder="Only if the desk has no direct number" value={deskExt}
+              onChange={(e) => setDeskExt(e.target.value)} /></div>
           </div>
         </section>
 
