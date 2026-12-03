@@ -79,12 +79,14 @@
   width: 100%; cursor: pointer; font-size: inherit; }
 .desk_log .dl_note_text:hover { color: var(--primary, #0272b4); }
 /* Actions: call, message, appointment, more - four equal buttons, always in the same place. */
-.desk_log .dl_actions { display: grid; grid-template-columns: repeat(4, 26px); gap: 2px; justify-content: center; }
+.desk_log .dl_actions { display: grid; grid-template-columns: repeat(auto-fit, 26px); gap: 1px; justify-content: center; }
 .desk_log .dl_actions .dl_act { width: 26px; height: 26px; min-width: 26px; padding: 0; display: inline-flex; align-items: center;
   justify-content: center; border: 0; border-radius: 6px; background: none; color: var(--primary, #0272b4); font-size: 0.95rem;
   text-decoration: none; line-height: 1; }
 .desk_log .dl_actions .dl_act:hover { background: #e7f1fa; }
 .desk_log .dl_actions .dl_act.off { color: #ced4da; cursor: not-allowed; }
+.desk_log .dl_actions .dl_act_del { color: #dc3545; }
+.desk_log .dl_actions .dl_act_del:hover { background: #fdecee; }
 .desk_log .dl_actions .dl_act.off:hover { background: none; }
 .desk_log .dl_age { font-size: 0.7rem; color: var(--dl-muted); display: block; margin-top: 3px; }
 .desk_log .dl_age.stalled { color: #b02a37; font-weight: 600; }

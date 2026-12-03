@@ -27,6 +27,8 @@ export const deskLogCheckIn = (body) => call("/api/desk-log", { method: "POST", 
   headers: { "Content-Type": "application/json" } });
 export const deskLogUpdate = (id, body) => call(`/api/desk-log/${id}`, { method: "PATCH", body: JSON.stringify(body),
   headers: { "Content-Type": "application/json" } });
+export const deskLogDeletePreview = (id) => call(`/api/desk-log/${id}?preview=1`, { method: "DELETE" });
+export const deskLogDelete = (id) => call(`/api/desk-log/${id}`, { method: "DELETE" });
 export const staffList = (dealerId) => call(`/api/staff/list?${query({ dealer_id: dealerId })}`)
   .then((d) => d.staff || []);
 export const deskLogRules = (dealerId) => call(`/api/desk-log/rules?${query({ dealer_id: dealerId })}`);

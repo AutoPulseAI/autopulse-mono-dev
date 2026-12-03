@@ -85,6 +85,7 @@ def is_closed(status: str | None) -> bool:
 # --- Vehicle (§10, §11) --------------------------------------------------------------------------------------------
 
 VEHICLE_ACTIVE = "ACTIVE"
+VEHICLE_REMOVED = "REMOVED"
 VEHICLE_NO_LONGER_OWNED = "NO_LONGER_OWNED"
 SOURCE_DEALER_SALE = "DEALER_SALE"
 SOURCE_CUSTOMER_REPORTED = "CUSTOMER_REPORTED"
@@ -185,7 +186,8 @@ async def record_delivery(db: DealerScopedDatabase, *, lead_id: str, customer_id
     """SOLD - DELIVERED (§2): the vehicle sold on this opportunity, owned (ACTIVE) from today. One record per
     opportunity: setting Sold Delivered again doesn't add a second vehicle."""
     records = db.collection(AI_VEHICLE_OWNERSHIP_COLLECTION)
-    existing = await records.find_one({"lead_id": lead_id, "vehicle_source": SOURCE_DEALER_SALE})
+    existing = await records.find_one({"lead_id": lead_id, "vehicle_source": SOURCE_DEALER_SALE,
+                                     "ownership_status": {"$ne": VEHICLE_REMOVED}})
     if existing:
         return existing
     doc = {"customer_id": str(customer_id), "lead_id": lead_id, "vin": vehicle.get("vin"),

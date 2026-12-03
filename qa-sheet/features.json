@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T21:30:38.948Z",
+ "generatedAt": "2026-12-03T01:05:29.035Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-02T20:34:14.471Z",
  "totals": {
   "sections": 87,
-  "features": 265,
+  "features": 266,
   "buttons": 276,
   "fields": 230
  },
@@ -3294,7 +3294,7 @@
    "title": "Desk Log",
    "open": "Menu → Sales → Desk Log",
    "who": "Managers and sales staff",
-   "access": "admin",
+   "access": null,
    "go": {
     "url": "https://www.autopulse.ai/dealer/desk-log",
     "how": null
@@ -3349,6 +3349,45 @@
      "code": "DEL-02"
     },
     {
+     "id": "dealer/desk-log.f.delete-check-in",
+     "title": "Delete a check-in made by mistake",
+     "about": "3 Dec 2026: a customer checked in by accident can be taken off the Desk Log.",
+     "steps": [
+      "Check in a test customer who has an appointment today; set an UNSOLD outcome.",
+      "Press the red bin in the row's Actions; read the window; press Cancel.",
+      "Press the bin again and Confirm.",
+      "Open the customer's timeline and the Appointments page."
+     ],
+     "expect": "The window has only Cancel and Confirm and says what happens (removed from the Desk Log and reports, outcome cleared, lead back to its earlier status, appointment back to Confirmed, AI back to its earlier follow-ups). After Confirm the row is gone and the counts drop; the lead's status and the appointment are as before the check-in; the timeline shows the check-in deleted by you; the AI sends no visit or Unsold follow-ups and carries on as before (a lead staff had taken over stays with staff). Any role can do it.",
+     "stepParts": [
+      [
+       "Check in a test customer who has an appointment today",
+       "set an UNSOLD outcome"
+      ],
+      [
+       "Press the red bin in the row's Actions",
+       "read the window",
+       "press Cancel"
+      ],
+      [
+       "Press the bin again and Confirm"
+      ],
+      [
+       "Open the customer's timeline and the Appointments page"
+      ]
+     ],
+     "expectList": [
+      "The window has only Cancel and Confirm and says what happens (removed from the Desk Log and reports, outcome cleared, lead back to its earlier status, appointment back to Confirmed, AI back to its earlier follow-ups). After Confirm the row is gone and the counts drop",
+      "the lead's status and the appointment are as before the check-in",
+      "the timeline shows the check-in deleted by you",
+      "the AI sends no visit or Unsold follow-ups and carries on as before (a lead staff had taken over stays with staff). Any role can do it"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DEL-03"
+    },
+    {
      "id": "dealer/desk-log.f.stage-outcome",
      "title": "Change stage, people and outcome in place",
      "steps": [
@@ -3372,7 +3411,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-03"
+     "code": "DEL-04"
     },
     {
      "id": "dealer/desk-log.f.trade-from-conversation",
@@ -3393,7 +3432,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-04"
+     "code": "DEL-05"
     },
     {
      "id": "dealer/desk-log.f.lead-type",
@@ -3415,7 +3454,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-05"
+     "code": "DEL-06"
     },
     {
      "id": "dealer/desk-log.f.filters-print",
@@ -3442,7 +3481,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-06"
+     "code": "DEL-07"
     },
     {
      "id": "dealer/desk-log.t.G-011",
@@ -3456,7 +3495,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-07"
+     "code": "DEL-08"
     },
     {
      "id": "dealer/desk-log.t.G-012",
@@ -3470,7 +3509,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-08"
+     "code": "DEL-09"
     },
     {
      "id": "dealer/desk-log.t.G-013",
@@ -3484,7 +3523,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-09"
+     "code": "DEL-10"
     },
     {
      "id": "dealer/desk-log.t.G-014",
@@ -3498,7 +3537,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-10"
+     "code": "DEL-11"
     },
     {
      "id": "dealer/desk-log.t.G-015",
@@ -3512,7 +3551,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-11"
+     "code": "DEL-12"
     },
     {
      "id": "dealer/desk-log.t.G-016",
@@ -3526,7 +3565,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-12"
+     "code": "DEL-13"
     },
     {
      "id": "dealer/desk-log.t.G-017",
@@ -3540,7 +3579,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-13"
+     "code": "DEL-14"
     },
     {
      "id": "dealer/desk-log.t.G-018",
@@ -3554,7 +3593,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-14"
+     "code": "DEL-15"
     },
     {
      "id": "dealer/desk-log.t.G-024",
@@ -3568,7 +3607,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-15"
+     "code": "DEL-16"
     },
     {
      "id": "dealer/desk-log.t.G-056",
@@ -3582,7 +3621,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-16"
+     "code": "DEL-17"
     },
     {
      "id": "dealer/desk-log.t.M25-13",
@@ -3596,7 +3635,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-17"
+     "code": "DEL-18"
     },
     {
      "id": "dealer/desk-log.t.M25-14",
@@ -3610,7 +3649,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-18"
+     "code": "DEL-19"
     }
    ],
    "buttons": [
@@ -3624,7 +3663,7 @@
      "about": "Back To Home.",
      "expect": "Works; no error message.",
      "status": "live",
-     "access": "admin",
+     "access": null,
      "code": "DEL-B01"
     },
     {
@@ -3637,7 +3676,7 @@
      "about": "Log in.",
      "expect": "Works; no error message.",
      "status": "live",
-     "access": "admin",
+     "access": null,
      "code": "DEL-B02"
     }
    ],

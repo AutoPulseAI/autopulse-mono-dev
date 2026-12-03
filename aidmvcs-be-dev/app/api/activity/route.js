@@ -11,7 +11,7 @@ import { PAGE_PERMISSIONS } from '@lib/jobRoles';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const TYPE_OF = (a) => (a === 'lead_reassigned' ? 'reassign' : a === 'status_changed' ? 'status' : a === 'showroom_check_in' ? 'checkin' : 'other');
+const TYPE_OF = (a) => (a === 'lead_reassigned' ? 'reassign' : a === 'status_changed' ? 'status' : a === 'showroom_check_in' || a === 'desk_log_check_in_deleted' ? 'checkin' : 'other');
 
 export async function GET(req) {
   await dbConnect();

@@ -73,6 +73,11 @@ class BookingChangedEvent(BaseEvent):
     change: Literal["cancelled", "moved", "confirmed"]
 
 
+class VisitRemovedEvent(BaseEvent):
+    lead_id: str = Field(min_length=1)
+    checked_in_at: datetime | None = None
+
+
 # URL segment -> (worker job name, payload model)
 EVENT_TYPES: dict[str, tuple[str, type[BaseEvent]]] = {
     "lead-created": ("handle_lead_created", LeadCreatedEvent),
@@ -80,4 +85,5 @@ EVENT_TYPES: dict[str, tuple[str, type[BaseEvent]]] = {
     "lead-paused": ("handle_lead_paused", LeadPausedEvent),
     "lead-resumed": ("handle_lead_resumed", LeadResumedEvent),
     "booking-changed": ("handle_booking_changed", BookingChangedEvent),
+    "visit-removed": ("handle_visit_removed", VisitRemovedEvent),
 }
