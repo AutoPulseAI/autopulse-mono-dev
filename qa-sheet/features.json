@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T02:33:16.588Z",
+ "generatedAt": "2026-12-03T02:40:09.344Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -1517,10 +1517,10 @@
     },
     {
      "id": "dealer/leads.f.draft-translation",
-     "title": "Write with AI and the message box show a translation when Show translation is on",
+     "title": "Show translation asks From / To; Write with AI and the message box translate the same way",
      "about": "Betsy, 3 Dec 2026: the AI draft was not translated into the language picked in Show translation.",
      "steps": [
-      "Open a test lead; turn Show translation on and pick a language different from the customer's.",
+      "Open a test lead; turn Show translation on: a window asks From (the customer's language, detected, can be changed) and To (English first, any language); press Cancel, then turn it on again, pick a To language and press Confirm.",
       "Press + then Write with AI; generate a draft; press Show translation under it; change the draft and press Update translation.",
       "Use this draft; press Show translation under the message box."
      ],
@@ -1528,7 +1528,8 @@
      "stepParts": [
       [
        "Open a test lead",
-       "turn Show translation on and pick a language different from the customer's"
+       "turn Show translation on: a window asks From (the customer's language, detected, can be changed) and To (English first, any language)",
+       "press Cancel, then turn it on again, pick a To language and press Confirm"
       ],
       [
        "Press + then Write with AI",

@@ -20,7 +20,7 @@ const auth = () => {
 };
 
 export default function ChatComposer({ lead, channel, onChannel, canText, canEmail, latestOf, onSent, thread = [],
-  leadUserLanguage = "English", translateTo = null, onAddNote, onUpdateStatus, onCheckIn, showCall = true, disabledReason = null }) {
+  leadUserLanguage = "English", translateTo = null, translateFrom = null, onAddNote, onUpdateStatus, onCheckIn, showCall = true, disabledReason = null }) {
   const { dealerParent } = useUser() || {};
   const dealerId = lead?.dealer_id;
   const [text, setText] = useState("");
@@ -244,12 +244,12 @@ export default function ChatComposer({ lead, channel, onChannel, canText, canEma
         <span>{busy === "upload" ? "Attaching..." : channel === "sms" ? "Enter sends · Shift+Enter new line" : ""}</span>
         {channel === "sms" && <span>{text.length} characters</span>}
       </div>
-      {translateTo && <TranslateButton language={translateTo} body={text} subject={channel === "email" ? subject : null} className="mt-1" />}
+      {translateTo && <TranslateButton language={translateTo} from={translateFrom} body={text} subject={channel === "email" ? subject : null} className="mt-1" />}
       <input ref={fileRef} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => upload(e.target.files)} />
 
       {showAI && lead?._id && (
         <WriteWithAIModal show={showAI} onHide={() => setShowAI(false)} leadId={lead._id} channel={channel} dealerId={dealerId}
-          defaultLanguage={leadUserLanguage || "English"} lockLanguage conversationThread={thread} translateTo={translateTo}
+          defaultLanguage={leadUserLanguage || "English"} lockLanguage conversationThread={thread} translateTo={translateTo} translateFrom={translateFrom}
           onDraftReady={(draft, subjectLine) => { setText(draft || ""); if (channel === "email" && subjectLine != null) setSubject(subjectLine); setShowAI(false); }} />
       )}
     </div>

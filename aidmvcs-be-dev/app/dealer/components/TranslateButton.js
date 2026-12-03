@@ -2,11 +2,11 @@
 import { useState } from "react";
 import { Spinner } from "react-bootstrap";
 
-export default function TranslateButton({ language, body, subject = null, className = "" }) {
+export default function TranslateButton({ language, from = null, body, subject = null, className = "" }) {
   const [shown, setShown] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const source = JSON.stringify([body || "", subject || "", language]);
+  const source = JSON.stringify([body || "", subject || "", language, from]);
   const fresh = shown && shown.source === source;
   if (!language || !String(body || "").trim()) return null;
 
@@ -20,7 +20,7 @@ export default function TranslateButton({ language, body, subject = null, classN
       const res = await fetch("/api/conversations/translate", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ targetLanguage: language, sourceHint: "", messages }),
+        body: JSON.stringify({ targetLanguage: language, sourceHint: from || "", messages }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.translations?.body) throw new Error(data?.error || "The translation did not come back. Try again.");

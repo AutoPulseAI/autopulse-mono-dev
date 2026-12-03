@@ -5,7 +5,7 @@ import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { formatTimestamp } from "../../../utils/dateUtils";
 import useFetch from "../../../hooks/useFetch";
-import { Col, Row, Button, Spinner, Nav, Badge, Dropdown } from "react-bootstrap";
+import { Col, Row, Button, Spinner, Nav, Badge, Dropdown, Modal, Form } from "react-bootstrap";
 import EmailReplyModal from "./EmailReplyModal";
 import ChatComposer from "./ChatComposer";
 import "./chat.css";
@@ -93,6 +93,8 @@ export default function ViewConversations({
   });
   const [showTranslation, setShowTranslation] = useState(false);
   const [agentViewLanguage, setAgentViewLanguage] = useState("English");
+  const [translationFrom, setTranslationFrom] = useState(null);
+  const [translationAsk, setTranslationAsk] = useState(null);
   const [agentLanguageOptions, setAgentLanguageOptions] = useState(AGENT_VIEW_LANGUAGE_OPTIONS);
   const [translationMap, setTranslationMap] = useState({});
   const [translationLoading, setTranslationLoading] = useState(false);
@@ -725,7 +727,7 @@ export default function ViewConversations({
       const translationCandidates = sortedEmails
         .map((email) => {
           const text = getMessageTextForTranslation(email);
-          const key = getTranslationKey(email, agentViewLanguage, text);
+          const key = getTranslationKey(email, translationFrom ? `${agentViewLanguage}|${translationFrom}` : agentViewLanguage, text);
           return { email, key, text };
         })
         .filter((item) => item.text);
@@ -752,7 +754,7 @@ export default function ViewConversations({
           },
           body: JSON.stringify({
             targetLanguage: agentViewLanguage,
-            sourceHint: "",
+            sourceHint: translationFrom || "",
             messages: missing.map((item) => ({ id: item.key, text: item.text })),
           }),
         });
@@ -782,7 +784,7 @@ export default function ViewConversations({
     return () => {
       ignore = true;
     };
-  }, [showTranslation, translationFingerprint, agentViewLanguage, leadUserLanguageLabel]);
+  }, [showTranslation, translationFingerprint, agentViewLanguage, translationFrom, leadUserLanguageLabel]);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -1018,16 +1020,24 @@ export default function ViewConversations({
                         size="sm"
                       />
 
-                      <div className="d-flex align-items-center gap-2">
+                      <div className="d-flex align-items-center gap-2 flex-wrap">
                         <span className="small fw-semibold">Show translation</span>
                         <div className="form-check form-switch mb-0">
                           <input
                             className="form-check-input"
                             type="checkbox"
                             checked={showTranslation}
-                            onChange={(e) => setShowTranslation(e.target.checked)}
+                            onChange={(e) => (e.target.checked
+                              ? setTranslationAsk({ from: translationFrom || latestConversationUserLanguageLabel, to: "English" })
+                              : setShowTranslation(false))}
                           />
                         </div>
+                        {showTranslation && (
+                          <button type="button" className="btn btn-link btn-sm p-0 text-nowrap" title="Change the languages"
+                            onClick={() => setTranslationAsk({ from: translationFrom || latestConversationUserLanguageLabel, to: agentViewLanguage })}>
+                            {translationFrom || latestConversationUserLanguageLabel} <i className="fa-solid fa-arrow-right mx-1"></i> {agentViewLanguage}
+                          </button>
+                        )}
                       </div>
                     </div>
                   </Col>
@@ -1095,42 +1105,6 @@ export default function ViewConversations({
                           : "Load older messages"}
                       </Button>
                     </div>
-                  )}
-                  {showTranslation && (
-                  <div className="w_card mb-2">
-                    <Row className="align-items-center gx-2">
-                      <Col xxl={6} xl={6} lg={6} xs={12} className="d-flex align-items-center gap-2">
-                        <span className="small text-muted text-uppercase text-nowrap" style={{ letterSpacing: "0.04em", fontSize: "0.72rem" }}>View in</span>
-                        <select
-                          className="form-select form-select-sm border-0"
-                          value={agentViewLanguage}
-                          onChange={(e) => setAgentViewLanguage(e.target.value)}
-                          style={{ width: "200px", backgroundColor: "#f7f9fc", boxShadow: "inset 0 0 0 1px #dce3ee" }}
-                          title="Language you want to read this conversation in"
-                        >
-                        {agentLanguageOptions.map((lang) => (
-                            <option key={lang} value={lang}>
-                              {lang}
-                            </option>
-                          ))}
-                        </select>
-                      </Col>
-                      <Col xxl={5} xl={4} lg={5} xs={12} className="d-flex align-items-center gap-2">
-                        <span className="small text-muted text-uppercase text-nowrap" style={{ letterSpacing: "0.04em", fontSize: "0.72rem" }}>User language</span>
-                        <input
-                          type="text"
-                          className="form-control form-control-sm border-0"
-                          value={latestConversationUserLanguageLabel}
-                          disabled
-                          style={{ width: "200px", backgroundColor: "#eef2f7", boxShadow: "inset 0 0 0 1px #dce3ee", color: "#1f2a37", opacity: 1 }}
-                        />
-                      </Col>
-                      <Col xs={12} className="small text-muted mt-1">
-                        <span><i className="fa-regular fa-circle-info me-1"></i>Translations are shown for readability. Original messages remain unchanged.</span>
-                      </Col>
-                    </Row>
-
-                  </div>
                   )}
                   {translationLoading && (
                     <div className="w_card mb-2 py-2 small">
@@ -1403,7 +1377,8 @@ export default function ViewConversations({
                   onSent={handleReplySuccess}
                   thread={emails}
                   leadUserLanguage={latestConversationUserLanguageLabel}
-                  translateTo={showTranslation && agentViewLanguage && agentViewLanguage !== latestConversationUserLanguageLabel ? agentViewLanguage : null}
+                  translateTo={showTranslation && agentViewLanguage && agentViewLanguage !== (translationFrom || latestConversationUserLanguageLabel) ? agentViewLanguage : null}
+                  translateFrom={translationFrom}
                   showCall={false}
                   onAddNote={null}
                   onUpdateStatus={null}
@@ -1423,6 +1398,35 @@ export default function ViewConversations({
           </div>
         </Col>
       </Row>
+
+      <Modal show={Boolean(translationAsk)} onHide={() => setTranslationAsk(null)} centered size="sm">
+        <Modal.Header closeButton><Modal.Title as="h5">Show translation</Modal.Title></Modal.Header>
+        <Modal.Body>
+          <Form.Group className="mb-3">
+            <Form.Label className="small fw-semibold">From</Form.Label>
+            <Form.Select value={translationAsk?.from || ""} onChange={(e) => setTranslationAsk((a) => ({ ...a, from: e.target.value }))}>
+              {[...new Set([latestConversationUserLanguageLabel, ...agentLanguageOptions])].map((lang) => (
+                <option key={lang} value={lang}>{lang === latestConversationUserLanguageLabel ? `${lang} (detected)` : lang}</option>
+              ))}
+            </Form.Select>
+          </Form.Group>
+          <Form.Group>
+            <Form.Label className="small fw-semibold">To</Form.Label>
+            <Form.Select value={translationAsk?.to || "English"} onChange={(e) => setTranslationAsk((a) => ({ ...a, to: e.target.value }))}>
+              {agentLanguageOptions.map((lang) => <option key={lang} value={lang}>{lang}</option>)}
+            </Form.Select>
+          </Form.Group>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setTranslationAsk(null)}>Cancel</Button>
+          <Button variant="primary" onClick={() => {
+            setTranslationFrom(translationAsk.from === latestConversationUserLanguageLabel ? null : translationAsk.from);
+            setAgentViewLanguage(translationAsk.to);
+            setShowTranslation(true);
+            setTranslationAsk(null);
+          }}>Confirm</Button>
+        </Modal.Footer>
+      </Modal>
 
       {showReplyModal && selectedConversation && (
         <EmailReplyModal

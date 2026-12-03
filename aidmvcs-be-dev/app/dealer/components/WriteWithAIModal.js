@@ -51,6 +51,7 @@ export default function WriteWithAIModal({
   defaultLanguage,
   lockLanguage = false,
   translateTo = null,
+  translateFrom = null,
 }) {
   const AGENT_VIEW_LANGUAGE_STORAGE_KEY = "dealer_agent_view_language";
   const [intent, setIntent] = useState("");
@@ -329,7 +330,7 @@ export default function WriteWithAIModal({
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Draft will appear here"
               />
-              {translateTo && <TranslateButton language={translateTo} body={draft} subject={isEmail ? subject : null} className="mt-2" />}
+              {translateTo && <TranslateButton language={translateTo} from={translateFrom} body={draft} subject={isEmail ? subject : null} className="mt-2" />}
             </Form.Group>
             <Button variant="custom" onClick={handleUseDraft}>
               {actionButtonLabel}
