@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T01:05:29.035Z",
+ "generatedAt": "2026-12-03T02:33:16.588Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-02T20:34:14.471Z",
  "totals": {
   "sections": 87,
-  "features": 266,
+  "features": 267,
   "buttons": 276,
   "fields": 230
  },
@@ -1516,6 +1516,44 @@
      "code": "LEA-18"
     },
     {
+     "id": "dealer/leads.f.draft-translation",
+     "title": "Write with AI and the message box show a translation when Show translation is on",
+     "about": "Betsy, 3 Dec 2026: the AI draft was not translated into the language picked in Show translation.",
+     "steps": [
+      "Open a test lead; turn Show translation on and pick a language different from the customer's.",
+      "Press + then Write with AI; generate a draft; press Show translation under it; change the draft and press Update translation.",
+      "Use this draft; press Show translation under the message box."
+     ],
+     "expect": "The draft stays in the customer's language (that is what is sent); a small Show translation button under the draft and under the message box shows it in the language picked outside (email: the subject too); after a change it offers Update translation; nothing translates while typing; with Show translation off, or the same language as the customer, there is no button.",
+     "stepParts": [
+      [
+       "Open a test lead",
+       "turn Show translation on and pick a language different from the customer's"
+      ],
+      [
+       "Press + then Write with AI",
+       "generate a draft",
+       "press Show translation under it",
+       "change the draft and press Update translation"
+      ],
+      [
+       "Use this draft",
+       "press Show translation under the message box"
+      ]
+     ],
+     "expectList": [
+      "The draft stays in the customer's language (that is what is sent)",
+      "a small Show translation button under the draft and under the message box shows it in the language picked outside (email: the subject too)",
+      "after a change it offers Update translation",
+      "nothing translates while typing",
+      "with Show translation off, or the same language as the customer, there is no button"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LEA-19"
+    },
+    {
      "id": "dealer/leads.f.chat-plus",
      "title": "The + menu: attach, car, link, template, Write with AI, note, call, status",
      "steps": [
@@ -1544,7 +1582,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-19"
+     "code": "LEA-20"
     },
     {
      "id": "dealer/leads.f.vehicle-photos",
@@ -1576,7 +1614,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-20"
+     "code": "LEA-21"
     },
     {
      "id": "dealer/leads.f.dealer-links",
@@ -1598,7 +1636,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-21"
+     "code": "LEA-22"
     },
     {
      "id": "dealer/leads.f.open-lead",
@@ -1628,7 +1666,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-22"
+     "code": "LEA-23"
     },
     {
      "id": "dealer/leads.f.reply",
@@ -1650,7 +1688,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-23"
+     "code": "LEA-24"
     },
     {
      "id": "dealer/leads.f.edit-lead",
@@ -1675,7 +1713,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-24"
+     "code": "LEA-25"
     },
     {
      "id": "dealer/leads.f.actions-menu",
@@ -1709,7 +1747,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-25"
+     "code": "LEA-26"
     },
     {
      "id": "dealer/leads.f.staff-opted-out",
@@ -1740,7 +1778,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-26"
+     "code": "LEA-27"
     },
     {
      "id": "dealer/leads.f.stopped",
@@ -1760,7 +1798,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-27"
+     "code": "LEA-28"
     },
     {
      "id": "dealer/leads.t.G-006",
@@ -1774,7 +1812,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-28"
+     "code": "LEA-29"
     },
     {
      "id": "dealer/leads.t.G-009",
@@ -1788,7 +1826,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-29"
+     "code": "LEA-30"
     },
     {
      "id": "dealer/leads.t.G-010",
@@ -1802,7 +1840,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-30"
+     "code": "LEA-31"
     },
     {
      "id": "dealer/leads.t.G-027",
@@ -1816,7 +1854,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-31"
+     "code": "LEA-32"
     },
     {
      "id": "dealer/leads.t.G-082",
@@ -1830,7 +1868,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-32"
+     "code": "LEA-33"
     },
     {
      "id": "dealer/leads.t.G-083",
@@ -1844,7 +1882,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-33"
+     "code": "LEA-34"
     },
     {
      "id": "dealer/leads.t.M25-03",
@@ -1858,7 +1896,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-34"
+     "code": "LEA-35"
     },
     {
      "id": "dealer/leads.t.M25-07",
@@ -1872,7 +1910,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-35"
+     "code": "LEA-36"
     },
     {
      "id": "dealer/leads.t.M25-10",
@@ -1886,7 +1924,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-36"
+     "code": "LEA-37"
     },
     {
      "id": "dealer/leads.t.M25-11",
@@ -1900,7 +1938,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-37"
+     "code": "LEA-38"
     },
     {
      "id": "dealer/leads.t.M25-12",
@@ -1914,7 +1952,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-38"
+     "code": "LEA-39"
     },
     {
      "id": "dealer/leads.t.M25-16",
@@ -1928,7 +1966,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-39"
+     "code": "LEA-40"
     },
     {
      "id": "dealer/leads.t.M25-17",
@@ -1942,7 +1980,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-40"
+     "code": "LEA-41"
     },
     {
      "id": "dealer/leads.t.M25-18",
@@ -1956,7 +1994,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-41"
+     "code": "LEA-42"
     },
     {
      "id": "dealer/leads.t.M25-31",
@@ -1970,7 +2008,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-42"
+     "code": "LEA-43"
     },
     {
      "id": "dealer/leads.t.M25-32",
@@ -1984,7 +2022,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-43"
+     "code": "LEA-44"
     },
     {
      "id": "dealer/leads.t.M25-33",
@@ -1998,7 +2036,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-44"
+     "code": "LEA-45"
     },
     {
      "id": "dealer/leads.t.M25-34",
@@ -2012,7 +2050,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-45"
+     "code": "LEA-46"
     }
    ],
    "buttons": [

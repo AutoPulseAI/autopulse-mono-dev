@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Badge, Button, Form, Spinner } from "react-bootstrap";
 import VehicleCard from "./VehicleCard";
 import WriteWithAIModal from "../../components/WriteWithAIModal";
+import TranslateButton from "../../components/TranslateButton";
 import CallButton from "../../components/CallButton";
 import { useUser } from "../../context/UserContext";
 import { dealerLinksView, DEALER_LINKS } from "../../../lib/ai/dealerLinks";
@@ -19,7 +20,7 @@ const auth = () => {
 };
 
 export default function ChatComposer({ lead, channel, onChannel, canText, canEmail, latestOf, onSent, thread = [],
-  leadUserLanguage = "English", onAddNote, onUpdateStatus, onCheckIn, showCall = true, disabledReason = null }) {
+  leadUserLanguage = "English", translateTo = null, onAddNote, onUpdateStatus, onCheckIn, showCall = true, disabledReason = null }) {
   const { dealerParent } = useUser() || {};
   const dealerId = lead?.dealer_id;
   const [text, setText] = useState("");
@@ -243,11 +244,12 @@ export default function ChatComposer({ lead, channel, onChannel, canText, canEma
         <span>{busy === "upload" ? "Attaching..." : channel === "sms" ? "Enter sends · Shift+Enter new line" : ""}</span>
         {channel === "sms" && <span>{text.length} characters</span>}
       </div>
+      {translateTo && <TranslateButton language={translateTo} body={text} subject={channel === "email" ? subject : null} className="mt-1" />}
       <input ref={fileRef} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => upload(e.target.files)} />
 
       {showAI && lead?._id && (
         <WriteWithAIModal show={showAI} onHide={() => setShowAI(false)} leadId={lead._id} channel={channel} dealerId={dealerId}
-          defaultLanguage={leadUserLanguage || "English"} lockLanguage conversationThread={thread}
+          defaultLanguage={leadUserLanguage || "English"} lockLanguage conversationThread={thread} translateTo={translateTo}
           onDraftReady={(draft, subjectLine) => { setText(draft || ""); if (channel === "email" && subjectLine != null) setSubject(subjectLine); setShowAI(false); }} />
       )}
     </div>

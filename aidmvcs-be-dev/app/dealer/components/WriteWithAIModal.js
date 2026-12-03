@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from "react";
 import { Modal, Button, Form, Alert, Spinner, Card } from "react-bootstrap";
 import { AGENT_VIEW_LANGUAGES } from "../utils/agentViewLanguages.js";
 import { fetchAgentLanguageOptions } from "../utils/conversationTranslation.js";
+import TranslateButton from "./TranslateButton";
 
 const MAX_INTENT_LENGTH = 500;
 const DRAFT_API = "/api/conversations/lead/draft";
@@ -49,6 +50,7 @@ export default function WriteWithAIModal({
   conversationThread = [],
   defaultLanguage,
   lockLanguage = false,
+  translateTo = null,
 }) {
   const AGENT_VIEW_LANGUAGE_STORAGE_KEY = "dealer_agent_view_language";
   const [intent, setIntent] = useState("");
@@ -327,6 +329,7 @@ export default function WriteWithAIModal({
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Draft will appear here"
               />
+              {translateTo && <TranslateButton language={translateTo} body={draft} subject={isEmail ? subject : null} className="mt-2" />}
             </Form.Group>
             <Button variant="custom" onClick={handleUseDraft}>
               {actionButtonLabel}

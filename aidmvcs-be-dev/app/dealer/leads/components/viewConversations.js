@@ -1403,6 +1403,7 @@ export default function ViewConversations({
                   onSent={handleReplySuccess}
                   thread={emails}
                   leadUserLanguage={latestConversationUserLanguageLabel}
+                  translateTo={showTranslation && agentViewLanguage && agentViewLanguage !== latestConversationUserLanguageLabel ? agentViewLanguage : null}
                   showCall={false}
                   onAddNote={null}
                   onUpdateStatus={null}
