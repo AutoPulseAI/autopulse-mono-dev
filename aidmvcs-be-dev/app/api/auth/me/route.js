@@ -128,6 +128,7 @@ export async function GET(req) {
         role_department: roleShape?.department || null,
         away: user.away?.kind ? { ...user.away.toObject?.() ?? user.away, label: awayLabel(user), due_back: dueBack(user) } : null,
         permissions,
+        lead_menu: user.type === "admin" || (user.type === "dealer" && !user.parent_id) || decoded.impersonator_type === "admin",
         connect_enabled: connectEnabled,
         subscription: subscriptionData,
         parent_id:user.parent_id||null,
