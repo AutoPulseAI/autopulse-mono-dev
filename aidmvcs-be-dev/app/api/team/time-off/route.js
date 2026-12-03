@@ -11,9 +11,6 @@ async function me(req) {
   if (signedIn.response) return { response: signedIn.response };
   const user = signedIn.user;
   if (user.type !== 'dealer' || !user.parent_id) return { response: denied(403, 'Time off is for dealership staff') };
-  if (user.$locals?.impersonated || user.$locals?.viewAs) {
-    if (req.method !== 'GET') return { response: denied(403, 'Login as never changes their time off') };
-  }
   return { user, dealerId: String(user.parent_id) };
 }
 

@@ -12,7 +12,7 @@ import "./duplicates.css";
 
 const TABS = [["review", "To review", "fa-clone"], ["merged", "Merged", "fa-code-merge"], ["not", "Not duplicates", "fa-ban"]];
 const PRESETS = [["today", "Today"], ["7", "Last 7 days"], ["30", "Last 30 days"], ["month", "This month"], ["all", "All time"], ["custom", "Custom"]];
-const EMPTY = { q: "", preset: "30", from: "", to: "", department: "", owner: "", source: "", sub_source: "", type: "", sort: "newest" };
+const EMPTY = { q: "", preset: "30", from: "", to: "", department: "", owner: "", source: "", sub_source: "", type: "", sort: "newest", customer: "", lead: "" };
 
 const day = (at) => (at ? new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—");
 const when = (at) => (at ? new Date(at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "—");
@@ -149,7 +149,8 @@ function DuplicatesPage() {
   const { user, dealerParent } = useUser();
   const dealerId = (dealerParent || user)?.id;
   const [tab, setTab] = useState(params.get("tab") || "review");
-  const [f, setF] = useState(EMPTY);
+  const [f, setF] = useState(() => (params.get("customer") || params.get("lead")
+    ? { ...EMPTY, preset: "all", customer: params.get("customer") || "", lead: params.get("lead") || "" } : EMPTY));
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -166,11 +167,12 @@ function DuplicatesPage() {
     const r = range(f, stats.current);
     const qs = new URLSearchParams(Object.entries({ dealer_id: dealerId, tab, page: String(page), q: f.q, from: r.from, to: r.to,
       department: f.department, owner: f.owner, source: f.source, sub_source: f.sub_source, type: f.type,
-      sort: f.sort }).filter(([, v]) => v));
+      sort: f.sort, customer: f.customer, lead: f.lead }).filter(([, v]) => v));
     try {
       const body = await teamFetch(`/api/duplicates?${qs}`);
       stats.current = body.stats;
       setData(body);
+      if ((f.customer || f.lead) && body.tab === "review") setOpened(Object.fromEntries((body.rows || []).map((g) => [g.key, true])));
     } catch (e) { setError(e.message); }
   }, [dealerId, tab, f, page]);
 
@@ -300,6 +302,11 @@ function DuplicatesPage() {
                 <option value="newest">Newest found</option><option value="oldest">Oldest waiting</option>
               </Form.Select>
             </>
+          )}
+          {(f.customer || f.lead) && (
+            <span className="dup_chip text-nowrap align-self-center">{f.lead ? "This lead's duplicates" : "This customer's duplicates"}
+              <button type="button" className="btn btn-link btn-sm p-0 ms-1 align-baseline" aria-label="Show all duplicates"
+                onClick={() => setFilter({ customer: "", lead: "" })}><i className="fa-solid fa-xmark" /></button></span>
           )}
           {filtered && <Button size="sm" variant="link" onClick={() => go({ f: EMPTY })}>Clear filters</Button>}
         </div>

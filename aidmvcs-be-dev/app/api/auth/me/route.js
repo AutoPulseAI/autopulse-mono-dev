@@ -75,7 +75,12 @@ export async function GET(req) {
     }
 
     await ensureJobPermissions().catch(() => null);
-    if (user.type === "dealer") await ensureDealerJobRoles(String(user.parent_id || user._id)).catch(() => null);
+    if (user.type === "dealer") {
+      await ensureDealerJobRoles(String(user.parent_id || user._id)).catch(() => null);
+      const fresh = user.role ? await User.findById(user._id).select("role").populate({ path: "role",
+        populate: [{ path: "permissions" }, { path: "base_role", select: "name level department job_role lead_scope" }] }) : null;
+      if (fresh?.role) user.role = fresh.role;
+    }
     if (user.type === "dealer" && user.parent_id && await syncDealerTimeOff(String(user.parent_id)).catch(() => 0)) {
       user.away = (await User.findById(user._id).select("away").lean())?.away || undefined;
     }

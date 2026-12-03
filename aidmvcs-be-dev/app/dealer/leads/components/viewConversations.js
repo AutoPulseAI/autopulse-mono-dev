@@ -196,12 +196,19 @@ export default function ViewConversations({
     () => sortedEmails.filter((e) => (e.communication_type !== "sms" || isNoteRecord(e)) && !leadEmailIds.has(String(e._id))),
     [sortedEmails, leadEmailIds]
   );
-  const [threadFilter, setThreadFilter] = useState("all");
+  const [threadFilter, setThreadFilter] = useState("sms");
   const isCallNote = (e) => isNoteRecord(e) && /\b(called|call outcome|outbound call|inbound call|phone call|voicemail|left a message)\b/i.test(String(e?.mail_content || ""));
   const threadLists = useMemo(() => {
     const all = sortedEmails.filter((e) => !leadEmailIds.has(String(e._id)));
     return { all, sms: smsConversations, email: emailConversations, call: all.filter(isCallNote), internal: all.filter((e) => isNoteRecord(e) && !isCallNote(e)) };
-  }, [sortedEmails, leadEmailIds, smsConversations, emailConversations]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sortedEmails, leadEmailIds, smsConversations, emailConversations]);
+  const smsCount = smsConversations.filter((e) => !isNoteRecord(e)).length;
+  const filterSetFor = useRef(null);
+  useEffect(() => {
+    if (filterSetFor.current === lead?._id || !sortedEmails.length) return;
+    filterSetFor.current = lead?._id;
+    setThreadFilter(smsCount ? "sms" : "all");
+  }, [lead?._id, sortedEmails.length, smsCount]);
   const activeChannelEmails = tabbed ? threadLists[threadFilter] || threadLists.all : activeChannelTab === "sms" ? smsConversations : emailConversations;
   const pickThread = (key) => { setThreadFilter(key); if (key === "sms" || key === "email") setActiveChannelTab(key); };
   const lp = useLeadProfile(tabbed ? lead : null);
@@ -1178,7 +1185,7 @@ export default function ViewConversations({
                       const kindOf = (m) => (m?.is_note || m?.status === "note" ? "note"
                         : messageAuthor(m, lead, dealerParent?.dealer_account_information?.ai_bot_name).kind);
                       const grouped = !isNote && !bookedBy && !dayChip && prev && !(prev.is_note || prev.status === "note")
-                        && kindOf(prev) === author.kind && email.timestamp && prev.timestamp
+                        && kindOf(prev) === author.kind && (prev.communication_type === "sms") === (email.communication_type === "sms") && email.timestamp && prev.timestamp
                         && Math.abs(new Date(email.timestamp) - new Date(prev.timestamp)) < 2 * 60 * 1000;
 
                       return [dayChip, (
@@ -1210,6 +1217,9 @@ export default function ViewConversations({
                                 {author.label}
                               </span>
                             )}
+                            {!isNote && <span className={`chat_chan_tag ${email.communication_type === "sms" ? "sms" : "email"}`}>
+                              <i className={email.communication_type === "sms" ? "fa-regular fa-comment-sms" : "fa-regular fa-envelope"} aria-hidden="true" />
+                              {email.communication_type === "sms" ? "SMS" : "Email"}</span>}
                             {bookedBy && <span className="badge bg-warning text-dark">Appointment set by staff: {bookedBy}</span>}
                             {isNote && (
                               <button type="button" className="chat_note_edit ms-auto" aria-label="Edit note" title="Edit note"

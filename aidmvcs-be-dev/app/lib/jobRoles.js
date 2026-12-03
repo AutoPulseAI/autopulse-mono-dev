@@ -3,7 +3,17 @@ export const ASSIGN_RULES = 'Lead assignment rules';
 export const MERGE_DUPLICATES = 'Merge Duplicates';
 export const DUPLICATE_ALERTS = 'Duplicate Alerts';
 export const MANAGE_FORMS = 'Manage Forms';
-export const ADDED_DEFAULTS = Object.freeze([ASSIGN_RULES, MERGE_DUPLICATES, DUPLICATE_ALERTS, MANAGE_FORMS]);
+export const LEAD_PAGES = Object.freeze({
+  lead_panel: 'Page: Lead Panel',
+  lead_list: 'Page: Lead List',
+  add_lead: 'Page: Add Lead',
+  import_leads: 'Page: Import Leads',
+  lead_sources: 'Page: Lead Sources',
+});
+const LP = LEAD_PAGES;
+export const LEAD_PANEL_FOR_ALL = Object.freeze([LP.lead_panel, LP.lead_list, LP.add_lead]);
+export const LEAD_PANEL_MANAGERS = Object.freeze([LP.import_leads, LP.lead_sources]);
+export const ADDED_DEFAULTS = Object.freeze([ASSIGN_RULES, MERGE_DUPLICATES, DUPLICATE_ALERTS, MANAGE_FORMS, ...Object.values(LEAD_PAGES)]);
 
 export const PAGE_PERMISSIONS = Object.freeze({
   sales_dashboard: 'Page: Sales Dashboard',
@@ -17,16 +27,22 @@ export const PAGE_PERMISSIONS = Object.freeze({
   activity: 'Page: Activity',
 });
 
-export const NEW_PERMISSIONS = Object.freeze([USE_AI, ...Object.values(PAGE_PERMISSIONS)]);
+export const NEW_PERMISSIONS = Object.freeze([USE_AI, ...Object.values(PAGE_PERMISSIONS), ...Object.values(LEAD_PAGES)]);
 export const TOP_DEFAULTS = Object.freeze([ASSIGN_RULES, MERGE_DUPLICATES, DUPLICATE_ALERTS, MANAGE_FORMS]);
 
 export const READ_ONLY_LEADS = 'View All Leads (Read Only)';
 
-export const TOGGLE_GROUPS = Object.freeze([['leads', 'Leads'], ['customers', 'Customers'], ['pages', 'Pages'], ['admin', 'Admin']]);
+export const TOGGLE_GROUPS = Object.freeze([['lead_panel', 'Lead panel'], ['leads', 'Leads'], ['customers', 'Customers'], ['pages', 'Pages'], ['admin', 'Admin']]);
 
 export const TOGGLES = Object.freeze([
   { perm: 'Manage Leads', label: 'Work every lead in their scope', group: 'scope', viewOnly: READ_ONLY_LEADS },
   { perm: 'View Assigned Leads', label: 'Work their own leads', group: 'scope' },
+  { perm: LP.lead_panel, label: 'Lead panel (Leads menu)', group: 'lead_panel' },
+  { perm: LP.lead_list, label: 'Lead List', group: 'lead_panel', parent: LP.lead_panel },
+  { perm: LP.add_lead, label: 'Add Lead', group: 'lead_panel', parent: LP.lead_panel },
+  { perm: LP.import_leads, label: 'Import Leads', group: 'lead_panel', parent: LP.lead_panel },
+  { perm: ASSIGN_RULES, label: 'Lead Assignment', group: 'lead_panel', parent: LP.lead_panel },
+  { perm: LP.lead_sources, label: 'Lead Sources', group: 'lead_panel', parent: LP.lead_panel },
   { perm: 'Assign Leads', label: 'Assign / reassign a lead', group: 'leads' },
   { perm: 'Bulk Reassign Leads', label: 'Reassign many leads at once', group: 'leads' },
   { perm: MERGE_DUPLICATES, label: 'Review and merge duplicates', group: 'leads' },
@@ -45,7 +61,6 @@ export const TOGGLES = Object.freeze([
   { perm: PAGE_PERMISSIONS.parts_inventory, label: 'Parts Inventory', group: 'pages' },
   { perm: PAGE_PERMISSIONS.activity, label: 'Activity (who did what)', group: 'pages' },
   { perm: 'Manage Employee', label: 'Employees', group: 'admin' },
-  { perm: ASSIGN_RULES, label: 'Lead assignment rules', group: 'admin' },
   { perm: "Manage Employee's  Role", label: 'Job roles and permissions', group: 'admin' },
   { perm: 'Manage Follow-up setting', label: 'Settings and report schedule', group: 'admin' },
   { perm: MANAGE_FORMS, label: 'Forms library', group: 'admin' },
@@ -70,7 +85,8 @@ const SALES_PAGES = [P.sales_dashboard, P.desk_log, P.sold_customers, P.inventor
 const SERVICE_PAGES = [P.service_dashboard, P.service_customers, P.service_appointments, P.parts_inventory];
 export const DEPARTMENT_PAGES = Object.freeze({ sales: SALES_PAGES, service: [P.service_dashboard, P.service_customers, P.service_appointments], parts: [P.parts_inventory] });
 const WORK = ['Manage Appoinment', 'Manage Customer Conversation', USE_AI];
-const MANAGER = ['Manage Leads', 'Assign Leads', 'Bulk Reassign Leads', 'Dismiss Tasks', 'Manage Employee', 'Page: Activity', ASSIGN_RULES,
+const PANEL = LEAD_PANEL_FOR_ALL;
+const MANAGER = [...LEAD_PANEL_FOR_ALL, ...LEAD_PANEL_MANAGERS, 'Manage Leads', 'Assign Leads', 'Bulk Reassign Leads', 'Dismiss Tasks', 'Manage Employee', 'Page: Activity', ASSIGN_RULES,
   MERGE_DUPLICATES, DUPLICATE_ALERTS, ...WORK];
 
 export const JOB_ROLES = Object.freeze([
@@ -81,21 +97,21 @@ export const JOB_ROLES = Object.freeze([
   { key: 'sales_manager', name: 'Sales Manager', department: 'sales', level: 'manager',
     permissions: [...MANAGER, ...SALES_PAGES, 'Manage Follow-up setting'] },
   { key: 'salesperson', name: 'Salesperson', department: 'sales', level: 'staff',
-    permissions: ['View Assigned Leads', ...WORK, ...SALES_PAGES] },
+    permissions: [...PANEL, 'View Assigned Leads', ...WORK, ...SALES_PAGES] },
   { key: 'bdc_agent', name: 'BDC Agent', department: 'sales', level: 'bdc',
-    permissions: ['View Assigned Leads', 'Assign Leads', ...WORK, P.sales_dashboard, P.desk_log, P.inventory] },
+    permissions: [...PANEL, 'View Assigned Leads', 'Assign Leads', ...WORK, P.sales_dashboard, P.desk_log, P.inventory] },
   { key: 'fi_manager', name: 'F&I Manager', department: 'sales', level: 'staff',
-    permissions: ['View Assigned Leads', 'Manage Appoinment', 'Manage Customer Conversation', P.desk_log, P.sold_customers, P.inventory] },
+    permissions: [...PANEL, 'View Assigned Leads', 'Manage Appoinment', 'Manage Customer Conversation', P.desk_log, P.sold_customers, P.inventory] },
   { key: 'service_manager', name: 'Service Manager', department: 'service', level: 'manager',
     permissions: [...MANAGER, ...SERVICE_PAGES, 'Manage Follow-up setting'] },
   { key: 'service_advisor', name: 'Service Advisor', department: 'service', level: 'staff',
-    permissions: ['View Assigned Leads', ...WORK, ...SERVICE_PAGES] },
+    permissions: [...PANEL, 'View Assigned Leads', ...WORK, ...SERVICE_PAGES] },
   { key: 'service_bdc_agent', name: 'Service BDC Agent', department: 'service', level: 'bdc',
-    permissions: ['View Assigned Leads', 'Assign Leads', ...WORK, ...SERVICE_PAGES] },
+    permissions: [...PANEL, 'View Assigned Leads', 'Assign Leads', ...WORK, ...SERVICE_PAGES] },
   { key: 'technician', name: 'Technician', department: 'service', level: 'service_only',
-    permissions: [P.service_customers, P.service_appointments] },
+    permissions: [...PANEL, P.service_customers, P.service_appointments] },
   { key: 'dispatcher', name: 'Dispatcher', department: 'service', level: 'service_only',
-    permissions: [P.service_customers, P.service_appointments, P.service_dashboard] },
+    permissions: [...PANEL, P.service_customers, P.service_appointments, P.service_dashboard] },
 ]);
 
 export const LEVEL_RANK = Object.freeze({ gm: 3, manager: 2, bdc: 1, staff: 1, service_only: 1 });

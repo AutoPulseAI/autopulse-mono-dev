@@ -4,6 +4,7 @@ import LeadMerge from '../models/LeadMerge.js';
 import { logActivity } from './activityLog.js';
 import { notify } from './notify.js';
 import { OPEN, forgetDuplicates, leadDept, leadName, sameVehicle } from './leadDuplicates.js';
+import { survivorOf } from './customerFamily.js';
 
 const MOVES = [
   ['emails', 'Email', 'oid', {}],
@@ -91,7 +92,7 @@ async function unlinkAi(before, dropId, keepId) {
   await col.updateOne({ lead_id: drop }, { $set: set, $unset: unset });
 }
 
-export async function mergeLeads({ dealerId, keepId, dropIds, user }) {
+export async function mergeLeads({ dealerId, keepId, dropIds, user, manual = false }) {
   const dealer = String(dealerId);
   const ids = [String(keepId), ...dropIds.map(String)];
   if (new Set(ids).size !== ids.length || ids.some((x) => !mongoose.isValidObjectId(x))) throw new MergeError('Lead ids are not valid');
@@ -100,11 +101,17 @@ export async function mergeLeads({ dealerId, keepId, dropIds, user }) {
   const keep = leads.find((l) => String(l._id) === String(keepId));
   const drops = leads.filter((l) => String(l._id) !== String(keepId));
   const openRx = OPEN.$not;
+  const isClosed = (l) => openRx.test(l.fe_lead_status || '');
+  const survivor = manual ? new Map(await Promise.all([...new Set(leads.map((l) => String(l.customer_id || '')))]
+    .map(async (c) => [c, c ? await survivorOf(c, dealer) : '']))) : null;
+  const customerOf = (l) => (manual ? survivor.get(String(l.customer_id || '')) : String(l.customer_id || ''));
+  if (manual && isClosed(keep) && leads.some((l) => !isClosed(l))) throw new MergeError('Keep an open lead: the open lead is the one that is worked', 409);
   for (const l of leads) {
     if (l.merged_into) throw new MergeError(`${leadName(l)} was already merged`, 409);
-    if (openRx.test(l.fe_lead_status || '')) throw new MergeError(`${leadName(l)} is closed`, 409);
-    if (String(l.customer_id || '') !== String(keep.customer_id || '')) throw new MergeError('The leads belong to different customers', 409);
-    if (leadDept(l) !== leadDept(keep) || !sameVehicle(l, keep)) throw new MergeError('The leads are for a different department or vehicle', 409);
+    if (!manual && isClosed(l)) throw new MergeError(`${leadName(l)} is closed`, 409);
+    if (customerOf(l) !== customerOf(keep)) throw new MergeError('The leads belong to different customers', 409);
+    if (leadDept(l) !== leadDept(keep)) throw new MergeError('Sales and service leads can\'t be merged', 409);
+    if (!manual && !sameVehicle(l, keep)) throw new MergeError('The leads are for a different vehicle', 409);
   }
   const done = [];
   for (const drop of drops) {
