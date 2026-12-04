@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-04T21:30:52.805Z",
+ "generatedAt": "2026-12-04T22:56:14.052Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-04T21:30:52.657Z",
  "totals": {
   "sections": 88,
-  "features": 308,
+  "features": 309,
   "buttons": 1261,
   "fields": 418
  },
@@ -7447,6 +7447,31 @@
      "code": "DEL-03"
     },
     {
+     "id": "dealer/desk-log.f.stock-search",
+     "title": "Stock # finds the car in check-in and Add Lead",
+     "about": "Betsy, 5 Dec 2026: stock numbers from every inventory feed are searchable (Pristine 57786 had no result).",
+     "steps": [
+      "Customer Check-in → in Stock # type a stock number of a car in the dealership's inventory.",
+      "Add Lead → in Find the vehicle in stock type the same stock number."
+     ],
+     "expect": "The car is listed in both with its stock number shown (never No stock #).",
+     "stepParts": [
+      [
+       "Customer Check-in → in Stock # type a stock number of a car in the dealership's inventory"
+      ],
+      [
+       "Add Lead → in Find the vehicle in stock type the same stock number"
+      ]
+     ],
+     "expectList": [
+      "The car is listed in both with its stock number shown (never No stock #)"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DEL-04"
+    },
+    {
      "id": "dealer/desk-log.f.delete-check-in",
      "title": "Delete a check-in made by mistake",
      "about": "3 Dec 2026: a customer checked in by accident can be taken off the Desk Log.",
@@ -7483,7 +7508,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-04"
+     "code": "DEL-05"
     },
     {
      "id": "dealer/desk-log.f.stage-outcome",
@@ -7509,7 +7534,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-05"
+     "code": "DEL-06"
     },
     {
      "id": "dealer/desk-log.f.menu-last-row",
@@ -7535,7 +7560,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-06"
+     "code": "DEL-07"
     },
     {
      "id": "dealer/desk-log.f.trade-from-conversation",
@@ -7556,7 +7581,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-07"
+     "code": "DEL-08"
     },
     {
      "id": "dealer/desk-log.f.lead-type",
@@ -7578,7 +7603,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-08"
+     "code": "DEL-09"
     },
     {
      "id": "dealer/desk-log.f.filters-print",
@@ -7605,7 +7630,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-09"
+     "code": "DEL-10"
     },
     {
      "id": "dealer/desk-log.t.G-011",
@@ -7619,7 +7644,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-10"
+     "code": "DEL-11"
     },
     {
      "id": "dealer/desk-log.t.G-012",
@@ -7633,7 +7658,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-11"
+     "code": "DEL-12"
     },
     {
      "id": "dealer/desk-log.t.G-013",
@@ -7647,7 +7672,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-12"
+     "code": "DEL-13"
     },
     {
      "id": "dealer/desk-log.t.G-014",
@@ -7661,7 +7686,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-13"
+     "code": "DEL-14"
     },
     {
      "id": "dealer/desk-log.t.G-015",
@@ -7675,7 +7700,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-14"
+     "code": "DEL-15"
     },
     {
      "id": "dealer/desk-log.t.G-016",
@@ -7689,7 +7714,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-15"
+     "code": "DEL-16"
     },
     {
      "id": "dealer/desk-log.t.G-017",
@@ -7703,7 +7728,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-16"
+     "code": "DEL-17"
     },
     {
      "id": "dealer/desk-log.t.G-018",
@@ -7717,7 +7742,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-17"
+     "code": "DEL-18"
     },
     {
      "id": "dealer/desk-log.t.G-024",
@@ -7731,7 +7756,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-18"
+     "code": "DEL-19"
     },
     {
      "id": "dealer/desk-log.t.G-056",
@@ -7745,7 +7770,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-19"
+     "code": "DEL-20"
     },
     {
      "id": "dealer/desk-log.t.M25-13",
@@ -7759,7 +7784,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-20"
+     "code": "DEL-21"
     },
     {
      "id": "dealer/desk-log.t.M25-14",
@@ -7773,7 +7798,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-21"
+     "code": "DEL-22"
     }
    ],
    "buttons": [

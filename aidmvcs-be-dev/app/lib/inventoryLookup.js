@@ -1,7 +1,8 @@
 import Vehicle from '../models/Vehicle.js';
+import { STOCK_FIELDS, stockOf } from './stockNumber.js';
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const FIELDS = 'stockNumber vin year make model trim condition exteriorColor mileage internetSpecial internetReduced removedAt';
+const FIELDS = `${STOCK_FIELDS.join(' ')} vin year make model trim condition exteriorColor mileage internetSpecial internetReduced removedAt`;
 const GONE_LIMIT = 4;
 
 function matchFor(text) {
@@ -14,11 +15,11 @@ function matchFor(text) {
     const re = new RegExp(escape(w), 'i');
     return { $or: [{ make: re }, { model: re }, { trim: re }, ...(/^\d{4}$/.test(w) ? [{ year: Number(w) }, { year: w }] : [])] };
   };
-  return { compact, or: [{ stockNumber: has }, { vin: has }, { $and: words.map(wordMatch) }] };
+  return { compact, or: [...STOCK_FIELDS.map((f) => ({ [f]: has })), { vin: has }, { $and: words.map(wordMatch) }] };
 }
 
 function shape(c) {
-  return { stock_number: c.stockNumber ? String(c.stockNumber) : null,
+  return { stock_number: stockOf(c),
     vin: c.vin ? String(c.vin).toUpperCase() : null, year: Number(c.year) || null, make: c.make || null,
     model: c.model || null, trim: c.trim || null, condition: c.condition || null, color: c.exteriorColor || null,
     mileage: Number(c.mileage) || null, price: Number(c.internetReduced || c.internetSpecial) || null,
@@ -35,11 +36,11 @@ export async function lookupInventory(dealerId, text, { limit = 8 } = {}) {
       .sort({ removedAt: -1 }).limit(GONE_LIMIT * 3).lean(),
   ]);
   const starts = (v) => String(v || '').toLowerCase().startsWith(q);
-  const rank = (c) => (String(c.stockNumber || '').toLowerCase() === q || String(c.vin || '').toLowerCase() === q ? 0
-    : starts(c.stockNumber) || starts(c.vin) ? 1 : 2);
-  inStock.sort((a, b) => rank(a) - rank(b) || String(a.stockNumber || '').localeCompare(String(b.stockNumber || '')));
-  const seen = new Set(inStock.map((c) => String(c.vin || c.stockNumber)));
-  const old = gone.filter((c) => !seen.has(String(c.vin || c.stockNumber)) && seen.add(String(c.vin || c.stockNumber)))
+  const rank = (c) => (String(stockOf(c) || '').toLowerCase() === q || String(c.vin || '').toLowerCase() === q ? 0
+    : starts(stockOf(c)) || starts(c.vin) ? 1 : 2);
+  inStock.sort((a, b) => rank(a) - rank(b) || String(stockOf(a) || '').localeCompare(String(stockOf(b) || '')));
+  const seen = new Set(inStock.map((c) => String(c.vin || stockOf(c))));
+  const old = gone.filter((c) => !seen.has(String(c.vin || stockOf(c))) && seen.add(String(c.vin || stockOf(c))))
     .sort((a, b) => rank(a) - rank(b)).slice(0, GONE_LIMIT);
   return [...inStock.slice(0, limit), ...old].map(shape);
 }
