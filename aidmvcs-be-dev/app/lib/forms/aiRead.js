@@ -1,9 +1,9 @@
 import { clean, readPages } from './detect.js';
 import { CHECKABLE, LIST_SOURCES, SOURCES } from './sources.js';
 
-const API_URL = 'https://api.openai.com/v1/responses';
+export const API_URL = 'https://api.openai.com/v1/responses';
 export const MODELS = { standard: process.env.OPENAI_FORMS_MODEL || 'gpt-6.1-terra', retry: process.env.OPENAI_FORMS_MODEL_RETRY || 'gpt-6.2-sol' };
-const key = () => process.env.OPENAI_API_KEY || process.env.OPENAPI_KEY || '';
+export const key = () => process.env.OPENAI_API_KEY || process.env.OPENAPI_KEY || '';
 export const aiAvailable = () => Boolean(key());
 
 const TYPES = ['text', 'date', 'checkbox', 'radio', 'signature', 'initials'];
@@ -88,7 +88,7 @@ async function ask(buffer, filename, model, text) {
   } finally { clearTimeout(timer); }
 }
 
-function viewBoxOf(p, f) {
+export function viewBoxOf(p, f) {
   const h = f.h || f.size || 10;
   const pts = f.kind === 'pdf_field' || f.field_type === 'checkbox'
     ? [[f.x, f.y], [f.x + f.w, f.y + h]]
@@ -98,11 +98,11 @@ function viewBoxOf(p, f) {
   return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
 }
 
-const frac = (p, b) => [b.x0 / p.width, 1 - b.y1 / p.height, b.x1 / p.width, 1 - b.y0 / p.height];
+export const frac = (p, b) => [b.x0 / p.width, 1 - b.y1 / p.height, b.x1 / p.width, 1 - b.y0 / p.height];
 const clamp = (v) => Math.min(1, Math.max(0, Number(v) || 0));
 const SURE = { high: 0.9, low: 0.6 };
 
-function placeText(p, b) {
+export function placeText(p, b) {
   const [x0, x1] = [clamp(b.x0), clamp(b.x1)].sort((a, z) => a - z);
   const [y0, y1] = [clamp(b.y0), clamp(b.y1)].sort((a, z) => a - z);
   if (x1 - x0 < 0.01) return null;
@@ -123,7 +123,7 @@ function placeText(p, b) {
   return { x: ux, y: uy, w: Math.max(10, w - 4), h: height, size };
 }
 
-function placeBox(p, b, used, option) {
+export function placeBox(p, b, used, option) {
   const cx = ((clamp(b.x0) + clamp(b.x1)) / 2) * p.width;
   const cy = (1 - (clamp(b.y0) + clamp(b.y1)) / 2) * p.height;
   const near = (p.sq || []).filter((s) => !used.has(s))

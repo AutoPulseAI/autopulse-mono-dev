@@ -61,6 +61,13 @@ export const isSensitive = (key) => Boolean(BY_KEY.get(key)?.sensitive);
 const text = (v) => (v == null ? '' : String(v).replace(/\s+/g, ' ').trim());
 const money = (n) => (n == null || n === '' || !Number.isFinite(Number(n)) ? ''
   : `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+export function phoneText(v) {
+  const raw = text(v);
+  const d = raw.replace(/\D/g, '');
+  const us = d.length === 11 && d[0] === '1' ? d.slice(1) : d;
+  if (us.length === 10 && !/^\+(?!1)/.test(raw)) return `(${us.slice(0, 3)}) ${us.slice(3, 6)}-${us.slice(6)}`;
+  return raw;
+}
 const oidOrNull = (v) => (v && mongoose.isValidObjectId(String(v)) ? new mongoose.Types.ObjectId(String(v)) : null);
 
 function primary(list) {
@@ -92,27 +99,34 @@ export async function collectValues({ dealerId, customerId, leadId, tradeInIds =
   const last = text([parts.last_name, parts.suffix].filter(Boolean).join(' '));
   const address = primaryAddress(customer) || {};
   const street = [text(address.line1), text(address.line2)].filter(Boolean).join(', ');
-  const v = { ...(desk?.vehicle || {}) };
-  const vehicle = { year: text(v.year || lead?.vehicle_year), make: text(v.make || lead?.vehicle_make),
-    model: text(v.model || lead?.vehicle_model), trim: text(v.trim), vin: text(v.vin || lead?.vin).toUpperCase(),
-    stock_number: text(desk?.stock_number) };
-  const car = vehicle.vin ? await Vehicle.findOne({ dealerId, vin: vehicle.vin }).lean() : null;
-  if (car && !vehicle.stock_number) vehicle.stock_number = text(car.stockNumber || car.stock_number || car.stock);
+  const wanted = lead?.vehicles_of_interest?.length ? lead.vehicles_of_interest[lead.vehicles_of_interest.length - 1] : {};
+  const desked = desk?.vehicle && (desk.vehicle.vin || desk.vehicle.make || desk.vehicle.model) ? desk.vehicle : null;
+  const v = desked || { year: lead?.vehicle_year || wanted.year, make: lead?.vehicle_make || wanted.make, model: lead?.vehicle_model || wanted.model,
+    trim: lead?.vehicle_trim || wanted.trim, vin: lead?.vin || wanted.vin, color: lead?.vehicle_color };
+  const vehicle = { year: text(v.year), make: text(v.make), model: text(v.model), trim: text(v.trim), vin: text(v.vin).toUpperCase(),
+    stock_number: text(desk?.stock_number || (desked ? '' : wanted.stock)) };
+  const car = vehicle.vin ? await Vehicle.findOne({ dealerId, vin: { $in: [vehicle.vin, vehicle.vin.toLowerCase()] } }).lean()
+    : vehicle.stock_number ? await Vehicle.findOne({ dealerId, $or: [{ stockNumber: vehicle.stock_number }, { stock_number: vehicle.stock_number }, { stock: vehicle.stock_number }] }).lean() : null;
+  if (car) {
+    if (!vehicle.stock_number) vehicle.stock_number = text(car.stockNumber || car.stock_number || car.stock);
+    if (!vehicle.vin) vehicle.vin = text(car.vin).toUpperCase();
+    for (const k of ['year', 'make', 'model', 'trim']) if (!vehicle[k]) vehicle[k] = text(car[k]);
+  }
   const deal = vehicle.vin ? await Deal.findOne({ dealer_id: dealerId, vin: vehicle.vin }).sort({ createdAt: -1 }).lean() : null;
   const labelled = (label) => text((customer.phones || []).find((x) => x.label === label && text(x.value))?.value);
   const details = customer.details || {};
 
   const values = {
     'customer.full_name': name, 'customer.first_name': first, 'customer.middle_name': middle, 'customer.last_name': last,
-    'customer.phone': primary(customer.phones) || text(lead?.phone), 'customer.email': primary(customer.emails) || text(lead?.email),
+    'customer.phone': phoneText(primary(customer.phones) || lead?.phone), 'customer.email': primary(customer.emails) || text(lead?.email),
     'customer.address_line': street, 'customer.city': text(address.city), 'customer.state': text(address.state),
     'customer.zip': text(address.zip),
     'customer.address_full': [street, text(address.city), [text(address.state), text(address.zip)].filter(Boolean).join(' ')]
       .filter(Boolean).join(', '),
-    'customer.county': text(address.county), 'customer.home_phone': labelled('home'), 'customer.work_phone': labelled('work'),
-    'co_buyer.name': text(details.co_buyer_name), 'co_buyer.phone': text(details.co_buyer_phone),
+    'customer.county': text(address.county), 'customer.home_phone': phoneText(labelled('home')), 'customer.work_phone': phoneText(labelled('work')),
+    'co_buyer.name': text(details.co_buyer_name), 'co_buyer.phone': phoneText(details.co_buyer_phone),
     'co_buyer.email': text(details.co_buyer_email),
-    'vehicle.color': text(car?.exteriorColor || car?.color),
+    'vehicle.color': text(v.color || v.exterior_color || car?.exteriorColor || car?.exterior_color || car?.color),
     'vehicle.mileage': Number.isFinite(Number(car?.mileage)) && text(car?.mileage) ? Number(car.mileage).toLocaleString('en-US') : text(car?.mileage),
     'vehicle.condition': /^new$/i.test(text(car?.condition || car?.type)) ? 'New' : /used|pre/i.test(text(car?.condition || car?.type)) ? 'Used' : '',
     'deal.number': text(deal?.deal_number),
@@ -127,7 +141,7 @@ export async function collectValues({ dealerId, customerId, leadId, tradeInIds =
     'staff.prepared_by': text(user?.name),
     'dealer.name': text(info.store_name) || text(dealer?.name), 'dealer.address': text(info.store_address),
     'dealer.city': text(info.store_city), 'dealer.state': text(info.store_state), 'dealer.zip': text(info.store_postal),
-    'dealer.phone': text(info.store_contact_number || info.dealer_phone), 'dealer.email': text(info.store_contact_mail),
+    'dealer.phone': phoneText(info.store_contact_number || info.dealer_phone), 'dealer.email': text(info.store_contact_mail),
     'dealer.website': text(info.store_website),
   };
   const tradeValues = (t) => ({
@@ -141,4 +155,30 @@ export async function collectValues({ dealerId, customerId, leadId, tradeInIds =
   const tradeMaps = trades.map((t) => Object.fromEntries(Object.entries(tradeValues(t)).map(([k, val]) => [`trade.${k}`, val])));
   for (const [k] of TRADE_FIELDS) values[`trade.${k}`] = tradeMaps[0]?.[`trade.${k}`] || '';
   return { values, lead, trades: tradeMaps };
+}
+
+const SAMPLE = {
+  'customer.full_name': 'Christopher A. Montgomery-Wells', 'customer.first_name': 'Christopher', 'customer.middle_name': 'Alexander',
+  'customer.last_name': 'Montgomery-Wells', 'customer.phone': '(201) 555-0142', 'customer.email': 'christopher.montgomery@example.com',
+  'customer.address_line': '12345 Northwest Riverside Blvd, Apt 210', 'customer.city': 'Harrisburg', 'customer.state': 'PA',
+  'customer.zip': '17101', 'customer.address_full': '12345 Northwest Riverside Blvd, Apt 210, Harrisburg, PA 17101',
+  'customer.county': 'Dauphin', 'customer.home_phone': '(717) 555-0187', 'customer.work_phone': '(717) 555-0123',
+  'co_buyer.name': 'Alexandra Montgomery-Wells', 'co_buyer.phone': '(201) 555-0199', 'co_buyer.email': 'alexandra.mw@example.com',
+  'vehicle.year': '2021', 'vehicle.make': 'Mercedes-Benz', 'vehicle.model': 'GLE', 'vehicle.trim': 'GLE 350 4MATIC SUV',
+  'vehicle.vin': '4JGFB4JB0MA526112', 'vehicle.stock_number': 'P12345A', 'vehicle.description': '2021 Mercedes-Benz GLE GLE 350 4MATIC SUV',
+  'vehicle.color': 'Polar White', 'vehicle.make_model': 'Mercedes-Benz GLE', 'vehicle.mileage': '34,512', 'vehicle.condition': 'Used',
+  'deal.number': '104562', 'trade.year': '2017', 'trade.make': 'Toyota', 'trade.model': 'Highlander', 'trade.make_model': 'Toyota Highlander',
+  'trade.trim': 'XLE V6 AWD', 'trade.vin': '5TDJZRFH4HS123456', 'trade.miles': '98,240', 'trade.color': 'Celestial Silver Metallic',
+  'trade.description': '2017 Toyota Highlander XLE V6 AWD', 'trade.offer': '$18,500.00', 'trade.acv': '$17,250.00',
+  'trade.payoff': '$9,875.42', 'trade.lienholder': 'Toyota Financial Services',
+  'staff.salesperson': 'Jordan Smith', 'staff.sales_manager': 'Taylor Brooks', 'staff.prepared_by': 'Jordan Smith',
+  'dealer.name': 'Autopulse Demo Motors', 'dealer.address': '4500 Jonestown Road', 'dealer.city': 'Harrisburg', 'dealer.state': 'PA',
+  'dealer.zip': '17109', 'dealer.phone': '(717) 555-0100', 'dealer.email': 'sales@example.com', 'dealer.website': 'www.example.com',
+};
+
+export function sampleValues(tz = 'America/New_York') {
+  const day = moment().tz(tz).format('MM/DD/YYYY');
+  const out = { ...SAMPLE };
+  for (const s of SOURCES) if (s.key.startsWith('date.')) out[s.key] = day;
+  return out;
 }

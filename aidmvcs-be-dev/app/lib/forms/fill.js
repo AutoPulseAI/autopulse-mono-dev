@@ -1,5 +1,6 @@
 import { PDFDocument, PDFRef, StandardFonts, degrees, rgb } from 'pdf-lib';
 import { ticks } from './sources.js';
+import { coveredWords, findBoxes, placeInBoxes, readPages } from './layout.js';
 
 const EXTRA = { Ł: 'L', ł: 'l', Đ: 'D', đ: 'd', Ħ: 'H', ħ: 'h', ı: 'i', Ŀ: 'L', ŀ: 'l', ŉ: 'n', Ŧ: 'T', ŧ: 't' };
 
@@ -25,6 +26,20 @@ function fit(font, text, size, width) {
   return { text: t, size: s };
 }
 
+function wrap(font, text, size, width, height) {
+  for (let s = size; s >= 6; s -= 0.5) {
+    const lines = []; let line = '';
+    for (const word of text.split(' ')) {
+      const next = line ? `${line} ${word}` : word;
+      if (font.widthOfTextAtSize(next, s) <= width) line = next;
+      else { if (line) lines.push(line); line = word; }
+    }
+    if (line) lines.push(line);
+    if (lines.length * s * 1.15 <= height && lines.every((l) => font.widthOfTextAtSize(l, s) <= width)) return { lines, size: s };
+  }
+  return null;
+}
+
 function shift(x, y, rot, along, up) {
   const a = (rot * Math.PI) / 180;
   return [x + along * Math.cos(a) - up * Math.sin(a), y + along * Math.sin(a) + up * Math.cos(a)];
@@ -34,14 +49,23 @@ export const EXPORT_MARK = 'autopulse-filled-copy';
 
 export const HAND_ONLY = ['signature', 'initials', 'checkbox', 'radio'];
 
-export async function fillForm(buffer, fields, values, { preview = false, describe = (k) => k, overrides = {} } = {}) {
+export async function fillForm(buffer, fields, values, { preview = false, describe = (k) => k, overrides = {}, ink = null } = {}) {
+  const navy = ink ? rgb(...ink) : rgb(0.05, 0.05, 0.3);
   const doc = await PDFDocument.load(buffer, { updateMetadata: false });
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const boldFont = fields.some((f) => f.field_type === 'replace' && f.bold) ? await doc.embedFont(StandardFonts.HelveticaBold) : null;
   const pages = doc.getPages();
   const form = doc.getForm();
   try { if (form.hasXFA()) form.deleteXFA(); } catch { }
-  let filled = 0; const empty = []; const unprintable = [];
+  let filled = 0; const empty = []; const unprintable = []; const notes = [];
+  const note = (f, issue) => notes.push({ id: f.id, label: f.label, issue });
+  let geo = null;
+  if (!preview && fields.some((f) => f.kind !== 'pdf_field' && f.field_type !== 'replace')) { try { geo = await readPages(buffer); } catch { geo = null; } }
+  const boxes = preview || !geo ? new Map() : await findBoxes(buffer, fields, geo);
+  const covers = (f, x, y, width, size) => {
+    const words = f.kind === 'pdf_field' ? null : coveredWords(geo?.[f.page - 1], f, x, y, width, size);
+    if (words) note(f, `prints over the form's words "${words}"`);
+  };
   for (const [i, f] of fields.entries()) {
     const page = pages[f.page - 1];
     const rot = Number(f.rot) || 0;
@@ -84,7 +108,7 @@ export async function fillForm(buffer, fields, values, { preview = false, descri
       if (!page) continue;
       const side = Math.max(5, Math.min(f.w || 8, f.h || 8));
       const size = side * 0.95;
-      page.drawText('X', { x: f.x + (side - font.widthOfTextAtSize('X', size)) / 2, y: f.y + side * 0.15, size, font, color: rgb(0.05, 0.05, 0.3) });
+      page.drawText('X', { x: f.x + (side - font.widthOfTextAtSize('X', size)) / 2, y: f.y + side * 0.15, size, font, color: navy });
       filled += 1;
       continue;
     }
@@ -94,10 +118,24 @@ export async function fillForm(buffer, fields, values, { preview = false, descri
     if (!raw) { if (!typed) empty.push(f.label); continue; }
     let value = printable(font, raw);
     if (!value) { unprintable.push(f.label); continue; }
+    const cells = boxes.get(f.id);
+    const placed = cells && page ? placeInBoxes(font, f, value, cells) : null;
+    if (placed) {
+      if (f.kind === 'pdf_field') { try { form.getTextField(f.pdf_field).setText(''); } catch { } }
+      const y = f.kind === 'pdf_field' ? f.y + Math.max(1, ((f.h || 12) - placed.size * 0.72) / 2)
+        : (f.h || 0) > placed.size * 1.6 ? f.y - 2 + ((f.h || 0) - placed.size * 0.72) / 2 : f.y;
+      for (const d of placed.draws) page.drawText(d.text, { x: d.x, y, size: placed.size, font, color: navy });
+      if (!placed.crowded) covers(f, placed.draws[0].x, y, placed.draws.at(-1).x + font.widthOfTextAtSize(placed.draws.at(-1).text, placed.size) - placed.draws[0].x, placed.size);
+      if (placed.crowded) note(f, `${value.replace(/\s+/g, '').length} characters but only ${cells.length} boxes`);
+      else if (placed.size < 6.5) note(f, 'small print to fit the boxes');
+      filled += 1;
+      continue;
+    }
     if (f.kind === 'pdf_field') {
       try {
         const field = form.getTextField(f.pdf_field);
         const max = field.getMaxLength();
+        if (max && value.length > max) note(f, `cut to ${max} characters`);
         if (max) value = value.slice(0, max);
         field.setText(value); filled += 1;
       } catch { }
@@ -107,14 +145,27 @@ export async function fillForm(buffer, fields, values, { preview = false, descri
     if (f.comb > 1 && !rot) {
       const cell = ((f.w || 0) + 2) / f.comb;
       const size = Math.min(f.size || 10, cell * 0.9);
+      if (value.length > f.comb) note(f, `${value.length} characters but only ${f.comb} boxes`);
       [...value.slice(0, f.comb)].forEach((ch, k) => {
-        page.drawText(ch, { x: f.x - 2 + cell * k + (cell - font.widthOfTextAtSize(ch, size)) / 2, y: f.y, size, font, color: rgb(0.05, 0.05, 0.3) });
+        page.drawText(ch, { x: f.x - 2 + cell * k + (cell - font.widthOfTextAtSize(ch, size)) / 2, y: f.y, size, font, color: navy });
       });
       filled += 1;
       continue;
     }
-    const { text, size } = fit(font, value, f.size || 10, f.w);
-    page.drawText(text, { x: f.x, y: f.y, size, font, color: rgb(0.05, 0.05, 0.3), rotate: degrees(rot) });
+    let { text, size } = fit(font, value, f.size || 10, f.w);
+    const tall = (f.h || 0) >= 2 * 7 * 1.15 && f.h > (f.size || 10) * 1.6;
+    if ((text !== value || size < 7) && tall && !rot) {
+      const lines = wrap(font, value, Math.min(f.size || 10, f.h * 0.5), f.w, f.h);
+      if (lines) {
+        lines.lines.forEach((l, k) => page.drawText(l, { x: f.x, y: f.y + f.h - lines.size * (k + 1) * 1.15 + lines.size * 0.2, size: lines.size, font, color: navy }));
+        filled += 1;
+        continue;
+      }
+    }
+    if (text !== value) note(f, `cut: "${value}" does not fit, printed "${text}"`);
+    else if (size < 7) note(f, 'very small print to fit');
+    page.drawText(text, { x: f.x, y: f.y, size, font, color: navy, rotate: degrees(rot) });
+    if (!rot) covers(f, f.x, f.y, font.widthOfTextAtSize(text, size), size);
     filled += 1;
   }
   if (!preview) {
@@ -128,5 +179,5 @@ export async function fillForm(buffer, fields, values, { preview = false, descri
     }
   }
   if (!preview) doc.setKeywords([EXPORT_MARK]);
-  return { pdf: Buffer.from(await doc.save()), filled, empty, unprintable };
+  return { pdf: Buffer.from(await doc.save()), filled, empty, unprintable, notes };
 }

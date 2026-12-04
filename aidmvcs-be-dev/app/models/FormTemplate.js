@@ -20,6 +20,8 @@ const fieldSchema = new mongoose.Schema({
   text: { type: String, default: undefined },
   bold: { type: Boolean, default: undefined },
   font_size: { type: Number, default: undefined },
+  proof_fixed: { type: Boolean, default: undefined },
+  proof_issue: { type: String, default: undefined },
 }, { _id: false });
 
 const versionSchema = new mongoose.Schema({

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-04T21:30:52.805Z",
+ "generatedAt": "2026-12-04T23:30:27.318Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,11 +55,11 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-12-04T21:30:52.657Z",
+ "inventoryAt": "2026-12-04T23:30:27.220Z",
  "totals": {
   "sections": 88,
-  "features": 308,
-  "buttons": 1261,
+  "features": 312,
+  "buttons": 1260,
   "fields": 418
  },
  "sections": [
@@ -337,30 +337,17 @@
      "code": "DMA-B01"
     },
     {
-     "id": "dealer/_menu.b.x.react-aria9905310572-r-2",
-     "label": "Switch store",
-     "kind": "button",
-     "el": "#react-aria9905310572-_r_2_",
-     "href": null,
-     "panel": "",
-     "about": "Switch store.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "DMA-B02"
-    },
-    {
-     "id": "dealer/_menu.b.x.react-aria9905310572-r-0",
+     "id": "dealer/_menu.b.x.react-aria7892786986-r-0",
      "label": "Notifications",
      "kind": "button",
-     "el": "#react-aria9905310572-_r_0_",
+     "el": "#react-aria7892786986-_r_0_",
      "href": null,
      "panel": "",
      "about": "Opens the notifications list.",
      "expect": "The newest notifications show; See all opens the full list.",
      "status": "live",
      "access": null,
-     "code": "DMA-B03"
+     "code": "DMA-B02"
     },
     {
      "id": "dealer/_menu.b.x.help-center.dealer-support",
@@ -373,7 +360,7 @@
      "expect": "Support opens in the same tab.",
      "status": "live",
      "access": null,
-     "code": "DMA-B04"
+     "code": "DMA-B03"
     },
     {
      "id": "dealer/_menu.b.x.autopulse-demo-motors",
@@ -386,7 +373,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B05"
+     "code": "DMA-B04"
     },
     {
      "id": "dealer/_menu.b.x.sales",
@@ -399,7 +386,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "DMA-B06"
+     "code": "DMA-B05"
     },
     {
      "id": "dealer/_menu.b.x.sales-dashboard.dealer-dashboard-department-sales",
@@ -412,7 +399,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B07"
+     "code": "DMA-B06"
     },
     {
      "id": "dealer/_menu.b.x.desk-log.dealer-desk-log",
@@ -425,7 +412,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B08"
+     "code": "DMA-B07"
     },
     {
      "id": "dealer/_menu.b.x.tasks.dealer-ai-actions-tab-tasks",
@@ -438,7 +425,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B09"
+     "code": "DMA-B08"
     },
     {
      "id": "dealer/_menu.b.x.leads.dealer-leads",
@@ -451,7 +438,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B10"
+     "code": "DMA-B09"
     },
     {
      "id": "dealer/_menu.b.x.hide-lead-pages",
@@ -464,7 +451,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B11"
+     "code": "DMA-B10"
     },
     {
      "id": "dealer/_menu.b.x.lead-list.dealer-leads",
@@ -477,7 +464,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B12"
+     "code": "DMA-B11"
     },
     {
      "id": "dealer/_menu.b.x.add-lead.dealer-leads-new",
@@ -490,7 +477,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B13"
+     "code": "DMA-B12"
     },
     {
      "id": "dealer/_menu.b.x.import-leads.dealer-leads-import",
@@ -503,7 +490,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B14"
+     "code": "DMA-B13"
     },
     {
      "id": "dealer/_menu.b.x.lead-assignment.dealer-leads-assignment",
@@ -516,7 +503,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B15"
+     "code": "DMA-B14"
     },
     {
      "id": "dealer/_menu.b.x.lead-sources.dealer-lead-sources",
@@ -529,7 +516,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B16"
+     "code": "DMA-B15"
     },
     {
      "id": "dealer/_menu.b.x.customers.dealer-customers",
@@ -542,7 +529,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B17"
+     "code": "DMA-B16"
     },
     {
      "id": "dealer/_menu.b.x.appointments.dealer-booking",
@@ -555,7 +542,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B18"
+     "code": "DMA-B17"
     },
     {
      "id": "dealer/_menu.b.x.ai-messages.dealer-ai-messages",
@@ -568,7 +555,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B19"
+     "code": "DMA-B18"
     },
     {
      "id": "dealer/_menu.b.x.ai-insights.dealer-ai-insights",
@@ -581,7 +568,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B20"
+     "code": "DMA-B19"
     },
     {
      "id": "dealer/_menu.b.x.service",
@@ -594,7 +581,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "DMA-B21"
+     "code": "DMA-B20"
     },
     {
      "id": "dealer/_menu.b.x.service-dashboard.dealer-dashboard-department-service",
@@ -607,7 +594,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B22"
+     "code": "DMA-B21"
     },
     {
      "id": "dealer/_menu.b.x.service-customers.dealer-service",
@@ -620,7 +607,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B23"
+     "code": "DMA-B22"
     },
     {
      "id": "dealer/_menu.b.x.service-appointments.dealer-service-appointments",
@@ -633,7 +620,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B24"
+     "code": "DMA-B23"
     },
     {
      "id": "dealer/_menu.b.x.parts-inventory.dealer-parts-inventory",
@@ -646,7 +633,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B25"
+     "code": "DMA-B24"
     },
     {
      "id": "dealer/_menu.b.x.activity.dealer-activity",
@@ -659,7 +646,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B26"
+     "code": "DMA-B25"
     },
     {
      "id": "dealer/_menu.b.x.campaigns.dealer-campaigns",
@@ -672,7 +659,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B27"
+     "code": "DMA-B26"
     },
     {
      "id": "dealer/_menu.b.x.sold-customers.dealer-sales",
@@ -685,7 +672,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B28"
+     "code": "DMA-B27"
     },
     {
      "id": "dealer/_menu.b.x.message-template.dealer-message-template",
@@ -699,7 +686,7 @@
      "status": "live",
      "access": null,
      "deadLink": true,
-     "code": "DMA-B29"
+     "code": "DMA-B28"
     },
     {
      "id": "dealer/_menu.b.x.my-subscription.dealer-subscribe",
@@ -712,7 +699,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B30"
+     "code": "DMA-B29"
     },
     {
      "id": "dealer/_menu.b.x.support-ticket.dealer-support",
@@ -725,7 +712,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B31"
+     "code": "DMA-B30"
     },
     {
      "id": "dealer/_menu.b.x.manage-vehicle.dealer-vehicle",
@@ -738,7 +725,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B32"
+     "code": "DMA-B31"
     },
     {
      "id": "dealer/_menu.b.x.autopulse-chat",
@@ -751,7 +738,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B33"
+     "code": "DMA-B32"
     },
     {
      "id": "dealer/_menu.b.x.admin",
@@ -764,7 +751,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B34"
+     "code": "DMA-B33"
     },
     {
      "id": "dealer/_menu.b.x.administration.dealer-admin",
@@ -777,7 +764,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B35"
+     "code": "DMA-B34"
     },
     {
      "id": "dealer/_menu.b.x.employee-management.dealer-staff",
@@ -790,7 +777,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B36"
+     "code": "DMA-B35"
     },
     {
      "id": "dealer/_menu.b.x.email-setup.dealer-email-accounts",
@@ -803,7 +790,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B37"
+     "code": "DMA-B36"
     },
     {
      "id": "dealer/_menu.b.x.settings.dealer-settings",
@@ -816,7 +803,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B38"
+     "code": "DMA-B37"
     },
     {
      "id": "dealer/_menu.b.x.forms-library.dealer-forms",
@@ -829,7 +816,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B39"
+     "code": "DMA-B38"
     },
     {
      "id": "dealer/_menu.b.x.report-scheduling.dealer-report-schedule",
@@ -842,7 +829,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B40"
+     "code": "DMA-B39"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-switch-store-opens.autopulse-demo-motorsspringfield",
@@ -855,7 +842,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B41"
+     "code": "DMA-B40"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-switch-store-opens.sign-up-test",
@@ -868,7 +855,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B42"
+     "code": "DMA-B41"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.clear-all",
@@ -881,7 +868,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "DMA-B43"
+     "code": "DMA-B42"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.customer-messages-not-read-yet-240-text-80-email.dealer-leads-message-filter-unread",
@@ -894,7 +881,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B44"
+     "code": "DMA-B43"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.duplicate-leads-duplicates-32-duplicate-leads-found-today-re.dealer-leads-duplicates",
@@ -907,7 +894,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B45"
+     "code": "DMA-B44"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.clear-duplicate-leads",
@@ -920,7 +907,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B46"
+     "code": "DMA-B45"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.duplicate-leads-duplicates-1-duplicate-lead-found-today-requ.dealer-leads-duplicates",
@@ -933,7 +920,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B47"
+     "code": "DMA-B46"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.see-all-notifications.dealer-notifications",
@@ -946,7 +933,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B48"
+     "code": "DMA-B47"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.update-profile",
@@ -959,7 +946,7 @@
      "expect": "Saves; a success message shows and the value stays after a refresh; a wrong value is refused with a message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B49"
+     "code": "DMA-B48"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.change-password",
@@ -972,7 +959,7 @@
      "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
      "status": "live",
      "access": null,
-     "code": "DMA-B50"
+     "code": "DMA-B49"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.dealer-setup",
@@ -985,7 +972,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B51"
+     "code": "DMA-B50"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.email-branding-setup",
@@ -998,7 +985,7 @@
      "expect": "Only to a test contact: it is sent once, shows in the conversation, in the customer's language.",
      "status": "live",
      "access": null,
-     "code": "DMA-B52"
+     "code": "DMA-B51"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.logout",
@@ -1011,7 +998,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B53"
+     "code": "DMA-B52"
     }
    ],
    "fields": [
@@ -5375,6 +5362,45 @@
      "code": "CUP-13"
     },
     {
+     "id": "dealer/customers/[id].f.forms-details",
+     "title": "Forms: Customer & vehicle details typed once for every form",
+     "about": "Betsy, 5 Dec 2026: we cannot keep typing the customer and vehicle info for each form.",
+     "steps": [
+      "Press Forms on a customer, then Customer & vehicle details.",
+      "Type a missing VIN, trim, color and co-buyer phone; Save.",
+      "Print two different forms that have those blanks.",
+      "Open one form's check window, type a value in a blank the CRM does not fill (e.g. Series), keep Use what I type on this customer's other forms ticked, Print; open another form with a blank of the same name."
+     ],
+     "expect": "The details window lists Customer, Co-buyer, Vehicle, Deal and Trade-in with what the CRM has in grey; saved values print on every form for this customer (vehicle and trade-in values per deal); a value typed in the check window is filled in next time on every form of this customer with a blank of the same name, marked typed before for this customer; untick the box and the typed value is for that print only; a value set back to the CRM's value follows the CRM again.",
+     "stepParts": [
+      [
+       "Press Forms on a customer, then Customer & vehicle details"
+      ],
+      [
+       "Type a missing VIN, trim, color and co-buyer phone",
+       "Save"
+      ],
+      [
+       "Print two different forms that have those blanks"
+      ],
+      [
+       "Open one form's check window, type a value in a blank the CRM does not fill (e.g. Series), keep Use what I type on this customer's other forms ticked, Print",
+       "open another form with a blank of the same name"
+      ]
+     ],
+     "expectList": [
+      "The details window lists Customer, Co-buyer, Vehicle, Deal and Trade-in with what the CRM has in grey",
+      "saved values print on every form for this customer (vehicle and trade-in values per deal)",
+      "a value typed in the check window is filled in next time on every form of this customer with a blank of the same name, marked typed before for this customer",
+      "untick the box and the typed value is for that print only",
+      "a value set back to the CRM's value follows the CRM again"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "CUP-14"
+    },
+    {
      "id": "dealer/customers/[id].t.G-005",
      "title": "G-005 · Independent multi-opportunity model",
      "about": "SOW v6 item (2 User functions): Done · live: Yes (on main by 17 Nov 2026).",
@@ -5386,7 +5412,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-14"
+     "code": "CUP-15"
     },
     {
      "id": "dealer/customers/[id].t.G-007",
@@ -5400,7 +5426,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-15"
+     "code": "CUP-16"
     },
     {
      "id": "dealer/customers/[id].t.G-026",
@@ -5414,7 +5440,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-16"
+     "code": "CUP-17"
     },
     {
      "id": "dealer/customers/[id].t.G-059",
@@ -5428,7 +5454,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-17"
+     "code": "CUP-18"
     },
     {
      "id": "dealer/customers/[id].t.G-061",
@@ -5442,7 +5468,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-18"
+     "code": "CUP-19"
     },
     {
      "id": "dealer/customers/[id].t.G-062",
@@ -5456,7 +5482,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-19"
+     "code": "CUP-20"
     },
     {
      "id": "dealer/customers/[id].t.G-063",
@@ -5470,7 +5496,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-20"
+     "code": "CUP-21"
     },
     {
      "id": "dealer/customers/[id].t.G-066",
@@ -5484,7 +5510,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-21"
+     "code": "CUP-22"
     },
     {
      "id": "dealer/customers/[id].t.M-10.8",
@@ -5495,7 +5521,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-22"
+     "code": "CUP-23"
     },
     {
      "id": "dealer/customers/[id].t.M-10.9",
@@ -5506,7 +5532,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-23"
+     "code": "CUP-24"
     },
     {
      "id": "dealer/customers/[id].t.M25-01",
@@ -5520,7 +5546,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-24"
+     "code": "CUP-25"
     },
     {
      "id": "dealer/customers/[id].t.M25-02",
@@ -5534,7 +5560,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-25"
+     "code": "CUP-26"
     }
    ],
    "buttons": [
@@ -5864,10 +5890,10 @@
      "code": "CUP-B25"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria4554530609-r-3",
+     "id": "dealer/customers/[id].b.x.react-aria7950145776-r-2",
      "label": "More actions",
      "kind": "button",
-     "el": "#react-aria4554530609-_r_3_",
+     "el": "#react-aria7950145776-_r_2_",
      "href": null,
      "panel": "PulseLoop360™ Customer Profile",
      "about": "More actions.",
@@ -6007,10 +6033,10 @@
      "code": "CUP-B36"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria4554530609-r-4",
+     "id": "dealer/customers/[id].b.x.react-aria7950145776-r-3",
      "label": "+ Tier",
      "kind": "button",
-     "el": "#react-aria4554530609-_r_4_",
+     "el": "#react-aria7950145776-_r_3_",
      "href": null,
      "panel": "PulseLoop360™ Customer Profile",
      "about": "+ Tier.",
@@ -6124,10 +6150,10 @@
      "code": "CUP-B45"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria4554530609-r-5",
+     "id": "dealer/customers/[id].b.x.react-aria7950145776-r-4",
      "label": "All Activity",
      "kind": "button",
-     "el": "#react-aria4554530609-_r_5_",
+     "el": "#react-aria7950145776-_r_4_",
      "href": null,
      "panel": "PulseLoop360™ Activity Timeline",
      "about": "Filter: All Activity.",
@@ -15982,6 +16008,111 @@
      "code": "FOL-03"
     },
     {
+     "id": "dealer/forms.f.forms-boxes",
+     "title": "Forms: VIN in its boxes, phones formatted, color and trim filled",
+     "about": "Betsy, 5 Dec 2026: the purchase agreement put the VIN across its boxes, the phone was not formatted, color and trim did not fill though mapped.",
+     "steps": [
+      "Print a form with a boxed VIN row (one box per character) for a customer whose lead has a VIN.",
+      "Print a form with phone blanks.",
+      "Print a form with Vehicle Color and Vehicle Trim blanks for a lead whose car is in inventory, or whose vehicle of interest has a trim."
+     ],
+     "expect": "Each VIN character sits in its own box, also when the boxes are uneven or drawn as small tick marks; a phone row split in three boxes gets area code, prefix and number; US phones print as (201) 334-8039; color comes from the inventory car (by VIN or stock number); trim comes from the Desk Log car, the inventory car or the lead's vehicle of interest.",
+     "stepParts": [
+      [
+       "Print a form with a boxed VIN row (one box per character) for a customer whose lead has a VIN"
+      ],
+      [
+       "Print a form with phone blanks"
+      ],
+      [
+       "Print a form with Vehicle Color and Vehicle Trim blanks for a lead whose car is in inventory, or whose vehicle of interest has a trim"
+      ]
+     ],
+     "expectList": [
+      "Each VIN character sits in its own box, also when the boxes are uneven or drawn as small tick marks",
+      "a phone row split in three boxes gets area code, prefix and number",
+      "US phones print as (201) 334-8039",
+      "color comes from the inventory car (by VIN or stock number)",
+      "trim comes from the Desk Log car, the inventory car or the lead's vehicle of interest"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "FOL-04"
+    },
+    {
+     "id": "dealer/forms.f.forms-sample",
+     "title": "Forms: With sample data shows how values land on the page",
+     "about": "The user, 5 Dec 2026: see not only the empty places but how the data is placed in them, with real sizes (VIN 17 characters).",
+     "steps": [
+      "Forms Library: open a form.",
+      "Tick With sample data at the top.",
+      "Read the side panel; click a name in it."
+     ],
+     "expect": "The pages show the form filled with example data of real lengths (17-character VIN, long name and address, phones), printed exactly the way a real print places it; the side panel lists each blank whose value had to be cut, printed very small, or has more characters than boxes, or says Everything fits; clicking a name shows that blank; after Edit and Save the sample is filled again with the new places.",
+     "stepParts": [
+      [
+       "Forms Library: open a form"
+      ],
+      [
+       "Tick With sample data at the top"
+      ],
+      [
+       "Read the side panel",
+       "click a name in it"
+      ]
+     ],
+     "expectList": [
+      "The pages show the form filled with example data of real lengths (17-character VIN, long name and address, phones), printed exactly the way a real print places it",
+      "the side panel lists each blank whose value had to be cut, printed very small, or has more characters than boxes, or says Everything fits",
+      "clicking a name shows that blank",
+      "after Edit and Save the sample is filled again with the new places"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "FOL-05"
+    },
+    {
+     "id": "dealer/forms.f.forms-proof",
+     "title": "Forms: the form checker checks a test print of every form",
+     "about": "The user, 5 Dec 2026: a vision model checks where the data lands once per form (upload, new version, Read again, Edit), fixes what it can, never on a customer print.",
+     "steps": [
+      "Upload a new form (or Edit and save one).",
+      "Open it: the side panel says the form checker is checking; wait a minute.",
+      "Read the side panel; open a blank marked To check.",
+      "Print the form for a customer."
+     ],
+     "expect": "The side panel says Checked by the form checker on <date>: every value lands in its place, or how many values were placed again and how many are To check; a To check blank shows the checker's words in an orange box (e.g. the VIN runs over the box lines); values it placed again sit on their line or in their boxes; the form history lists 'proof checked'; printing for a customer never waits for the checker and sends no customer data to the AI.",
+     "stepParts": [
+      [
+       "Upload a new form (or Edit and save one)"
+      ],
+      [
+       "Open it: the side panel says the form checker is checking",
+       "wait a minute"
+      ],
+      [
+       "Read the side panel",
+       "open a blank marked To check"
+      ],
+      [
+       "Print the form for a customer"
+      ]
+     ],
+     "expectList": [
+      "The side panel says Checked by the form checker on <date>: every value lands in its place, or how many values were placed again and how many are To check",
+      "a To check blank shows the checker's words in an orange box (e.g. the VIN runs over the box lines)",
+      "values it placed again sit on their line or in their boxes",
+      "the form history lists 'proof checked'",
+      "printing for a customer never waits for the checker and sends no customer data to the AI"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "FOL-06"
+    },
+    {
      "id": "dealer/forms.f.old-forms-reread",
      "title": "Forms set up before the new reader are read once by it",
      "about": "4 Dec 2026: a Damage Disclosure form uploaded earlier showed only its 4 fillable boxes.",
@@ -16008,7 +16139,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "FOL-04"
+     "code": "FOL-07"
     },
     {
      "id": "dealer/forms.f.read-again",
@@ -16034,7 +16165,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "FOL-05"
+     "code": "FOL-08"
     },
     {
      "id": "dealer/forms.f.tick-print",
@@ -16055,7 +16186,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "FOL-06"
+     "code": "FOL-09"
     },
     {
      "id": "dealer/forms.t.G-064",
@@ -16069,7 +16200,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "FOL-07"
+     "code": "FOL-10"
     },
     {
      "id": "dealer/forms.t.G-065",
@@ -16083,7 +16214,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "FOL-08"
+     "code": "FOL-11"
     },
     {
      "id": "dealer/forms.t.G-067",
@@ -16097,7 +16228,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "FOL-09"
+     "code": "FOL-12"
     },
     {
      "id": "dealer/forms.t.FORMS-OCR",
@@ -16111,15 +16242,15 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "FOL-10"
+     "code": "FOL-13"
     }
    ],
    "buttons": [
     {
-     "id": "dealer/forms.b.x.react-aria3195599867-r-3",
+     "id": "dealer/forms.b.x.react-aria5572141038-r-8",
      "label": "Add a standard form",
      "kind": "button",
-     "el": "#react-aria3195599867-_r_3_",
+     "el": "#react-aria5572141038-_r_8_",
      "href": null,
      "panel": "Forms Library",
      "about": "Add a standard form.",
@@ -16168,10 +16299,10 @@
      "code": "FOL-B04"
     },
     {
-     "id": "dealer/forms.b.x.react-aria3195599867-r-4",
+     "id": "dealer/forms.b.x.react-aria5572141038-r-2",
      "label": "(solid icon)",
      "kind": "button",
-     "el": "#react-aria3195599867-_r_4_",
+     "el": "#react-aria5572141038-_r_2_",
      "href": null,
      "panel": "Forms Library",
      "about": "Icon button: (solid icon).",
