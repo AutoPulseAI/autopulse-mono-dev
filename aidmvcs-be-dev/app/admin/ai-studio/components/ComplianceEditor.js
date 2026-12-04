@@ -77,6 +77,9 @@ const LABELS = {
   reply_restarts_day_91: ["A customer reply restarts the 91 days before a lead closes as Closed - Lost",
     "On: a lead closes at Day 91 only if the customer hasn't written in the last 91 days. A lead that never replied "
     + "still closes at Day 91. A reply after the closing reopens the lead either way."],
+  close_stuck_no_contact: ["Close stuck leads with no phone or email as Closed - Lost",
+    "On: a lead in Tasks > Stuck leads with no phone or email on the lead or the customer, 24 hours after it came in: "
+    + "the AI closes it as Closed - Lost (reason: No phone or email). Co-buyer details don't count. Checked every hour."],
 };
 
 const CHOICES = {

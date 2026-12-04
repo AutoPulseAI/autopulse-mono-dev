@@ -15,6 +15,7 @@ import { getDealerAiMode } from '../lib/ai/aiMode.js';
 import dbConnect from '../lib/mongodb.js';
 import { repairOrphanLeadsOnce } from '../lib/repairs/orphanLeads.js';
 import { repairImportedLeadRowsOnce } from '../lib/repairs/importedLeadRows.js';
+import { CHECK_EVERY_MS as NO_CONTACT_EVERY_MS, hourlyNoContactCheck } from '../lib/stuckNoContact.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -66,6 +67,16 @@ if (!onLiveDb) {
 setupAdfTradeWorker(redis);
 if (!onLiveDb) dbConnect().then(repairOrphanLeadsOnce).then(repairImportedLeadRowsOnce).catch(() => null);
 if (!onLiveDb) setupDailyReportWorker(redis);
+if (!onLiveDb) {
+  setInterval(async () => {
+    try {
+      await dbConnect();
+      await hourlyNoContactCheck();
+    } catch (error) {
+      console.error('[stuck-no-contact] hourly check failed', error?.message);
+    }
+  }, NO_CONTACT_EVERY_MS).unref?.();
+}
 const aiEventRetryWorker = new Worker(AI_EVENT_RETRY_QUEUE, processAiEventRetryJob, { connection: redis });
 setInterval(async () => {
   try {

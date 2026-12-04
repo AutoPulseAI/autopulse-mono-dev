@@ -137,6 +137,9 @@ const ALIGNMENTS = [
     note: 'Updated by AutoPulse to match the AI: a customer reply restarts the 91 days before a lead closes as '
       + 'Closed - Lost (19 Nov 2026)',
     change: (c) => (typeof c.reply_restarts_day_91 === 'boolean' ? null : { ...c, reply_restarts_day_91: true }) },
+  { id: 'close_stuck_no_contact_4dec', type: 'compliance', key: 'conversation_rules',
+    note: 'Updated by AutoPulse: a stuck lead with no phone or email closes as Closed - Lost (4 Dec 2026)',
+    change: (c) => (typeof c.close_stuck_no_contact === 'boolean' ? null : { ...c, close_stuck_no_contact: true }) },
   { id: 'judge_3nov', type: 'compliance', key: 'conversation_rules',
     note: 'Updated by AutoPulse to match the AI: a judge checks each reply against what the customer said before it is '
       + 'sent (3 Nov 2026)',

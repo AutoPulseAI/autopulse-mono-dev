@@ -80,6 +80,13 @@ async function sendIfAiActive(type, event, { dealerId, mode, send, logger }) {
   }
 }
 
+export async function notifyAiOfAiClosing({ leadId, dealerId, reason, mode, send = sendAiEvent, logger = console,
+  now = Date.now }) {
+  const event = buildLeadPausedEvent({ leadId, dealerId, eventId: `ai-closed-${leadId}-${now()}`,
+    reason: `The AI closed the lead as "Closed - Lost": ${reason}` });
+  return sendIfAiActive('lead-paused', event, { dealerId, mode, send, logger });
+}
+
 // A staff member replied to the customer by hand (conversations/reply).
 export async function notifyAiOfStaffReply({
   leadId, dealerId, emailRecordId, staffName, mode, send = sendAiEvent, logger = console,

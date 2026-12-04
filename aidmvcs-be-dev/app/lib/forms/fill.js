@@ -37,6 +37,7 @@ export const HAND_ONLY = ['signature', 'initials', 'checkbox', 'radio'];
 export async function fillForm(buffer, fields, values, { preview = false, describe = (k) => k, overrides = {} } = {}) {
   const doc = await PDFDocument.load(buffer, { updateMetadata: false });
   const font = await doc.embedFont(StandardFonts.Helvetica);
+  const boldFont = fields.some((f) => f.field_type === 'replace' && f.bold) ? await doc.embedFont(StandardFonts.HelveticaBold) : null;
   const pages = doc.getPages();
   const form = doc.getForm();
   try { if (form.hasXFA()) form.deleteXFA(); } catch { }
@@ -44,6 +45,18 @@ export async function fillForm(buffer, fields, values, { preview = false, descri
   for (const [i, f] of fields.entries()) {
     const page = pages[f.page - 1];
     const rot = Number(f.rot) || 0;
+    if (f.field_type === 'replace') {
+      if (!page) continue;
+      const w = Math.max(6, f.w || 60); const h = Math.max(6, f.h || 12);
+      page.drawRectangle({ x: f.x, y: f.y, width: w, height: h, color: rgb(1, 1, 1) });
+      const raw = f.source ? (preview ? `[${describe(f.source)}]` : values[f.source]) : f.text;
+      const face = f.bold && boldFont ? boldFont : font;
+      const value = printable(face, raw);
+      if (!value) continue;
+      const { text, size } = fit(face, value, f.font_size || Math.min(h * 0.75, 28), w - 2);
+      page.drawText(text, { x: f.x + (w - face.widthOfTextAtSize(text, size)) / 2, y: f.y + (h - size * 0.72) / 2, size, font: face, color: rgb(0, 0, 0) });
+      continue;
+    }
     if (preview) {
       if (!page) continue;
       const auto = f.source && f.fill_policy !== 'person';

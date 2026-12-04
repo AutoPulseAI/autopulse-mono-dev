@@ -50,14 +50,14 @@ export function stuckReason(lead, facts, now = new Date()) {
   return null;
 }
 
-async function workOutStuck(dealerId, now) {
+export async function workOutStuck(dealerId, now, max = MAX_LEADS) {
   const leads = await Lead.find({ dealer_id: dealerId, merged_into: { $in: [null] }, createdAt: { $gte: new Date(now - WINDOW_DAYS * DAY) },
     fe_lead_status: openStatusFilter })
     .select('name phone vehicle_year vehicle_make vehicle_model fe_lead_status lead_source source department assigned_to customer_id createdAt')
     .populate({ path: 'assigned_to', select: 'name', strictPopulate: false })
-    .sort({ createdAt: -1 }).limit(MAX_LEADS + 1).lean();
-  const capped = leads.length > MAX_LEADS;
-  const list = leads.slice(0, MAX_LEADS);
+    .sort({ createdAt: -1 }).limit(max + 1).lean();
+  const capped = leads.length > max;
+  const list = leads.slice(0, max);
   const ids = list.map((l) => String(l._id));
   const oids = list.map((l) => l._id);
   const db = mongoose.connection.db;

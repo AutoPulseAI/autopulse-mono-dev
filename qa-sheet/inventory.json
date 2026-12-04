@@ -1,339 +1,7 @@
 {
- "crawledAt": "2026-12-03T22:03:58.349Z",
- "app": "http://127.0.0.1:3101",
+ "crawledAt": "2026-12-04T10:59:01.969Z",
+ "app": "http://127.0.0.1:3137",
  "screens": {
-  "admin/ai-studio": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "title": "",
-   "panels": [
-    "AI Studio",
-    "Buyer's order: if the customer insists Live v1 · published N"
-   ],
-   "tabs": [
-    "Buckets & Agents",
-    "Cadences",
-    "Workflows",
-    "Messages",
-    "Rules & Prompts",
-    "SMS, Email & Compliance",
-    "Edit",
-    "Live (v1)",
-    "History (1)"
-   ],
-   "buttons": [
-    {
-     "label": "+ New workflow",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Buckets & Agents",
-     "id": null,
-     "kind": "tab",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Cadences",
-     "id": null,
-     "kind": "tab",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Workflows",
-     "id": null,
-     "kind": "tab",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Messages",
-     "id": null,
-     "kind": "tab",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Rules & Prompts",
-     "id": null,
-     "kind": "tab",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "SMS, Email & Compliance",
-     "id": null,
-     "kind": "tab",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Buyer's order: if the customer insists ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Buyer's order: invite in first (appointment) ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Can't supply: apr ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Can't supply: cash or finance ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Can't supply: credit score ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Can't supply: custom media ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Can't supply: out of state ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Can't supply: out the door ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Can't supply: payment ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Can't supply: price negotiation ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Save draft",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Reset to default",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Edit",
-     "id": "react-aria3554067315-_r_1_-tab-edit",
-     "kind": "tab",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "Live (v1)",
-     "id": "react-aria3554067315-_r_1_-tab-live",
-     "kind": "tab",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "History (1)",
-     "id": "react-aria3554067315-_r_1_-tab-history",
-     "kind": "tab",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "✕",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "−",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "85%",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "+",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "Fit",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "💬 Ready to take delivery today? That is great; that must mean you are ready to",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "✎ Edit",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "＋ Next",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "💬 Trade We will be happy to help you with that! We will just need to cover a fe",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "✎ Edit",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "＋ Next",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "🗑",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Trade: yes Excellent! In order to provide you with an accurate buyer's order",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Finance Are you planning to finance this vehicle? ✎ Edit ＋ Next 🗑",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Finance: yes Ok, I will need you to complete our credit application to ensure",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Lien Will you receive the funds from a lender? In many circumstances, we are",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Rate What is the lien holder name and address? Often, we can obtain a more co",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Rate: yes Here is our credit application: https://dealer.example/credit Pleas",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Call Great! In order to generate your purchase order, we will need your drive",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Call: yes Perfect, I'm getting our sales manager to call you right now. ⚠ Als",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "What did you change? (optional)",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "AI Studio"
-    },
-    {
-     "label": "Add a phrase the customer would use (e.g. purchase order) and press Enter",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N"
-    }
-   ]
-  },
   "admin/_menu": {
    "route": "/admin",
    "url": "/admin/ai-studio",
@@ -553,718 +221,6 @@
     }
    ],
    "fields": []
-  },
-  "admin/ai-studio#tab:Buckets & Agents": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'Buckets & Agents'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "✕",
-     "id": null,
-     "kind": "button",
-     "panel": "Credit specialist Live v1 · published , 4:21 PM E",
-     "href": null
-    },
-    {
-     "label": "+ Add example",
-     "id": null,
-     "kind": "button",
-     "panel": "Credit specialist Live v1 · published , 4:21 PM E",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "How this agent talks and what it leans on",
-     "id": null,
-     "name": null,
-     "kind": "textarea",
-     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
-    },
-    {
-     "label": "Never does",
-     "id": null,
-     "name": null,
-     "kind": "textarea",
-     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
-    },
-    {
-     "label": "Extra rules for this agent",
-     "id": null,
-     "name": null,
-     "kind": "textarea",
-     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
-    },
-    {
-     "label": "More words that bring this agent in",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
-    },
-    {
-     "label": "This agent takes over when the customer mentions",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
-    }
-   ]
-  },
-  "admin/ai-studio#tab:Cadences": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'Cadences'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Details Text (email if a text can't go) Maria, we are all set to meet on Saturda",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null
-    },
-    {
-     "label": "↑",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null,
-     "disabled": true
-    },
-    {
-     "label": "↓",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null
-    },
-    {
-     "label": "✕",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null
-    },
-    {
-     "label": "Countdown Text (email if a text can't go) Counting down to our meeting at Victor",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null
-    },
-    {
-     "label": "Confirm Text (email if a text can't go) Hello, Maria, this is Nicole at Victory",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null
-    },
-    {
-     "label": "No Show Check Text (email if a text can't go) Hello, this is Nicole with Victory",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null
-    },
-    {
-     "label": "No Show Followup Text (email if a text can't go) Hi! This is Nicole at Victory C",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null
-    },
-    {
-     "label": "+ Add touch",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null
-    }
-   ],
-   "fields": []
-  },
-  "admin/ai-studio#tab:Workflows": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'Workflows'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "✕",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "−",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "85%",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "+",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "Fit",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "💬 Ready to take delivery today? That is great; that must mean you are ready to",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "✎ Edit",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "＋ Next",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "💬 Trade We will be happy to help you with that! We will just need to cover a fe",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "✎ Edit",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "＋ Next",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "🗑",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Trade: yes Excellent! In order to provide you with an accurate buyer's order",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Finance Are you planning to finance this vehicle? ✎ Edit ＋ Next 🗑",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Finance: yes Ok, I will need you to complete our credit application to ensure",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Lien Will you receive the funds from a lender? In many circumstances, we are",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Rate What is the lien holder name and address? Often, we can obtain a more co",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Rate: yes Here is our credit application: https://dealer.example/credit Pleas",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Call Great! In order to generate your purchase order, we will need your drive",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Call: yes Perfect, I'm getting our sales manager to call you right now. ⚠ Als",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "Add a phrase the customer would use (e.g. purchase order) and press Enter",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N"
-    }
-   ]
-  },
-  "admin/ai-studio#tab:Messages": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'Messages'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Fixed text",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "AI writes it",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "Fixed opening + AI",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{first_name}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{dealership}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{agent_name}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{vehicle}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{model}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{price}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{times}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{date}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{time}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{address}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{ask_for}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{dealer_phone}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{credit_app_link}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{vehicle_link}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{opens_at}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{recommended_work}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{trim}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{mileage}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{color}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{vin}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{recall_id}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{recall_summary}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{recall_source}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "What the AI should write, in plain English",
-     "id": null,
-     "name": null,
-     "kind": "textarea",
-     "panel": "After hours, inside texting hours Live v1 · published Nov 9,"
-    }
-   ]
-  },
-  "admin/ai-studio#tab:Rules & Prompts": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'Rules & Prompts'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [],
-   "fields": [
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "textarea",
-     "panel": "Judge (checks each reply before it is sent) Live v1 · publis"
-    }
-   ]
-  },
-  "admin/ai-studio#tab:SMS, Email & Compliance": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'SMS, Email & Compliance'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "✕",
-     "id": null,
-     "kind": "button",
-     "panel": "Channels: text or email first, nights Live v1 · published No",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "New leads hear from us first by",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    },
-    {
-     "label": "A lead that comes in outside texting hours",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    },
-    {
-     "label": "Off",
-     "id": "sw-form_no_blocks_text",
-     "name": null,
-     "kind": "input:checkbox",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    },
-    {
-     "label": "Email addresses never used",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    }
-   ]
-  },
-  "admin/ai-studio#tab:Edit": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'Edit'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "✕",
-     "id": null,
-     "kind": "button",
-     "panel": "Channels: text or email first, nights Live v1 · published No",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "New leads hear from us first by",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    },
-    {
-     "label": "A lead that comes in outside texting hours",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    },
-    {
-     "label": "Off",
-     "id": "sw-form_no_blocks_text",
-     "name": null,
-     "kind": "input:checkbox",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    },
-    {
-     "label": "Email addresses never used",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    }
-   ]
-  },
-  "admin/ai-studio#tab:Live (v1)": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'Live (v1)'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [],
-   "fields": [
-    {
-     "label": "New leads hear from us first by",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    },
-    {
-     "label": "A lead that comes in outside texting hours",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    },
-    {
-     "label": "Off",
-     "id": "sw-form_no_blocks_text",
-     "name": null,
-     "kind": "input:checkbox",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    }
-   ]
-  },
-  "admin/ai-studio#tab:History (1)": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'History (1)'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "View",
-     "id": null,
-     "kind": "button",
-     "panel": "Channels: text or email first, nights Live v1 · published No",
-     "href": null
-    }
-   ],
-   "fields": []
-  },
-  "admin/ai-studio::+ New rule": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Button '+ New rule'",
-   "overlay": true,
-   "title": "New",
-   "panels": [
-    "New"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Close",
-     "id": null,
-     "kind": "button",
-     "panel": "New",
-     "href": null
-    },
-    {
-     "label": "Create draft",
-     "id": null,
-     "kind": "button",
-     "panel": "New",
-     "href": null,
-     "disabled": true
-    }
-   ],
-   "fields": [
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "New"
-    },
-    {
-     "label": "Name (e.g. Trade-in follow-up)",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "New"
-    }
-   ]
   },
   "admin/contact": {
    "route": "/admin/contact",
@@ -2265,14 +1221,14 @@
     },
     {
      "label": "General",
-     "id": "react-aria5220216823-_r_1_-tab-general",
+     "id": "react-aria701932976-_r_1_-tab-general",
      "kind": "tab",
      "panel": "Add Package",
      "href": null
     },
     {
      "label": "Features",
-     "id": "react-aria5220216823-_r_1_-tab-features",
+     "id": "react-aria701932976-_r_1_-tab-features",
      "kind": "tab",
      "panel": "Add Package",
      "href": null
@@ -3416,7 +2372,7 @@
   },
   "dealer/_menu": {
    "route": "/dealer",
-   "url": "/dealer/activity",
+   "url": "/dealer/forms",
    "chrome": true,
    "title": "",
    "panels": [],
@@ -3430,8 +2386,15 @@
      "href": null
     },
     {
+     "label": "Switch store",
+     "id": "react-aria970193806-_r_2_",
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
      "label": "Notifications",
-     "id": "react-aria3668451074-_r_0_",
+     "id": "react-aria970193806-_r_0_",
      "kind": "button",
      "panel": "",
      "href": null
@@ -3723,7 +2686,7 @@
      "href": "/dealer/leads?message_filter=unread"
     },
     {
-     "label": "Hold Test NEW LEAD New lead came in 8 h ago",
+     "label": "Hold Test NEW LEAD New lead came in 21 h ago",
      "id": null,
      "kind": "link",
      "panel": "",
@@ -3737,7 +2700,7 @@
      "href": null
     },
     {
-     "label": "Duplicate leads DUPLICATES 32 duplicate leads found today, require action 8 h ag",
+     "label": "Duplicate leads DUPLICATES 32 duplicate leads found today, require action 21 h a",
      "id": null,
      "kind": "link",
      "panel": "",
@@ -3751,7 +2714,7 @@
      "href": null
     },
     {
-     "label": "Duplicate leads DUPLICATES 1 duplicate lead found today, require action 8 h ago",
+     "label": "Duplicate leads DUPLICATES 1 duplicate lead found today, require action 21 h ago",
      "id": null,
      "kind": "link",
      "panel": "",
@@ -4492,14 +3455,14 @@
      "href": null
     },
     {
-     "label": "AA Alain Anjom 7 hours ago You: Mi nombre es Maria. Estamos aqui para asistirlo.",
+     "label": "AA Alain Anjom 12 hours ago You: Mi nombre es Maria. Estamos aqui para asistirlo",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "HT Hold Test 8 hours ago 1 1 +15550001239",
+     "label": "HT Hold Test 13 hours ago 1 1 +15550001239",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4513,28 +3476,7 @@
      "href": null
     },
     {
-     "label": "AC Angel Caba 2 days ago 1 1 +17186623090",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "RT Rohan Thompson 2 days ago 1 1 +13472070514",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "LB Leroy Bailey Iv 2 days ago 1 1 +18603382416",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "TJ Tariq Jamal 2 days ago 1 1 +17033468697",
+     "label": "LR Lizzy Ryan 2 days ago 1 1 +18454178795",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4548,7 +3490,7 @@
      "href": null
     },
     {
-     "label": "CG Cindy Grossman 2 days ago 1 1 +16099693719",
+     "label": "LB Leroy Bailey Iv 2 days ago 1 1 +18603382416",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4562,7 +3504,14 @@
      "href": null
     },
     {
-     "label": "LR Lizzy Ryan 2 days ago 1 1 +18454178795",
+     "label": "RT Rohan Thompson 2 days ago 1 1 +13472070514",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "AN Andre Nugent 2 days ago 1 1 +12035845664",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4583,6 +3532,13 @@
      "href": null
     },
     {
+     "label": "CG Cindy Grossman 2 days ago 1 1 +16099693719",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
      "label": "BS Berry Shawn 2 days ago 1 1 +14154078236",
      "id": null,
      "kind": "button",
@@ -4590,7 +3546,14 @@
      "href": null
     },
     {
-     "label": "AN Andre Nugent 2 days ago 1 1 +12035845664",
+     "label": "AC Angel Caba 2 days ago 1 1 +17186623090",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "TJ Tariq Jamal 2 days ago 1 1 +17033468697",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4667,7 +3630,28 @@
      "href": null
     },
     {
-     "label": "JB Jennifer Brock 3 days ago 1 1 +19788310426",
+     "label": "MS MIcha Sadicario 3 days ago 1 1 +16315801050",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "TC Taila Clyburn 3 days ago 1 1 +16465081548",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "OY Omair Yousuf 3 days ago 1 1 +14174371230",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "MP Mak Phor 3 days ago 1 1 +17574037009",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4688,14 +3672,7 @@
      "href": null
     },
     {
-     "label": "TC Taila Clyburn 3 days ago 1 1 +16465081548",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "MP Mak Phor 3 days ago 1 1 +17574037009",
+     "label": "RD Robin Donegain 3 days ago 1 1 +16319485304",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4709,21 +3686,7 @@
      "href": null
     },
     {
-     "label": "RD Robin Donegain 3 days ago 1 1 +16319485304",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "OY Omair Yousuf 3 days ago 1 1 +14174371230",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "MS MIcha Sadicario 3 days ago 1 1 +16315801050",
+     "label": "JB Jennifer Brock 3 days ago 1 1 +19788310426",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4744,28 +3707,7 @@
      "href": null
     },
     {
-     "label": "SM Sheila MacOn 4 days ago 1 1 +13478059460",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "B Brooklyn 4 days ago 1 1 +13472728287",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "JE James Edens 4 days ago 1 1 +13472862245",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "TM Tim Matos 4 days ago 1 1 +16316818487",
+     "label": "NY New York 4 days ago 1 1 +19179698627",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4779,20 +3721,6 @@
      "href": null
     },
     {
-     "label": "NY New York 4 days ago 1 1 +19179698627",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "# +19143920200 4 days ago 1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
      "label": "SZ Saba Zaman Samghabadi 4 days ago 1 1 +16572446222",
      "id": null,
      "kind": "button",
@@ -4800,7 +3728,28 @@
      "href": null
     },
     {
-     "label": "# +16316399443 4 days ago 1",
+     "label": "B Brooklyn 4 days ago 1 1 +13472728287",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "SM Sheila MacOn 4 days ago 1 1 +13478059460",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "TM Tim Matos 4 days ago 1 1 +16316818487",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "# +19143920200 4 days ago 1",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4821,7 +3770,21 @@
      "href": null
     },
     {
-     "label": "JB Jenkintown Blank 5 days ago 1 1 +12676229367",
+     "label": "# +16316399443 4 days ago 1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "JE James Edens 4 days ago 1 1 +13472862245",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "WD Wendy D Disilvestro 5 days ago 1 1 +18504183168",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4835,7 +3798,7 @@
      "href": null
     },
     {
-     "label": "WD Wendy D Disilvestro 5 days ago 1 1 +18504183168",
+     "label": "JB Jenkintown Blank 5 days ago 1 1 +12676229367",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4863,6 +3826,20 @@
      "href": null
     },
     {
+     "label": "FJ Francisco J Sandoval 7 days ago 1 1 +16318062519",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "CN Carlos Nery 7 days ago 1 1 +16313121823",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
      "label": "VV Valdezvirgilio Valdezvirgilio 7 days ago 1 1 +18452700127",
      "id": null,
      "kind": "button",
@@ -4877,7 +3854,7 @@
      "href": null
     },
     {
-     "label": "FJ Francisco J Sandoval 7 days ago 1 1 +16318062519",
+     "label": "TW Todd Wich 7 days ago 1 1 +14134465011",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4891,49 +3868,7 @@
      "href": null
     },
     {
-     "label": "CN Carlos Nery 7 days ago 1 1 +16313121823",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "TW Todd Wich 7 days ago 1 1 +14134465011",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
      "label": "CR Carla Reyes 7 days ago Around 11am works for me 5 +12175558045",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "SA Sam Aly 8 days ago 1 1 +13477075026",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "EH Ed Harrison 8 days ago 1 1 +16319038484",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "AR Aaron Ramcharan 8 days ago 1 1 +15183798702",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "AH Andrew Hochfelder 8 days ago 1 1 +15165286313",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4947,6 +3882,27 @@
      "href": null
     },
     {
+     "label": "AR Aaron Ramcharan 8 days ago 1 1 +15183798702",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "SA Sam Aly 8 days ago 1 1 +13477075026",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "AH Andrew Hochfelder 8 days ago 1 1 +15165286313",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
      "label": "ZC Zach Conforti 8 days ago 1 1 +16312942947",
      "id": null,
      "kind": "button",
@@ -4954,28 +3910,7 @@
      "href": null
     },
     {
-     "label": "YR Yarhif Rivera 9 days ago 1 1 +16319843861",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "RM Richie McGinty 9 days ago 1 1 +16313461450",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "BU Beka Urtkmelidze 9 days ago 1 1 +19294544802",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "# +16319722364 9 days ago 1",
+     "label": "EH Ed Harrison 8 days ago 1 1 +16319038484",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4996,7 +3931,35 @@
      "href": null
     },
     {
+     "label": "RM Richie McGinty 9 days ago 1 1 +16313461450",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "# +16319722364 9 days ago 1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "YR Yarhif Rivera 9 days ago 1 1 +16319843861",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
      "label": "# +19178426637 9 days ago 1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "BU Beka Urtkmelidze 9 days ago 1 1 +19294544802",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5010,7 +3973,7 @@
      "href": null
     },
     {
-     "label": "WJ Waynell Johnson 10 days ago 1 1 +13476666386",
+     "label": "DM Dovid Melcer 10 days ago 1 1 +19086703603",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5024,7 +3987,7 @@
      "href": null
     },
     {
-     "label": "DM Dovid Melcer 10 days ago 1 1 +19086703603",
+     "label": "PG Pedro Gomez 10 days ago 1 1 +19143864762",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5045,7 +4008,14 @@
      "href": null
     },
     {
-     "label": "PG Pedro Gomez 10 days ago 1 1 +19143864762",
+     "label": "WJ Waynell Johnson 10 days ago 1 1 +13476666386",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "HS Hemanth Sai 11 days ago 1 1 +17323319293",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5066,14 +4036,7 @@
      "href": null
     },
     {
-     "label": "HS Hemanth Sai 11 days ago 1 1 +17323319293",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "BP Benjamin Pugh 14 days ago 1 1 +18032693705",
+     "label": "DD Daniel Davis 14 days ago 1 1 +12705888349",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5087,13 +4050,6 @@
      "href": null
     },
     {
-     "label": "MB Marie Ballard 14 days ago 1 1 +12157820006",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
      "label": "WA William Animdee 14 days ago 1 1 +17188202418",
      "id": null,
      "kind": "button",
@@ -5101,7 +4057,21 @@
      "href": null
     },
     {
-     "label": "DD Daniel Davis 14 days ago 1 1 +12705888349",
+     "label": "BP Benjamin Pugh 14 days ago 1 1 +18032693705",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "MB Marie Ballard 14 days ago 1 1 +12157820006",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "MT Marc Thomas 15 days ago 1 1 +19177234956",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5122,13 +4092,6 @@
      "href": null
     },
     {
-     "label": "MT Marc Thomas 15 days ago 1 1 +19177234956",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
      "label": "NN Null Null 15 days ago 1 1 +12673345047",
      "id": null,
      "kind": "button",
@@ -5136,42 +4099,7 @@
      "href": null
     },
     {
-     "label": "LA Lawrence Alba 16 days ago 1 1 +18455989171",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
      "label": "AS Ashley Saavedra 16 days ago 1 1 +18176594232",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "AA Alleyanna Augustin 16 days ago 1 1 +18042972297",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "N Naperville 16 days ago 1 1 +13313059463",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "JB Jay Bolarinwa 16 days ago 1 1 +17819138706",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "VV Vidal Virgilio Pascual 16 days ago 1 1 +15166067883",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5192,6 +4120,34 @@
      "href": null
     },
     {
+     "label": "VV Vidal Virgilio Pascual 16 days ago 1 1 +15166067883",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "LA Lawrence Alba 16 days ago 1 1 +18455989171",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "JB Jay Bolarinwa 16 days ago 1 1 +17819138706",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "N Naperville 16 days ago 1 1 +13313059463",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
      "label": "LB Leart Blank 16 days ago 1 1 +19143064123",
      "id": null,
      "kind": "button",
@@ -5199,7 +4155,21 @@
      "href": null
     },
     {
+     "label": "AA Alleyanna Augustin 16 days ago 1 1 +18042972297",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
      "label": "AD Annette Denis Lindor 17 days ago 1 1 +16317626161",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "SL Samantha Lowe 18 days ago 1 1 +15166884246",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5220,13 +4190,6 @@
      "href": null
     },
     {
-     "label": "SL Samantha Lowe 18 days ago 1 1 +15166884246",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
      "label": "LL Leah Lasher 19 days ago 1 1 +15189452960",
      "id": null,
      "kind": "button",
@@ -5241,7 +4204,21 @@
      "href": null
     },
     {
+     "label": "GR George Reid 20 days ago 1 1 +13235946140",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
      "label": "AP Amit Puri 20 days ago 1 1 +15049126917",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "KM Kelly Mercieri 20 days ago 1 1 +14134788954",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5262,21 +4239,7 @@
      "href": null
     },
     {
-     "label": "KM Kelly Mercieri 20 days ago 1 1 +14134788954",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
      "label": "# +19145079995 20 days ago 1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "GR George Reid 20 days ago 1 1 +13235946140",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5297,35 +4260,7 @@
      "href": null
     },
     {
-     "label": "NY New York 22 days ago 1 1 +19178609984",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "NP N Paras 22 days ago 1 1 +18456379261",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "# +16025857521 22 days ago 1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "GC Garden City 22 days ago 1 1 +15167821881",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "C Christine 22 days ago 1 1 +19143202875",
+     "label": "AS Aisa Shelley 22 days ago 1 1 +14153176266",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5346,21 +4281,35 @@
      "href": null
     },
     {
-     "label": "AS Aisa Shelley 22 days ago 1 1 +14153176266",
+     "label": "# +16025857521 22 days ago 1",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +18606804505 23 days ago 1",
+     "label": "NP N Paras 22 days ago 1 1 +18456379261",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "NN Nelsonshelloni Nelsonshelloni 23 days ago 1 1 +14754496887",
+     "label": "C Christine 22 days ago 1 1 +19143202875",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "NY New York 22 days ago 1 1 +19178609984",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "GC Garden City 22 days ago 1 1 +15167821881",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5374,7 +4323,7 @@
      "href": null
     },
     {
-     "label": "# +17183291083 23 days ago 1",
+     "label": "NN Nelsonshelloni Nelsonshelloni 23 days ago 1 1 +14754496887",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5388,6 +4337,13 @@
      "href": null
     },
     {
+     "label": "# +18606804505 23 days ago 1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
      "label": "NK Nancy Kauffman 23 days ago 1 1 +15166620974",
      "id": null,
      "kind": "button",
@@ -5395,14 +4351,14 @@
      "href": null
     },
     {
-     "label": "AB Adenike Blakely 24 days ago 1 1 +18034466909",
+     "label": "# +17183291083 23 days ago 1",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +13323735659 24 days ago 1",
+     "label": "BD Berangere Ducrepin 24 days ago 1 1 +16317045550",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5416,7 +4372,14 @@
      "href": null
     },
     {
-     "label": "BD Berangere Ducrepin 24 days ago 1 1 +16317045550",
+     "label": "# +13323735659 24 days ago 1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "AB Adenike Blakely 24 days ago 1 1 +18034466909",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5444,21 +4407,7 @@
      "href": null
     },
     {
-     "label": "MH Moises Hernandez 25 days ago 1 1 +17142772901",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
      "label": "IS Ian Silvestri 25 days ago 1 1 +19144337228",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "LC Leonardo Cruz 25 days ago 1 1 +19735834520",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5472,35 +4421,14 @@
      "href": null
     },
     {
-     "label": "# +16312152130 27 days ago 1",
+     "label": "LC Leonardo Cruz 25 days ago 1 1 +19735834520",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AA Armstrongstuar Armstrongstuar 27 days ago 1 1 +14692191181",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "# +16315799680 27 days ago 1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "KB Kathleen Broska 27 days ago 1 1 +14133641280",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "DP Dennis Porter 27 days ago 1 1 +19293868343",
+     "label": "MH Moises Hernandez 25 days ago 1 1 +17142772901",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5521,7 +4449,35 @@
      "href": null
     },
     {
-     "label": "SG Steve Grant 28 days ago 1 1 +18606893404",
+     "label": "DP Dennis Porter 27 days ago 1 1 +19293868343",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "KB Kathleen Broska 27 days ago 1 1 +14133641280",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "AA Armstrongstuar Armstrongstuar 27 days ago 1 1 +14692191181",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "# +16315799680 27 days ago 1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "# +16312152130 27 days ago 1",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5542,49 +4498,7 @@
      "href": null
     },
     {
-     "label": "GM Gerardo Maradiaga 29 days ago 1 1 +12039058546",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "CA C Amara 29 days ago 1 1 +13055708900",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "RB Raja Bilawal 29 days ago 1 1 +12029617339",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "FV Francisco Vega 29 days ago 1 1 +12674415011",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "# +16317082485 29 days ago 1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "FO Firdavs Oshurmamadov 29 days ago 1 1 +19299090718",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "SR Seth Rubin 29 days ago 1 1 +18459013952",
+     "label": "SG Steve Grant 28 days ago 1 1 +18606893404",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5598,6 +4512,34 @@
      "href": null
     },
     {
+     "label": "SR Seth Rubin 29 days ago 1 1 +18459013952",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "FV Francisco Vega 29 days ago 1 1 +12674415011",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "CA C Amara 29 days ago 1 1 +13055708900",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "GM Gerardo Maradiaga 29 days ago 1 1 +12039058546",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
      "label": "MD Marvin Downs 29 days ago 1 1 +18457224766",
      "id": null,
      "kind": "button",
@@ -5605,7 +4547,21 @@
      "href": null
     },
     {
-     "label": "D Dr. 30 days ago 1 1 +17066314616",
+     "label": "FO Firdavs Oshurmamadov 29 days ago 1 1 +19299090718",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "RB Raja Bilawal 29 days ago 1 1 +12029617339",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "# +16317082485 29 days ago 1",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5619,14 +4575,7 @@
      "href": null
     },
     {
-     "label": "HC Harb Core Train 31 days ago 1 1 +16173354903",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "VL Valmir Lazri 31 days ago 1 1 +16097428212",
+     "label": "D Dr. 30 days ago 1 1 +17066314616",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5647,6 +4596,13 @@
      "href": null
     },
     {
+     "label": "HC Harb Core Train 31 days ago 1 1 +16173354903",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
      "label": "CJ Christophe Jose 31 days ago 1 1 +15164448885",
      "id": null,
      "kind": "button",
@@ -5654,28 +4610,14 @@
      "href": null
     },
     {
+     "label": "VL Valmir Lazri 31 days ago 1 1 +16097428212",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
      "label": "JH JM Hokey 31 days ago 1 1 +13474688987",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "DC David Clark 32 days ago 1 1 +12034445734",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "JF Jimin Fan 32 days ago 1 1 +17049150163",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "# +17186009604 32 days ago 1",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5696,7 +4638,21 @@
      "href": null
     },
     {
-     "label": "FZ Felix Zhang 33 days ago 1 1 +15169209031",
+     "label": "# +17186009604 32 days ago 1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "JF Jimin Fan 32 days ago 1 1 +17049150163",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "DC David Clark 32 days ago 1 1 +12034445734",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5717,6 +4673,13 @@
      "href": null
     },
     {
+     "label": "FZ Felix Zhang 33 days ago 1 1 +15169209031",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
      "label": "# +18567891710 34 days ago 1",
      "id": null,
      "kind": "button",
@@ -5724,14 +4687,14 @@
      "href": null
     },
     {
-     "label": "SS Shawndell Sealey 34 days ago 1 1 +19082662081",
+     "label": "DD Dhirsandeep Dhirsandeep 34 days ago 1 1 +16306059361",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "DD Dhirsandeep Dhirsandeep 34 days ago 1 1 +16306059361",
+     "label": "SS Shawndell Sealey 34 days ago 1 1 +19082662081",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5752,13 +4715,6 @@
      "href": null
     },
     {
-     "label": "JT Jose Then 36 days ago 1 1 +19736536828",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
      "label": "BB Bhattijohnson Bhattijohnson 36 days ago 1 1 +13472824876",
      "id": null,
      "kind": "button",
@@ -5766,21 +4722,14 @@
      "href": null
     },
     {
+     "label": "JT Jose Then 36 days ago 1 1 +19736536828",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
      "label": "VG Villamiza Grego 37 days ago 1 1 +16465486403",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "SS Singhbrandon Singhbrandon 37 days ago 1 1 +16179454244",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "AD Alfonso De Young 37 days ago 1 1 +19086270489",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5801,7 +4750,28 @@
      "href": null
     },
     {
+     "label": "AD Alfonso De Young 37 days ago 1 1 +19086270489",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "SS Singhbrandon Singhbrandon 37 days ago 1 1 +16179454244",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
      "label": "CW Christopher W Gourdine 38 days ago 1 1 +17073789208",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "MS Md Shoag 39 days ago 1 1 +19297127517",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5822,13 +4792,6 @@
      "href": null
     },
     {
-     "label": "MS Md Shoag 39 days ago 1 1 +19297127517",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
      "label": "CS Cash Shorelight 40 days ago 1 1 +13477363917",
      "id": null,
      "kind": "button",
@@ -5843,14 +4806,14 @@
      "href": null
     },
     {
-     "label": "OK Oluwakemisola Koku 41 days ago 1 1 +17372689101",
+     "label": "HK Hasselrot Karl 41 days ago 1 1 +12033361334",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "HK Hasselrot Karl 41 days ago 1 1 +12033361334",
+     "label": "OK Oluwakemisola Koku 41 days ago 1 1 +17372689101",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5885,14 +4848,14 @@
      "href": null
     },
     {
-     "label": "PL Pompton Lks 45 days ago 1 1 +19738000007",
+     "label": "BR B Rudnitsky 45 days ago 1 1 +12012489799",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JC John Cestaro 45 days ago 1 1 +17184734579",
+     "label": "AB Alexis Buchanan 45 days ago 1 1 +19193065771",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5900,6 +4863,13 @@
     },
     {
      "label": "# +14453358950 45 days ago 1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "JC John Cestaro 45 days ago 1 1 +17184734579",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5920,21 +4890,14 @@
      "href": null
     },
     {
+     "label": "PL Pompton Lks 45 days ago 1 1 +19738000007",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
      "label": "ET Elvis Tawiah 45 days ago 1 1 +16462839079",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "AB Alexis Buchanan 45 days ago 1 1 +19193065771",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "BR B Rudnitsky 45 days ago 1 1 +12012489799",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5948,14 +4911,14 @@
      "href": null
     },
     {
-     "label": "BB Belizairemange Belizairemange 48 days ago 1 1 +16316450179",
+     "label": "YE Yasir Eltigani 48 days ago 1 1 +19293137822",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "YE Yasir Eltigani 48 days ago 1 1 +19293137822",
+     "label": "BB Belizairemange Belizairemange 48 days ago 1 1 +16316450179",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5997,13 +4960,6 @@
      "href": null
     },
     {
-     "label": "ZL Zechariah Love 53 days ago 1 1 +17189127492",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
      "label": "# +18607766331 53 days ago 1",
      "id": null,
      "kind": "button",
@@ -6011,7 +4967,7 @@
      "href": null
     },
     {
-     "label": "PP Paganedgardo Paganedgardo 56 days ago 1 1 +14013599974",
+     "label": "ZL Zechariah Love 53 days ago 1 1 +17189127492",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -6032,6 +4988,13 @@
      "href": null
     },
     {
+     "label": "PP Paganedgardo Paganedgardo 56 days ago 1 1 +14013599974",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
      "label": "GO Gianna Osma 57 days ago 1 1 +16319925889",
      "id": null,
      "kind": "button",
@@ -6046,14 +5009,14 @@
      "href": null
     },
     {
-     "label": "JH John Hubert Linonge 58 days ago 1 1 +14435311236",
+     "label": "JR Jamie Reams 58 days ago 1 1 +18136977024",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JR Jamie Reams 58 days ago 1 1 +18136977024",
+     "label": "JH John Hubert Linonge 58 days ago 1 1 +14435311236",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -6074,14 +5037,14 @@
      "href": null
     },
     {
-     "label": "RS Ricardo Sierra 63 days ago 1 1 +19734492908",
+     "label": "JH Jon Hew 63 days ago 1 1 +18606108607",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JH Jon Hew 63 days ago 1 1 +18606108607",
+     "label": "RS Ricardo Sierra 63 days ago 1 1 +19734492908",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -6214,14 +5177,14 @@
      "href": null
     },
     {
-     "label": "XW Xuni Wa 80 days ago 1 1 +14458006448",
+     "label": "TL Taylor Lairmore 80 days ago 1 1 +15519992624",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "TL Taylor Lairmore 80 days ago 1 1 +15519992624",
+     "label": "XW Xuni Wa 80 days ago 1 1 +14458006448",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -7547,7 +6510,7 @@
     },
     {
      "label": "More: check in, today's appointments, settings",
-     "id": "react-aria1907189116-_r_2_",
+     "id": "react-aria6979129012-_r_2_",
      "kind": "button",
      "panel": "Desk Log",
      "href": null
@@ -7859,165 +6822,6 @@
      "panel": "Email domain validation"
     }
    ]
-  },
-  "dealer/forms": {
-   "route": "/dealer/forms",
-   "url": "/dealer/forms",
-   "title": "Forms Library",
-   "panels": [
-    "Forms Library"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Add a standard form",
-     "id": "react-aria7938488919-_r_2_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "All",
-     "id": null,
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Active",
-     "id": null,
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Inactive",
-     "id": null,
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria7938488919-_r_3_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria7938488919-_r_4_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "to check",
-     "id": null,
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria7938488919-_r_5_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria7938488919-_r_6_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria7938488919-_r_7_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria7938488919-_r_8_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "Search by form name or file name",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Forms Library"
-    },
-    {
-     "label": "Sort",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Forms Library"
-    }
-   ]
-  },
-  "dealer/forms::Add a standard form": {
-   "route": "/dealer/forms",
-   "url": "/dealer/forms",
-   "parent": "dealer/forms",
-   "via": "Button 'Add a standard form'",
-   "overlay": true,
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Buyer's Order",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Credit Application",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "We Owe",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Guest / Up Sheet",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Referral Form",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Media Release · added",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    }
-   ],
-   "fields": []
   },
   "dealer/ip-restriction": {
    "route": "/dealer/ip-restriction",
@@ -11591,14 +10395,14 @@
    "buttons": [
     {
      "label": "My Current Plan",
-     "id": "react-aria7343662312-_r_2_-tab-currentplan",
+     "id": "react-aria8356409444-_r_2_-tab-currentplan",
      "kind": "tab",
      "panel": "My Subscription",
      "href": null
     },
     {
      "label": "Subscription Plans",
-     "id": "react-aria7343662312-_r_2_-tab-subscriptionplan",
+     "id": "react-aria8356409444-_r_2_-tab-subscriptionplan",
      "kind": "tab",
      "panel": "My Subscription",
      "href": null
@@ -13030,7 +11834,7 @@
     },
     {
      "label": "More actions",
-     "id": "react-aria5835376116-_r_2_",
+     "id": "react-aria5695781446-_r_2_",
      "kind": "button",
      "panel": "PulseLoop360™ Customer Profile",
      "href": null
@@ -13107,7 +11911,7 @@
     },
     {
      "label": "+ Tier",
-     "id": "react-aria5835376116-_r_3_",
+     "id": "react-aria5695781446-_r_3_",
      "kind": "button",
      "panel": "PulseLoop360™ Customer Profile",
      "href": null
@@ -13170,7 +11974,7 @@
     },
     {
      "label": "All Activity",
-     "id": "react-aria5835376116-_r_4_",
+     "id": "react-aria5695781446-_r_4_",
      "kind": "button",
      "panel": "PulseLoop360™ Activity Timeline",
      "href": null
@@ -13672,6 +12476,1244 @@
    "panels": [],
    "tabs": [],
    "buttons": [],
+   "fields": []
+  },
+  "admin/ai-studio": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "title": "",
+   "panels": [
+    "AI Studio",
+    "Buyer's order: if the customer insists Live v1 · published N"
+   ],
+   "tabs": [
+    "Buckets & Agents",
+    "Cadences",
+    "Workflows",
+    "Messages",
+    "Rules & Prompts",
+    "SMS, Email & Compliance",
+    "Edit",
+    "Live (v1)",
+    "History (1)"
+   ],
+   "buttons": [
+    {
+     "label": "+ New workflow",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Buckets & Agents",
+     "id": null,
+     "kind": "tab",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Cadences",
+     "id": null,
+     "kind": "tab",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Workflows",
+     "id": null,
+     "kind": "tab",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Messages",
+     "id": null,
+     "kind": "tab",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Rules & Prompts",
+     "id": null,
+     "kind": "tab",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "SMS, Email & Compliance",
+     "id": null,
+     "kind": "tab",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Buyer's order: if the customer insists ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Buyer's order: invite in first (appointment) ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Can't supply: apr ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Can't supply: cash or finance ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Can't supply: credit score ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Can't supply: custom media ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Can't supply: out of state ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Can't supply: out the door ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Can't supply: payment ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Can't supply: price negotiation ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Save draft",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Reset to default",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Edit",
+     "id": "react-aria7164851799-_r_1_-tab-edit",
+     "kind": "tab",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "Live (v1)",
+     "id": "react-aria7164851799-_r_1_-tab-live",
+     "kind": "tab",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "History (1)",
+     "id": "react-aria7164851799-_r_1_-tab-history",
+     "kind": "tab",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "✕",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "−",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "85%",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "+",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "Fit",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "💬 Ready to take delivery today? That is great; that must mean you are ready to",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "✎ Edit",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "＋ Next",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "💬 Trade We will be happy to help you with that! We will just need to cover a fe",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "✎ Edit",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "＋ Next",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "🗑",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Trade: yes Excellent! In order to provide you with an accurate buyer's order",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Finance Are you planning to finance this vehicle? ✎ Edit ＋ Next 🗑",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Finance: yes Ok, I will need you to complete our credit application to ensure",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Lien Will you receive the funds from a lender? In many circumstances, we are",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Rate What is the lien holder name and address? Often, we can obtain a more co",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Rate: yes Here is our credit application: https://dealer.example/credit Pleas",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Call Great! In order to generate your purchase order, we will need your drive",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Call: yes Perfect, I'm getting our sales manager to call you right now. ⚠ Als",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "What did you change? (optional)",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "AI Studio"
+    },
+    {
+     "label": "Add a phrase the customer would use (e.g. purchase order) and press Enter",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N"
+    }
+   ]
+  },
+  "admin/ai-studio#tab:Buckets & Agents": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'Buckets & Agents'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "✕",
+     "id": null,
+     "kind": "button",
+     "panel": "Credit specialist Live v1 · published , 4:21 PM E",
+     "href": null
+    },
+    {
+     "label": "+ Add example",
+     "id": null,
+     "kind": "button",
+     "panel": "Credit specialist Live v1 · published , 4:21 PM E",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "How this agent talks and what it leans on",
+     "id": null,
+     "name": null,
+     "kind": "textarea",
+     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
+    },
+    {
+     "label": "Never does",
+     "id": null,
+     "name": null,
+     "kind": "textarea",
+     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
+    },
+    {
+     "label": "Extra rules for this agent",
+     "id": null,
+     "name": null,
+     "kind": "textarea",
+     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
+    },
+    {
+     "label": "More words that bring this agent in",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
+    },
+    {
+     "label": "This agent takes over when the customer mentions",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
+    }
+   ]
+  },
+  "admin/ai-studio#tab:Cadences": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'Cadences'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Details Text (email if a text can't go) Maria, we are all set to meet on Saturda",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null
+    },
+    {
+     "label": "↑",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null,
+     "disabled": true
+    },
+    {
+     "label": "↓",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null
+    },
+    {
+     "label": "✕",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null
+    },
+    {
+     "label": "Countdown Text (email if a text can't go) Counting down to our meeting at Victor",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null
+    },
+    {
+     "label": "Confirm Text (email if a text can't go) Hello, Maria, this is Nicole at Victory",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null
+    },
+    {
+     "label": "No Show Check Text (email if a text can't go) Hello, this is Nicole with Victory",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null
+    },
+    {
+     "label": "No Show Followup Text (email if a text can't go) Hi! This is Nicole at Victory C",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null
+    },
+    {
+     "label": "+ Add touch",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null
+    }
+   ],
+   "fields": []
+  },
+  "admin/ai-studio#tab:Workflows": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'Workflows'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "✕",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "−",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "85%",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "+",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "Fit",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "💬 Ready to take delivery today? That is great; that must mean you are ready to",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "✎ Edit",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "＋ Next",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "💬 Trade We will be happy to help you with that! We will just need to cover a fe",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "✎ Edit",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "＋ Next",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "🗑",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Trade: yes Excellent! In order to provide you with an accurate buyer's order",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Finance Are you planning to finance this vehicle? ✎ Edit ＋ Next 🗑",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Finance: yes Ok, I will need you to complete our credit application to ensure",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Lien Will you receive the funds from a lender? In many circumstances, we are",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Rate What is the lien holder name and address? Often, we can obtain a more co",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Rate: yes Here is our credit application: https://dealer.example/credit Pleas",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Call Great! In order to generate your purchase order, we will need your drive",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Call: yes Perfect, I'm getting our sales manager to call you right now. ⚠ Als",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Add a phrase the customer would use (e.g. purchase order) and press Enter",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N"
+    }
+   ]
+  },
+  "admin/ai-studio#tab:Messages": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'Messages'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Fixed text",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "AI writes it",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "Fixed opening + AI",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{first_name}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{dealership}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{agent_name}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{vehicle}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{model}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{price}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{times}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{date}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{time}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{address}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{ask_for}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{dealer_phone}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{credit_app_link}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{vehicle_link}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{opens_at}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{recommended_work}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{trim}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{mileage}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{color}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{vin}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{recall_id}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{recall_summary}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{recall_source}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "What the AI should write, in plain English",
+     "id": null,
+     "name": null,
+     "kind": "textarea",
+     "panel": "After hours, inside texting hours Live v1 · published Nov 9,"
+    }
+   ]
+  },
+  "admin/ai-studio#tab:Rules & Prompts": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'Rules & Prompts'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [],
+   "fields": [
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "textarea",
+     "panel": "Judge (checks each reply before it is sent) Live v1 · publis"
+    }
+   ]
+  },
+  "admin/ai-studio#tab:SMS, Email & Compliance": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'SMS, Email & Compliance'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "✕",
+     "id": null,
+     "kind": "button",
+     "panel": "Channels: text or email first, nights Live v1 · published No",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "New leads hear from us first by",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    },
+    {
+     "label": "A lead that comes in outside texting hours",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    },
+    {
+     "label": "Off",
+     "id": "sw-form_no_blocks_text",
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    },
+    {
+     "label": "Email addresses never used",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    }
+   ]
+  },
+  "admin/ai-studio#tab:Edit": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'Edit'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "✕",
+     "id": null,
+     "kind": "button",
+     "panel": "Channels: text or email first, nights Live v1 · published No",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "New leads hear from us first by",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    },
+    {
+     "label": "A lead that comes in outside texting hours",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    },
+    {
+     "label": "Off",
+     "id": "sw-form_no_blocks_text",
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    },
+    {
+     "label": "Email addresses never used",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    }
+   ]
+  },
+  "admin/ai-studio#tab:Live (v1)": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'Live (v1)'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [],
+   "fields": [
+    {
+     "label": "New leads hear from us first by",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    },
+    {
+     "label": "A lead that comes in outside texting hours",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    },
+    {
+     "label": "Off",
+     "id": "sw-form_no_blocks_text",
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    }
+   ]
+  },
+  "admin/ai-studio#tab:History (1)": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'History (1)'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "View",
+     "id": null,
+     "kind": "button",
+     "panel": "Channels: text or email first, nights Live v1 · published No",
+     "href": null
+    }
+   ],
+   "fields": []
+  },
+  "admin/ai-studio::+ New rule": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Button '+ New rule'",
+   "overlay": true,
+   "title": "New",
+   "panels": [
+    "New"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Close",
+     "id": null,
+     "kind": "button",
+     "panel": "New",
+     "href": null
+    },
+    {
+     "label": "Create draft",
+     "id": null,
+     "kind": "button",
+     "panel": "New",
+     "href": null,
+     "disabled": true
+    }
+   ],
+   "fields": [
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "New"
+    },
+    {
+     "label": "Name (e.g. Trade-in follow-up)",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "New"
+    }
+   ]
+  },
+  "dealer/forms": {
+   "route": "/dealer/forms",
+   "url": "/dealer/forms",
+   "title": "Forms Library",
+   "panels": [
+    "Forms Library"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Add a standard form",
+     "id": "react-aria970193806-_r_3_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "All",
+     "id": null,
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Active",
+     "id": null,
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Inactive",
+     "id": null,
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria970193806-_r_4_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria970193806-_r_5_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "to check",
+     "id": null,
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria970193806-_r_6_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria970193806-_r_7_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria970193806-_r_8_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria970193806-_r_9_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Search by form name or file name",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Forms Library"
+    },
+    {
+     "label": "Sort",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Forms Library"
+    }
+   ]
+  },
+  "dealer/_menu::Switch store": {
+   "route": "/dealer",
+   "parent": "dealer/_menu",
+   "via": "Top bar 'Switch store'",
+   "overlay": true,
+   "chrome": true,
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Autopulse Demo MotorsSpringfield",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Sign Up Test",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Find a store",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": ""
+    }
+   ]
+  },
+  "dealer/forms::Add a standard form": {
+   "route": "/dealer/forms",
+   "url": "/dealer/forms",
+   "parent": "dealer/forms",
+   "via": "Button 'Add a standard form'",
+   "overlay": true,
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Buyer's Order",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Credit Application",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "We Owe",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Guest / Up Sheet",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Referral Form",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Media Release · added",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    }
+   ],
    "fields": []
   }
  }

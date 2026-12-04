@@ -106,3 +106,23 @@
 
 .fv-box.row { pointer-events: none; border-style: dashed; border-width: 1px; }
 .fv-list { margin-top: 10px; font-size: 13px; color: #475569; }
+.fv-edit-btn { margin-left: 8px; }
+.fv-progress.edit { color: #1d4ed8; background: #dbeafe; }
+.fv-hint { font-size: 12px; color: #64748b; }
+.fv-edit-actions { display: flex; gap: 8px; margin-left: auto; }
+.fv-page.drawing { cursor: crosshair; user-select: none; touch-action: none; }
+.fv-box.edit { cursor: move; touch-action: none; }
+.fv-box.edit.fixed { cursor: pointer; }
+.fv-handle { position: absolute; right: -5px; bottom: -5px; width: 10px; height: 10px; background: #2563eb; border: 2px solid #fff; border-radius: 2px; cursor: nwse-resize; }
+.fv-steps { margin: 8px 0 12px; padding-left: 18px; }
+.fv-page { container-type: inline-size; }
+.fv-box.replace { border-color: #7c3aed; background: #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.fv-replace { color: #000; font-family: Helvetica, Arial, sans-serif; white-space: nowrap; line-height: 1; pointer-events: none; }
+.fv-tools .btn { white-space: nowrap; }
+.fv-typebar { position: absolute; z-index: 5; margin-top: 6px; display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #7c3aed; border-radius: 6px; padding: 4px 6px; box-shadow: 0 4px 14px rgba(15,23,42,.18); min-width: 280px; }
+.fv-typebar label { font-size: 12px; font-weight: 600; color: #5b21b6; margin: 0; white-space: nowrap; }
+.fv-box.replace:not(.edit) { border-color: transparent; background: #fff; cursor: default; }
+.fv-box.replace:not(.edit):hover { box-shadow: none; }
+.fv-style { display: flex; gap: 6px; align-items: center; }
+.fv-style select { width: auto; }
+.fv-typebar { min-width: 460px; }
