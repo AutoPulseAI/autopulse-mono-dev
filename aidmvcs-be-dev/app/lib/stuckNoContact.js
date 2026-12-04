@@ -19,6 +19,7 @@ export const OK_ID = 'stuck_no_contact_ok';
 
 const DAY = 86400000;
 const WINDOW_DAYS = 90;
+const ALL_OPEN = 1000000;
 const PLACEHOLDER_WORDS = new Set(['', 'na', 'n/a', 'none', 'null', 'undefined', 'unknown', 'no', 'nil', '-', '--',
   'noemail', 'no-email', 'no email', 'nophone', 'no phone', 'no-phone', '0']);
 const PLACEHOLDER_EMAIL_LOCAL = new Set(['noemail', 'no-email', 'no_email', 'none', 'na', 'n/a', 'noreply', 'no-reply',
@@ -80,7 +81,7 @@ export async function dealersWithOpenLeads(now = new Date()) {
 }
 
 export async function findNoContactStuck(dealerId, now = new Date()) {
-  const { rows } = await workOutStuck(String(dealerId), now);
+  const { rows } = await workOutStuck(String(dealerId), now, ALL_OPEN);
   const old = rows.filter((r) => now - new Date(r.since) >= MIN_AGE_MS);
   if (!old.length) return [];
   const leads = await Lead.find({ _id: { $in: old.map((r) => r.lead_id) } }).select('phone email customer_id').lean();
