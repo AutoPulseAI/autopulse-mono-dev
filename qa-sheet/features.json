@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-04T13:14:42.333Z",
+ "generatedAt": "2026-12-04T14:14:27.959Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,11 +55,11 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-12-04T13:14:42.233Z",
+ "inventoryAt": "2026-12-04T14:14:27.865Z",
  "totals": {
   "sections": 88,
   "features": 301,
-  "buttons": 1115,
+  "buttons": 1111,
   "fields": 310
  },
  "sections": [
@@ -337,10 +337,10 @@
      "code": "DMA-B01"
     },
     {
-     "id": "dealer/_menu.b.x.react-aria1584980968-r-2",
+     "id": "dealer/_menu.b.x.react-aria8806687288-r-2",
      "label": "Switch store",
      "kind": "button",
-     "el": "#react-aria1584980968-_r_2_",
+     "el": "#react-aria8806687288-_r_2_",
      "href": null,
      "panel": "",
      "about": "Switch store.",
@@ -350,10 +350,10 @@
      "code": "DMA-B02"
     },
     {
-     "id": "dealer/_menu.b.x.react-aria1584980968-r-0",
+     "id": "dealer/_menu.b.x.react-aria8806687288-r-0",
      "label": "Notifications",
      "kind": "button",
-     "el": "#react-aria1584980968-_r_0_",
+     "el": "#react-aria8806687288-_r_0_",
      "href": null,
      "panel": "",
      "about": "Opens the notifications list.",
@@ -871,34 +871,8 @@
      "code": "DMA-B42"
     },
     {
-     "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.hold-test-new-lead-new-lead-came-in-24-h-ago.dealer-leads-selectedlead-true-leadid-id",
-     "label": "Hold Test NEW LEAD New lead came in 24 h ago",
-     "kind": "link",
-     "el": null,
-     "href": "/dealer/leads?selectedLead=true&leadId=:id",
-     "panel": "in the window / menu that 'Notifications' opens",
-     "about": "Goes to /dealer/leads?selectedLead=true&leadId=:id. (in the window / menu that 'Notifications' opens)",
-     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
-     "status": "live",
-     "access": null,
-     "code": "DMA-B43"
-    },
-    {
-     "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.clear-hold-test",
-     "label": "Clear Hold Test",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "in the window / menu that 'Notifications' opens",
-     "about": "Clear Hold Test. (in the window / menu that 'Notifications' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "DMA-B44"
-    },
-    {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.duplicate-leads-duplicates-32-duplicate-leads-found-today-re.dealer-leads-duplicates",
-     "label": "Duplicate leads DUPLICATES 32 duplicate leads found today, require action 24 h a",
+     "label": "Duplicate leads DUPLICATES 32 duplicate leads found today, require action Dec",
      "kind": "link",
      "el": null,
      "href": "/dealer/leads/duplicates",
@@ -907,7 +881,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B45"
+     "code": "DMA-B43"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.clear-duplicate-leads",
@@ -920,20 +894,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B46"
-    },
-    {
-     "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.duplicate-leads-duplicates-1-duplicate-lead-found-today-requ.dealer-leads-duplicates",
-     "label": "Duplicate leads DUPLICATES 1 duplicate lead found today, require action 24 h ago",
-     "kind": "link",
-     "el": null,
-     "href": "/dealer/leads/duplicates",
-     "panel": "in the window / menu that 'Notifications' opens",
-     "about": "Goes to /dealer/leads/duplicates. (in the window / menu that 'Notifications' opens)",
-     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
-     "status": "live",
-     "access": null,
-     "code": "DMA-B47"
+     "code": "DMA-B44"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.duplicate-leads-duplicates-1-duplicate-lead-found-today-requ.dealer-leads-duplicates",
@@ -946,7 +907,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B48"
+     "code": "DMA-B45"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.see-all-notifications.dealer-notifications",
@@ -959,7 +920,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B49"
+     "code": "DMA-B46"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.update-profile",
@@ -972,7 +933,7 @@
      "expect": "Saves; a success message shows and the value stays after a refresh; a wrong value is refused with a message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B50"
+     "code": "DMA-B47"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.change-password",
@@ -985,7 +946,7 @@
      "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
      "status": "live",
      "access": null,
-     "code": "DMA-B51"
+     "code": "DMA-B48"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.dealer-setup",
@@ -998,7 +959,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B52"
+     "code": "DMA-B49"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.email-branding-setup",
@@ -1011,7 +972,7 @@
      "expect": "Only to a test contact: it is sent once, shows in the conversation, in the customer's language.",
      "status": "live",
      "access": null,
-     "code": "DMA-B53"
+     "code": "DMA-B50"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.logout",
@@ -1024,7 +985,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B54"
+     "code": "DMA-B51"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-switch-store-opens.autopulse-demo-motorsspringfield",
@@ -1037,7 +998,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B55"
+     "code": "DMA-B52"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-switch-store-opens.sign-up-test",
@@ -1050,7 +1011,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B56"
+     "code": "DMA-B53"
     }
    ],
    "fields": [
@@ -1066,7 +1027,7 @@
     {
      "key": "dealer/_menu::Notifications",
      "via": "Top bar 'Notifications'",
-     "buttons": 9,
+     "buttons": 6,
      "fields": 0
     },
     {
@@ -3635,19 +3596,6 @@
      "code": "LEA-B18"
     },
     {
-     "id": "dealer/leads.b.after-pressing-bucket-14.close-alert",
-     "label": "Close alert",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Leads · after pressing 'Bucket (14)'",
-     "about": "Close alert. (after pressing 'Bucket (14)')",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "LEA-B19"
-    },
-    {
      "id": "dealer/leads.b.after-pressing-sales.clear-department-sales",
      "label": "Clear Department: Sales",
      "kind": "button",
@@ -3658,7 +3606,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "LEA-B20"
+     "code": "LEA-B19"
     },
     {
      "id": "dealer/leads.b.after-pressing-service.clear-department-service",
@@ -3671,7 +3619,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "LEA-B21"
+     "code": "LEA-B20"
     },
     {
      "id": "dealer/leads.b.after-pressing-parts.clear-department-parts",
@@ -3684,7 +3632,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "LEA-B22"
+     "code": "LEA-B21"
     },
     {
      "id": "dealer/leads.b.in-the-window-menu-that-actions-opens.add-lead",
@@ -3697,7 +3645,7 @@
      "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
-     "code": "LEA-B23"
+     "code": "LEA-B22"
     },
     {
      "id": "dealer/leads.b.in-the-window-menu-that-actions-opens.import-csv",
@@ -3710,7 +3658,7 @@
      "expect": "A file picker / import window opens; a wrong file is refused with a message.",
      "status": "live",
      "access": null,
-     "code": "LEA-B24"
+     "code": "LEA-B23"
     },
     {
      "id": "dealer/leads.b.in-the-window-menu-that-actions-opens.export-csv-338-with-your-filters",
@@ -3723,7 +3671,7 @@
      "expect": "A file downloads with the same data as on screen.",
      "status": "live",
      "access": null,
-     "code": "LEA-B25"
+     "code": "LEA-B24"
     },
     {
      "id": "dealer/leads.b.in-the-window-menu-that-actions-opens.select-leads-change-many-at-once",
@@ -3736,7 +3684,7 @@
      "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
      "status": "live",
      "access": null,
-     "code": "LEA-B26"
+     "code": "LEA-B25"
     },
     {
      "id": "dealer/leads.b.in-the-window-menu-that-actions-opens.bulk-history-who-changed-what-undo",
@@ -3749,7 +3697,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "LEA-B27"
+     "code": "LEA-B26"
     },
     {
      "id": "dealer/leads.b.in-the-window-menu-that-date-range-opens.page-buttons-previous-next-number",
@@ -3762,7 +3710,7 @@
      "expect": "The next / previous page of rows shows; the page number is highlighted.",
      "status": "live",
      "access": null,
-     "code": "LEA-B28"
+     "code": "LEA-B27"
     },
     {
      "id": "dealer/leads.b.in-the-window-menu-that-date-range-opens.apply",
@@ -3775,7 +3723,7 @@
      "expect": "The page reloads its data for them; the picker closes.",
      "status": "live",
      "access": null,
-     "code": "LEA-B29"
+     "code": "LEA-B28"
     },
     {
      "id": "dealer/leads.b.in-the-window-menu-that-date-range-opens.clear",
@@ -3788,7 +3736,7 @@
      "expect": "Every filter is back to its default and the full list shows.",
      "status": "live",
      "access": null,
-     "code": "LEA-B30"
+     "code": "LEA-B29"
     }
    ],
    "fields": [
@@ -3852,12 +3800,6 @@
     "Lead List"
    ],
    "parts": [
-    {
-     "key": "dealer/leads~Bucket (14)",
-     "via": "Show 'Bucket (14)'",
-     "buttons": 1,
-     "fields": 0
-    },
     {
      "key": "dealer/leads~Sales",
      "via": "Show 'Sales'",
@@ -5673,10 +5615,10 @@
      "code": "CUP-B25"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria7121797113-r-3",
+     "id": "dealer/customers/[id].b.x.react-aria4831294706-r-3",
      "label": "More actions",
      "kind": "button",
-     "el": "#react-aria7121797113-_r_3_",
+     "el": "#react-aria4831294706-_r_3_",
      "href": null,
      "panel": "PulseLoop360™ Customer Profile",
      "about": "More actions.",
@@ -5816,10 +5758,10 @@
      "code": "CUP-B36"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria7121797113-r-4",
+     "id": "dealer/customers/[id].b.x.react-aria4831294706-r-4",
      "label": "+ Tier",
      "kind": "button",
-     "el": "#react-aria7121797113-_r_4_",
+     "el": "#react-aria4831294706-_r_4_",
      "href": null,
      "panel": "PulseLoop360™ Customer Profile",
      "about": "+ Tier.",
@@ -5933,10 +5875,10 @@
      "code": "CUP-B45"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria7121797113-r-5",
+     "id": "dealer/customers/[id].b.x.react-aria4831294706-r-5",
      "label": "All Activity",
      "kind": "button",
-     "el": "#react-aria7121797113-_r_5_",
+     "el": "#react-aria4831294706-_r_5_",
      "href": null,
      "panel": "PulseLoop360™ Activity Timeline",
      "about": "Filter: All Activity.",

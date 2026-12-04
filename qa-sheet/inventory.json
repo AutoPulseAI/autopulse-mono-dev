@@ -1,5 +1,5 @@
 {
- "crawledAt": "2026-12-04T13:14:42.233Z",
+ "crawledAt": "2026-12-04T14:14:27.865Z",
  "app": "http://127.0.0.1:3137",
  "screens": {
   "admin/_menu": {
@@ -2387,14 +2387,14 @@
     },
     {
      "label": "Switch store",
-     "id": "react-aria1584980968-_r_2_",
+     "id": "react-aria8806687288-_r_2_",
      "kind": "button",
      "panel": "",
      "href": null
     },
     {
      "label": "Notifications",
-     "id": "react-aria1584980968-_r_0_",
+     "id": "react-aria8806687288-_r_0_",
      "kind": "button",
      "panel": "",
      "href": null
@@ -2686,21 +2686,7 @@
      "href": "/dealer/leads?message_filter=unread"
     },
     {
-     "label": "Hold Test NEW LEAD New lead came in 24 h ago",
-     "id": null,
-     "kind": "link",
-     "panel": "",
-     "href": "/dealer/leads?selectedLead=true&leadId=:id"
-    },
-    {
-     "label": "Clear Hold Test",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "Duplicate leads DUPLICATES 32 duplicate leads found today, require action 24 h a",
+     "label": "Duplicate leads DUPLICATES 32 duplicate leads found today, require action Dec",
      "id": null,
      "kind": "link",
      "panel": "",
@@ -2712,13 +2698,6 @@
      "kind": "button",
      "panel": "",
      "href": null
-    },
-    {
-     "label": "Duplicate leads DUPLICATES 1 duplicate lead found today, require action 24 h ago",
-     "id": null,
-     "kind": "link",
-     "panel": "",
-     "href": "/dealer/leads/duplicates"
     },
     {
      "label": "Duplicate leads DUPLICATES 1 duplicate lead found today, require action Dec 3,",
@@ -9758,6 +9737,232 @@
     }
    ]
   },
+  "dealer/desk-log": {
+   "route": "/dealer/desk-log",
+   "url": "/dealer/desk-log",
+   "title": "Desk Log",
+   "panels": [
+    "Desk Log"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Today",
+     "id": null,
+     "kind": "button",
+     "panel": "Desk Log",
+     "href": null
+    },
+    {
+     "label": "Print",
+     "id": null,
+     "kind": "button",
+     "panel": "Desk Log",
+     "href": null
+    },
+    {
+     "label": "Customer Check-in",
+     "id": null,
+     "kind": "button",
+     "panel": "Desk Log",
+     "href": null
+    },
+    {
+     "label": "More: check in, today's appointments, settings",
+     "id": "react-aria2176684965-_r_2_",
+     "kind": "button",
+     "panel": "Desk Log",
+     "href": null
+    },
+    {
+     "label": "Page buttons (previous / next / number)",
+     "id": null,
+     "kind": "link",
+     "panel": "Desk Log",
+     "href": "/dealer/leads?report_kpi=exec.leads_received&startDate=:date&endDate=:date&report_by=up_type&report_group=Internet"
+    },
+    {
+     "label": "Clear Filters",
+     "id": null,
+     "kind": "button",
+     "panel": "Desk Log",
+     "href": null,
+     "disabled": true
+    }
+   ],
+   "fields": [
+    {
+     "label": "Search",
+     "id": "dl-search",
+     "name": null,
+     "kind": "input:text",
+     "panel": "Desk Log"
+    },
+    {
+     "label": "All Departments",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Desk Log"
+    },
+    {
+     "label": "All Lead Types",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Desk Log"
+    },
+    {
+     "label": "All Lead Sources",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Desk Log"
+    },
+    {
+     "label": "All Salespeople",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Desk Log"
+    },
+    {
+     "label": "All Sales Managers",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Desk Log"
+    },
+    {
+     "label": "All BDC Agents",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Desk Log"
+    },
+    {
+     "label": "All Stages",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Desk Log"
+    },
+    {
+     "label": "All Outcomes",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Desk Log"
+    },
+    {
+     "label": "DND: all customers",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Desk Log"
+    },
+    {
+     "label": "View",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Desk Log"
+    },
+    {
+     "label": "Select all",
+     "id": null,
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Desk Log"
+    }
+   ]
+  },
+  "dealer/desk-log::Customer Check-in": {
+   "route": "/dealer/desk-log",
+   "url": "/dealer/desk-log",
+   "parent": "dealer/desk-log",
+   "via": "Button 'Customer Check-in'",
+   "overlay": true,
+   "title": "Customer Check-in",
+   "panels": [
+    "Customer Check-in"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Close",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer Check-in",
+     "href": null
+    },
+    {
+     "label": "Add a new customer",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer Check-in",
+     "href": null
+    },
+    {
+     "label": "Cancel",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer Check-in",
+     "href": null
+    },
+    {
+     "label": "Check in",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer Check-in",
+     "href": null,
+     "disabled": true
+    }
+   ],
+   "fields": [
+    {
+     "label": "Find the customer",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Customer Check-in"
+    }
+   ]
+  },
+  "dealer/desk-log::More: check in, today's appointments, settings": {
+   "route": "/dealer/desk-log",
+   "url": "/dealer/desk-log",
+   "parent": "dealer/desk-log",
+   "via": "Button 'More: check in, today's appointments, settings'",
+   "overlay": true,
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Check in a customer",
+     "id": null,
+     "kind": "link",
+     "panel": "Desk Log",
+     "href": null
+    },
+    {
+     "label": "Today's appointments (1)",
+     "id": null,
+     "kind": "link",
+     "panel": "Desk Log",
+     "href": null
+    },
+    {
+     "label": "Desk Log settings",
+     "id": null,
+     "kind": "link",
+     "panel": "Desk Log",
+     "href": null
+    }
+   ],
+   "fields": []
+  },
   "dealer/customers": {
    "route": "/dealer/customers",
    "url": "/dealer/customers",
@@ -10239,232 +10444,6 @@
     }
    ]
   },
-  "dealer/desk-log": {
-   "route": "/dealer/desk-log",
-   "url": "/dealer/desk-log",
-   "title": "Desk Log",
-   "panels": [
-    "Desk Log"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Today",
-     "id": null,
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null
-    },
-    {
-     "label": "Print",
-     "id": null,
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null
-    },
-    {
-     "label": "Customer Check-in",
-     "id": null,
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null
-    },
-    {
-     "label": "More: check in, today's appointments, settings",
-     "id": "react-aria2176684965-_r_2_",
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null
-    },
-    {
-     "label": "Page buttons (previous / next / number)",
-     "id": null,
-     "kind": "link",
-     "panel": "Desk Log",
-     "href": "/dealer/leads?report_kpi=exec.leads_received&startDate=:date&endDate=:date&report_by=up_type&report_group=Internet"
-    },
-    {
-     "label": "Clear Filters",
-     "id": null,
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "disabled": true
-    }
-   ],
-   "fields": [
-    {
-     "label": "Search",
-     "id": "dl-search",
-     "name": null,
-     "kind": "input:text",
-     "panel": "Desk Log"
-    },
-    {
-     "label": "All Departments",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Desk Log"
-    },
-    {
-     "label": "All Lead Types",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Desk Log"
-    },
-    {
-     "label": "All Lead Sources",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Desk Log"
-    },
-    {
-     "label": "All Salespeople",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Desk Log"
-    },
-    {
-     "label": "All Sales Managers",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Desk Log"
-    },
-    {
-     "label": "All BDC Agents",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Desk Log"
-    },
-    {
-     "label": "All Stages",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Desk Log"
-    },
-    {
-     "label": "All Outcomes",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Desk Log"
-    },
-    {
-     "label": "DND: all customers",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Desk Log"
-    },
-    {
-     "label": "View",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Desk Log"
-    },
-    {
-     "label": "Select all",
-     "id": null,
-     "name": null,
-     "kind": "input:checkbox",
-     "panel": "Desk Log"
-    }
-   ]
-  },
-  "dealer/desk-log::Customer Check-in": {
-   "route": "/dealer/desk-log",
-   "url": "/dealer/desk-log",
-   "parent": "dealer/desk-log",
-   "via": "Button 'Customer Check-in'",
-   "overlay": true,
-   "title": "Customer Check-in",
-   "panels": [
-    "Customer Check-in"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Close",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer Check-in",
-     "href": null
-    },
-    {
-     "label": "Add a new customer",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer Check-in",
-     "href": null
-    },
-    {
-     "label": "Cancel",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer Check-in",
-     "href": null
-    },
-    {
-     "label": "Check in",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer Check-in",
-     "href": null,
-     "disabled": true
-    }
-   ],
-   "fields": [
-    {
-     "label": "Find the customer",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Customer Check-in"
-    }
-   ]
-  },
-  "dealer/desk-log::More: check in, today's appointments, settings": {
-   "route": "/dealer/desk-log",
-   "url": "/dealer/desk-log",
-   "parent": "dealer/desk-log",
-   "via": "Button 'More: check in, today's appointments, settings'",
-   "overlay": true,
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Check in a customer",
-     "id": null,
-     "kind": "link",
-     "panel": "Desk Log",
-     "href": null
-    },
-    {
-     "label": "Today's appointments (1)",
-     "id": null,
-     "kind": "link",
-     "panel": "Desk Log",
-     "href": null
-    },
-    {
-     "label": "Desk Log settings",
-     "id": null,
-     "kind": "link",
-     "panel": "Desk Log",
-     "href": null
-    }
-   ],
-   "fields": []
-  },
   "dealer/leads": {
    "route": "/dealer/leads",
    "url": "/dealer/leads",
@@ -10670,25 +10649,6 @@
      "panel": "Lead List"
     }
    ]
-  },
-  "dealer/leads~Bucket (14)": {
-   "title": "Leads",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Close alert",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    }
-   ],
-   "fields": [],
-   "route": "/dealer/leads",
-   "url": "/dealer/leads",
-   "parent": "dealer/leads",
-   "via": "Show 'Bucket (14)'"
   },
   "dealer/leads~Sales": {
    "title": "Leads",
@@ -11833,7 +11793,7 @@
     },
     {
      "label": "More actions",
-     "id": "react-aria7121797113-_r_3_",
+     "id": "react-aria4831294706-_r_3_",
      "kind": "button",
      "panel": "PulseLoop360™ Customer Profile",
      "href": null
@@ -11910,7 +11870,7 @@
     },
     {
      "label": "+ Tier",
-     "id": "react-aria7121797113-_r_4_",
+     "id": "react-aria4831294706-_r_4_",
      "kind": "button",
      "panel": "PulseLoop360™ Customer Profile",
      "href": null
@@ -11973,7 +11933,7 @@
     },
     {
      "label": "All Activity",
-     "id": "react-aria7121797113-_r_5_",
+     "id": "react-aria4831294706-_r_5_",
      "kind": "button",
      "panel": "PulseLoop360™ Activity Timeline",
      "href": null

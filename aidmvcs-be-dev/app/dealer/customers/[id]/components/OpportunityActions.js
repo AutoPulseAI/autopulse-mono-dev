@@ -10,7 +10,7 @@ const carName = (c) => [c.year, c.make, c.model, c.trim].filter(Boolean).join(" 
 const looksLikeVin = (t) => /^[A-HJ-NPR-Z0-9]{11,17}$/i.test(t) && /[A-Z]/i.test(t) && /\d/.test(t);
 const BLANK_CAR = { year: "", make: "", model: "", stock: "", vin: "" };
 
-function InventoryPicker({ dealerId, onPick, onTypeIn }) {
+function InventoryPicker({ dealerId, onPick, onTypeIn, typingIn }) {
   const [q, setQ] = useState("");
   const [cars, setCars] = useState([]);
   const [looking, setLooking] = useState(false);
@@ -35,6 +35,7 @@ function InventoryPicker({ dealerId, onPick, onTypeIn }) {
     setQ(""); setCars([]); setSearched("");
   };
   const term = q.trim();
+  const noMatch = !looking && !!term && searched === term && !cars.length;
   return (
     <div className="position-relative">
       <Form.Control size="sm" placeholder="Search inventory: stock #, VIN, year, make or model" value={q}
@@ -52,12 +53,12 @@ function InventoryPicker({ dealerId, onPick, onTypeIn }) {
           ))}
         </ListGroup>
       )}
-      {!looking && term && searched === term && !cars.length && (
-        <small className="d-block text-muted mt-1">No car in stock with stock #, VIN or name &quot;{term}&quot;.{" "}
-          <Button size="sm" variant="link" className="p-0 align-baseline small" onClick={() => {
-            onTypeIn(looksLikeVin(term) ? { ...BLANK_CAR, vin: term.toUpperCase() } : { ...BLANK_CAR, stock: term });
-            setQ(""); setSearched("");
-          }}>Type one in</Button></small>
+      {noMatch && <small className="d-block text-muted mt-1">No car in stock with stock #, VIN or name &quot;{term}&quot;.</small>}
+      {!typingIn && (
+        <Button size="sm" variant="link" className="p-0 mt-1" onClick={() => {
+          onTypeIn(!noMatch ? { ...BLANK_CAR } : looksLikeVin(term) ? { ...BLANK_CAR, vin: term.toUpperCase() } : { ...BLANK_CAR, stock: term });
+          setQ(""); setSearched("");
+        }}>Type one in</Button>
       )}
     </div>
   );
@@ -68,11 +69,8 @@ function VehicleAdder({ lead, busy, act }) {
   const canAdd = manual && ((manual.make.trim() && manual.model.trim()) || manual.vin.trim());
   return (
     <>
-      <div className="d-flex flex-wrap align-items-center gap-2">
-        <div style={{ minWidth: 260, flex: 1 }}><InventoryPicker dealerId={lead.dealer_id} onTypeIn={setManual}
-          onPick={(vehicle) => act({ action: "vehicle_add", vehicle })} /></div>
-        <Button size="sm" variant="link" className="p-0" onClick={() => setManual({ ...BLANK_CAR })}>Type one in</Button>
-      </div>
+      <InventoryPicker dealerId={lead.dealer_id} onTypeIn={setManual} typingIn={!!manual}
+        onPick={(vehicle) => act({ action: "vehicle_add", vehicle })} />
       {manual && (
         <div className="d-flex flex-wrap gap-1 mt-1">
           {["year", "make", "model", "stock", "vin"].map((k) => (
