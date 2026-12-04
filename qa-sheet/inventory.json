@@ -1,339 +1,7 @@
 {
- "crawledAt": "2026-12-04T03:14:55.502Z",
- "app": "http://127.0.0.1:3101",
+ "crawledAt": "2026-12-04T10:59:01.969Z",
+ "app": "http://127.0.0.1:3137",
  "screens": {
-  "admin/ai-studio": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "title": "",
-   "panels": [
-    "AI Studio",
-    "Buyer's order: if the customer insists Live v1 · published N"
-   ],
-   "tabs": [
-    "Buckets & Agents",
-    "Cadences",
-    "Workflows",
-    "Messages",
-    "Rules & Prompts",
-    "SMS, Email & Compliance",
-    "Edit",
-    "Live (v1)",
-    "History (1)"
-   ],
-   "buttons": [
-    {
-     "label": "+ New workflow",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Buckets & Agents",
-     "id": null,
-     "kind": "tab",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Cadences",
-     "id": null,
-     "kind": "tab",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Workflows",
-     "id": null,
-     "kind": "tab",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Messages",
-     "id": null,
-     "kind": "tab",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Rules & Prompts",
-     "id": null,
-     "kind": "tab",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "SMS, Email & Compliance",
-     "id": null,
-     "kind": "tab",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Buyer's order: if the customer insists ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Buyer's order: invite in first (appointment) ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Can't supply: apr ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Can't supply: cash or finance ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Can't supply: credit score ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Can't supply: custom media ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Can't supply: out of state ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Can't supply: out the door ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Can't supply: payment ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Can't supply: price negotiation ● Live · v1",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Save draft",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Reset to default",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Studio",
-     "href": null
-    },
-    {
-     "label": "Edit",
-     "id": "react-aria2283042458-_r_1_-tab-edit",
-     "kind": "tab",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "Live (v1)",
-     "id": "react-aria2283042458-_r_1_-tab-live",
-     "kind": "tab",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "History (1)",
-     "id": "react-aria2283042458-_r_1_-tab-history",
-     "kind": "tab",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "✕",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "−",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "85%",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "+",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "Fit",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "💬 Ready to take delivery today? That is great; that must mean you are ready to",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "✎ Edit",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "＋ Next",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "💬 Trade We will be happy to help you with that! We will just need to cover a fe",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "✎ Edit",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "＋ Next",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "🗑",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Trade: yes Excellent! In order to provide you with an accurate buyer's order",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Finance Are you planning to finance this vehicle? ✎ Edit ＋ Next 🗑",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Finance: yes Ok, I will need you to complete our credit application to ensure",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Lien Will you receive the funds from a lender? In many circumstances, we are",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Rate What is the lien holder name and address? Often, we can obtain a more co",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Rate: yes Here is our credit application: https://dealer.example/credit Pleas",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Call Great! In order to generate your purchase order, we will need your drive",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Call: yes Perfect, I'm getting our sales manager to call you right now. ⚠ Als",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "What did you change? (optional)",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "AI Studio"
-    },
-    {
-     "label": "Add a phrase the customer would use (e.g. purchase order) and press Enter",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N"
-    }
-   ]
-  },
   "admin/_menu": {
    "route": "/admin",
    "url": "/admin/ai-studio",
@@ -553,718 +221,6 @@
     }
    ],
    "fields": []
-  },
-  "admin/ai-studio#tab:Buckets & Agents": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'Buckets & Agents'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "✕",
-     "id": null,
-     "kind": "button",
-     "panel": "Credit specialist Live v1 · published , 4:21 PM E",
-     "href": null
-    },
-    {
-     "label": "+ Add example",
-     "id": null,
-     "kind": "button",
-     "panel": "Credit specialist Live v1 · published , 4:21 PM E",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "How this agent talks and what it leans on",
-     "id": null,
-     "name": null,
-     "kind": "textarea",
-     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
-    },
-    {
-     "label": "Never does",
-     "id": null,
-     "name": null,
-     "kind": "textarea",
-     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
-    },
-    {
-     "label": "Extra rules for this agent",
-     "id": null,
-     "name": null,
-     "kind": "textarea",
-     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
-    },
-    {
-     "label": "More words that bring this agent in",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
-    },
-    {
-     "label": "This agent takes over when the customer mentions",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
-    }
-   ]
-  },
-  "admin/ai-studio#tab:Cadences": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'Cadences'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Details Text (email if a text can't go) Maria, we are all set to meet on Saturda",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null
-    },
-    {
-     "label": "↑",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null,
-     "disabled": true
-    },
-    {
-     "label": "↓",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null
-    },
-    {
-     "label": "✕",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null
-    },
-    {
-     "label": "Countdown Text (email if a text can't go) Counting down to our meeting at Victor",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null
-    },
-    {
-     "label": "Confirm Text (email if a text can't go) Hello, Maria, this is Nicole at Victory",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null
-    },
-    {
-     "label": "No Show Check Text (email if a text can't go) Hello, this is Nicole with Victory",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null
-    },
-    {
-     "label": "No Show Followup Text (email if a text can't go) Hi! This is Nicole at Victory C",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null
-    },
-    {
-     "label": "+ Add touch",
-     "id": null,
-     "kind": "button",
-     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
-     "href": null
-    }
-   ],
-   "fields": []
-  },
-  "admin/ai-studio#tab:Workflows": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'Workflows'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "✕",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "−",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "85%",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "+",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "Fit",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "💬 Ready to take delivery today? That is great; that must mean you are ready to",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "✎ Edit",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "＋ Next",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "💬 Trade We will be happy to help you with that! We will just need to cover a fe",
-     "id": null,
-     "kind": "button",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N",
-     "href": null
-    },
-    {
-     "label": "✎ Edit",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "＋ Next",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "🗑",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Trade: yes Excellent! In order to provide you with an accurate buyer's order",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Finance Are you planning to finance this vehicle? ✎ Edit ＋ Next 🗑",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Finance: yes Ok, I will need you to complete our credit application to ensure",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Lien Will you receive the funds from a lender? In many circumstances, we are",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Rate What is the lien holder name and address? Often, we can obtain a more co",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Rate: yes Here is our credit application: https://dealer.example/credit Pleas",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Call Great! In order to generate your purchase order, we will need your drive",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "💬 Call: yes Perfect, I'm getting our sales manager to call you right now. ⚠ Als",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "Add a phrase the customer would use (e.g. purchase order) and press Enter",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Buyer's order: if the customer insists Live v1 · published N"
-    }
-   ]
-  },
-  "admin/ai-studio#tab:Messages": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'Messages'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Fixed text",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "AI writes it",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "Fixed opening + AI",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{first_name}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{dealership}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{agent_name}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{vehicle}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{model}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{price}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{times}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{date}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{time}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{address}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{ask_for}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{dealer_phone}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{credit_app_link}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{vehicle_link}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{opens_at}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{recommended_work}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{trim}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{mileage}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{color}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{vin}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{recall_id}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{recall_summary}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    },
-    {
-     "label": "{recall_source}",
-     "id": null,
-     "kind": "button",
-     "panel": "After hours, inside texting hours Live v1 · published Nov",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "What the AI should write, in plain English",
-     "id": null,
-     "name": null,
-     "kind": "textarea",
-     "panel": "After hours, inside texting hours Live v1 · published Nov 9,"
-    }
-   ]
-  },
-  "admin/ai-studio#tab:Rules & Prompts": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'Rules & Prompts'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [],
-   "fields": [
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "textarea",
-     "panel": "Judge (checks each reply before it is sent) Live v1 · publis"
-    }
-   ]
-  },
-  "admin/ai-studio#tab:SMS, Email & Compliance": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'SMS, Email & Compliance'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "✕",
-     "id": null,
-     "kind": "button",
-     "panel": "Channels: text or email first, nights Live v1 · published No",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "New leads hear from us first by",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    },
-    {
-     "label": "A lead that comes in outside texting hours",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    },
-    {
-     "label": "Off",
-     "id": "sw-form_no_blocks_text",
-     "name": null,
-     "kind": "input:checkbox",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    },
-    {
-     "label": "Email addresses never used",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    }
-   ]
-  },
-  "admin/ai-studio#tab:Edit": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'Edit'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "✕",
-     "id": null,
-     "kind": "button",
-     "panel": "Channels: text or email first, nights Live v1 · published No",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "New leads hear from us first by",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    },
-    {
-     "label": "A lead that comes in outside texting hours",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    },
-    {
-     "label": "Off",
-     "id": "sw-form_no_blocks_text",
-     "name": null,
-     "kind": "input:checkbox",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    },
-    {
-     "label": "Email addresses never used",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    }
-   ]
-  },
-  "admin/ai-studio#tab:Live (v1)": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'Live (v1)'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [],
-   "fields": [
-    {
-     "label": "New leads hear from us first by",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    },
-    {
-     "label": "A lead that comes in outside texting hours",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    },
-    {
-     "label": "Off",
-     "id": "sw-form_no_blocks_text",
-     "name": null,
-     "kind": "input:checkbox",
-     "panel": "Channels: text or email first, nights Live v1 · published No"
-    }
-   ]
-  },
-  "admin/ai-studio#tab:History (1)": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Tab 'History (1)'",
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "View",
-     "id": null,
-     "kind": "button",
-     "panel": "Channels: text or email first, nights Live v1 · published No",
-     "href": null
-    }
-   ],
-   "fields": []
-  },
-  "admin/ai-studio::+ New rule": {
-   "route": "/admin/ai-studio",
-   "url": "/admin/ai-studio",
-   "parent": "admin/ai-studio",
-   "via": "Button '+ New rule'",
-   "overlay": true,
-   "title": "New",
-   "panels": [
-    "New"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Close",
-     "id": null,
-     "kind": "button",
-     "panel": "New",
-     "href": null
-    },
-    {
-     "label": "Create draft",
-     "id": null,
-     "kind": "button",
-     "panel": "New",
-     "href": null,
-     "disabled": true
-    }
-   ],
-   "fields": [
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "New"
-    },
-    {
-     "label": "Name (e.g. Trade-in follow-up)",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "New"
-    }
-   ]
   },
   "admin/contact": {
    "route": "/admin/contact",
@@ -3416,7 +2372,7 @@
   },
   "dealer/_menu": {
    "route": "/dealer",
-   "url": "/dealer/activity",
+   "url": "/dealer/forms",
    "chrome": true,
    "title": "",
    "panels": [],
@@ -3430,8 +2386,15 @@
      "href": null
     },
     {
+     "label": "Switch store",
+     "id": "react-aria970193806-_r_2_",
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
      "label": "Notifications",
-     "id": "react-aria6937011784-_r_0_",
+     "id": "react-aria970193806-_r_0_",
      "kind": "button",
      "panel": "",
      "href": null
@@ -3723,7 +2686,7 @@
      "href": "/dealer/leads?message_filter=unread"
     },
     {
-     "label": "Hold Test NEW LEAD New lead came in 13 h ago",
+     "label": "Hold Test NEW LEAD New lead came in 21 h ago",
      "id": null,
      "kind": "link",
      "panel": "",
@@ -3737,7 +2700,7 @@
      "href": null
     },
     {
-     "label": "Duplicate leads DUPLICATES 32 duplicate leads found today, require action 13 h a",
+     "label": "Duplicate leads DUPLICATES 32 duplicate leads found today, require action 21 h a",
      "id": null,
      "kind": "link",
      "panel": "",
@@ -3751,7 +2714,7 @@
      "href": null
     },
     {
-     "label": "Duplicate leads DUPLICATES 1 duplicate lead found today, require action 13 h ago",
+     "label": "Duplicate leads DUPLICATES 1 duplicate lead found today, require action 21 h ago",
      "id": null,
      "kind": "link",
      "panel": "",
@@ -7859,165 +6822,6 @@
      "panel": "Email domain validation"
     }
    ]
-  },
-  "dealer/forms": {
-   "route": "/dealer/forms",
-   "url": "/dealer/forms",
-   "title": "Forms Library",
-   "panels": [
-    "Forms Library"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Add a standard form",
-     "id": "react-aria8407307639-_r_2_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "All",
-     "id": null,
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Active",
-     "id": null,
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Inactive",
-     "id": null,
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria8407307639-_r_3_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria8407307639-_r_4_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "to check",
-     "id": null,
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria8407307639-_r_5_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria8407307639-_r_6_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria8407307639-_r_7_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria8407307639-_r_8_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "Search by form name or file name",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Forms Library"
-    },
-    {
-     "label": "Sort",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Forms Library"
-    }
-   ]
-  },
-  "dealer/forms::Add a standard form": {
-   "route": "/dealer/forms",
-   "url": "/dealer/forms",
-   "parent": "dealer/forms",
-   "via": "Button 'Add a standard form'",
-   "overlay": true,
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Buyer's Order",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Credit Application",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "We Owe",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Guest / Up Sheet",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Referral Form",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Media Release · added",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    }
-   ],
-   "fields": []
   },
   "dealer/ip-restriction": {
    "route": "/dealer/ip-restriction",
@@ -13672,6 +12476,1244 @@
    "panels": [],
    "tabs": [],
    "buttons": [],
+   "fields": []
+  },
+  "admin/ai-studio": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "title": "",
+   "panels": [
+    "AI Studio",
+    "Buyer's order: if the customer insists Live v1 · published N"
+   ],
+   "tabs": [
+    "Buckets & Agents",
+    "Cadences",
+    "Workflows",
+    "Messages",
+    "Rules & Prompts",
+    "SMS, Email & Compliance",
+    "Edit",
+    "Live (v1)",
+    "History (1)"
+   ],
+   "buttons": [
+    {
+     "label": "+ New workflow",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Buckets & Agents",
+     "id": null,
+     "kind": "tab",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Cadences",
+     "id": null,
+     "kind": "tab",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Workflows",
+     "id": null,
+     "kind": "tab",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Messages",
+     "id": null,
+     "kind": "tab",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Rules & Prompts",
+     "id": null,
+     "kind": "tab",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "SMS, Email & Compliance",
+     "id": null,
+     "kind": "tab",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Buyer's order: if the customer insists ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Buyer's order: invite in first (appointment) ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Can't supply: apr ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Can't supply: cash or finance ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Can't supply: credit score ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Can't supply: custom media ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Can't supply: out of state ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Can't supply: out the door ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Can't supply: payment ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Can't supply: price negotiation ● Live · v1",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Save draft",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Reset to default",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Studio",
+     "href": null
+    },
+    {
+     "label": "Edit",
+     "id": "react-aria7164851799-_r_1_-tab-edit",
+     "kind": "tab",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "Live (v1)",
+     "id": "react-aria7164851799-_r_1_-tab-live",
+     "kind": "tab",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "History (1)",
+     "id": "react-aria7164851799-_r_1_-tab-history",
+     "kind": "tab",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "✕",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "−",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "85%",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "+",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "Fit",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "💬 Ready to take delivery today? That is great; that must mean you are ready to",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "✎ Edit",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "＋ Next",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "💬 Trade We will be happy to help you with that! We will just need to cover a fe",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "✎ Edit",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "＋ Next",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "🗑",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Trade: yes Excellent! In order to provide you with an accurate buyer's order",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Finance Are you planning to finance this vehicle? ✎ Edit ＋ Next 🗑",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Finance: yes Ok, I will need you to complete our credit application to ensure",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Lien Will you receive the funds from a lender? In many circumstances, we are",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Rate What is the lien holder name and address? Often, we can obtain a more co",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Rate: yes Here is our credit application: https://dealer.example/credit Pleas",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Call Great! In order to generate your purchase order, we will need your drive",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Call: yes Perfect, I'm getting our sales manager to call you right now. ⚠ Als",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "What did you change? (optional)",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "AI Studio"
+    },
+    {
+     "label": "Add a phrase the customer would use (e.g. purchase order) and press Enter",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N"
+    }
+   ]
+  },
+  "admin/ai-studio#tab:Buckets & Agents": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'Buckets & Agents'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "✕",
+     "id": null,
+     "kind": "button",
+     "panel": "Credit specialist Live v1 · published , 4:21 PM E",
+     "href": null
+    },
+    {
+     "label": "+ Add example",
+     "id": null,
+     "kind": "button",
+     "panel": "Credit specialist Live v1 · published , 4:21 PM E",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "How this agent talks and what it leans on",
+     "id": null,
+     "name": null,
+     "kind": "textarea",
+     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
+    },
+    {
+     "label": "Never does",
+     "id": null,
+     "name": null,
+     "kind": "textarea",
+     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
+    },
+    {
+     "label": "Extra rules for this agent",
+     "id": null,
+     "name": null,
+     "kind": "textarea",
+     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
+    },
+    {
+     "label": "More words that bring this agent in",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
+    },
+    {
+     "label": "This agent takes over when the customer mentions",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Credit specialist Live v1 · published Nov 9, 2026, 4:21 PM E"
+    }
+   ]
+  },
+  "admin/ai-studio#tab:Cadences": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'Cadences'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Details Text (email if a text can't go) Maria, we are all set to meet on Saturda",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null
+    },
+    {
+     "label": "↑",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null,
+     "disabled": true
+    },
+    {
+     "label": "↓",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null
+    },
+    {
+     "label": "✕",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null
+    },
+    {
+     "label": "Countdown Text (email if a text can't go) Counting down to our meeting at Victor",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null
+    },
+    {
+     "label": "Confirm Text (email if a text can't go) Hello, Maria, this is Nicole at Victory",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null
+    },
+    {
+     "label": "No Show Check Text (email if a text can't go) Hello, this is Nicole with Victory",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null
+    },
+    {
+     "label": "No Show Followup Text (email if a text can't go) Hi! This is Nicole at Victory C",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null
+    },
+    {
+     "label": "+ Add touch",
+     "id": null,
+     "kind": "button",
+     "panel": "Appointment: details, confirmation, no-show Live v1 · publis",
+     "href": null
+    }
+   ],
+   "fields": []
+  },
+  "admin/ai-studio#tab:Workflows": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'Workflows'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "✕",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "−",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "85%",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "+",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "Fit",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "💬 Ready to take delivery today? That is great; that must mean you are ready to",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "✎ Edit",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "＋ Next",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "💬 Trade We will be happy to help you with that! We will just need to cover a fe",
+     "id": null,
+     "kind": "button",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N",
+     "href": null
+    },
+    {
+     "label": "✎ Edit",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "＋ Next",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "🗑",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Trade: yes Excellent! In order to provide you with an accurate buyer's order",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Finance Are you planning to finance this vehicle? ✎ Edit ＋ Next 🗑",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Finance: yes Ok, I will need you to complete our credit application to ensure",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Lien Will you receive the funds from a lender? In many circumstances, we are",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Rate What is the lien holder name and address? Often, we can obtain a more co",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Rate: yes Here is our credit application: https://dealer.example/credit Pleas",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Call Great! In order to generate your purchase order, we will need your drive",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "💬 Call: yes Perfect, I'm getting our sales manager to call you right now. ⚠ Als",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Add a phrase the customer would use (e.g. purchase order) and press Enter",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Buyer's order: if the customer insists Live v1 · published N"
+    }
+   ]
+  },
+  "admin/ai-studio#tab:Messages": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'Messages'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Fixed text",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "AI writes it",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "Fixed opening + AI",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{first_name}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{dealership}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{agent_name}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{vehicle}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{model}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{price}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{times}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{date}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{time}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{address}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{ask_for}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{dealer_phone}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{credit_app_link}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{vehicle_link}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{opens_at}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{recommended_work}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{trim}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{mileage}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{color}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{vin}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{recall_id}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{recall_summary}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    },
+    {
+     "label": "{recall_source}",
+     "id": null,
+     "kind": "button",
+     "panel": "After hours, inside texting hours Live v1 · published Nov",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "What the AI should write, in plain English",
+     "id": null,
+     "name": null,
+     "kind": "textarea",
+     "panel": "After hours, inside texting hours Live v1 · published Nov 9,"
+    }
+   ]
+  },
+  "admin/ai-studio#tab:Rules & Prompts": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'Rules & Prompts'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [],
+   "fields": [
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "textarea",
+     "panel": "Judge (checks each reply before it is sent) Live v1 · publis"
+    }
+   ]
+  },
+  "admin/ai-studio#tab:SMS, Email & Compliance": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'SMS, Email & Compliance'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "✕",
+     "id": null,
+     "kind": "button",
+     "panel": "Channels: text or email first, nights Live v1 · published No",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "New leads hear from us first by",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    },
+    {
+     "label": "A lead that comes in outside texting hours",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    },
+    {
+     "label": "Off",
+     "id": "sw-form_no_blocks_text",
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    },
+    {
+     "label": "Email addresses never used",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    }
+   ]
+  },
+  "admin/ai-studio#tab:Edit": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'Edit'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "✕",
+     "id": null,
+     "kind": "button",
+     "panel": "Channels: text or email first, nights Live v1 · published No",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "New leads hear from us first by",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    },
+    {
+     "label": "A lead that comes in outside texting hours",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    },
+    {
+     "label": "Off",
+     "id": "sw-form_no_blocks_text",
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    },
+    {
+     "label": "Email addresses never used",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    }
+   ]
+  },
+  "admin/ai-studio#tab:Live (v1)": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'Live (v1)'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [],
+   "fields": [
+    {
+     "label": "New leads hear from us first by",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    },
+    {
+     "label": "A lead that comes in outside texting hours",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    },
+    {
+     "label": "Off",
+     "id": "sw-form_no_blocks_text",
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Channels: text or email first, nights Live v1 · published No"
+    }
+   ]
+  },
+  "admin/ai-studio#tab:History (1)": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Tab 'History (1)'",
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "View",
+     "id": null,
+     "kind": "button",
+     "panel": "Channels: text or email first, nights Live v1 · published No",
+     "href": null
+    }
+   ],
+   "fields": []
+  },
+  "admin/ai-studio::+ New rule": {
+   "route": "/admin/ai-studio",
+   "url": "/admin/ai-studio",
+   "parent": "admin/ai-studio",
+   "via": "Button '+ New rule'",
+   "overlay": true,
+   "title": "New",
+   "panels": [
+    "New"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Close",
+     "id": null,
+     "kind": "button",
+     "panel": "New",
+     "href": null
+    },
+    {
+     "label": "Create draft",
+     "id": null,
+     "kind": "button",
+     "panel": "New",
+     "href": null,
+     "disabled": true
+    }
+   ],
+   "fields": [
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "New"
+    },
+    {
+     "label": "Name (e.g. Trade-in follow-up)",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "New"
+    }
+   ]
+  },
+  "dealer/forms": {
+   "route": "/dealer/forms",
+   "url": "/dealer/forms",
+   "title": "Forms Library",
+   "panels": [
+    "Forms Library"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Add a standard form",
+     "id": "react-aria970193806-_r_3_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "All",
+     "id": null,
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Active",
+     "id": null,
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Inactive",
+     "id": null,
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria970193806-_r_4_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria970193806-_r_5_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "to check",
+     "id": null,
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria970193806-_r_6_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria970193806-_r_7_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria970193806-_r_8_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria970193806-_r_9_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Search by form name or file name",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Forms Library"
+    },
+    {
+     "label": "Sort",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Forms Library"
+    }
+   ]
+  },
+  "dealer/_menu::Switch store": {
+   "route": "/dealer",
+   "parent": "dealer/_menu",
+   "via": "Top bar 'Switch store'",
+   "overlay": true,
+   "chrome": true,
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Autopulse Demo MotorsSpringfield",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Sign Up Test",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Find a store",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": ""
+    }
+   ]
+  },
+  "dealer/forms::Add a standard form": {
+   "route": "/dealer/forms",
+   "url": "/dealer/forms",
+   "parent": "dealer/forms",
+   "via": "Button 'Add a standard form'",
+   "overlay": true,
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Buyer's Order",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Credit Application",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "We Owe",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Guest / Up Sheet",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Referral Form",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Media Release · added",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    }
+   ],
    "fields": []
   }
  }
