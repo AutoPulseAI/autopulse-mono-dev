@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-04T15:00:44.488Z",
+ "generatedAt": "2026-12-04T15:22:40.821Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,11 +55,11 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-12-04T15:00:44.415Z",
+ "inventoryAt": "2026-12-04T15:22:40.691Z",
  "totals": {
   "sections": 88,
   "features": 302,
-  "buttons": 1111,
+  "buttons": 1110,
   "fields": 311
  },
  "sections": [
@@ -337,30 +337,17 @@
      "code": "DMA-B01"
     },
     {
-     "id": "dealer/_menu.b.x.react-aria8641737168-r-2",
-     "label": "Switch store",
-     "kind": "button",
-     "el": "#react-aria8641737168-_r_2_",
-     "href": null,
-     "panel": "",
-     "about": "Switch store.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "DMA-B02"
-    },
-    {
-     "id": "dealer/_menu.b.x.react-aria8641737168-r-0",
+     "id": "dealer/_menu.b.x.react-aria4487998132-r-0",
      "label": "Notifications",
      "kind": "button",
-     "el": "#react-aria8641737168-_r_0_",
+     "el": "#react-aria4487998132-_r_0_",
      "href": null,
      "panel": "",
      "about": "Opens the notifications list.",
      "expect": "The newest notifications show; See all opens the full list.",
      "status": "live",
      "access": null,
-     "code": "DMA-B03"
+     "code": "DMA-B02"
     },
     {
      "id": "dealer/_menu.b.x.help-center.dealer-support",
@@ -373,7 +360,7 @@
      "expect": "Support opens in the same tab.",
      "status": "live",
      "access": null,
-     "code": "DMA-B04"
+     "code": "DMA-B03"
     },
     {
      "id": "dealer/_menu.b.x.autopulse-demo-motors",
@@ -386,7 +373,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B05"
+     "code": "DMA-B04"
     },
     {
      "id": "dealer/_menu.b.x.sales",
@@ -399,7 +386,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "DMA-B06"
+     "code": "DMA-B05"
     },
     {
      "id": "dealer/_menu.b.x.sales-dashboard.dealer-dashboard-department-sales",
@@ -412,7 +399,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B07"
+     "code": "DMA-B06"
     },
     {
      "id": "dealer/_menu.b.x.desk-log.dealer-desk-log",
@@ -425,7 +412,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B08"
+     "code": "DMA-B07"
     },
     {
      "id": "dealer/_menu.b.x.tasks.dealer-ai-actions-tab-tasks",
@@ -438,7 +425,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B09"
+     "code": "DMA-B08"
     },
     {
      "id": "dealer/_menu.b.x.leads.dealer-leads",
@@ -451,7 +438,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B10"
+     "code": "DMA-B09"
     },
     {
      "id": "dealer/_menu.b.x.hide-lead-pages",
@@ -464,7 +451,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B11"
+     "code": "DMA-B10"
     },
     {
      "id": "dealer/_menu.b.x.lead-list.dealer-leads",
@@ -477,7 +464,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B12"
+     "code": "DMA-B11"
     },
     {
      "id": "dealer/_menu.b.x.add-lead.dealer-leads-new",
@@ -490,7 +477,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B13"
+     "code": "DMA-B12"
     },
     {
      "id": "dealer/_menu.b.x.import-leads.dealer-leads-import",
@@ -503,7 +490,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B14"
+     "code": "DMA-B13"
     },
     {
      "id": "dealer/_menu.b.x.lead-assignment.dealer-leads-assignment",
@@ -516,7 +503,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B15"
+     "code": "DMA-B14"
     },
     {
      "id": "dealer/_menu.b.x.lead-sources.dealer-lead-sources",
@@ -529,7 +516,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B16"
+     "code": "DMA-B15"
     },
     {
      "id": "dealer/_menu.b.x.customers.dealer-customers",
@@ -542,7 +529,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B17"
+     "code": "DMA-B16"
     },
     {
      "id": "dealer/_menu.b.x.appointments.dealer-booking",
@@ -555,7 +542,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B18"
+     "code": "DMA-B17"
     },
     {
      "id": "dealer/_menu.b.x.ai-messages.dealer-ai-messages",
@@ -568,7 +555,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B19"
+     "code": "DMA-B18"
     },
     {
      "id": "dealer/_menu.b.x.ai-insights.dealer-ai-insights",
@@ -581,7 +568,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B20"
+     "code": "DMA-B19"
     },
     {
      "id": "dealer/_menu.b.x.service",
@@ -594,7 +581,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "DMA-B21"
+     "code": "DMA-B20"
     },
     {
      "id": "dealer/_menu.b.x.service-dashboard.dealer-dashboard-department-service",
@@ -607,7 +594,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B22"
+     "code": "DMA-B21"
     },
     {
      "id": "dealer/_menu.b.x.service-customers.dealer-service",
@@ -620,7 +607,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B23"
+     "code": "DMA-B22"
     },
     {
      "id": "dealer/_menu.b.x.service-appointments.dealer-service-appointments",
@@ -633,7 +620,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B24"
+     "code": "DMA-B23"
     },
     {
      "id": "dealer/_menu.b.x.parts-inventory.dealer-parts-inventory",
@@ -646,7 +633,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B25"
+     "code": "DMA-B24"
     },
     {
      "id": "dealer/_menu.b.x.activity.dealer-activity",
@@ -659,7 +646,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B26"
+     "code": "DMA-B25"
     },
     {
      "id": "dealer/_menu.b.x.campaigns.dealer-campaigns",
@@ -672,7 +659,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B27"
+     "code": "DMA-B26"
     },
     {
      "id": "dealer/_menu.b.x.sold-customers.dealer-sales",
@@ -685,7 +672,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B28"
+     "code": "DMA-B27"
     },
     {
      "id": "dealer/_menu.b.x.message-template.dealer-message-template",
@@ -699,7 +686,7 @@
      "status": "live",
      "access": null,
      "deadLink": true,
-     "code": "DMA-B29"
+     "code": "DMA-B28"
     },
     {
      "id": "dealer/_menu.b.x.my-subscription.dealer-subscribe",
@@ -712,7 +699,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B30"
+     "code": "DMA-B29"
     },
     {
      "id": "dealer/_menu.b.x.support-ticket.dealer-support",
@@ -725,7 +712,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B31"
+     "code": "DMA-B30"
     },
     {
      "id": "dealer/_menu.b.x.manage-vehicle.dealer-vehicle",
@@ -738,7 +725,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B32"
+     "code": "DMA-B31"
     },
     {
      "id": "dealer/_menu.b.x.autopulse-chat",
@@ -751,7 +738,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B33"
+     "code": "DMA-B32"
     },
     {
      "id": "dealer/_menu.b.x.admin",
@@ -764,7 +751,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B34"
+     "code": "DMA-B33"
     },
     {
      "id": "dealer/_menu.b.x.administration.dealer-admin",
@@ -777,7 +764,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B35"
+     "code": "DMA-B34"
     },
     {
      "id": "dealer/_menu.b.x.employee-management.dealer-staff",
@@ -790,7 +777,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B36"
+     "code": "DMA-B35"
     },
     {
      "id": "dealer/_menu.b.x.email-setup.dealer-email-accounts",
@@ -803,7 +790,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B37"
+     "code": "DMA-B36"
     },
     {
      "id": "dealer/_menu.b.x.settings.dealer-settings",
@@ -816,7 +803,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B38"
+     "code": "DMA-B37"
     },
     {
      "id": "dealer/_menu.b.x.forms-library.dealer-forms",
@@ -829,7 +816,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B39"
+     "code": "DMA-B38"
     },
     {
      "id": "dealer/_menu.b.x.report-scheduling.dealer-report-schedule",
@@ -842,7 +829,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B40"
+     "code": "DMA-B39"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.clear-all",
@@ -855,7 +842,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "DMA-B41"
+     "code": "DMA-B40"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.customer-messages-not-read-yet-240-text-80-email.dealer-leads-message-filter-unread",
@@ -868,7 +855,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B42"
+     "code": "DMA-B41"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.duplicate-leads-duplicates-32-duplicate-leads-found-today-re.dealer-leads-duplicates",
@@ -881,7 +868,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B43"
+     "code": "DMA-B42"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.clear-duplicate-leads",
@@ -894,7 +881,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B44"
+     "code": "DMA-B43"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.duplicate-leads-duplicates-1-duplicate-lead-found-today-requ.dealer-leads-duplicates",
@@ -907,7 +894,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B45"
+     "code": "DMA-B44"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.see-all-notifications.dealer-notifications",
@@ -920,7 +907,7 @@
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
-     "code": "DMA-B46"
+     "code": "DMA-B45"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.update-profile",
@@ -933,7 +920,7 @@
      "expect": "Saves; a success message shows and the value stays after a refresh; a wrong value is refused with a message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B47"
+     "code": "DMA-B46"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.change-password",
@@ -946,7 +933,7 @@
      "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
      "status": "live",
      "access": null,
-     "code": "DMA-B48"
+     "code": "DMA-B47"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.dealer-setup",
@@ -959,7 +946,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B49"
+     "code": "DMA-B48"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.email-branding-setup",
@@ -972,7 +959,7 @@
      "expect": "Only to a test contact: it is sent once, shows in the conversation, in the customer's language.",
      "status": "live",
      "access": null,
-     "code": "DMA-B50"
+     "code": "DMA-B49"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-autopulse-demo-motors-opens.logout",
@@ -985,7 +972,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B51"
+     "code": "DMA-B50"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-switch-store-opens.autopulse-demo-motorsspringfield",
@@ -998,7 +985,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B52"
+     "code": "DMA-B51"
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-switch-store-opens.sign-up-test",
@@ -1011,7 +998,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DMA-B53"
+     "code": "DMA-B52"
     }
    ],
    "fields": [
@@ -4716,7 +4703,7 @@
       "Read Open Tasks, Vehicles (change Sort) and the Activity Timeline; press View Full Activity History.",
       "Press each bottom tab: Overview, Leads & Communications, Sales, Service, Appointments, Vehicles, Trade In, Equity, Notes & Files, History."
      ],
-     "expect": "Strip, six tiles (PulseLoop360, Vehicles n active, Leads n open / n closed, Appointments n upcoming, Engagement last activity, Value: lifetime sales + service and how long they have been a customer), Check in opens the Desk Log check-in for this customer, the CUSTOMER card (avatar, name with pencil, tier, origin badge, Special Notes, M/H/W phones with text and call, email, address with county shown once; Edit phones, emails, addresses opens every email / phone / address with Type, Main, edit, bin and Add; the preference and totals grid with Customer since = the first purchase, service visit or lead and how long ago), More details shows the co-buyer (name, phone, email, editable; the DMS co-buyer shown until typed) and the DMS finance / lease, Open Tasks cards, Vehicles with photo, last visit, source, stock and Last Updated, the timeline with its All Activity filter, and the bottom tabs; each tile and tab opens its part.",
+     "expect": "Strip, six tiles (PulseLoop360, Vehicles n active, Leads n open / n closed, Appointments n upcoming, Engagement last activity, Value: lifetime sales + service and how long they have been a customer), Check in opens the Desk Log check-in for this customer, the CUSTOMER card (avatar, name with pencil, tier, origin badge, Special Notes, M/H/W phones with text and call, email, address with county shown once; Edit phones, emails, addresses opens every email / phone / address with Type, Main, edit, bin and Add; the preference and totals grid with Customer since = the first purchase, service visit or lead and how long ago), More details shows the co-buyer (name, phone, email, editable; the DMS co-buyer shown until typed) and the DMS finance / lease, Open Tasks cards (an appointment shows its own time, 12-hour: Due 12/05/2026, 2:00 PM and Sales appointment at 2:00 PM; the Appointments tab, timeline, lead Upcoming Appointment, AI panel and appointment history also use 2:00 PM, never 14:00), Vehicles with photo, last visit, source, stock and Last Updated, the timeline with its All Activity filter, and the bottom tabs; each tile and tab opens its part.",
      "stepParts": [
       [
        "Open a customer"
@@ -4748,7 +4735,7 @@
       ]
      ],
      "expectList": [
-      "Strip, six tiles (PulseLoop360, Vehicles n active, Leads n open / n closed, Appointments n upcoming, Engagement last activity, Value: lifetime sales + service and how long they have been a customer), Check in opens the Desk Log check-in for this customer, the CUSTOMER card (avatar, name with pencil, tier, origin badge, Special Notes, M/H/W phones with text and call, email, address with county shown once; Edit phones, emails, addresses opens every email / phone / address with Type, Main, edit, bin and Add; the preference and totals grid with Customer since = the first purchase, service visit or lead and how long ago), More details shows the co-buyer (name, phone, email, editable; the DMS co-buyer shown until typed) and the DMS finance / lease, Open Tasks cards, Vehicles with photo, last visit, source, stock and Last Updated, the timeline with its All Activity filter, and the bottom tabs",
+      "Strip, six tiles (PulseLoop360, Vehicles n active, Leads n open / n closed, Appointments n upcoming, Engagement last activity, Value: lifetime sales + service and how long they have been a customer), Check in opens the Desk Log check-in for this customer, the CUSTOMER card (avatar, name with pencil, tier, origin badge, Special Notes, M/H/W phones with text and call, email, address with county shown once; Edit phones, emails, addresses opens every email / phone / address with Type, Main, edit, bin and Add; the preference and totals grid with Customer since = the first purchase, service visit or lead and how long ago), More details shows the co-buyer (name, phone, email, editable; the DMS co-buyer shown until typed) and the DMS finance / lease, Open Tasks cards (an appointment shows its own time, 12-hour: Due 12/05/2026, 2:00 PM and Sales appointment at 2:00 PM; the Appointments tab, timeline, lead Upcoming Appointment, AI panel and appointment history also use 2:00 PM, never 14:00), Vehicles with photo, last visit, source, stock and Last Updated, the timeline with its All Activity filter, and the bottom tabs",
       "each tile and tab opens its part"
      ],
      "status": "live",
@@ -5615,10 +5602,10 @@
      "code": "CUP-B25"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria8381265357-r-3",
+     "id": "dealer/customers/[id].b.x.react-aria3976910680-r-2",
      "label": "More actions",
      "kind": "button",
-     "el": "#react-aria8381265357-_r_3_",
+     "el": "#react-aria3976910680-_r_2_",
      "href": null,
      "panel": "PulseLoop360™ Customer Profile",
      "about": "More actions.",
@@ -5758,10 +5745,10 @@
      "code": "CUP-B36"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria8381265357-r-4",
+     "id": "dealer/customers/[id].b.x.react-aria3976910680-r-3",
      "label": "+ Tier",
      "kind": "button",
-     "el": "#react-aria8381265357-_r_4_",
+     "el": "#react-aria3976910680-_r_3_",
      "href": null,
      "panel": "PulseLoop360™ Customer Profile",
      "about": "+ Tier.",
@@ -5875,10 +5862,10 @@
      "code": "CUP-B45"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria8381265357-r-5",
+     "id": "dealer/customers/[id].b.x.react-aria3976910680-r-4",
      "label": "All Activity",
      "kind": "button",
-     "el": "#react-aria8381265357-_r_5_",
+     "el": "#react-aria3976910680-_r_4_",
      "href": null,
      "panel": "PulseLoop360™ Activity Timeline",
      "about": "Filter: All Activity.",
@@ -7967,13 +7954,13 @@
      "code": "TAS-B03"
     },
     {
-     "id": "dealer/ai/actions.b.x.stuck-leads-323-nobody-is-moving-these",
-     "label": "Stuck leads 323 Nobody is moving these",
+     "id": "dealer/ai/actions.b.x.stuck-leads-322-nobody-is-moving-these",
+     "label": "Stuck leads 322 Nobody is moving these",
      "kind": "button",
      "el": null,
      "href": null,
      "panel": "Tasks",
-     "about": "Stuck leads 323 Nobody is moving these.",
+     "about": "Stuck leads 322 Nobody is moving these.",
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
@@ -8084,104 +8071,104 @@
      "code": "TAS-B12"
     },
     {
-     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-323-nobody-is-moving-these.all-323",
-     "label": "All (323)",
+     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-322-nobody-is-moving-these.all-322",
+     "label": "All (322)",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "Tasks · after pressing 'Stuck leads 323 Nobody is moving these'",
-     "about": "Filter: All (323). (after pressing 'Stuck leads 323 Nobody is moving these')",
+     "panel": "Tasks · after pressing 'Stuck leads 322 Nobody is moving these'",
+     "about": "Filter: All (322). (after pressing 'Stuck leads 322 Nobody is moving these')",
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
      "code": "TAS-B13"
     },
     {
-     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-323-nobody-is-moving-these.sales-319",
-     "label": "Sales (319)",
+     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-322-nobody-is-moving-these.sales-318",
+     "label": "Sales (318)",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "Tasks · after pressing 'Stuck leads 323 Nobody is moving these'",
-     "about": "Filter: Sales (319). (after pressing 'Stuck leads 323 Nobody is moving these')",
+     "panel": "Tasks · after pressing 'Stuck leads 322 Nobody is moving these'",
+     "about": "Filter: Sales (318). (after pressing 'Stuck leads 322 Nobody is moving these')",
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
      "code": "TAS-B14"
     },
     {
-     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-323-nobody-is-moving-these.service-4",
+     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-322-nobody-is-moving-these.service-4",
      "label": "Service (4)",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "Tasks · after pressing 'Stuck leads 323 Nobody is moving these'",
-     "about": "Filter: Service (4). (after pressing 'Stuck leads 323 Nobody is moving these')",
+     "panel": "Tasks · after pressing 'Stuck leads 322 Nobody is moving these'",
+     "about": "Filter: Service (4). (after pressing 'Stuck leads 322 Nobody is moving these')",
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
      "code": "TAS-B15"
     },
     {
-     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-323-nobody-is-moving-these.row-add-task",
+     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-322-nobody-is-moving-these.row-add-task",
      "label": "Row: Add task",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "Tasks · after pressing 'Stuck leads 323 Nobody is moving these'",
-     "about": "Add task. (after pressing 'Stuck leads 323 Nobody is moving these')",
+     "panel": "Tasks · after pressing 'Stuck leads 322 Nobody is moving these'",
+     "about": "Add task. (after pressing 'Stuck leads 322 Nobody is moving these')",
      "expect": "A form opens; required fields are checked; Save adds it for that row only and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
      "code": "TAS-B16"
     },
     {
-     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-323-nobody-is-moving-these.row-open-lead.dealer-leads-selectedlead-true-leadid-id",
+     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-322-nobody-is-moving-these.row-open-lead.dealer-leads-selectedlead-true-leadid-id",
      "label": "Row: Open lead",
      "kind": "link",
      "el": null,
      "href": "/dealer/leads?selectedLead=true&leadId=:id",
-     "panel": "Tasks · after pressing 'Stuck leads 323 Nobody is moving these'",
-     "about": "Goes to /dealer/leads?selectedLead=true&leadId=:id. (after pressing 'Stuck leads 323 Nobody is moving these')",
+     "panel": "Tasks · after pressing 'Stuck leads 322 Nobody is moving these'",
+     "about": "Goes to /dealer/leads?selectedLead=true&leadId=:id. (after pressing 'Stuck leads 322 Nobody is moving these')",
      "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
      "status": "live",
      "access": null,
      "code": "TAS-B17"
     },
     {
-     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-323-nobody-is-moving-these.page-buttons-previous-next-number",
+     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-322-nobody-is-moving-these.page-buttons-previous-next-number",
      "label": "Page buttons (previous / next / number)",
      "kind": "link",
      "el": null,
      "href": null,
-     "panel": "Tasks · after pressing 'Stuck leads 323 Nobody is moving these'",
-     "about": "Pages through a long list. (after pressing 'Stuck leads 323 Nobody is moving these')",
+     "panel": "Tasks · after pressing 'Stuck leads 322 Nobody is moving these'",
+     "about": "Pages through a long list. (after pressing 'Stuck leads 322 Nobody is moving these')",
      "expect": "The next / previous page of rows shows; the page number is highlighted.",
      "status": "live",
      "access": null,
      "code": "TAS-B18"
     },
     {
-     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-323-nobody-is-moving-these.next",
+     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-322-nobody-is-moving-these.next",
      "label": "› Next",
      "kind": "link",
      "el": null,
      "href": null,
-     "panel": "Tasks · after pressing 'Stuck leads 323 Nobody is moving these'",
-     "about": "› Next. (after pressing 'Stuck leads 323 Nobody is moving these')",
+     "panel": "Tasks · after pressing 'Stuck leads 322 Nobody is moving these'",
+     "about": "› Next. (after pressing 'Stuck leads 322 Nobody is moving these')",
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "TAS-B19"
     },
     {
-     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-323-nobody-is-moving-these.go",
+     "id": "dealer/ai/actions.b.after-pressing-stuck-leads-322-nobody-is-moving-these.go",
      "label": "Go",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "Tasks · after pressing 'Stuck leads 323 Nobody is moving these'",
-     "about": "Go. (after pressing 'Stuck leads 323 Nobody is moving these')",
+     "panel": "Tasks · after pressing 'Stuck leads 322 Nobody is moving these'",
+     "about": "Go. (after pressing 'Stuck leads 322 Nobody is moving these')",
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
@@ -8285,19 +8272,19 @@
     {
      "label": "All reasons",
      "kind": "select",
-     "panel": "Tasks · after pressing 'Stuck leads 323 Nobody is moving these'",
+     "panel": "Tasks · after pressing 'Stuck leads 322 Nobody is moving these'",
      "tip": ""
     },
     {
      "label": "Any age",
      "kind": "select",
-     "panel": "Tasks · after pressing 'Stuck leads 323 Nobody is moving these'",
+     "panel": "Tasks · after pressing 'Stuck leads 322 Nobody is moving these'",
      "tip": ""
     },
     {
      "label": "Go to page",
      "kind": "input:number",
-     "panel": "Tasks · after pressing 'Stuck leads 323 Nobody is moving these'",
+     "panel": "Tasks · after pressing 'Stuck leads 322 Nobody is moving these'",
      "tip": ""
     },
     {
@@ -8312,8 +8299,8 @@
    ],
    "parts": [
     {
-     "key": "dealer/ai/actions~Stuck leads 323 Nobody is moving these",
-     "via": "Show 'Stuck leads 323 Nobody is moving these'",
+     "key": "dealer/ai/actions~Stuck leads 322 Nobody is moving these",
+     "via": "Show 'Stuck leads 322 Nobody is moving these'",
      "buttons": 8,
      "fields": 3
     },
