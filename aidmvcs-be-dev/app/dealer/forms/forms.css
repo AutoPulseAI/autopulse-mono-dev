@@ -115,3 +115,6 @@
 .fv-box.edit.fixed { cursor: pointer; }
 .fv-handle { position: absolute; right: -5px; bottom: -5px; width: 10px; height: 10px; background: #2563eb; border: 2px solid #fff; border-radius: 2px; cursor: nwse-resize; }
 .fv-steps { margin: 8px 0 12px; padding-left: 18px; }
+.fv-page { container-type: inline-size; }
+.fv-box.replace { border-color: #7c3aed; background: #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.fv-replace { color: #000; font-family: Helvetica, Arial, sans-serif; white-space: nowrap; line-height: 1; pointer-events: none; }

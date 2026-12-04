@@ -44,6 +44,17 @@ export async function fillForm(buffer, fields, values, { preview = false, descri
   for (const [i, f] of fields.entries()) {
     const page = pages[f.page - 1];
     const rot = Number(f.rot) || 0;
+    if (f.field_type === 'replace') {
+      if (!page) continue;
+      const w = Math.max(6, f.w || 60); const h = Math.max(6, f.h || 12);
+      page.drawRectangle({ x: f.x, y: f.y, width: w, height: h, color: rgb(1, 1, 1) });
+      const raw = f.source ? (preview ? `[${describe(f.source)}]` : values[f.source]) : f.text;
+      const value = printable(font, raw);
+      if (!value) continue;
+      const { text, size } = fit(font, value, Math.min(h * 0.75, 28), w - 2);
+      page.drawText(text, { x: f.x + (w - font.widthOfTextAtSize(text, size)) / 2, y: f.y + (h - size * 0.72) / 2, size, font, color: rgb(0, 0, 0) });
+      continue;
+    }
     if (preview) {
       if (!page) continue;
       const auto = f.source && f.fill_policy !== 'person';

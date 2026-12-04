@@ -10,7 +10,8 @@ const CERTAIN = { "vehicle.condition": "Vehicle is" };
 const toCheck = (f) => f.confidence != null && f.confidence < 0.7;
 const tone = (f) => (toCheck(f) ? "check" : f.fills_with ? "auto" : "hand");
 const FIXED = "Fillable field";
-const TYPES = { text: "Text", checkbox: "Tick box", signature: "Signature", initials: "Initials" };
+const TYPES = { text: "Text", checkbox: "Tick box", signature: "Signature", initials: "Initials", replace: "Replace printed text" };
+const REPLACE = "replace";
 const r1 = (n) => Math.round(n * 10) / 10;
 const boxH = (f) => Math.max(f.h || 10, 6);
 const boxW = (f) => Math.max(f.w || 8, 6);
@@ -20,7 +21,7 @@ const groupSources = (sources) => {
   return [...g.entries()];
 };
 
-function SourceSelect({ f, value, groups, disabled, onChange }) {
+function SourceSelect({ f, value, groups, disabled, onChange, empty = "Left for the person to fill" }) {
   if (HAND.includes(f.field_type)) return <div className="fv-hand">Signed by hand on the printed form.</div>;
   if (CHOICE.includes(f.field_type)) return (
     <select className="form-select form-select-sm" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
@@ -30,7 +31,7 @@ function SourceSelect({ f, value, groups, disabled, onChange }) {
   );
   return (
     <select className="form-select form-select-sm" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
-      <option value="">Left for the person to fill</option>
+      <option value="">{empty}</option>
       {groups.map(([head, list]) => (
         <optgroup key={head} label={head}>{list.map((s) => <option key={s.key} value={s.key}>{s.label.split(": ").slice(1).join(": ")}</option>)}</optgroup>
       ))}
@@ -49,13 +50,23 @@ function DraftEditor({ f, sources, onChange, onRemove }) {
       {!fixed && f.field_type !== "radio" && (<>
         <label className="fv-lbl">Kind</label>
         <select className="form-select form-select-sm" value={TYPES[f.field_type] ? f.field_type : "text"}
-          onChange={(e) => onChange({ field_type: e.target.value, source: null, fill_policy: "person" })}>
+          onChange={(e) => onChange({ field_type: e.target.value, source: null, fill_policy: "person", text: e.target.value === REPLACE ? f.text || "" : null })}>
           {Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
       </>)}
-      <label className="fv-lbl">{CHOICE.includes(f.field_type) ? "Ticked" : "Fills with"}</label>
-      <SourceSelect f={f} value={f.fill_policy === "person" ? "" : f.source || ""} groups={groups}
-        onChange={(v) => onChange({ source: v || null, fill_policy: v ? "automatic" : "person" })} />
+      {f.field_type === REPLACE ? (<>
+        <label className="fv-lbl">New text</label>
+        <input className="form-control form-control-sm" value={f.text || ""} maxLength={200} disabled={Boolean(f.source)}
+          placeholder="Type the words to print here" onChange={(e) => onChange({ text: e.target.value })} />
+        <label className="fv-lbl">Or print from the CRM</label>
+        <SourceSelect f={f} value={f.source || ""} groups={groups} empty="No, print the text above"
+          onChange={(v) => onChange({ source: v || null, fill_policy: v ? "automatic" : "person" })} />
+        <div className="fv-meta">Every printed copy covers the words under this box with white and prints this instead. Leave both empty to just blank them out.</div>
+      </>) : (<>
+        <label className="fv-lbl">{CHOICE.includes(f.field_type) ? "Ticked" : "Fills with"}</label>
+        <SourceSelect f={f} value={f.fill_policy === "person" ? "" : f.source || ""} groups={groups}
+          onChange={(v) => onChange({ source: v || null, fill_policy: v ? "automatic" : "person" })} />
+      </>)}
       <div className="fv-meta">{fixed ? "Part of the PDF itself: it can't be moved." : "Drag the box to move it, drag its corner to resize it."}{f.page ? ` Page ${f.page}.` : ""}</div>
       <div className="fv-actions">
         <button type="button" className="btn btn-link btn-sm text-danger ms-auto" onClick={() => onRemove(f.id)}>Remove blank</button>
@@ -74,13 +85,14 @@ function changesOf(fields, draft) {
     const source = d.fill_policy === "person" ? null : d.source || null;
     if (!o) {
       list.push({ add: true, page: d.page, x: r1(d.x), y: r1(d.y), w: r1(d.w), h: r1(d.h), label: d.label.trim() || "New blank",
-        field_type: d.field_type, source, fill_policy: source ? "automatic" : "person" });
+        field_type: d.field_type, source, fill_policy: source ? "automatic" : "person", ...(d.field_type === REPLACE ? { text: (d.text || "").trim() } : {}) });
       continue;
     }
     const c = { id: d.id };
     for (const k of ["x", "y", "w", "h"]) if (d[k] !== o[k]) c[k] = r1(d[k]);
     if (d.label.trim() && d.label.trim() !== o.label) c.label = d.label.trim();
     if (d.field_type !== o.field_type) c.field_type = d.field_type;
+    if (d.field_type === REPLACE && (d.text || "").trim() !== (o.text || "")) c.text = (d.text || "").trim();
     if (source !== (o.fill_policy === "person" ? null : o.source || null)) { c.source = source; c.fill_policy = source ? "automatic" : "person"; }
     if (Object.keys(c).length > 1) list.push(c);
   }
@@ -92,6 +104,14 @@ function BlankEditor({ f, sources, canManage, busy, onSave, onRemove, checking, 
   const [source, setSource] = useState(f.fill_policy === "person" ? "" : f.source || "");
   useEffect(() => { setLabel(f.label || ""); setSource(f.fill_policy === "person" ? "" : f.source || ""); }, [f.id, f.label, f.source, f.fill_policy]);
   const groups = useMemo(() => groupSources(sources), [sources]);
+  if (f.field_type === REPLACE) return (
+    <div className="fv-editor">
+      <div className="fv-tag auto">Replaces printed text</div>
+      <label className="fv-lbl">{f.label}</label>
+      <div className="fv-hand">{f.fills_with ? <>Prints {f.fills_with} over the original words.</> : "Blanks out the original words."}</div>
+      {canManage && <div className="fv-meta">Click Edit at the top to change it.</div>}
+    </div>
+  );
   const hand = HAND.includes(f.field_type);
   const choice = CHOICE.includes(f.field_type);
   const changed = label.trim() !== (f.label || "") || source !== (f.fill_policy === "person" ? "" : f.source || "");
@@ -244,8 +264,8 @@ export default function FormViewer({ form, dealerId, canManage, startChecking, o
             </div>
           </>) : (<>
             <div className="fv-counts">
-              <span className="auto">{fields.filter((f) => f.fills_with && !toCheck(f)).length} from the CRM</span>
-              <span className="hand">{fields.filter((f) => !f.fills_with && !toCheck(f)).length} by hand</span>
+              <span className="auto">{fields.filter((f) => f.fills_with && !toCheck(f) && f.field_type !== REPLACE).length} from the CRM</span>
+              <span className="hand">{fields.filter((f) => !f.fills_with && !toCheck(f) && f.field_type !== REPLACE).length} by hand</span>
               <span className="check">{pending.length} to check</span>
             </div>
             <label className="fv-toggle"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />Show blanks</label>
@@ -271,12 +291,16 @@ export default function FormViewer({ form, dealerId, canManage, startChecking, o
                 const fixed = f.kind === FIXED;
                 return (
                   <button type="button" key={f.id} id={`fv-${f.id}`}
-                    className={`fv-box ${f.isNew ? "hand" : tone(f)} ${f.id === sel ? "sel" : ""}${editing ? ` edit${fixed ? " fixed" : ""}` : ""}`}
+                    className={`fv-box ${f.field_type === REPLACE ? "replace" : f.isNew ? "hand" : tone(f)} ${f.id === sel ? "sel" : ""}${editing ? ` edit${fixed ? " fixed" : ""}` : ""}`}
                     title={`${f.label} → ${f.fills_with || "left for the person"}`}
                     onClick={editing ? undefined : () => setSel(f.id)}
                     onPointerDown={editing ? (e) => beginDrag(e, f, i, "move") : undefined}
                     style={{ left: `${((f.x - pg.x) / pg.w) * 100}%`, top: `${((pg.h - (f.y - pg.y) - h) / pg.h) * 100}%`,
                       width: `${(boxW(f) / pg.w) * 100}%`, height: `${(h / pg.h) * 100}%` }}>
+                    {f.field_type === REPLACE && (
+                      <span className="fv-replace" style={{ fontSize: `${(Math.min(h * 0.75, 28) / pg.w) * 100}cqw` }}>
+                        {f.source ? `[${(detail?.sources || []).find((x) => x.key === f.source)?.label.split(": ").pop() || f.source}]` : f.text || ""}</span>
+                    )}
                     {editing && !fixed && f.id === sel && <span className="fv-handle" onPointerDown={(e) => beginDrag(e, f, i, "resize")} />}
                   </button>
                 );

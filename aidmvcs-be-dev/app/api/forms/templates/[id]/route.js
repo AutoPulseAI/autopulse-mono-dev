@@ -28,7 +28,8 @@ const detail = (t) => {
   return { template: templateSummary(t.toObject()),
     fields: (v.fields || []).map((f, i) => ({ n: i + 1, id: f.id, label: f.label, page: f.page,
       x: f.x, y: f.y, w: f.w, h: f.h, source: f.source || null,
-      fills_with: f.source && f.fill_policy !== 'person' ? sourceLabel(f.source) : null,
+      fills_with: f.source && f.fill_policy !== 'person' ? sourceLabel(f.source) : f.field_type === 'replace' && f.text ? `"${f.text}"` : null,
+      text: f.text || null,
       field_type: f.field_type || 'text', context: f.context || 'buyer', fill_policy: f.fill_policy || (f.source ? 'automatic' : 'person'),
       confidence: f.confidence ?? null, corrected: Boolean(f.corrected), kind: KIND_NAME[f.kind] || 'Blank line',
       option: f.option || null, group: f.group || null, section: f.section || null })),
@@ -38,7 +39,7 @@ const detail = (t) => {
     contexts: CONTEXTS, reused_from: v.reused_from || null, history: t.history.slice(-20).reverse() };
 };
 
-const DRAWN_TYPES = ['text', 'checkbox', 'signature', 'initials'];
+const DRAWN_TYPES = ['text', 'checkbox', 'signature', 'initials', 'replace'];
 
 function newField(fields, c) {
   const [page, x, y, w, h] = ['page', 'x', 'y', 'w', 'h'].map((k) => Number(c[k]));
@@ -74,7 +75,9 @@ function correctFields(v, list) {
     if (c.field_type !== undefined && f.kind !== 'pdf_field' && f.field_type !== 'radio') {
       if (!DRAWN_TYPES.includes(c.field_type)) return { error: `Unknown kind of blank: ${c.field_type}` };
       f.field_type = c.field_type;
+      if (f.field_type !== 'replace') f.text = undefined;
     }
+    if (c.text !== undefined && f.field_type === 'replace') f.text = String(c.text || '').replace(/\s+/g, ' ').trim().slice(0, 200) || undefined;
     if (c.source !== undefined) { if (c.source && !isSource(c.source)) return { error: `Unknown data: ${c.source}` }; f.source = c.source || null; }
     if (c.fill_policy !== undefined) f.fill_policy = c.fill_policy === 'person' ? 'person' : 'automatic';
     for (const k of ['x', 'y', 'w', 'h']) {

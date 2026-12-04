@@ -42,7 +42,7 @@ export async function POST(req) {
   } catch (e) { return fail(e.message, e.status || 500); }
 
   if (body.check) {
-    return Response.json({ fields: v.fields.map((f, i) => {
+    return Response.json({ fields: v.fields.map((f, i) => [f, i]).filter(([f]) => f.field_type !== 'replace').map(([f, i]) => {
       const auto = Boolean(f.source) && f.fill_policy !== 'person';
       return { id: f.id, n: i + 1, label: f.label || `Blank ${i + 1}`, page: f.page, field_type: f.field_type || 'text',
         hand: HAND_ONLY.includes(f.field_type) && !(auto && f.option), auto, fills_with: auto ? sourceLabel(f.source) : null,

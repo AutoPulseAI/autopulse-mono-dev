@@ -17,6 +17,7 @@ const fieldSchema = new mongoose.Schema({
   option: { type: String, default: undefined },
   pdf_option: { type: String, default: undefined },
   group: { type: String, default: undefined },
+  text: { type: String, default: undefined },
 }, { _id: false });
 
 const versionSchema = new mongoose.Schema({

@@ -32,7 +32,7 @@ export const actorOf = (user) => ({ by: user?._id || null, by_name: user?.name |
 
 export function templateSummary(t) {
   const v = (t.versions || []).find((x) => x.version === t.current_version) || {};
-  const fields = v.fields || [];
+  const fields = (v.fields || []).filter((f) => f.field_type !== 'replace');
   return { id: String(t._id), name: t.name, category: t.category || 'Other', active: t.active !== false,
     current_version: t.current_version, ready: Boolean(v.source_file_id && Array.isArray(v.fields)),
     fillable: Boolean(v.fillable), pages: v.pages || 0, blanks: fields.length,
