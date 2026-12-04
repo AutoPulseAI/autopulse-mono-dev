@@ -1,6 +1,6 @@
 {
- "exported_at": "2026-11-26T22:33:45.686423+00:00",
- "revision": 44,
+ "exported_at": "2026-12-04T10:42:19.804437+00:00",
+ "revision": 45,
  "placeholders": {
   "first_name": "Customer's first name",
   "dealership": "Dealership name",
@@ -4148,6 +4148,7 @@
     "never_ask_what_day_works": true,
     "judge_before_sending": true,
     "reply_restarts_day_91": true,
+    "close_stuck_no_contact": true,
     "busy_rule": true,
     "busy_phrases": [
      "i'm busy",

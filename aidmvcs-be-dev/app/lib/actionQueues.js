@@ -50,7 +50,7 @@ export function stuckReason(lead, facts, now = new Date()) {
   return null;
 }
 
-async function workOutStuck(dealerId, now) {
+export async function workOutStuck(dealerId, now) {
   const leads = await Lead.find({ dealer_id: dealerId, merged_into: { $in: [null] }, createdAt: { $gte: new Date(now - WINDOW_DAYS * DAY) },
     fe_lead_status: openStatusFilter })
     .select('name phone vehicle_year vehicle_make vehicle_model fe_lead_status lead_source source department assigned_to customer_id createdAt')
