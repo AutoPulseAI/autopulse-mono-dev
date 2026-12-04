@@ -17,7 +17,7 @@ export async function GET(req) {
     .populate('permissions', 'permission_name').populate('base_role', 'name level department job_role lead_scope').lean();
   const shared = roles.filter((r) => !r.personal_for);
   const staff = await User.find({ parent_id: dealerId, type: 'dealer', is_deleted: { $ne: true } })
-    .select('name email phone role departments work_schedule away time_off reports_to login_disabled createdAt')
+    .select('name email phone desk_phone desk_extension role departments work_schedule away time_off reports_to login_disabled createdAt')
     .populate({ path: 'role', select: 'name level department job_role lead_scope permissions base_role personal_for',
       populate: [{ path: 'permissions', select: 'permission_name' }, { path: 'base_role', select: 'name level department job_role lead_scope' }] })
     .sort({ name: 1 }).lean();
@@ -27,7 +27,7 @@ export async function GET(req) {
     const names = permissionsWithLegacyPages((s.role?.permissions || []).map((p) => p.permission_name), shape);
     const departments = s.departments?.length ? s.departments : (shape.department ? [shape.department] : []);
     return {
-      _id: s._id, name: s.name, email: s.email, phone: s.phone || '',
+      _id: s._id, name: s.name, email: s.email, phone: s.phone || '', desk_phone: s.desk_phone || '', desk_extension: s.desk_extension || '',
       role_id: shape._id || null, role_name: shape.name || null, job_role: shape.job_role || null, level: shape.level || null,
       own_departments: s.departments || [], departments, work_schedule: s.work_schedule || null,
       away: s.away?.kind ? s.away : null, away_label: awayLabel(s),

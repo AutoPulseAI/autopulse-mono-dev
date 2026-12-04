@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-04T11:01:49.670Z",
+ "generatedAt": "2026-12-04T11:45:17.281Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,12 +55,12 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-12-04T10:59:01.969Z",
+ "inventoryAt": "2026-12-04T11:45:17.014Z",
  "totals": {
   "sections": 88,
-  "features": 299,
-  "buttons": 1208,
-  "fields": 383
+  "features": 300,
+  "buttons": 1114,
+  "fields": 310
  },
  "sections": [
   {
@@ -15182,7 +15182,7 @@
     "how": null
    },
    "autoScreen": "UI-dealer/staff",
-   "landed": null,
+   "landed": "/dealer",
    "skipped": null,
    "features": [
     {
@@ -15391,6 +15391,49 @@
      "code": "EMP-05"
     },
     {
+     "id": "dealer/staff.f.desk-phone",
+     "title": "Direct desk # for Click to Call",
+     "about": "Betsy, 4 Dec 2026: the dealership fills in each rep's direct desk number; Click to Call rings it first.",
+     "steps": [
+      "Employees → Edit a Salesperson.",
+      "Type 631 555 0100 in Direct desk #, click outside the field, Save.",
+      "Edit again: type 12 digits in Direct desk #, Save.",
+      "Clear Direct desk #, type 6312122383 and 204 in Ext., Save.",
+      "Sign in as that Salesperson; profile menu → Edit Profile; change Direct desk # and Ext.; Save Changes."
+     ],
+     "expect": "The number shows as (631) 555-0100 and is kept after Save; a wrong length is refused with \"Direct desk # must be a 10-digit US number\" and nothing changes; Ext. keeps digits only (at most 8); the rep can set their own desk # and Ext. in Edit Profile and Employees shows the same values.",
+     "stepParts": [
+      [
+       "Employees → Edit a Salesperson"
+      ],
+      [
+       "Type 631 555 0100 in Direct desk #, click outside the field, Save"
+      ],
+      [
+       "Edit again: type 12 digits in Direct desk #, Save"
+      ],
+      [
+       "Clear Direct desk #, type 6312122383 and 204 in Ext., Save"
+      ],
+      [
+       "Sign in as that Salesperson",
+       "profile menu → Edit Profile",
+       "change Direct desk # and Ext",
+       "Save Changes"
+      ]
+     ],
+     "expectList": [
+      "The number shows as (631) 555-0100 and is kept after Save",
+      "a wrong length is refused with \"Direct desk # must be a 10-digit US number\" and nothing changes",
+      "Ext. keeps digits only (at most 8)",
+      "the rep can set their own desk # and Ext. in Edit Profile and Employees shows the same values"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "EMP-06"
+    },
+    {
      "id": "dealer/staff.f.role-mapping",
      "title": "Only Betsy's roles: older roles move into them",
      "about": "The user, 2 Dec 2026.",
@@ -15412,7 +15455,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "EMP-06"
+     "code": "EMP-07"
     },
     {
      "id": "dealer/staff.f.away",
@@ -15456,7 +15499,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "EMP-07"
+     "code": "EMP-08"
     },
     {
      "id": "dealer/staff.f.my-time-off",
@@ -15486,7 +15529,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "EMP-08"
+     "code": "EMP-09"
     },
     {
      "id": "dealer/staff.f.soft-delete",
@@ -15513,7 +15556,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "EMP-09"
+     "code": "EMP-10"
     },
     {
      "id": "dealer/staff.f.already-exists",
@@ -15542,7 +15585,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "EMP-10"
+     "code": "EMP-11"
     },
     {
      "id": "dealer/staff.f.sign-in-emails",
@@ -15574,7 +15617,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "EMP-11"
+     "code": "EMP-12"
     },
     {
      "id": "dealer/staff.f.two-departments",
@@ -15608,7 +15651,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "EMP-12"
+     "code": "EMP-13"
     },
     {
      "id": "dealer/staff.f.staff",
@@ -15633,7 +15676,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "EMP-13"
+     "code": "EMP-14"
     },
     {
      "id": "dealer/staff.f.view-as",
@@ -15660,7 +15703,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "EMP-14"
+     "code": "EMP-15"
     },
     {
      "id": "dealer/staff.t.M25-21",
@@ -15674,1791 +15717,61 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "EMP-15"
+     "code": "EMP-16"
     }
    ],
    "buttons": [
     {
-     "id": "dealer/staff.b.x.employees",
-     "label": "Employees",
+     "id": "dealer/staff.b.x.back-to-home",
+     "label": "Back To Home",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "Employees",
-     "about": "Employees.",
+     "panel": "",
+     "about": "Back To Home.",
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "EMP-B01"
     },
     {
-     "id": "dealer/staff.b.x.departments",
-     "label": "Departments",
+     "id": "dealer/staff.b.x.log-in",
+     "label": "Log in",
      "kind": "button",
      "el": null,
      "href": null,
-     "panel": "Employees",
-     "about": "Departments.",
+     "panel": "Dealer Log in",
+     "about": "Log in.",
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
      "code": "EMP-B02"
-    },
-    {
-     "id": "dealer/staff.b.x.job-roles",
-     "label": "Job Roles",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees",
-     "about": "Job Roles.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B03"
-    },
-    {
-     "id": "dealer/staff.b.x.schedules",
-     "label": "Schedules",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees",
-     "about": "Schedules.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B04"
-    },
-    {
-     "id": "dealer/staff.b.x.time-off-coverage",
-     "label": "Time Off & Coverage",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees",
-     "about": "Time Off & Coverage.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B05"
-    },
-    {
-     "id": "dealer/staff.b.x.add-employee",
-     "label": "Add Employee",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees",
-     "about": "Add Employee.",
-     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B06"
-    },
-    {
-     "id": "dealer/staff.b.x.sales-8",
-     "label": "Sales (8)",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Departments",
-     "about": "Filter: Sales (8).",
-     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B07"
-    },
-    {
-     "id": "dealer/staff.b.x.service-5",
-     "label": "Service (5)",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Departments",
-     "about": "Filter: Service (5).",
-     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B08"
-    },
-    {
-     "id": "dealer/staff.b.x.sales-roles",
-     "label": "Sales Roles",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Job Roles by Department",
-     "about": "Filter: Sales Roles.",
-     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B09"
-    },
-    {
-     "id": "dealer/staff.b.x.service-roles",
-     "label": "Service Roles",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Job Roles by Department",
-     "about": "Filter: Service Roles.",
-     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B10"
-    },
-    {
-     "id": "dealer/staff.b.x.bulk-actions",
-     "label": "Bulk Actions",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Bulk Actions.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B11"
-    },
-    {
-     "id": "dealer/staff.b.x.coverage-view",
-     "label": "Coverage View",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Coverage View.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B12"
-    },
-    {
-     "id": "dealer/staff.b.x.row-actions-for-gina-grant",
-     "label": "Row: Actions for Gina Grant",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Actions for Gina Grant for that row only.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B13"
-    },
-    {
-     "id": "dealer/staff.b.x.row-actions-for-maya-manager",
-     "label": "Row: Actions for Maya Manager",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Actions for Maya Manager for that row only.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B14"
-    },
-    {
-     "id": "dealer/staff.b.x.row-actions-for-mercy-carill",
-     "label": "Row: Actions for Mercy Carill",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Actions for Mercy Carill for that row only.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B15"
-    },
-    {
-     "id": "dealer/staff.b.x.row-actions-for-jason-reed",
-     "label": "Row: Actions for Jason Reed",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Actions for Jason Reed for that row only.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B16"
-    },
-    {
-     "id": "dealer/staff.b.x.row-actions-for-david-williams",
-     "label": "Row: Actions for David Williams",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Actions for David Williams for that row only.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B17"
-    },
-    {
-     "id": "dealer/staff.b.x.row-actions-for-elena-torres",
-     "label": "Row: Actions for Elena Torres",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Actions for Elena Torres for that row only.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B18"
-    },
-    {
-     "id": "dealer/staff.b.x.row-actions-for-sam-sales",
-     "label": "Row: Actions for Sam Sales",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Filter: Actions for Sam Sales.",
-     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B19"
-    },
-    {
-     "id": "dealer/staff.b.x.row-actions-for-sofia-alvarez",
-     "label": "Row: Actions for Sofia Alvarez",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Actions for Sofia Alvarez for that row only.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B20"
-    },
-    {
-     "id": "dealer/staff.b.x.row-actions-for-test-person",
-     "label": "Row: Actions for Test Person",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Actions for Test Person for that row only.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B21"
-    },
-    {
-     "id": "dealer/staff.b.x.row-actions-for-ryan-kim",
-     "label": "Row: Actions for Ryan Kim",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Actions for Ryan Kim for that row only.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B22"
-    },
-    {
-     "id": "dealer/staff.b.x.previous-page",
-     "label": "Previous page",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Previous page.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B23"
-    },
-    {
-     "id": "dealer/staff.b.x.page-buttons-previous-next-number",
-     "label": "Page buttons (previous / next / number)",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Pages through a long list.",
-     "expect": "The next / previous page of rows shows; the page number is highlighted.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B24"
-    },
-    {
-     "id": "dealer/staff.b.x.next-page",
-     "label": "Next page",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Next page.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B25"
-    },
-    {
-     "id": "dealer/staff.b.x.hide-sofia-alvarez",
-     "label": "Hide Sofia Alvarez",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Hide Sofia Alvarez.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B26"
-    },
-    {
-     "id": "dealer/staff.b.x.hide-peter-brooks",
-     "label": "Hide Peter Brooks",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14)",
-     "about": "Hide Peter Brooks.",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B27"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-bulk-actions.select-everyone-on-this-page",
-     "label": "Select everyone on this page",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "after pressing 'Bulk Actions'",
-     "about": "Select everyone on this page. (after pressing 'Bulk Actions')",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B28"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-bulk-actions.set-as-away-time-off",
-     "label": "Set as Away / Time Off",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "after pressing 'Bulk Actions'",
-     "about": "Set as Away / Time Off. (after pressing 'Bulk Actions')",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B29"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-bulk-actions.set-active",
-     "label": "Set Active",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "after pressing 'Bulk Actions'",
-     "about": "Set Active. (after pressing 'Bulk Actions')",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B30"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-bulk-actions.change-department-role",
-     "label": "Change department / role",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "after pressing 'Bulk Actions'",
-     "about": "Change department / role. (after pressing 'Bulk Actions')",
-     "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B31"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-bulk-actions.reassign-leads",
-     "label": "Reassign leads",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "after pressing 'Bulk Actions'",
-     "about": "Reassign leads. (after pressing 'Bulk Actions')",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B32"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-bulk-actions.deactivate-can-t-log-in",
-     "label": "Deactivate (can't log in)",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "after pressing 'Bulk Actions'",
-     "about": "Deactivate (can't log in). (after pressing 'Bulk Actions')",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B33"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-bulk-actions.activate-can-log-in",
-     "label": "Activate (can log in)",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "after pressing 'Bulk Actions'",
-     "about": "Activate (can log in). (after pressing 'Bulk Actions')",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B34"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.list-view",
-     "label": "List View",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "List View. (after pressing 'Coverage View')",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B35"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.mm-maya-manager-sales-manager",
-     "label": "MM Maya Manager Sales Manager",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "Filter: MM Maya Manager Sales Manager. (after pressing 'Coverage View')",
-     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B36"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.mc-mercy-carill-sales-manager",
-     "label": "MC Mercy Carill Sales Manager",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "Filter: MC Mercy Carill Sales Manager. (after pressing 'Coverage View')",
-     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B37"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.jr-jason-reed-bdc-agent",
-     "label": "JR Jason Reed BDC Agent",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "JR Jason Reed BDC Agent. (after pressing 'Coverage View')",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B38"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.dw-david-williams-f-i-manager",
-     "label": "DW David Williams F&I Manager",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "DW David Williams F&I Manager. (after pressing 'Coverage View')",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B39"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.et-elena-torres-salesperson",
-     "label": "ET Elena Torres Salesperson",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "ET Elena Torres Salesperson. (after pressing 'Coverage View')",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B40"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.ss-sam-sales-salesperson",
-     "label": "SS Sam Sales Salesperson",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "Filter: SS Sam Sales Salesperson. (after pressing 'Coverage View')",
-     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B41"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.tp-test-person-salesperson",
-     "label": "TP Test Person Salesperson",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "TP Test Person Salesperson. (after pressing 'Coverage View')",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B42"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.sa-sofia-alvarez-salesperson",
-     "label": "SA Sofia Alvarez Salesperson",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "SA Sofia Alvarez Salesperson. (after pressing 'Coverage View')",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B43"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.change",
-     "label": "Change",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "Change. (after pressing 'Coverage View')",
-     "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B44"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.set-active",
-     "label": "Set Active",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "Set Active. (after pressing 'Coverage View')",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B45"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.rk-ryan-kim-service-manager",
-     "label": "RK Ryan Kim Service Manager",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "Filter: RK Ryan Kim Service Manager. (after pressing 'Coverage View')",
-     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B46"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.jm-jessica-morales-service-advisor",
-     "label": "JM Jessica Morales Service Advisor",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "Filter: JM Jessica Morales Service Advisor. (after pressing 'Coverage View')",
-     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B47"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.at-alex-thompson-technician",
-     "label": "AT Alex Thompson Technician",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "AT Alex Thompson Technician. (after pressing 'Coverage View')",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B48"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.cd-carlos-diaz-dispatcher",
-     "label": "CD Carlos Diaz Dispatcher",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "CD Carlos Diaz Dispatcher. (after pressing 'Coverage View')",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B49"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.pb-peter-brooks-service-bdc-agent",
-     "label": "PB Peter Brooks Service BDC Agent",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "Filter: PB Peter Brooks Service BDC Agent. (after pressing 'Coverage View')",
-     "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B50"
-    },
-    {
-     "id": "dealer/staff.b.after-pressing-coverage-view.gg-gina-grant-general-manager",
-     "label": "GG Gina Grant General Manager",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Employees (14) · after pressing 'Coverage View'",
-     "about": "GG Gina Grant General Manager. (after pressing 'Coverage View')",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B51"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-add-employee-opens.close",
-     "label": "Close",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Gina Grant · in the window / menu that 'Add Employee' opens",
-     "about": "Close. (in the window / menu that 'Add Employee' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B52"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-add-employee-opens.standard-schedule",
-     "label": "Standard Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Gina Grant · in the window / menu that 'Add Employee' opens",
-     "about": "Standard Schedule. (in the window / menu that 'Add Employee' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B53"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-add-employee-opens.custom-schedule",
-     "label": "Custom Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Gina Grant · in the window / menu that 'Add Employee' opens",
-     "about": "Custom Schedule. (in the window / menu that 'Add Employee' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B54"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-add-employee-opens.cancel",
-     "label": "Cancel",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Gina Grant · in the window / menu that 'Add Employee' opens",
-     "about": "Cancel. (in the window / menu that 'Add Employee' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B55"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-add-employee-opens.save",
-     "label": "Save",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Gina Grant · in the window / menu that 'Add Employee' opens",
-     "about": "Save. (in the window / menu that 'Add Employee' opens)",
-     "expect": "Saves; a success message shows and the value stays after a refresh; a wrong value is refused with a message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B56"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-bulk-actions-opens.close",
-     "label": "Close",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Elena Torres · in the window / menu that 'Bulk Actions' opens",
-     "about": "Close. (in the window / menu that 'Bulk Actions' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B57"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-bulk-actions-opens.standard-schedule",
-     "label": "Standard Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Elena Torres · in the window / menu that 'Bulk Actions' opens",
-     "about": "Standard Schedule. (in the window / menu that 'Bulk Actions' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B58"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-bulk-actions-opens.custom-schedule",
-     "label": "Custom Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Elena Torres · in the window / menu that 'Bulk Actions' opens",
-     "about": "Custom Schedule. (in the window / menu that 'Bulk Actions' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B59"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-bulk-actions-opens.cancel",
-     "label": "Cancel",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Elena Torres · in the window / menu that 'Bulk Actions' opens",
-     "about": "Cancel. (in the window / menu that 'Bulk Actions' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B60"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-bulk-actions-opens.save",
-     "label": "Save",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Elena Torres · in the window / menu that 'Bulk Actions' opens",
-     "about": "Save. (in the window / menu that 'Bulk Actions' opens)",
-     "expect": "Saves; a success message shows and the value stays after a refresh; a wrong value is refused with a message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B61"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-gina-grant-opens.close",
-     "label": "Close",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Sofia Alvarez · in the window / menu that 'Actions for Gina Grant' opens",
-     "about": "Close. (in the window / menu that 'Actions for Gina Grant' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B62"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-gina-grant-opens.standard-schedule",
-     "label": "Standard Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Sofia Alvarez · in the window / menu that 'Actions for Gina Grant' opens",
-     "about": "Standard Schedule. (in the window / menu that 'Actions for Gina Grant' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B63"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-gina-grant-opens.custom-schedule",
-     "label": "Custom Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Sofia Alvarez · in the window / menu that 'Actions for Gina Grant' opens",
-     "about": "Custom Schedule. (in the window / menu that 'Actions for Gina Grant' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B64"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-gina-grant-opens.cancel",
-     "label": "Cancel",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Sofia Alvarez · in the window / menu that 'Actions for Gina Grant' opens",
-     "about": "Cancel. (in the window / menu that 'Actions for Gina Grant' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B65"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-gina-grant-opens.save",
-     "label": "Save",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Sofia Alvarez · in the window / menu that 'Actions for Gina Grant' opens",
-     "about": "Save. (in the window / menu that 'Actions for Gina Grant' opens)",
-     "expect": "Saves; a success message shows and the value stays after a refresh; a wrong value is refused with a message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B66"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-maya-manager-opens.close",
-     "label": "Close",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Test Person · in the window / menu that 'Actions for Maya Manager' opens",
-     "about": "Close. (in the window / menu that 'Actions for Maya Manager' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B67"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-maya-manager-opens.standard-schedule",
-     "label": "Standard Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Test Person · in the window / menu that 'Actions for Maya Manager' opens",
-     "about": "Standard Schedule. (in the window / menu that 'Actions for Maya Manager' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B68"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-maya-manager-opens.custom-schedule",
-     "label": "Custom Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Test Person · in the window / menu that 'Actions for Maya Manager' opens",
-     "about": "Custom Schedule. (in the window / menu that 'Actions for Maya Manager' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B69"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-maya-manager-opens.cancel",
-     "label": "Cancel",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Test Person · in the window / menu that 'Actions for Maya Manager' opens",
-     "about": "Cancel. (in the window / menu that 'Actions for Maya Manager' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B70"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-maya-manager-opens.save",
-     "label": "Save",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Test Person · in the window / menu that 'Actions for Maya Manager' opens",
-     "about": "Save. (in the window / menu that 'Actions for Maya Manager' opens)",
-     "expect": "Saves; a success message shows and the value stays after a refresh; a wrong value is refused with a message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B71"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-mercy-carill-opens.close",
-     "label": "Close",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Ryan Kim · in the window / menu that 'Actions for Mercy Carill' opens",
-     "about": "Close. (in the window / menu that 'Actions for Mercy Carill' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B72"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-mercy-carill-opens.standard-schedule",
-     "label": "Standard Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Ryan Kim · in the window / menu that 'Actions for Mercy Carill' opens",
-     "about": "Standard Schedule. (in the window / menu that 'Actions for Mercy Carill' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B73"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-mercy-carill-opens.custom-schedule",
-     "label": "Custom Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Ryan Kim · in the window / menu that 'Actions for Mercy Carill' opens",
-     "about": "Custom Schedule. (in the window / menu that 'Actions for Mercy Carill' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B74"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-mercy-carill-opens.cancel",
-     "label": "Cancel",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Ryan Kim · in the window / menu that 'Actions for Mercy Carill' opens",
-     "about": "Cancel. (in the window / menu that 'Actions for Mercy Carill' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B75"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-mercy-carill-opens.save",
-     "label": "Save",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Ryan Kim · in the window / menu that 'Actions for Mercy Carill' opens",
-     "about": "Save. (in the window / menu that 'Actions for Mercy Carill' opens)",
-     "expect": "Saves; a success message shows and the value stays after a refresh; a wrong value is refused with a message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B76"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-jason-reed-opens.close",
-     "label": "Close",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Peter Brooks · in the window / menu that 'Actions for Jason Reed' opens",
-     "about": "Close. (in the window / menu that 'Actions for Jason Reed' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B77"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-jason-reed-opens.standard-schedule",
-     "label": "Standard Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Peter Brooks · in the window / menu that 'Actions for Jason Reed' opens",
-     "about": "Standard Schedule. (in the window / menu that 'Actions for Jason Reed' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B78"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-jason-reed-opens.custom-schedule",
-     "label": "Custom Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Peter Brooks · in the window / menu that 'Actions for Jason Reed' opens",
-     "about": "Custom Schedule. (in the window / menu that 'Actions for Jason Reed' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B79"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-jason-reed-opens.cancel",
-     "label": "Cancel",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Peter Brooks · in the window / menu that 'Actions for Jason Reed' opens",
-     "about": "Cancel. (in the window / menu that 'Actions for Jason Reed' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B80"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-jason-reed-opens.save",
-     "label": "Save",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Peter Brooks · in the window / menu that 'Actions for Jason Reed' opens",
-     "about": "Save. (in the window / menu that 'Actions for Jason Reed' opens)",
-     "expect": "Saves; a success message shows and the value stays after a refresh; a wrong value is refused with a message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B81"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-david-williams-opens.close",
-     "label": "Close",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Jessica Morales · in the window / menu that 'Actions for David Williams' opens",
-     "about": "Close. (in the window / menu that 'Actions for David Williams' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B82"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-david-williams-opens.standard-schedule",
-     "label": "Standard Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Jessica Morales · in the window / menu that 'Actions for David Williams' opens",
-     "about": "Standard Schedule. (in the window / menu that 'Actions for David Williams' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B83"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-david-williams-opens.custom-schedule",
-     "label": "Custom Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Jessica Morales · in the window / menu that 'Actions for David Williams' opens",
-     "about": "Custom Schedule. (in the window / menu that 'Actions for David Williams' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B84"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-david-williams-opens.cancel",
-     "label": "Cancel",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Jessica Morales · in the window / menu that 'Actions for David Williams' opens",
-     "about": "Cancel. (in the window / menu that 'Actions for David Williams' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B85"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-david-williams-opens.save",
-     "label": "Save",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Jessica Morales · in the window / menu that 'Actions for David Williams' opens",
-     "about": "Save. (in the window / menu that 'Actions for David Williams' opens)",
-     "expect": "Saves; a success message shows and the value stays after a refresh; a wrong value is refused with a message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B86"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-elena-torres-opens.close",
-     "label": "Close",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Alex Thompson · in the window / menu that 'Actions for Elena Torres' opens",
-     "about": "Close. (in the window / menu that 'Actions for Elena Torres' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B87"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-elena-torres-opens.standard-schedule",
-     "label": "Standard Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Alex Thompson · in the window / menu that 'Actions for Elena Torres' opens",
-     "about": "Standard Schedule. (in the window / menu that 'Actions for Elena Torres' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B88"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-elena-torres-opens.custom-schedule",
-     "label": "Custom Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Alex Thompson · in the window / menu that 'Actions for Elena Torres' opens",
-     "about": "Custom Schedule. (in the window / menu that 'Actions for Elena Torres' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B89"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-elena-torres-opens.cancel",
-     "label": "Cancel",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Alex Thompson · in the window / menu that 'Actions for Elena Torres' opens",
-     "about": "Cancel. (in the window / menu that 'Actions for Elena Torres' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B90"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-elena-torres-opens.save",
-     "label": "Save",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Alex Thompson · in the window / menu that 'Actions for Elena Torres' opens",
-     "about": "Save. (in the window / menu that 'Actions for Elena Torres' opens)",
-     "expect": "Saves; a success message shows and the value stays after a refresh; a wrong value is refused with a message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B91"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-sam-sales-opens.close",
-     "label": "Close",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Carlos Diaz · in the window / menu that 'Actions for Sam Sales' opens",
-     "about": "Close. (in the window / menu that 'Actions for Sam Sales' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B92"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-sam-sales-opens.standard-schedule",
-     "label": "Standard Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Carlos Diaz · in the window / menu that 'Actions for Sam Sales' opens",
-     "about": "Standard Schedule. (in the window / menu that 'Actions for Sam Sales' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B93"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-sam-sales-opens.custom-schedule",
-     "label": "Custom Schedule",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Carlos Diaz · in the window / menu that 'Actions for Sam Sales' opens",
-     "about": "Custom Schedule. (in the window / menu that 'Actions for Sam Sales' opens)",
-     "expect": "Works; no error message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B94"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-sam-sales-opens.cancel",
-     "label": "Cancel",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Carlos Diaz · in the window / menu that 'Actions for Sam Sales' opens",
-     "about": "Cancel. (in the window / menu that 'Actions for Sam Sales' opens)",
-     "expect": "The window closes without saving anything.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B95"
-    },
-    {
-     "id": "dealer/staff.b.in-the-window-menu-that-actions-for-sam-sales-opens.save",
-     "label": "Save",
-     "kind": "button",
-     "el": null,
-     "href": null,
-     "panel": "Schedule: Carlos Diaz · in the window / menu that 'Actions for Sam Sales' opens",
-     "about": "Save. (in the window / menu that 'Actions for Sam Sales' opens)",
-     "expect": "Saves; a success message shows and the value stays after a refresh; a wrong value is refused with a message.",
-     "status": "live",
-     "access": null,
-     "code": "EMP-B96"
     }
    ],
    "fields": [
     {
-     "label": "Search employees...",
-     "kind": "input:text",
-     "panel": "Employees",
+     "label": "Email",
+     "kind": "input:email",
+     "panel": "Dealer Log in",
      "tip": ""
     },
     {
-     "label": "Select all",
-     "kind": "input:checkbox",
-     "panel": "Employees (14)",
-     "tip": ""
-    },
-    {
-     "label": "Row checkbox (select a row)",
-     "kind": "input:checkbox",
-     "panel": "Employees (14)",
-     "tip": ""
-    },
-    {
-     "label": "Rows per page",
-     "kind": "select",
-     "panel": "Employees (14)",
-     "tip": ""
-    },
-    {
-     "label": "Mon",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Gina Grant · in the window / menu that 'Add Employee' opens",
-     "tip": ""
-    },
-    {
-     "label": "Tue",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Gina Grant · in the window / menu that 'Add Employee' opens",
-     "tip": ""
-    },
-    {
-     "label": "Wed",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Gina Grant · in the window / menu that 'Add Employee' opens",
-     "tip": ""
-    },
-    {
-     "label": "Thu",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Gina Grant · in the window / menu that 'Add Employee' opens",
-     "tip": ""
-    },
-    {
-     "label": "Fri",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Gina Grant · in the window / menu that 'Add Employee' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sat",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Gina Grant · in the window / menu that 'Add Employee' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sun",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Gina Grant · in the window / menu that 'Add Employee' opens",
-     "tip": ""
-    },
-    {
-     "label": "(no label)",
-     "kind": "select",
-     "panel": "Schedule: Gina Grant · in the window / menu that 'Add Employee' opens",
-     "tip": ""
-    },
-    {
-     "label": "Mon",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Elena Torres · in the window / menu that 'Bulk Actions' opens",
-     "tip": ""
-    },
-    {
-     "label": "Tue",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Elena Torres · in the window / menu that 'Bulk Actions' opens",
-     "tip": ""
-    },
-    {
-     "label": "Wed",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Elena Torres · in the window / menu that 'Bulk Actions' opens",
-     "tip": ""
-    },
-    {
-     "label": "Thu",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Elena Torres · in the window / menu that 'Bulk Actions' opens",
-     "tip": ""
-    },
-    {
-     "label": "Fri",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Elena Torres · in the window / menu that 'Bulk Actions' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sat",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Elena Torres · in the window / menu that 'Bulk Actions' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sun",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Elena Torres · in the window / menu that 'Bulk Actions' opens",
-     "tip": ""
-    },
-    {
-     "label": "(no label)",
-     "kind": "select",
-     "panel": "Schedule: Elena Torres · in the window / menu that 'Bulk Actions' opens",
-     "tip": ""
-    },
-    {
-     "label": "Mon",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Sofia Alvarez · in the window / menu that 'Actions for Gina Grant' opens",
-     "tip": ""
-    },
-    {
-     "label": "Tue",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Sofia Alvarez · in the window / menu that 'Actions for Gina Grant' opens",
-     "tip": ""
-    },
-    {
-     "label": "Wed",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Sofia Alvarez · in the window / menu that 'Actions for Gina Grant' opens",
-     "tip": ""
-    },
-    {
-     "label": "Thu",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Sofia Alvarez · in the window / menu that 'Actions for Gina Grant' opens",
-     "tip": ""
-    },
-    {
-     "label": "Fri",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Sofia Alvarez · in the window / menu that 'Actions for Gina Grant' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sat",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Sofia Alvarez · in the window / menu that 'Actions for Gina Grant' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sun",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Sofia Alvarez · in the window / menu that 'Actions for Gina Grant' opens",
-     "tip": ""
-    },
-    {
-     "label": "(no label)",
-     "kind": "select",
-     "panel": "Schedule: Sofia Alvarez · in the window / menu that 'Actions for Gina Grant' opens",
-     "tip": ""
-    },
-    {
-     "label": "Mon",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Test Person · in the window / menu that 'Actions for Maya Manager' opens",
-     "tip": ""
-    },
-    {
-     "label": "Tue",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Test Person · in the window / menu that 'Actions for Maya Manager' opens",
-     "tip": ""
-    },
-    {
-     "label": "Wed",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Test Person · in the window / menu that 'Actions for Maya Manager' opens",
-     "tip": ""
-    },
-    {
-     "label": "Thu",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Test Person · in the window / menu that 'Actions for Maya Manager' opens",
-     "tip": ""
-    },
-    {
-     "label": "Fri",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Test Person · in the window / menu that 'Actions for Maya Manager' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sat",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Test Person · in the window / menu that 'Actions for Maya Manager' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sun",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Test Person · in the window / menu that 'Actions for Maya Manager' opens",
-     "tip": ""
-    },
-    {
-     "label": "(no label)",
-     "kind": "select",
-     "panel": "Schedule: Test Person · in the window / menu that 'Actions for Maya Manager' opens",
-     "tip": ""
-    },
-    {
-     "label": "Mon",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Ryan Kim · in the window / menu that 'Actions for Mercy Carill' opens",
-     "tip": ""
-    },
-    {
-     "label": "Tue",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Ryan Kim · in the window / menu that 'Actions for Mercy Carill' opens",
-     "tip": ""
-    },
-    {
-     "label": "Wed",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Ryan Kim · in the window / menu that 'Actions for Mercy Carill' opens",
-     "tip": ""
-    },
-    {
-     "label": "Thu",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Ryan Kim · in the window / menu that 'Actions for Mercy Carill' opens",
-     "tip": ""
-    },
-    {
-     "label": "Fri",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Ryan Kim · in the window / menu that 'Actions for Mercy Carill' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sat",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Ryan Kim · in the window / menu that 'Actions for Mercy Carill' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sun",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Ryan Kim · in the window / menu that 'Actions for Mercy Carill' opens",
-     "tip": ""
-    },
-    {
-     "label": "(no label)",
-     "kind": "select",
-     "panel": "Schedule: Ryan Kim · in the window / menu that 'Actions for Mercy Carill' opens",
-     "tip": ""
-    },
-    {
-     "label": "Mon",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Peter Brooks · in the window / menu that 'Actions for Jason Reed' opens",
-     "tip": ""
-    },
-    {
-     "label": "Tue",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Peter Brooks · in the window / menu that 'Actions for Jason Reed' opens",
-     "tip": ""
-    },
-    {
-     "label": "Wed",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Peter Brooks · in the window / menu that 'Actions for Jason Reed' opens",
-     "tip": ""
-    },
-    {
-     "label": "Thu",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Peter Brooks · in the window / menu that 'Actions for Jason Reed' opens",
-     "tip": ""
-    },
-    {
-     "label": "Fri",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Peter Brooks · in the window / menu that 'Actions for Jason Reed' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sat",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Peter Brooks · in the window / menu that 'Actions for Jason Reed' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sun",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Peter Brooks · in the window / menu that 'Actions for Jason Reed' opens",
-     "tip": ""
-    },
-    {
-     "label": "(no label)",
-     "kind": "select",
-     "panel": "Schedule: Peter Brooks · in the window / menu that 'Actions for Jason Reed' opens",
-     "tip": ""
-    },
-    {
-     "label": "Mon",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Jessica Morales · in the window / menu that 'Actions for David Williams' opens",
-     "tip": ""
-    },
-    {
-     "label": "Tue",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Jessica Morales · in the window / menu that 'Actions for David Williams' opens",
-     "tip": ""
-    },
-    {
-     "label": "Wed",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Jessica Morales · in the window / menu that 'Actions for David Williams' opens",
-     "tip": ""
-    },
-    {
-     "label": "Thu",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Jessica Morales · in the window / menu that 'Actions for David Williams' opens",
-     "tip": ""
-    },
-    {
-     "label": "Fri",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Jessica Morales · in the window / menu that 'Actions for David Williams' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sat",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Jessica Morales · in the window / menu that 'Actions for David Williams' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sun",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Jessica Morales · in the window / menu that 'Actions for David Williams' opens",
-     "tip": ""
-    },
-    {
-     "label": "(no label)",
-     "kind": "select",
-     "panel": "Schedule: Jessica Morales · in the window / menu that 'Actions for David Williams' opens",
-     "tip": ""
-    },
-    {
-     "label": "Mon",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Alex Thompson · in the window / menu that 'Actions for Elena Torres' opens",
-     "tip": ""
-    },
-    {
-     "label": "Tue",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Alex Thompson · in the window / menu that 'Actions for Elena Torres' opens",
-     "tip": ""
-    },
-    {
-     "label": "Wed",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Alex Thompson · in the window / menu that 'Actions for Elena Torres' opens",
-     "tip": ""
-    },
-    {
-     "label": "Thu",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Alex Thompson · in the window / menu that 'Actions for Elena Torres' opens",
-     "tip": ""
-    },
-    {
-     "label": "Fri",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Alex Thompson · in the window / menu that 'Actions for Elena Torres' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sat",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Alex Thompson · in the window / menu that 'Actions for Elena Torres' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sun",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Alex Thompson · in the window / menu that 'Actions for Elena Torres' opens",
-     "tip": ""
-    },
-    {
-     "label": "(no label)",
-     "kind": "select",
-     "panel": "Schedule: Alex Thompson · in the window / menu that 'Actions for Elena Torres' opens",
-     "tip": ""
-    },
-    {
-     "label": "Mon",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Carlos Diaz · in the window / menu that 'Actions for Sam Sales' opens",
-     "tip": ""
-    },
-    {
-     "label": "Tue",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Carlos Diaz · in the window / menu that 'Actions for Sam Sales' opens",
-     "tip": ""
-    },
-    {
-     "label": "Wed",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Carlos Diaz · in the window / menu that 'Actions for Sam Sales' opens",
-     "tip": ""
-    },
-    {
-     "label": "Thu",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Carlos Diaz · in the window / menu that 'Actions for Sam Sales' opens",
-     "tip": ""
-    },
-    {
-     "label": "Fri",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Carlos Diaz · in the window / menu that 'Actions for Sam Sales' opens",
-     "tip": ""
-    },
-    {
-     "label": "Sat",
-     "kind": "input:checkbox",
-     "panel": "Schedule: Carlos Diaz · in the window / menu that 'Actions for Sam Sales' opens",
+     "label": "Password",
+     "kind": "input:password",
+     "panel": "Dealer Log in",
      "tip": ""
     },
     {
-     "label": "Sun",
+     "label": "Remember this device",
      "kind": "input:checkbox",
-     "panel": "Schedule: Carlos Diaz · in the window / menu that 'Actions for Sam Sales' opens",
-     "tip": ""
-    },
-    {
-     "label": "(no label)",
-     "kind": "select",
-     "panel": "Schedule: Carlos Diaz · in the window / menu that 'Actions for Sam Sales' opens",
+     "panel": "Dealer Log in",
      "tip": ""
     }
    ],
    "panels": [
-    "Employees",
-    "Departments",
-    "Job Roles by Department",
-    "Employees (14)"
+    "Dealer Log in"
    ],
-   "parts": [
-    {
-     "key": "dealer/staff~Bulk Actions",
-     "via": "Show 'Bulk Actions'",
-     "buttons": 7,
-     "fields": 0
-    },
-    {
-     "key": "dealer/staff~Coverage View",
-     "via": "Show 'Coverage View'",
-     "buttons": 17,
-     "fields": 0
-    },
-    {
-     "key": "dealer/staff::Add Employee",
-     "via": "Button 'Add Employee'",
-     "buttons": 5,
-     "fields": 8
-    },
-    {
-     "key": "dealer/staff::Bulk Actions",
-     "via": "Button 'Bulk Actions'",
-     "buttons": 5,
-     "fields": 8
-    },
-    {
-     "key": "dealer/staff::Row: Actions for Gina Grant",
-     "via": "Row button 'Actions for Gina Grant'",
-     "buttons": 5,
-     "fields": 8
-    },
-    {
-     "key": "dealer/staff::Row: Actions for Maya Manager",
-     "via": "Row button 'Actions for Maya Manager'",
-     "buttons": 5,
-     "fields": 8
-    },
-    {
-     "key": "dealer/staff::Row: Actions for Mercy Carill",
-     "via": "Row button 'Actions for Mercy Carill'",
-     "buttons": 5,
-     "fields": 8
-    },
-    {
-     "key": "dealer/staff::Row: Actions for Jason Reed",
-     "via": "Row button 'Actions for Jason Reed'",
-     "buttons": 5,
-     "fields": 8
-    },
-    {
-     "key": "dealer/staff::Row: Actions for David Williams",
-     "via": "Row button 'Actions for David Williams'",
-     "buttons": 5,
-     "fields": 8
-    },
-    {
-     "key": "dealer/staff::Row: Actions for Elena Torres",
-     "via": "Row button 'Actions for Elena Torres'",
-     "buttons": 5,
-     "fields": 8
-    },
-    {
-     "key": "dealer/staff::Row: Actions for Sam Sales",
-     "via": "Row button 'Actions for Sam Sales'",
-     "buttons": 5,
-     "fields": 8
-    }
-   ],
+   "parts": [],
    "code": "EMP"
   },
   {

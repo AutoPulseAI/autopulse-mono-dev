@@ -14,6 +14,7 @@ import { normalizeUserEmail } from '@utils/userEmail';
 import { sendStaffAccountEmail } from '@lib/emailservice';
 import { TOGGLES } from '@lib/jobRoles';
 import { logActivity } from '@lib/activityLog';
+import { parseDeskExtension, parseDeskPhone } from '@lib/deskPhone';
 
 export const runtime = 'nodejs';
 
@@ -61,6 +62,16 @@ async function applyFields(t, person, body, role, isNew) {
       if (clash) return clash;
     }
     person.phone = phone;
+  }
+  if (body.desk_phone !== undefined) {
+    const parsed = parseDeskPhone(body.desk_phone);
+    if (parsed.error) return parsed.error;
+    person.desk_phone = parsed.value;
+  }
+  if (body.desk_extension !== undefined) {
+    const parsed = parseDeskExtension(body.desk_extension);
+    if (parsed.error) return parsed.error;
+    person.desk_extension = parsed.value;
   }
   if (body.email !== undefined) {
     const email = normalizeUserEmail(body.email);
