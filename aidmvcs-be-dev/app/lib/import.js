@@ -8,6 +8,7 @@ import { nanoid } from 'nanoid';
 // defined") once imports ran again.
 import moment from 'moment';
 import { parseCSV, processCSVFiles, moveProcessedFile } from './csvParser.js';
+import { stockOf } from './stockNumber.js';
 
 const DAY_MS = 24 * 3600 * 1000;
 
@@ -475,6 +476,9 @@ export class VehicleImportService {
     out.dealerId = normalizedRaw.DealerID || '67bcec4d692b0c6a718e3da9';
     //console.log(`Final dealerId assigned: ${out.dealerId} (from DealerID: ${normalizedRaw.DealerID})`);
     
+    const stock = stockOf(out);
+    if (stock) out.stockNumber = stock;
+
     // Add timestamp
     out.importedAt = new Date();
     
