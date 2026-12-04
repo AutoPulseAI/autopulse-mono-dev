@@ -12,6 +12,7 @@ import OpportunityActions from "../../customers/[id]/components/OpportunityActio
 import OpportunityMenu from "../../components/OpportunityMenu";
 import { vehicleFacts } from "../../../lib/vehicleFacts";
 import { formatTimestamp } from "../../../utils/dateUtils";
+import { time12 } from "@lib/bookingConflict";
 import { leadTypeName, LeadNextStep, OwnerLine } from "./LeadInfoCard";
 import "../../customers/[id]/pulseloop/pulseloop.css";
 import "./leadProfile.css";
@@ -366,7 +367,7 @@ export function LeadRightColumn({ lead, c360, times, glance, inbound, staff, tim
       <div className="lp_card">
         <div className="lp_card_title"><i className="fa-regular fa-calendar" />Upcoming Appointment</div>
         {booking ? (
-          <div className="lp_row"><b>{dayOnly(booking.at)}{booking.time ? ` at ${booking.time}` : ""}</b>
+          <div className="lp_row"><b>{dayOnly(booking.at)}{booking.time ? ` at ${time12(booking.time)}` : ""}</b>
             <small>{[booking.type === "service" ? "Service" : "Sales", booking.owner].filter(Boolean).join(" · ")}</small></div>
         ) : <small className="text-muted">None booked.</small>}
       </div>

@@ -19,7 +19,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Button, Col, Form, Modal, Row, Spinner } from "react-bootstrap";
-import { bookingConflictFrom } from "@lib/bookingConflict";
+import { bookingConflictFrom, time12 } from "@lib/bookingConflict";
 import SlotFullNotice from "../../components/SlotFullNotice";
 import { CALL_OUTCOMES, CHANNEL_LABELS, aiFetch, callOutcomeLabel } from "./aiShared";
 import { useCan } from "../../../hooks/PermissionsContext";
@@ -96,7 +96,7 @@ export default function CallOutcomeModal({ show, task, dealerId, onDone, onNotCa
   const summary = (booking) => {
     if (dismissMode) return `Call task dismissed (no call made): ${form.notes.trim()}`;
     const parts = [`Call outcome: ${callOutcomeLabel(form.callOutcome)}.`, `Lead outcome: ${leadOutcomeLabel(form.leadOutcome)}.`];
-    if (form.leadOutcome === "appointment") parts.push(`Appointment: ${booking.date} at ${booking.time}.`);
+    if (form.leadOutcome === "appointment") parts.push(`Appointment: ${booking.date} at ${time12(booking.time)}.`);
     if (form.leadOutcome === "specific_followup") {
       parts.push(`Follow up on ${form.followDate}${form.followTime ? ` at ${form.followTime}` : ""} by `
         + `${CHANNEL_LABELS[form.followChannel] || form.followChannel} (${form.followOwner === "ai" ? "the AI" : "staff"})`

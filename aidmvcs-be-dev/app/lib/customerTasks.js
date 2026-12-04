@@ -51,15 +51,15 @@ export async function openTasks({ leadIds = [], dealerId = null, now = new Date(
   const tz = dealerTimezone(dealerDoc);
   const apptAt = (b) => {
     const [hh, mm] = String(b.bookingTime || '').split(':').map(Number);
-    if (Number.isNaN(hh) || Number.isNaN(mm)) return day(b.bookingDate);
-    return moment(b.bookingDate).tz(tz).add(12, 'hours').startOf('day').hour(hh).minute(mm).toISOString();
+    if (Number.isNaN(hh) || Number.isNaN(mm)) return null;
+    return moment(b.bookingDate).tz(tz).add(12, 'hours').startOf('day').hour(hh).minute(mm);
   };
   const out = [
     ...calls.map((c) => ({ kind: 'call', id: String(c._id), missed: c.status === 'missed',
       at: c.due_by ? day(c.due_by) : c.opened_at ? day(c.opened_at) : null, lead_id: String(c.lead_id),
       phone: c.phone || null, text: `Call the customer${c.phone ? ` at ${c.phone}` : ''}${c.reason ? ` - ${String(c.reason).replace(/_/g, ' ')}` : ''}`,
       who: names.get(String(c.assigned_to)) || null })),
-    ...bookings.map((b) => ({ kind: 'appt', at: apptAt(b), lead_id: String(b.lead_id),
+    ...bookings.map((b) => ({ kind: 'appt', at: apptAt(b)?.toISOString() || day(b.bookingDate), at_label: apptAt(b)?.format('MM/DD/YYYY, h:mm A') || null, lead_id: String(b.lead_id),
       text: `${b.appointment_type === 'service' ? 'Service' : 'Sales'} appointment${b.bookingTime ? ` at ${time12(b.bookingTime)}` : ''}`
         + `${b.booking_status === 'confirmed' ? ' (confirmed)' : ''}`, who: null })),
     ...reminders.map((r) => ({ kind: 'reminder', id: String(r._id), at: day(r.due_at), lead_id: String(r.lead_id), text: `Reminder: ${r.note}`,
