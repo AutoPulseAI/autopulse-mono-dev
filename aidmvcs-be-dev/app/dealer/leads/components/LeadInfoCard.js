@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Button, Form, Modal, Spinner } from "react-bootstrap";
+import { Alert, Badge, Button, Form, Modal, Spinner } from "react-bootstrap";
 import useAutosave, { SaveStatus } from "../../../hooks/useAutosave";
 import { formatTimestamp } from "../../../utils/dateUtils";
 import { leadStatusLabel } from "@lib/statusLabels";
@@ -178,7 +178,7 @@ function VinLookup({ dealerId, value, onChange, onPick, onCommit }) {
           {cars.map((c) => (
             <button type="button" key={c.vin || c.stock_number} className="list-group-item list-group-item-action py-1 small"
               onMouseDown={(e) => e.preventDefault()} onClick={() => { onPick(c); setOpen(false); }}>
-              <strong>{name(c)}</strong>{c.stock_number ? ` · stock #${c.stock_number}` : ""}
+              <strong>{name(c)}</strong>{c.stock_number ? ` · stock #${c.stock_number}` : ""}{c.in_stock === false && <Badge bg="secondary" className="ms-1">Not in stock</Badge>}
               <span className="d-block text-muted">{[c.vin, c.condition, c.color].filter(Boolean).join(" · ")}</span>
             </button>
           ))}
