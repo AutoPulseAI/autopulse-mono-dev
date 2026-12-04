@@ -6,9 +6,12 @@
 //   followup  the AI's next planned message to the customer (scheduled_followups, pending)
 //   reminder  a reminder staff set on the opportunity (LeadReminder, not done yet; 19 Nov 2026, SOW B3)
 import mongoose from 'mongoose';
+import moment from 'moment-timezone';
 import Booking from '../models/Booking.js';
 import User from '../models/User.js';
 import LeadReminder from '../models/LeadReminder.js';
+import { dealerTimezone } from './bookingService.js';
+import { time12 } from './bookingConflict.js';
 
 const FOLLOWUP_KINDS = ['cadence_touch', 'next_action', 'visit_followup', 'owner_touch', 'channel_switch'];
 
@@ -43,13 +46,21 @@ export async function openTasks({ leadIds = [], dealerId = null, now = new Date(
   const names = new Map((staffIds.length ? await User.find({ _id: { $in: staffIds } }).select('name').lean() : [])
     .map((u) => [String(u._id), u.name]));
   const day = (d) => new Date(d).toISOString();
+  const dealerDoc = bookings.length && dealerId && mongoose.isValidObjectId(String(dealerId))
+    ? await User.findById(dealerId).select('dealer_account_information').lean().catch(() => null) : null;
+  const tz = dealerTimezone(dealerDoc);
+  const apptAt = (b) => {
+    const [hh, mm] = String(b.bookingTime || '').split(':').map(Number);
+    if (Number.isNaN(hh) || Number.isNaN(mm)) return day(b.bookingDate);
+    return moment(b.bookingDate).tz(tz).add(12, 'hours').startOf('day').hour(hh).minute(mm).toISOString();
+  };
   const out = [
     ...calls.map((c) => ({ kind: 'call', id: String(c._id), missed: c.status === 'missed',
       at: c.due_by ? day(c.due_by) : c.opened_at ? day(c.opened_at) : null, lead_id: String(c.lead_id),
       phone: c.phone || null, text: `Call the customer${c.phone ? ` at ${c.phone}` : ''}${c.reason ? ` - ${String(c.reason).replace(/_/g, ' ')}` : ''}`,
       who: names.get(String(c.assigned_to)) || null })),
-    ...bookings.map((b) => ({ kind: 'appt', at: day(b.bookingDate), lead_id: String(b.lead_id),
-      text: `${b.appointment_type === 'service' ? 'Service' : 'Sales'} appointment${b.bookingTime ? ` at ${b.bookingTime}` : ''}`
+    ...bookings.map((b) => ({ kind: 'appt', at: apptAt(b), lead_id: String(b.lead_id),
+      text: `${b.appointment_type === 'service' ? 'Service' : 'Sales'} appointment${b.bookingTime ? ` at ${time12(b.bookingTime)}` : ''}`
         + `${b.booking_status === 'confirmed' ? ' (confirmed)' : ''}`, who: null })),
     ...reminders.map((r) => ({ kind: 'reminder', id: String(r._id), at: day(r.due_at), lead_id: String(r.lead_id), text: `Reminder: ${r.note}`,
       who: r.assigned_name || null })),
