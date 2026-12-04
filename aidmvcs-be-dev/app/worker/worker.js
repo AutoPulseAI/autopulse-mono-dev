@@ -15,6 +15,7 @@ import { getDealerAiMode } from '../lib/ai/aiMode.js';
 import dbConnect from '../lib/mongodb.js';
 import { repairOrphanLeadsOnce } from '../lib/repairs/orphanLeads.js';
 import { repairImportedLeadRowsOnce } from '../lib/repairs/importedLeadRows.js';
+import { repairMisfiledFeedCarsOnce } from '../lib/repairs/misfiledFeedCars.js';
 import { CHECK_EVERY_MS as NO_CONTACT_EVERY_MS, hourlyNoContactCheck } from '../lib/stuckNoContact.js';
 import dotenv from 'dotenv';
 
@@ -65,7 +66,7 @@ if (!onLiveDb) {
   console.log('CRM_LIVE_DB: campaign and DealerVault workers are off (the live servers run them).');
 }
 setupAdfTradeWorker(redis);
-if (!onLiveDb) dbConnect().then(repairOrphanLeadsOnce).then(repairImportedLeadRowsOnce).catch(() => null);
+if (!onLiveDb) dbConnect().then(repairOrphanLeadsOnce).then(repairImportedLeadRowsOnce).then(repairMisfiledFeedCarsOnce).catch(() => null);
 if (!onLiveDb) setupDailyReportWorker(redis);
 if (!onLiveDb) {
   setInterval(async () => {
