@@ -46,7 +46,7 @@ function DraftEditor({ f, sources, onChange, onRemove }) {
     <div className="fv-editor">
       <div className="fv-tag hand">{f.isNew ? "New blank" : "Editing"}</div>
       <label className="fv-lbl">Blank</label>
-      <input className="form-control form-control-sm" value={f.label || ""} maxLength={80} autoFocus={f.isNew} onChange={(e) => onChange({ label: e.target.value })} />
+      <input className="form-control form-control-sm" value={f.label || ""} maxLength={80} autoFocus={f.isNew && f.field_type !== REPLACE} onChange={(e) => onChange({ label: e.target.value })} />
       {!fixed && f.field_type !== "radio" && (<>
         <label className="fv-lbl">Kind</label>
         <select className="form-select form-select-sm" value={TYPES[f.field_type] ? f.field_type : "text"}
@@ -146,6 +146,7 @@ export default function FormViewer({ form, dealerId, canManage, startChecking, o
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [draft, setDraft] = useState(null);
+  const [tool, setTool] = useState("text");
   const pageRefs = useRef([]);
 
   useEffect(() => {
@@ -240,7 +241,8 @@ export default function FormViewer({ form, dealerId, canManage, startChecking, o
       const box = { x: Math.min(a.x, b.x), w: Math.max(w, 6), h: Math.max(h, 6), y: Math.max(a.top, b.top) - Math.max(h, 6) };
       if (made) { update(id, box); return; }
       made = true;
-      setDraft((d) => [...d, { id, isNew: true, page: i + 1, label: "New blank", field_type: "text", source: null, fill_policy: "person", kind: "Blank line", ...box }]);
+      setDraft((d) => [...d, { id, isNew: true, page: i + 1, kind: "Blank line", source: null, fill_policy: "person", ...box,
+        ...(tool === "text" ? { label: "Changed text", field_type: REPLACE, text: "" } : { label: "New blank", field_type: "text" }) }]);
       setSel(id);
     });
   };
@@ -256,7 +258,13 @@ export default function FormViewer({ form, dealerId, canManage, startChecking, o
           <div className="fv-title">{form.name}<span>{form.pages} page{form.pages > 1 ? "s" : ""}</span></div>
           {editing ? (<>
             <span className="fv-progress edit"><i className="fa-solid fa-pen" /> Editing</span>
-            <span className="fv-hint">Drag a box to move it · drag its corner to resize · drag on the form to draw a new blank</span>
+            <div className="btn-group btn-group-sm fv-tools" role="group" aria-label="What a new box does">
+              <button type="button" className={`btn ${tool === "text" ? "btn-custom" : "btn-outline-secondary"}`} onClick={() => setTool("text")}>
+                <i className="fa-solid fa-font" /> Change text</button>
+              <button type="button" className={`btn ${tool === "blank" ? "btn-custom" : "btn-outline-secondary"}`} onClick={() => setTool("blank")}>
+                <i className="fa-solid fa-square-plus" /> Add blank</button>
+            </div>
+            <span className="fv-hint">{tool === "text" ? "Drag a box over any printed words (a title, the dealer name) and type the new words" : "Drag a box on the form where the CRM or the person should fill in"} · drag a box to move it, its corner to resize</span>
             <div className="fv-edit-actions">
               <button type="button" className="btn btn-outline-secondary btn-sm" disabled={busy} onClick={stopEdit}>Cancel</button>
               <button type="button" className="btn btn-custom btn-sm" disabled={busy || !edits.length} onClick={saveEdit}>
@@ -286,10 +294,10 @@ export default function FormViewer({ form, dealerId, canManage, startChecking, o
           {pages.map((pg, i) => (
             <div key={i} ref={(el) => { pageRefs.current[i] = el; }} className={`fv-page${editing ? " drawing" : ""}`} onPointerDown={(e) => beginDraw(e, i)}>
               <img src={pageImg(dealerId, form, i + 1, 1400)} alt={`${form.name} page ${i + 1}`} draggable={false} />
-              {(show || editing) && shown.filter((f) => f.page === i + 1).map((f) => {
+              {shown.filter((f) => f.page === i + 1 && (show || editing || f.field_type === REPLACE)).map((f) => {
                 const h = boxH(f);
                 const fixed = f.kind === FIXED;
-                return (
+                return [(
                   <button type="button" key={f.id} id={`fv-${f.id}`}
                     className={`fv-box ${f.field_type === REPLACE ? "replace" : f.isNew ? "hand" : tone(f)} ${f.id === sel ? "sel" : ""}${editing ? ` edit${fixed ? " fixed" : ""}` : ""}`}
                     title={`${f.label} → ${f.fills_with || "left for the person"}`}
@@ -298,12 +306,19 @@ export default function FormViewer({ form, dealerId, canManage, startChecking, o
                     style={{ left: `${((f.x - pg.x) / pg.w) * 100}%`, top: `${((pg.h - (f.y - pg.y) - h) / pg.h) * 100}%`,
                       width: `${(boxW(f) / pg.w) * 100}%`, height: `${(h / pg.h) * 100}%` }}>
                     {f.field_type === REPLACE && (
-                      <span className="fv-replace" style={{ fontSize: `${(Math.min(h * 0.75, 28) / pg.w) * 100}cqw` }}>
+                      <span className="fv-replace" style={{ fontSize: `${(Math.min(h * 0.75, 28, boxW(f) / (Math.max(1, (f.text || "").length) * 0.58)) / pg.w) * 100}cqw` }}>
                         {f.source ? `[${(detail?.sources || []).find((x) => x.key === f.source)?.label.split(": ").pop() || f.source}]` : f.text || ""}</span>
                     )}
                     {editing && !fixed && f.id === sel && <span className="fv-handle" onPointerDown={(e) => beginDrag(e, f, i, "resize")} />}
                   </button>
-                );
+                ), editing && f.id === sel && f.field_type === REPLACE && !f.source && (
+                  <div key={`${f.id}-type`} className="fv-typebar" onPointerDown={(e) => e.stopPropagation()}
+                    style={{ left: `${((f.x - pg.x) / pg.w) * 100}%`, top: `${((pg.h - (f.y - pg.y)) / pg.h) * 100}%` }}>
+                    <label htmlFor={`fv-text-${f.id}`}>New text</label>
+                    <input id={`fv-text-${f.id}`} className="form-control form-control-sm" autoFocus value={f.text || ""} maxLength={200}
+                      placeholder="Type the new words" onChange={(e) => update(f.id, { text: e.target.value })} />
+                  </div>
+                )];
               })}
               {show && !editing && (detail?.tables || []).filter((t) => t.page === i + 1).flatMap((t, ti) => t.rows.flatMap((r, ri) => t.columns.map((c, ci) => (
                 <span key={`t${ti}-${ri}-${ci}`} className={`fv-box row ${c.source ? "auto" : "hand"}`} title={`${t.label} · row ${ri + 1} · ${c.label}`}
