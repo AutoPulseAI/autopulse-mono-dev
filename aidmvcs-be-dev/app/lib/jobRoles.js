@@ -52,7 +52,6 @@ export const TOGGLES = Object.freeze([
   { perm: 'Manage Appoinment', label: 'Appointments', group: 'customers' },
   { perm: USE_AI, label: 'Use AutoPulse AI', group: 'customers' },
   { perm: PAGE_PERMISSIONS.sales_dashboard, label: 'Sales Dashboard', group: 'pages' },
-  { perm: PAGE_PERMISSIONS.desk_log, label: 'Desk Log', group: 'pages' },
   { perm: PAGE_PERMISSIONS.sold_customers, label: 'Sold Customers', group: 'pages' },
   { perm: PAGE_PERMISSIONS.inventory, label: 'Inventory', group: 'pages' },
   { perm: PAGE_PERMISSIONS.service_dashboard, label: 'Service Dashboard', group: 'pages' },

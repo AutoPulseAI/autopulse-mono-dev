@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-04T18:13:02.906Z",
+ "generatedAt": "2026-12-04T20:21:43.134Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,12 +55,12 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-12-04T18:12:59.742Z",
+ "inventoryAt": "2026-12-04T20:21:43.000Z",
  "totals": {
   "sections": 88,
-  "features": 306,
-  "buttons": 1070,
-  "fields": 359
+  "features": 307,
+  "buttons": 1085,
+  "fields": 380
  },
  "sections": [
   {
@@ -337,10 +337,10 @@
      "code": "DMA-B01"
     },
     {
-     "id": "dealer/_menu.b.x.react-aria8217191816-r-0",
+     "id": "dealer/_menu.b.x.react-aria72581924-r-0",
      "label": "Notifications",
      "kind": "button",
-     "el": "#react-aria8217191816-_r_0_",
+     "el": "#react-aria72581924-_r_0_",
      "href": null,
      "panel": "",
      "about": "Opens the notifications list.",
@@ -6808,7 +6808,7 @@
    "area": "sales",
    "title": "Desk Log",
    "open": "Menu → Sales → Desk Log",
-   "who": "Managers and sales staff",
+   "who": "Every role (5 Dec 2026: the whole Desk Log for everyone)",
    "access": null,
    "go": {
     "url": "https://www.autopulse.ai/dealer/desk-log",
@@ -6844,6 +6844,34 @@
      "code": "DEL-01"
     },
     {
+     "id": "dealer/desk-log.f.everyone",
+     "title": "Every role uses the whole Desk Log",
+     "about": "5 Dec 2026: Desk Log for everyone, all of it.",
+     "steps": [
+      "Sign in as a Service Advisor, a Technician and a Salesperson.",
+      "Open Menu → Sales → Desk Log; check in a test customer, change stage and outcome, press Print, open Desk Log settings and Save."
+     ],
+     "expect": "Every role sees Desk Log in the menu and the page opens; check-in, stage / outcome, delete, Print and Desk Log settings (Save) all work; Roles has no Desk Log switch.",
+     "stepParts": [
+      [
+       "Sign in as a Service Advisor, a Technician and a Salesperson"
+      ],
+      [
+       "Open Menu → Sales → Desk Log",
+       "check in a test customer, change stage and outcome, press Print, open Desk Log settings and Save"
+      ]
+     ],
+     "expectList": [
+      "Every role sees Desk Log in the menu and the page opens",
+      "check-in, stage / outcome, delete, Print and Desk Log settings (Save) all work",
+      "Roles has no Desk Log switch"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DEL-02"
+    },
+    {
      "id": "dealer/desk-log.f.check-in",
      "title": "Customer check-in",
      "steps": [
@@ -6861,7 +6889,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-02"
+     "code": "DEL-03"
     },
     {
      "id": "dealer/desk-log.f.delete-check-in",
@@ -6900,7 +6928,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-03"
+     "code": "DEL-04"
     },
     {
      "id": "dealer/desk-log.f.stage-outcome",
@@ -6926,7 +6954,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-04"
+     "code": "DEL-05"
     },
     {
      "id": "dealer/desk-log.f.trade-from-conversation",
@@ -6947,7 +6975,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-05"
+     "code": "DEL-06"
     },
     {
      "id": "dealer/desk-log.f.lead-type",
@@ -6969,7 +6997,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-06"
+     "code": "DEL-07"
     },
     {
      "id": "dealer/desk-log.f.filters-print",
@@ -6996,7 +7024,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-07"
+     "code": "DEL-08"
     },
     {
      "id": "dealer/desk-log.t.G-011",
@@ -7010,7 +7038,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-08"
+     "code": "DEL-09"
     },
     {
      "id": "dealer/desk-log.t.G-012",
@@ -7024,7 +7052,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-09"
+     "code": "DEL-10"
     },
     {
      "id": "dealer/desk-log.t.G-013",
@@ -7038,7 +7066,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-10"
+     "code": "DEL-11"
     },
     {
      "id": "dealer/desk-log.t.G-014",
@@ -7052,7 +7080,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-11"
+     "code": "DEL-12"
     },
     {
      "id": "dealer/desk-log.t.G-015",
@@ -7066,7 +7094,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-12"
+     "code": "DEL-13"
     },
     {
      "id": "dealer/desk-log.t.G-016",
@@ -7080,7 +7108,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-13"
+     "code": "DEL-14"
     },
     {
      "id": "dealer/desk-log.t.G-017",
@@ -7094,7 +7122,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-14"
+     "code": "DEL-15"
     },
     {
      "id": "dealer/desk-log.t.G-018",
@@ -7108,7 +7136,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-15"
+     "code": "DEL-16"
     },
     {
      "id": "dealer/desk-log.t.G-024",
@@ -7122,7 +7150,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-16"
+     "code": "DEL-17"
     },
     {
      "id": "dealer/desk-log.t.G-056",
@@ -7136,7 +7164,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-17"
+     "code": "DEL-18"
     },
     {
      "id": "dealer/desk-log.t.M25-13",
@@ -7150,7 +7178,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-18"
+     "code": "DEL-19"
     },
     {
      "id": "dealer/desk-log.t.M25-14",
@@ -7164,7 +7192,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-19"
+     "code": "DEL-20"
     }
    ],
    "buttons": [
@@ -7208,10 +7236,10 @@
      "code": "DEL-B03"
     },
     {
-     "id": "dealer/desk-log.b.x.react-aria249672532-r-2",
+     "id": "dealer/desk-log.b.x.react-aria72581924-r-2",
      "label": "More: check in, today's appointments, settings",
      "kind": "button",
-     "el": "#react-aria249672532-_r_2_",
+     "el": "#react-aria72581924-_r_2_",
      "href": null,
      "panel": "Desk Log",
      "about": "Filter: More: check in, today's appointments, settings.",
@@ -7247,6 +7275,149 @@
      "code": "DEL-B06"
     },
     {
+     "id": "dealer/desk-log.b.x.row-view",
+     "label": "Row: View",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Desk Log",
+     "about": "View for that row only.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "DEL-B07"
+    },
+    {
+     "id": "dealer/desk-log.b.x.react-aria72581924-r-3",
+     "label": "Row: Current stage",
+     "kind": "button",
+     "el": "#react-aria72581924-_r_3_",
+     "href": null,
+     "panel": "Desk Log",
+     "about": "Current stage for that row only.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "DEL-B08"
+    },
+    {
+     "id": "dealer/desk-log.b.x.row-call.tel-12175559213",
+     "label": "Row: Call +#",
+     "kind": "link",
+     "el": null,
+     "href": "tel:+12175559213",
+     "panel": "Desk Log",
+     "about": "Goes to tel:+12175559213.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "DEL-B09"
+    },
+    {
+     "id": "dealer/desk-log.b.x.row-appointment",
+     "label": "Row: Appointment",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Desk Log",
+     "about": "Appointment for that row only.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "DEL-B10"
+    },
+    {
+     "id": "dealer/desk-log.b.x.row-details",
+     "label": "Row: Details",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Desk Log",
+     "about": "Details for that row only.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "DEL-B11"
+    },
+    {
+     "id": "dealer/desk-log.b.x.row-delete-check-in",
+     "label": "Row: Delete check-in",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Desk Log",
+     "about": "Delete check-in.",
+     "expect": "Asks to confirm first; confirming removes it for that row only; cancelling keeps it. Test on test data only.",
+     "status": "live",
+     "access": null,
+     "code": "DEL-B12"
+    },
+    {
+     "id": "dealer/desk-log.b.x.react-aria72581924-r-4",
+     "label": "Row: Outcome",
+     "kind": "button",
+     "el": "#react-aria72581924-_r_4_",
+     "href": null,
+     "panel": "Desk Log",
+     "about": "Outcome for that row only.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "DEL-B13"
+    },
+    {
+     "id": "dealer/desk-log.b.x.row-customer-waiting-in-the-lounge",
+     "label": "Row: Customer waiting in the lounge",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Desk Log",
+     "about": "Customer waiting in the lounge for that row only.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "DEL-B14"
+    },
+    {
+     "id": "dealer/desk-log.b.x.row-call.tel-3125550141",
+     "label": "Row: Call (#) #-#",
+     "kind": "link",
+     "el": null,
+     "href": "tel:3125550141",
+     "panel": "Desk Log",
+     "about": "Goes to tel:3125550141.",
+     "expect": "That page opens in the same tab with the right data; the browser Back button returns here.",
+     "status": "live",
+     "access": null,
+     "code": "DEL-B15"
+    },
+    {
+     "id": "dealer/desk-log.b.x.row-payment-too-high-follow-up-tomorrow",
+     "label": "Row: Payment too high, follow up tomorrow",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Desk Log",
+     "about": "Payment too high, follow up tomorrow for that row only.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "DEL-B16"
+    },
+    {
+     "id": "dealer/desk-log.b.x.row-interested-in-rav4-prefers-weekend-appt",
+     "label": "Row: Interested in RAV4. Prefers weekend appt.",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Desk Log",
+     "about": "Interested in RAV4. Prefers weekend appt. for that row only.",
+     "expect": "Works; no error message.",
+     "status": "live",
+     "access": null,
+     "code": "DEL-B17"
+    },
+    {
      "id": "dealer/desk-log.b.in-the-window-menu-that-customer-check-in-opens.close",
      "label": "Close",
      "kind": "button",
@@ -7257,7 +7428,7 @@
      "expect": "The window closes without saving anything.",
      "status": "live",
      "access": null,
-     "code": "DEL-B07"
+     "code": "DEL-B18"
     },
     {
      "id": "dealer/desk-log.b.in-the-window-menu-that-customer-check-in-opens.add-a-new-customer",
@@ -7270,7 +7441,7 @@
      "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
-     "code": "DEL-B08"
+     "code": "DEL-B19"
     },
     {
      "id": "dealer/desk-log.b.in-the-window-menu-that-customer-check-in-opens.cancel",
@@ -7283,7 +7454,7 @@
      "expect": "The window closes without saving anything.",
      "status": "live",
      "access": null,
-     "code": "DEL-B09"
+     "code": "DEL-B20"
     },
     {
      "id": "dealer/desk-log.b.in-the-window-menu-that-customer-check-in-opens.check-in",
@@ -7296,7 +7467,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DEL-B10"
+     "code": "DEL-B21"
     },
     {
      "id": "dealer/desk-log.b.in-the-window-menu-that-more-check-in-today-s-appointments-s.check-in-a-customer",
@@ -7309,7 +7480,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DEL-B11"
+     "code": "DEL-B22"
     },
     {
      "id": "dealer/desk-log.b.in-the-window-menu-that-more-check-in-today-s-appointments-s.today-s-appointments-1",
@@ -7322,7 +7493,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "DEL-B12"
+     "code": "DEL-B23"
     },
     {
      "id": "dealer/desk-log.b.in-the-window-menu-that-more-check-in-today-s-appointments-s.desk-log-settings",
@@ -7335,7 +7506,59 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "DEL-B13"
+     "code": "DEL-B24"
+    },
+    {
+     "id": "dealer/desk-log.b.in-the-window-menu-that-details-opens.close",
+     "label": "Close",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Ken Baker: visit details · in the window / menu that 'Details' opens",
+     "about": "Close. (in the window / menu that 'Details' opens)",
+     "expect": "The window closes without saving anything.",
+     "status": "live",
+     "access": null,
+     "code": "DEL-B25"
+    },
+    {
+     "id": "dealer/desk-log.b.in-the-window-menu-that-details-opens.add-note",
+     "label": "Add note",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Trade · in the window / menu that 'Details' opens",
+     "about": "Add note. (in the window / menu that 'Details' opens)",
+     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "status": "live",
+     "access": null,
+     "code": "DEL-B26"
+    },
+    {
+     "id": "dealer/desk-log.b.in-the-window-menu-that-customer-waiting-in-the-lounge-opens.close",
+     "label": "Close",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Hannah Weber: visit details · in the window / menu that 'Customer waiting in the lounge' opens",
+     "about": "Close. (in the window / menu that 'Customer waiting in the lounge' opens)",
+     "expect": "The window closes without saving anything.",
+     "status": "live",
+     "access": null,
+     "code": "DEL-B27"
+    },
+    {
+     "id": "dealer/desk-log.b.in-the-window-menu-that-customer-waiting-in-the-lounge-opens.add-note",
+     "label": "Add note",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Trade · in the window / menu that 'Customer waiting in the lounge' opens",
+     "about": "Add note. (in the window / menu that 'Customer waiting in the lounge' opens)",
+     "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
+     "status": "live",
+     "access": null,
+     "code": "DEL-B28"
     }
    ],
    "fields": [
@@ -7412,9 +7635,135 @@
      "tip": ""
     },
     {
+     "label": "Row checkbox (select a row)",
+     "kind": "input:checkbox",
+     "panel": "Desk Log",
+     "tip": ""
+    },
+    {
+     "label": "Salesperson",
+     "kind": "select",
+     "panel": "Desk Log",
+     "tip": ""
+    },
+    {
+     "label": "Sales manager",
+     "kind": "select",
+     "panel": "Desk Log",
+     "tip": ""
+    },
+    {
+     "label": "BDC agent",
+     "kind": "select",
+     "panel": "Desk Log",
+     "tip": ""
+    },
+    {
+     "label": "Rows per page",
+     "kind": "select",
+     "panel": "Desk Log",
+     "tip": ""
+    },
+    {
      "label": "Find the customer",
      "kind": "input:text",
      "panel": "Customer Check-in · in the window / menu that 'Customer Check-in' opens",
+     "tip": ""
+    },
+    {
+     "label": "Stock #",
+     "kind": "input:text",
+     "panel": "Ken Baker: visit details · in the window / menu that 'Details' opens",
+     "tip": ""
+    },
+    {
+     "label": "Next step (dealership time)",
+     "kind": "input:datetime-local",
+     "panel": "Ken Baker: visit details · in the window / menu that 'Details' opens",
+     "tip": ""
+    },
+    {
+     "label": "Year",
+     "kind": "input:text",
+     "panel": "Vehicle of interest · in the window / menu that 'Details' opens",
+     "tip": ""
+    },
+    {
+     "label": "Make",
+     "kind": "input:text",
+     "panel": "Vehicle of interest · in the window / menu that 'Details' opens",
+     "tip": ""
+    },
+    {
+     "label": "Model",
+     "kind": "input:text",
+     "panel": "Vehicle of interest · in the window / menu that 'Details' opens",
+     "tip": ""
+    },
+    {
+     "label": "Trim",
+     "kind": "input:text",
+     "panel": "Vehicle of interest · in the window / menu that 'Details' opens",
+     "tip": ""
+    },
+    {
+     "label": "VIN",
+     "kind": "input:text",
+     "panel": "Vehicle of interest · in the window / menu that 'Details' opens",
+     "tip": ""
+    },
+    {
+     "label": "(no label)",
+     "kind": "textarea",
+     "panel": "Trade · in the window / menu that 'Details' opens",
+     "tip": ""
+    },
+    {
+     "label": "Stock #",
+     "kind": "input:text",
+     "panel": "Hannah Weber: visit details · in the window / menu that 'Customer waiting in the lounge' opens",
+     "tip": ""
+    },
+    {
+     "label": "Next step (dealership time)",
+     "kind": "input:datetime-local",
+     "panel": "Hannah Weber: visit details · in the window / menu that 'Customer waiting in the lounge' opens",
+     "tip": ""
+    },
+    {
+     "label": "Year",
+     "kind": "input:text",
+     "panel": "Vehicle of interest · in the window / menu that 'Customer waiting in the lounge' opens",
+     "tip": ""
+    },
+    {
+     "label": "Make",
+     "kind": "input:text",
+     "panel": "Vehicle of interest · in the window / menu that 'Customer waiting in the lounge' opens",
+     "tip": ""
+    },
+    {
+     "label": "Model",
+     "kind": "input:text",
+     "panel": "Vehicle of interest · in the window / menu that 'Customer waiting in the lounge' opens",
+     "tip": ""
+    },
+    {
+     "label": "Trim",
+     "kind": "input:text",
+     "panel": "Vehicle of interest · in the window / menu that 'Customer waiting in the lounge' opens",
+     "tip": ""
+    },
+    {
+     "label": "VIN",
+     "kind": "input:text",
+     "panel": "Vehicle of interest · in the window / menu that 'Customer waiting in the lounge' opens",
+     "tip": ""
+    },
+    {
+     "label": "(no label)",
+     "kind": "textarea",
+     "panel": "Trade · in the window / menu that 'Customer waiting in the lounge' opens",
      "tip": ""
     }
    ],
@@ -7433,6 +7782,30 @@
      "via": "Button 'More: check in, today's appointments, settings'",
      "buttons": 3,
      "fields": 0
+    },
+    {
+     "key": "dealer/desk-log::Row: Current stage",
+     "via": "Row button 'Current stage'",
+     "buttons": 0,
+     "fields": 0
+    },
+    {
+     "key": "dealer/desk-log::Row: Details",
+     "via": "Row button 'Details'",
+     "buttons": 2,
+     "fields": 13
+    },
+    {
+     "key": "dealer/desk-log::Row: Outcome",
+     "via": "Row button 'Outcome'",
+     "buttons": 0,
+     "fields": 0
+    },
+    {
+     "key": "dealer/desk-log::Row: Customer waiting in the lounge",
+     "via": "Row button 'Customer waiting in the lounge'",
+     "buttons": 2,
+     "fields": 13
     }
    ],
    "code": "DEL"

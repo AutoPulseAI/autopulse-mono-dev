@@ -1,13 +1,12 @@
 // The dealership's Desk Log settings (lib/deskLog/rules.js): which outcomes alert the managers, and the Sold Pending
 // delivery checklist. Who follows up and how is the AI's, set in AI Studio.
 //   GET ?dealer_id                      -> { rules, checklist, version, history, outcomes, can_edit }
-//   PUT { dealer_id, rules, checklist } -> saves a new version (dealer account / "Manage Account Information")
+//   PUT { dealer_id, rules, checklist } -> saves a new version (anyone who can open the Desk Log)
 import DeskLogRules from '@models/DeskLogRules';
 import { deskLogAccess, json } from '@lib/deskLog/access';
-import { hasPermission } from '@lib/staffPermission';
 import { OUTCOME_KEYS, normalizeChecklist, normalizeRules, rulesFor } from '@lib/deskLog/rules';
 
-const canEdit = (user) => hasPermission(user, 'Manage Account Information');
+const canEdit = async () => true;
 
 async function view(dealerId, user) {
   const r = await rulesFor(dealerId);
