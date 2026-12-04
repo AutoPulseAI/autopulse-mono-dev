@@ -1,25 +1,45 @@
-// Find cars in a dealer's inventory by stock # or VIN (what staff type: 2788C, a full VIN or part of one).
-// Used by the Desk Log check-in (api/desk-log/stock) and the lead card's VIN box (api/inventory/lookup).
-// Cars the latest feed no longer has (removedAt) are left out. The inventory import stores camelCase fields
-// (lib/import.js): stockNumber, vin, year, make, model, trim. Exact stock # first, then stock # starting with it,
-// then the rest; at most `limit`.
 import Vehicle from '../models/Vehicle.js';
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const FIELDS = 'stockNumber vin year make model trim condition exteriorColor mileage internetSpecial internetReduced removedAt';
+const GONE_LIMIT = 4;
 
-export async function lookupInventory(dealerId, text, { limit = 8 } = {}) {
-  const q = String(text || '').replace(/\s+/g, '').slice(0, 40);
-  if (q.length < 2) return [];
-  const has = new RegExp(escape(q), 'i');
-  const cars = await Vehicle.find({ dealerId: String(dealerId), removedAt: null, $or: [{ stockNumber: has }, { vin: has }] })
-    .select('stockNumber vin year make model trim condition exteriorColor mileage internetSpecial internetReduced')
-    .limit(40).lean();
-  const starts = new RegExp(`^${escape(q)}`, 'i');
-  const rank = (c) => (String(c.stockNumber || '').toLowerCase() === q.toLowerCase() || String(c.vin || '').toLowerCase() === q.toLowerCase() ? 0
-    : starts.test(String(c.stockNumber || '')) || starts.test(String(c.vin || '')) ? 1 : 2);
-  cars.sort((a, b) => rank(a) - rank(b) || String(a.stockNumber || '').localeCompare(String(b.stockNumber || '')));
-  return cars.slice(0, limit).map((c) => ({ stock_number: c.stockNumber ? String(c.stockNumber) : null,
+function matchFor(text) {
+  const raw = String(text || '').trim().slice(0, 60);
+  const compact = raw.replace(/\s+/g, '');
+  if (compact.length < 2) return null;
+  const has = new RegExp(escape(compact), 'i');
+  const words = raw.split(/\s+/).filter(Boolean).slice(0, 5);
+  const wordMatch = (w) => {
+    const re = new RegExp(escape(w), 'i');
+    return { $or: [{ make: re }, { model: re }, { trim: re }, ...(/^\d{4}$/.test(w) ? [{ year: Number(w) }, { year: w }] : [])] };
+  };
+  return { compact, or: [{ stockNumber: has }, { vin: has }, { $and: words.map(wordMatch) }] };
+}
+
+function shape(c) {
+  return { stock_number: c.stockNumber ? String(c.stockNumber) : null,
     vin: c.vin ? String(c.vin).toUpperCase() : null, year: Number(c.year) || null, make: c.make || null,
     model: c.model || null, trim: c.trim || null, condition: c.condition || null, color: c.exteriorColor || null,
-    mileage: Number(c.mileage) || null, price: Number(c.internetReduced || c.internetSpecial) || null }));
+    mileage: Number(c.mileage) || null, price: Number(c.internetReduced || c.internetSpecial) || null,
+    in_stock: !c.removedAt };
+}
+
+export async function lookupInventory(dealerId, text, { limit = 8 } = {}) {
+  const m = matchFor(text);
+  if (!m) return [];
+  const q = m.compact.toLowerCase();
+  const [inStock, gone] = await Promise.all([
+    Vehicle.find({ dealerId: String(dealerId), removedAt: null, $or: m.or }).select(FIELDS).limit(40).lean(),
+    Vehicle.find({ dealerId: String(dealerId), removedAt: { $ne: null }, $or: m.or }).select(FIELDS)
+      .sort({ removedAt: -1 }).limit(GONE_LIMIT * 3).lean(),
+  ]);
+  const starts = (v) => String(v || '').toLowerCase().startsWith(q);
+  const rank = (c) => (String(c.stockNumber || '').toLowerCase() === q || String(c.vin || '').toLowerCase() === q ? 0
+    : starts(c.stockNumber) || starts(c.vin) ? 1 : 2);
+  inStock.sort((a, b) => rank(a) - rank(b) || String(a.stockNumber || '').localeCompare(String(b.stockNumber || '')));
+  const seen = new Set(inStock.map((c) => String(c.vin || c.stockNumber)));
+  const old = gone.filter((c) => !seen.has(String(c.vin || c.stockNumber)) && seen.add(String(c.vin || c.stockNumber)))
+    .sort((a, b) => rank(a) - rank(b)).slice(0, GONE_LIMIT);
+  return [...inStock.slice(0, limit), ...old].map(shape);
 }

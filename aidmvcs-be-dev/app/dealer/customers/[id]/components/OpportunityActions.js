@@ -1,42 +1,91 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Badge, Button, Form, Modal, Spinner } from "react-bootstrap";
+import { Alert, Badge, Button, Form, ListGroup, Modal, Spinner } from "react-bootstrap";
 import CallButton from "../../../components/CallButton";
 import { aiFetch } from "../../../ai/components/aiShared";
 import { formatTimestamp } from "../../../../utils/dateUtils";
 
 const carName = (c) => [c.year, c.make, c.model, c.trim].filter(Boolean).join(" ") || c.vin || "Vehicle";
 
-function InventoryPicker({ dealerId, onPick }) {
+const looksLikeVin = (t) => /^[A-HJ-NPR-Z0-9]{11,17}$/i.test(t) && /[A-Z]/i.test(t) && /\d/.test(t);
+const BLANK_CAR = { year: "", make: "", model: "", stock: "", vin: "" };
+
+function InventoryPicker({ dealerId, onPick, onTypeIn }) {
   const [q, setQ] = useState("");
   const [cars, setCars] = useState([]);
+  const [looking, setLooking] = useState(false);
+  const [searched, setSearched] = useState("");
   useEffect(() => {
     const term = q.trim();
-    if (term.length < 3 || !dealerId) { setCars([]); return undefined; }
+    if (term.length < 2 || !dealerId) { setCars([]); setSearched(""); return undefined; }
     let live = true;
     const t = setTimeout(async () => {
+      setLooking(true);
       try {
         const data = await aiFetch(`/api/inventory/lookup?dealer_id=${encodeURIComponent(dealerId)}&q=${encodeURIComponent(term)}`);
-        if (live) setCars(data.cars || []);
-      } catch { if (live) setCars([]); }
+        if (live) { setCars(data.cars || []); setSearched(term); }
+      } catch { if (live) { setCars([]); setSearched(term); } }
+      finally { if (live) setLooking(false); }
     }, 300);
     return () => { live = false; clearTimeout(t); };
   }, [q, dealerId]);
+  const pick = (c) => {
+    onPick({ year: c.year ? String(c.year) : "", make: c.make || "", model: c.model || "", trim: c.trim || "",
+      vin: c.vin || "", stock: c.stock_number || "" });
+    setQ(""); setCars([]); setSearched("");
+  };
+  const term = q.trim();
   return (
     <div className="position-relative">
-      <Form.Control size="sm" placeholder="Search inventory: stock #, VIN, make or model" value={q} onChange={(e) => setQ(e.target.value)} />
+      <Form.Control size="sm" placeholder="Search inventory: stock #, VIN, year, make or model" value={q}
+        autoComplete="off" onChange={(e) => setQ(e.target.value)} />
+      {looking && <Spinner animation="border" size="sm" className="mt-1" />}
       {cars.length > 0 && (
-        <div className="border rounded bg-white position-absolute w-100 shadow-sm" style={{ zIndex: 5, maxHeight: 220, overflowY: "auto" }}>
+        <ListGroup className="position-absolute w-100 shadow-sm" style={{ zIndex: 5, maxHeight: 260, overflowY: "auto" }}>
           {cars.map((c) => (
-            <button key={c.vin || c.stock} type="button" className="d-block w-100 text-start btn btn-link btn-sm text-decoration-none"
-              onClick={() => { onPick({ year: c.year ? String(c.year) : "", make: c.make || "", model: c.model || "", trim: c.trim || "",
-                vin: c.vin || "", stock: c.stock || c.stock_number || "" }); setQ(""); setCars([]); }}>
-              {carName(c)} <span className="text-muted">{c.stock ? `· #${c.stock}` : ""}{c.vin ? ` · ${c.vin}` : ""}</span>
-            </button>
+            <ListGroup.Item key={c.vin || c.stock_number} action onClick={() => pick(c)} className="py-1 small">
+              <strong>{c.stock_number || "No stock #"}</strong> {carName(c)}
+              {!c.in_stock && <Badge bg="secondary" className="ms-1">Not in stock</Badge>}
+              <small className="d-block text-muted">{[c.condition, c.color, c.mileage ? `${c.mileage.toLocaleString()} mi` : null,
+                c.price ? `$${c.price.toLocaleString()}` : null, c.vin].filter(Boolean).join(" - ")}</small>
+            </ListGroup.Item>
           ))}
-        </div>
+        </ListGroup>
+      )}
+      {!looking && term && searched === term && !cars.length && (
+        <small className="d-block text-muted mt-1">No car in stock with stock #, VIN or name &quot;{term}&quot;.{" "}
+          <Button size="sm" variant="link" className="p-0 align-baseline small" onClick={() => {
+            onTypeIn(looksLikeVin(term) ? { ...BLANK_CAR, vin: term.toUpperCase() } : { ...BLANK_CAR, stock: term });
+            setQ(""); setSearched("");
+          }}>Type one in</Button></small>
       )}
     </div>
+  );
+}
+
+function VehicleAdder({ lead, busy, act }) {
+  const [manual, setManual] = useState(null);
+  const canAdd = manual && ((manual.make.trim() && manual.model.trim()) || manual.vin.trim());
+  return (
+    <>
+      <div className="d-flex flex-wrap align-items-center gap-2">
+        <div style={{ minWidth: 260, flex: 1 }}><InventoryPicker dealerId={lead.dealer_id} onTypeIn={setManual}
+          onPick={(vehicle) => act({ action: "vehicle_add", vehicle })} /></div>
+        <Button size="sm" variant="link" className="p-0" onClick={() => setManual({ ...BLANK_CAR })}>Type one in</Button>
+      </div>
+      {manual && (
+        <div className="d-flex flex-wrap gap-1 mt-1">
+          {["year", "make", "model", "stock", "vin"].map((k) => (
+            <Form.Control key={k} size="sm" style={{ maxWidth: k === "year" ? 80 : 160 }}
+              placeholder={{ year: "Year", make: "Make", model: "Model", stock: "Stock # (optional)", vin: "VIN (optional)" }[k]}
+              value={manual[k]} onChange={(e) => setManual({ ...manual, [k]: e.target.value })} />
+          ))}
+          <Button size="sm" variant="custom" disabled={busy || !canAdd} title={canAdd ? "" : "Give the make and model, or a VIN"}
+            onClick={async () => { if (await act({ action: "vehicle_add", vehicle: manual })) setManual(null); }}>Add</Button>
+          <Button size="sm" variant="link" onClick={() => setManual(null)}>Cancel</Button>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -46,7 +95,6 @@ export default function OpportunityActions({ lead, onChanged, part = null }) {
   const [error, setError] = useState(null);
   const [reminder, setReminder] = useState(null);
   const [task, setTask] = useState(null);
-  const [manual, setManual] = useState(null);
   const url = `/api/leads/${lead._id}/opportunity`;
 
   const load = useCallback(() => aiFetch(url).then(setData).catch((e) => setError(e.message)), [url]);
@@ -85,20 +133,7 @@ export default function OpportunityActions({ lead, onChanged, part = null }) {
           </li>
         ))}
       </ul>
-      <div className="d-flex flex-wrap align-items-center gap-2">
-        <div style={{ minWidth: 260, flex: 1 }}><InventoryPicker dealerId={lead.dealer_id} onPick={(vehicle) => act({ action: "vehicle_add", vehicle })} /></div>
-        <Button size="sm" variant="link" className="p-0" onClick={() => setManual({ year: "", make: "", model: "", vin: "" })}>Type one in</Button>
-      </div>
-      {manual && (
-        <div className="d-flex flex-wrap gap-1 mt-1">
-          {["year", "make", "model", "vin"].map((k) => (
-            <Form.Control key={k} size="sm" style={{ maxWidth: k === "year" ? 80 : 160 }} placeholder={k === "vin" ? "VIN (optional)" : k[0].toUpperCase() + k.slice(1)}
-              value={manual[k]} onChange={(e) => setManual({ ...manual, [k]: e.target.value })} />
-          ))}
-          <Button size="sm" variant="custom" disabled={busy} onClick={async () => { if (await act({ action: "vehicle_add", vehicle: manual })) setManual(null); }}>Add</Button>
-          <Button size="sm" variant="link" onClick={() => setManual(null)}>Cancel</Button>
-        </div>
-      )}
+      <VehicleAdder lead={lead} busy={busy} act={act} />
 
       </div>
     );
@@ -179,20 +214,7 @@ export default function OpportunityActions({ lead, onChanged, part = null }) {
           </li>
         ))}
       </ul>
-      <div className="d-flex flex-wrap align-items-center gap-2">
-        <div style={{ minWidth: 260, flex: 1 }}><InventoryPicker dealerId={lead.dealer_id} onPick={(vehicle) => act({ action: "vehicle_add", vehicle })} /></div>
-        <Button size="sm" variant="link" className="p-0" onClick={() => setManual({ year: "", make: "", model: "", vin: "" })}>Type one in</Button>
-      </div>
-      {manual && (
-        <div className="d-flex flex-wrap gap-1 mt-1">
-          {["year", "make", "model", "vin"].map((k) => (
-            <Form.Control key={k} size="sm" style={{ maxWidth: k === "year" ? 80 : 160 }} placeholder={k === "vin" ? "VIN (optional)" : k[0].toUpperCase() + k.slice(1)}
-              value={manual[k]} onChange={(e) => setManual({ ...manual, [k]: e.target.value })} />
-          ))}
-          <Button size="sm" variant="custom" disabled={busy} onClick={async () => { if (await act({ action: "vehicle_add", vehicle: manual })) setManual(null); }}>Add</Button>
-          <Button size="sm" variant="link" onClick={() => setManual(null)}>Cancel</Button>
-        </div>
-      )}
+      <VehicleAdder lead={lead} busy={busy} act={act} />
 
       <Modal show={!!reminder} onHide={() => setReminder(null)} centered>
         <Modal.Header closeButton><Modal.Title as="h6">Reminder</Modal.Title></Modal.Header>

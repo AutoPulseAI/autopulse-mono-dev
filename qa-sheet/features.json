@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-04T11:45:17.281Z",
+ "generatedAt": "2026-12-04T13:14:42.333Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,11 +55,11 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-12-04T11:45:17.014Z",
+ "inventoryAt": "2026-12-04T13:14:42.233Z",
  "totals": {
   "sections": 88,
-  "features": 300,
-  "buttons": 1114,
+  "features": 301,
+  "buttons": 1115,
   "fields": 310
  },
  "sections": [
@@ -337,10 +337,10 @@
      "code": "DMA-B01"
     },
     {
-     "id": "dealer/_menu.b.x.react-aria970193806-r-2",
+     "id": "dealer/_menu.b.x.react-aria1584980968-r-2",
      "label": "Switch store",
      "kind": "button",
-     "el": "#react-aria970193806-_r_2_",
+     "el": "#react-aria1584980968-_r_2_",
      "href": null,
      "panel": "",
      "about": "Switch store.",
@@ -350,10 +350,10 @@
      "code": "DMA-B02"
     },
     {
-     "id": "dealer/_menu.b.x.react-aria970193806-r-0",
+     "id": "dealer/_menu.b.x.react-aria1584980968-r-0",
      "label": "Notifications",
      "kind": "button",
-     "el": "#react-aria970193806-_r_0_",
+     "el": "#react-aria1584980968-_r_0_",
      "href": null,
      "panel": "",
      "about": "Opens the notifications list.",
@@ -871,8 +871,8 @@
      "code": "DMA-B42"
     },
     {
-     "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.hold-test-new-lead-new-lead-came-in-21-h-ago.dealer-leads-selectedlead-true-leadid-id",
-     "label": "Hold Test NEW LEAD New lead came in 21 h ago",
+     "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.hold-test-new-lead-new-lead-came-in-24-h-ago.dealer-leads-selectedlead-true-leadid-id",
+     "label": "Hold Test NEW LEAD New lead came in 24 h ago",
      "kind": "link",
      "el": null,
      "href": "/dealer/leads?selectedLead=true&leadId=:id",
@@ -898,7 +898,7 @@
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.duplicate-leads-duplicates-32-duplicate-leads-found-today-re.dealer-leads-duplicates",
-     "label": "Duplicate leads DUPLICATES 32 duplicate leads found today, require action 21 h a",
+     "label": "Duplicate leads DUPLICATES 32 duplicate leads found today, require action 24 h a",
      "kind": "link",
      "el": null,
      "href": "/dealer/leads/duplicates",
@@ -924,7 +924,7 @@
     },
     {
      "id": "dealer/_menu.b.in-the-window-menu-that-notifications-opens.duplicate-leads-duplicates-1-duplicate-lead-found-today-requ.dealer-leads-duplicates",
-     "label": "Duplicate leads DUPLICATES 1 duplicate lead found today, require action 21 h ago",
+     "label": "Duplicate leads DUPLICATES 1 duplicate lead found today, require action 24 h ago",
      "kind": "link",
      "el": null,
      "href": "/dealer/leads/duplicates",
@@ -3635,6 +3635,19 @@
      "code": "LEA-B18"
     },
     {
+     "id": "dealer/leads.b.after-pressing-bucket-14.close-alert",
+     "label": "Close alert",
+     "kind": "button",
+     "el": null,
+     "href": null,
+     "panel": "Leads · after pressing 'Bucket (14)'",
+     "about": "Close alert. (after pressing 'Bucket (14)')",
+     "expect": "The window closes without saving anything.",
+     "status": "live",
+     "access": null,
+     "code": "LEA-B19"
+    },
+    {
      "id": "dealer/leads.b.after-pressing-sales.clear-department-sales",
      "label": "Clear Department: Sales",
      "kind": "button",
@@ -3645,7 +3658,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "LEA-B19"
+     "code": "LEA-B20"
     },
     {
      "id": "dealer/leads.b.after-pressing-service.clear-department-service",
@@ -3658,7 +3671,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "LEA-B20"
+     "code": "LEA-B21"
     },
     {
      "id": "dealer/leads.b.after-pressing-parts.clear-department-parts",
@@ -3671,7 +3684,7 @@
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
-     "code": "LEA-B21"
+     "code": "LEA-B22"
     },
     {
      "id": "dealer/leads.b.in-the-window-menu-that-actions-opens.add-lead",
@@ -3684,7 +3697,7 @@
      "expect": "A form opens; required fields are checked; Save adds it and it shows in the list; Cancel adds nothing.",
      "status": "live",
      "access": null,
-     "code": "LEA-B22"
+     "code": "LEA-B23"
     },
     {
      "id": "dealer/leads.b.in-the-window-menu-that-actions-opens.import-csv",
@@ -3697,7 +3710,7 @@
      "expect": "A file picker / import window opens; a wrong file is refused with a message.",
      "status": "live",
      "access": null,
-     "code": "LEA-B23"
+     "code": "LEA-B24"
     },
     {
      "id": "dealer/leads.b.in-the-window-menu-that-actions-opens.export-csv-338-with-your-filters",
@@ -3710,7 +3723,7 @@
      "expect": "A file downloads with the same data as on screen.",
      "status": "live",
      "access": null,
-     "code": "LEA-B24"
+     "code": "LEA-B25"
     },
     {
      "id": "dealer/leads.b.in-the-window-menu-that-actions-opens.select-leads-change-many-at-once",
@@ -3723,7 +3736,7 @@
      "expect": "The edit form opens with the current values; saving keeps the change after a refresh.",
      "status": "live",
      "access": null,
-     "code": "LEA-B25"
+     "code": "LEA-B26"
     },
     {
      "id": "dealer/leads.b.in-the-window-menu-that-actions-opens.bulk-history-who-changed-what-undo",
@@ -3736,7 +3749,7 @@
      "expect": "Works; no error message.",
      "status": "live",
      "access": null,
-     "code": "LEA-B26"
+     "code": "LEA-B27"
     },
     {
      "id": "dealer/leads.b.in-the-window-menu-that-date-range-opens.page-buttons-previous-next-number",
@@ -3749,7 +3762,7 @@
      "expect": "The next / previous page of rows shows; the page number is highlighted.",
      "status": "live",
      "access": null,
-     "code": "LEA-B27"
+     "code": "LEA-B28"
     },
     {
      "id": "dealer/leads.b.in-the-window-menu-that-date-range-opens.apply",
@@ -3762,7 +3775,7 @@
      "expect": "The page reloads its data for them; the picker closes.",
      "status": "live",
      "access": null,
-     "code": "LEA-B28"
+     "code": "LEA-B29"
     },
     {
      "id": "dealer/leads.b.in-the-window-menu-that-date-range-opens.clear",
@@ -3775,7 +3788,7 @@
      "expect": "Every filter is back to its default and the full list shows.",
      "status": "live",
      "access": null,
-     "code": "LEA-B29"
+     "code": "LEA-B30"
     }
    ],
    "fields": [
@@ -3839,6 +3852,12 @@
     "Lead List"
    ],
    "parts": [
+    {
+     "key": "dealer/leads~Bucket (14)",
+     "via": "Show 'Bucket (14)'",
+     "buttons": 1,
+     "fields": 0
+    },
     {
      "key": "dealer/leads~Sales",
      "via": "Show 'Sales'",
@@ -4848,6 +4867,41 @@
      "code": "CUP-02"
     },
     {
+     "id": "dealer/customers/[id].f.voi-search",
+     "title": "Vehicles of Interest: search the inventory and pick a car",
+     "about": "4 Dec 2026: staff typed a stock # and nothing happened. Same search as the Desk Log check-in.",
+     "steps": [
+      "Open a test lead in Leads & Communications and open Vehicles of Interest.",
+      "Type a stock # from Manage Vehicle, then a VIN, then a year and model such as 2024 Crosstrek.",
+      "Pick a car from the list.",
+      "Type something that is not in stock, e.g. 99999X."
+     ],
+     "expect": "Each search lists matching cars (stock #, year make model, details); sold cars show Not in stock and can still be picked. The picked car appears under Vehicles of Interest. With no match it says so and Type one in opens with what you typed; Add stays grey until make and model, or a VIN, are filled.",
+     "stepParts": [
+      [
+       "Open a test lead in Leads & Communications and open Vehicles of Interest"
+      ],
+      [
+       "Type a stock # from Manage Vehicle, then a VIN, then a year and model such as 2024 Crosstrek"
+      ],
+      [
+       "Pick a car from the list"
+      ],
+      [
+       "Type something that is not in stock, e.g. 99999X"
+      ]
+     ],
+     "expectList": [
+      "Each search lists matching cars (stock #, year make model, details)",
+      "sold cars show Not in stock and can still be picked. The picked car appears under Vehicles of Interest. With no match it says so and Type one in opens with what you typed",
+      "Add stays grey until make and model, or a VIN, are filled"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "CUP-03"
+    },
+    {
      "id": "dealer/customers/[id].f.edit",
      "title": "Edit contact details (phones, emails, addresses)",
      "steps": [
@@ -4866,7 +4920,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUP-03"
+     "code": "CUP-04"
     },
     {
      "id": "dealer/customers/[id].f.call-text",
@@ -4892,7 +4946,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUP-04"
+     "code": "CUP-05"
     },
     {
      "id": "dealer/customers/[id].f.tier-notes",
@@ -4918,7 +4972,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUP-05"
+     "code": "CUP-06"
     },
     {
      "id": "dealer/customers/[id].f.soft-delete-contacts",
@@ -4950,7 +5004,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUP-06"
+     "code": "CUP-07"
     },
     {
      "id": "dealer/customers/[id].f.last-activity",
@@ -4970,7 +5024,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUP-07"
+     "code": "CUP-08"
     },
     {
      "id": "dealer/customers/[id].f.equity-notes-history",
@@ -5001,7 +5055,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUP-08"
+     "code": "CUP-09"
     },
     {
      "id": "dealer/customers/[id].f.comm-prefs",
@@ -5028,7 +5082,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUP-09"
+     "code": "CUP-10"
     },
     {
      "id": "dealer/customers/[id].f.possible-match-link",
@@ -5058,7 +5112,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUP-10"
+     "code": "CUP-11"
     },
     {
      "id": "dealer/customers/[id].f.possible-match",
@@ -5090,7 +5144,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUP-11"
+     "code": "CUP-12"
     },
     {
      "id": "dealer/customers/[id].f.export-form",
@@ -5127,7 +5181,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUP-12"
+     "code": "CUP-13"
     },
     {
      "id": "dealer/customers/[id].t.G-005",
@@ -5141,7 +5195,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-13"
+     "code": "CUP-14"
     },
     {
      "id": "dealer/customers/[id].t.G-007",
@@ -5155,7 +5209,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-14"
+     "code": "CUP-15"
     },
     {
      "id": "dealer/customers/[id].t.G-026",
@@ -5169,7 +5223,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-15"
+     "code": "CUP-16"
     },
     {
      "id": "dealer/customers/[id].t.G-059",
@@ -5183,7 +5237,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-16"
+     "code": "CUP-17"
     },
     {
      "id": "dealer/customers/[id].t.G-061",
@@ -5197,7 +5251,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-17"
+     "code": "CUP-18"
     },
     {
      "id": "dealer/customers/[id].t.G-062",
@@ -5211,7 +5265,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-18"
+     "code": "CUP-19"
     },
     {
      "id": "dealer/customers/[id].t.G-063",
@@ -5225,7 +5279,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-19"
+     "code": "CUP-20"
     },
     {
      "id": "dealer/customers/[id].t.G-066",
@@ -5239,7 +5293,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-20"
+     "code": "CUP-21"
     },
     {
      "id": "dealer/customers/[id].t.M-10.8",
@@ -5250,7 +5304,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-21"
+     "code": "CUP-22"
     },
     {
      "id": "dealer/customers/[id].t.M-10.9",
@@ -5261,7 +5315,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-22"
+     "code": "CUP-23"
     },
     {
      "id": "dealer/customers/[id].t.M25-01",
@@ -5275,7 +5329,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-23"
+     "code": "CUP-24"
     },
     {
      "id": "dealer/customers/[id].t.M25-02",
@@ -5289,7 +5343,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUP-24"
+     "code": "CUP-25"
     }
    ],
    "buttons": [
@@ -5619,10 +5673,10 @@
      "code": "CUP-B25"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria5695781446-r-2",
+     "id": "dealer/customers/[id].b.x.react-aria7121797113-r-3",
      "label": "More actions",
      "kind": "button",
-     "el": "#react-aria5695781446-_r_2_",
+     "el": "#react-aria7121797113-_r_3_",
      "href": null,
      "panel": "PulseLoop360™ Customer Profile",
      "about": "More actions.",
@@ -5762,10 +5816,10 @@
      "code": "CUP-B36"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria5695781446-r-3",
+     "id": "dealer/customers/[id].b.x.react-aria7121797113-r-4",
      "label": "+ Tier",
      "kind": "button",
-     "el": "#react-aria5695781446-_r_3_",
+     "el": "#react-aria7121797113-_r_4_",
      "href": null,
      "panel": "PulseLoop360™ Customer Profile",
      "about": "+ Tier.",
@@ -5879,10 +5933,10 @@
      "code": "CUP-B45"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria5695781446-r-4",
+     "id": "dealer/customers/[id].b.x.react-aria7121797113-r-5",
      "label": "All Activity",
      "kind": "button",
-     "el": "#react-aria5695781446-_r_4_",
+     "el": "#react-aria7121797113-_r_5_",
      "href": null,
      "panel": "PulseLoop360™ Activity Timeline",
      "about": "Filter: All Activity.",
@@ -7518,10 +7572,10 @@
      "code": "DEL-B03"
     },
     {
-     "id": "dealer/desk-log.b.x.react-aria6979129012-r-2",
+     "id": "dealer/desk-log.b.x.react-aria2176684965-r-2",
      "label": "More: check in, today's appointments, settings",
      "kind": "button",
-     "el": "#react-aria6979129012-_r_2_",
+     "el": "#react-aria2176684965-_r_2_",
      "href": null,
      "panel": "Desk Log",
      "about": "Filter: More: check in, today's appointments, settings.",
@@ -7622,13 +7676,13 @@
      "code": "DEL-B11"
     },
     {
-     "id": "dealer/desk-log.b.in-the-window-menu-that-more-check-in-today-s-appointments-s.today-s-appointments-0",
-     "label": "Today's appointments (0)",
+     "id": "dealer/desk-log.b.in-the-window-menu-that-more-check-in-today-s-appointments-s.today-s-appointments-1",
+     "label": "Today's appointments (1)",
      "kind": "link",
      "el": null,
      "href": null,
      "panel": "Desk Log · in the window / menu that 'More: check in, today's appointments, settings' opens",
-     "about": "Filter: Today's appointments (0). (in the window / menu that 'More: check in, today's appointments, settings' opens)",
+     "about": "Filter: Today's appointments (1). (in the window / menu that 'More: check in, today's appointments, settings' opens)",
      "expect": "The list / numbers narrow to it; the active choice is highlighted; refresh keeps it.",
      "status": "live",
      "access": null,
