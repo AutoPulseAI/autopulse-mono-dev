@@ -47,7 +47,7 @@ export default function AddTaskModal({ show, leads = [], staff = [], onHide, onD
         </Form.Group>
         <Form.Group className="mb-2">
           <Form.Label className="small">When</Form.Label>
-          <Form.Control type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} />
+          <Form.Control type="datetime-local" min={localValue(new Date())} value={due} onChange={(e) => setDue(e.target.value)} />
         </Form.Group>
         <Form.Group className="mb-2">
           <Form.Label className="small">For</Form.Label>

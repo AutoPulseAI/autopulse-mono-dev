@@ -18,6 +18,8 @@ import { logActivity } from '@lib/activityLog';
 import { canDismissTasks, DISMISS_TASKS } from '@lib/taskPermission';
 
 export const runtime = 'nodejs';
+const PAST_GRACE_MS = 60_000;
+const PAST_MESSAGE = 'That time has already passed. Pick a later time.';
 const fail = (error, status) => Response.json({ error }, { status });
 const clean = (v, max = 200) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
@@ -69,13 +71,18 @@ export async function POST(req, { params }) {
       const due = new Date(body.due_at);
       const note = clean(body.note, 300);
       if (Number.isNaN(due.getTime())) return fail('Pick when the reminder is due', 400);
+      if (due.getTime() < Date.now() - PAST_GRACE_MS) return fail(PAST_MESSAGE, 400);
       if (!note) return fail('Say what the reminder is for', 400);
+      const staffMember = (id) => (id && mongoose.isValidObjectId(String(id))
+        ? User.findOne({ _id: id, login_disabled: { $ne: true }, $or: [{ _id: String(lead.dealer_id) }, { parent_id: String(lead.dealer_id) }] }).select('name').lean()
+        : null);
       let assigned = null;
       if (body.assigned_to) {
         if (!mongoose.isValidObjectId(body.assigned_to)) return fail('Pick someone from the list', 400);
-        assigned = await User.findOne({ _id: body.assigned_to, $or: [{ _id: String(lead.dealer_id) }, { parent_id: String(lead.dealer_id) }] })
-          .select('name').lean();
+        assigned = await staffMember(body.assigned_to);
         if (!assigned) return fail('That person is not on this dealership\'s staff', 400);
+      } else {
+        assigned = (await staffMember(lead.assigned_to)) || (await staffMember(user?._id));
       }
       await LeadReminder.create({ dealer_id: String(lead.dealer_id), lead_id: lead._id, customer_id: lead.customer_id || null,
         due_at: due, note, assigned_to: assigned?._id || null, assigned_name: assigned?.name || null,
@@ -125,6 +132,7 @@ export async function POST(req, { params }) {
       if (body.due_at !== undefined) {
         const due = new Date(body.due_at);
         if (Number.isNaN(due.getTime())) return fail('Pick when the reminder is due', 400);
+        if (due.getTime() !== new Date(current.due_at).getTime() && due.getTime() < Date.now() - PAST_GRACE_MS) return fail(PAST_MESSAGE, 400);
         if (due.getTime() !== new Date(current.due_at).getTime()) { set.due_at = due; changes.push('rescheduled'); }
       }
       if (body.assigned_to !== undefined) {

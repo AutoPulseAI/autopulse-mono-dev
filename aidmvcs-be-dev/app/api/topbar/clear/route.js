@@ -4,7 +4,7 @@ import Notification from "@models/Notification";
 import { jsonError, requireDealerSession } from "../../dealer-ai/_lib/dealerAi";
 
 export const dynamic = "force-dynamic";
-const KEY = /^(alert|call|new|moved|taken|esc|n):[A-Za-z0-9_-]{1,64}$/;
+const KEY = /^(alert|call|new|moved|taken|esc|due|n):[A-Za-z0-9_-]{1,64}$/;
 const MAX = 1000;
 
 export async function POST(req) {

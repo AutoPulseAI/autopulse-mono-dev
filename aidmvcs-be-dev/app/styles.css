@@ -2032,7 +2032,7 @@ a .d_counts_card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgb
 .act_kpi_text b { display: block; color: var(--k); font-size: 22px; line-height: 1.1; }
 .act_bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .act_filter { width: auto; max-width: 210px; }
-.act_status { font-weight: 600; max-width: 260px; }
+.act_status { font-weight: 600; max-width: 300px; }
 .act_per { width: 105px; }
 .act_search { width: 270px; max-width: 100%; }
 .act_table { border: 1px solid #e8edf2; border-radius: 8px; }
@@ -2352,6 +2352,11 @@ a .d_counts_card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgb
 .nb_row:hover { background: #f7f9fc; }
 .nb_icon { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 34px; font-size: 14px; }
 .nb_icon.red { background: #fde8ec; color: #be123c; }
+.due_pop { position: fixed; right: 20px; bottom: 20px; z-index: 1080; display: flex; flex-direction: column; gap: 10px; width: min(360px, calc(100vw - 40px)); }
+.due_pop_card { position: relative; display: flex; gap: 12px; padding: 14px 36px 14px 14px; background: #fff; border: 1px solid #f3c2cc; border-left: 4px solid #be123c; border-radius: 10px; box-shadow: 0 10px 30px rgba(15, 23, 42, .18); }
+.due_pop_card .nb_body { display: flex; flex-direction: column; min-width: 0; }
+.due_pop_card .nb_text { white-space: normal; }
+.due_pop_x { position: absolute; top: 8px; right: 8px; }
 .nb_icon.blue { background: #e8f0fe; color: #1f66e5; }
 .nb_icon.orange { background: #fff1d6; color: #c2410c; }
 .nb_icon.green { background: #e4f6ea; color: #15803d; }
