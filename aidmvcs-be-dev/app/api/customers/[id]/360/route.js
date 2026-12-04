@@ -31,6 +31,7 @@ import { openTasks } from "@lib/customerTasks";
 import Booking from "@models/Booking";
 import User from "@models/User";
 import { applyOwnership, overridesByVin } from "@lib/ownership";
+import { vehicleFacts } from "@lib/vehicleFacts";
 
 // Caps how many of this customer's own records feed the Overview feed / value
 // snapshot. Not full history pagination (there is none on this endpoint,
@@ -151,6 +152,23 @@ export async function GET(req, { params }) {
       is_current_owner: family.some((f) => String(f) === String(ownerByVin.get(vin)?.customer_id ?? "")),
       owner_at: ownerByVin.get(vin)?.at ?? null,
     }, marks.get(String(vin).toUpperCase().replace(/[^A-Z0-9]/g, ""))));
+    // The vehicle card on the PulseLoop360 profile (Betsy's mock-up, 29 Nov 2026): photo, stock number, last visit, where
+    // it came from (a sale here or service only) and when its records last changed. Added fields only; the existing
+    // ones (which the AI service also reads) are unchanged.
+    for (const v of vehicles) {
+      const facts = vehicleFacts(vehicleDocByVin.get(v.vin) || {});
+      const sold = deals.filter((d) => d.vin === v.vin);
+      const ros = repairOrdersRaw.filter((r) => r.vin === v.vin);
+      const appts = appointmentsRaw.filter((a) => a.vin === v.vin);
+      const time = (d) => (d ? new Date(d).getTime() || 0 : 0);
+      const lastVisit = Math.max(0, ...ros.map((r) => time(getRepairOrderDate(r))));
+      const lastRecord = Math.max(lastVisit, ...sold.map((d) => time(getDealDate(d))), ...appts.map((a) => time(getAppointmentDate(a))));
+      v.photo = facts.photos?.[0] || null;
+      v.stock = facts.facts.find((f) => f.key === "stock")?.value || sold.map((d) => d["Stock Number"] || d["Stock #"] || d.StockNumber).find(Boolean) || null;
+      v.source = sold.length ? "Sales" : ros.length || appts.length ? "Service" : null;
+      v.last_visit_at = lastVisit ? new Date(lastVisit) : null;
+      v.last_updated_at = lastRecord ? new Date(lastRecord) : null;
+    }
 
     const overviewFeed = buildOverviewFeed({
       leads,

@@ -1,24 +1,14 @@
 "use client";
-// Bulk actions on the Leads list (SOW Deliverable B b5, gap G-010; the user's design of 24 Nov 2026):
-//   Actions > Select leads  -> a tick column, the blue BulkBar (what can be done) and the BulkScope line (which leads:
-//                              all matching the filters / this page / the first N or a page range / ticked one by one)
-//   an action               -> BulkPanel, a side panel: the choice (owner, status, department cards, a searchable source
-//                              or campaign list, a note with its live preview, a call task), counts, now -> after, the
-//                              leads 25 at a time. Nothing is saved until its button. Saving sends 100 leads a call, all
-//                              under one batch_id, so the change is one row in Bulk history.
-//   after saving            -> BulkNotice at the top right: Undo for every action; when some leads failed, which ones
-//                              and why, Retry only for those that can pass, and it stays until closed.
-// Reassign needs "Assign Leads"; the other changes need "Manage Leads"; Export only needs the list.
 import { statusLabel } from "@lib/statusLabels";
 import moment from "moment-timezone";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Button, Form, Nav, Offcanvas, Overlay, Pagination, Popover, Spinner, Table } from "react-bootstrap";
 
 export const BULK_STATUSES = ["Lead Not Contacted", "Contacted - No Next Action", "DND", "Closed - Lost"];
-const PREVIEW_CHUNK = 200; // the routes' own maximum per call
+const PREVIEW_CHUNK = 200;
 const SAVE_CHUNK = 100;
 const PANEL_PAGE = 25;
-const SELECT_MAX = 2000; // /api/leads?format=ids
+const SELECT_MAX = 2000;
 
 const token = () => (typeof window !== "undefined" ? localStorage.getItem("dealertoken") : null);
 const post = async (url, body) => {
@@ -35,13 +25,9 @@ const chunks = (list, size) => Array.from({ length: Math.ceil(list.length / size
 const newBatchId = () => `b_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
 const routeOf = (kind) => (kind === "status" ? "/api/leads/bulk-status" : kind === "reassign" ? "/api/leads/bulk-assign" : "/api/leads/bulk-edit");
 const plural = (n, one, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
-// 28,668 -> "28.7k" on a small chip; the exact number is in its tooltip.
 export const compact = (n) => (n >= 10000 ? new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n) : n.toLocaleString());
-// Failures worth a second try (not "not this dealership's", not "changed by someone else", not a refused value).
 export const retryable = (reason = "") => !/not a lead of this dealership|changed by someone else|refused|cannot|can only|not one of|must be|permission|no longer/i.test(String(reason));
 
-// The Leads list's page numbers (LeadList.js createPaginationItems): first two, the current page's neighbours, last
-// two, with Prev / Next. Same react-bootstrap Pagination, so it looks like the list's own.
 export function pageItems(current, total) {
   const items = [1];
   if (total >= 2) items.push(2);
@@ -66,7 +52,6 @@ export function ListPages({ current, total, onPage, size }) {
   );
 }
 
-// The blue bar that takes the filter row's place while selecting. Each button only for staff allowed to do it.
 export const BULK_ACTIONS = [
   { kind: "reassign", label: "Reassign", icon: "fa-user-pen", needs: "assign" },
   { kind: "status", label: "Change status", icon: "fa-flag", needs: "manage" },
@@ -74,16 +59,18 @@ export const BULK_ACTIONS = [
   { kind: "source", label: "Lead details", icon: "fa-tag", needs: "manage" },
   { kind: "note", label: "Add note", icon: "fa-note-sticky", needs: "manage" },
   { kind: "task", label: "Call task", icon: "fa-phone", needs: "manage" },
+  { kind: "merge", label: "Merge leads", icon: "fa-code-merge", needs: "merge" },
   { kind: "export", label: "Export", icon: "fa-file-csv", needs: null },
 ];
 
-export function BulkBar({ count, canAssign, canChangeStatus, onAction, onClose, busy, exporting }) {
-  const allowed = (needs) => (needs === "assign" ? canAssign : needs === "manage" ? canChangeStatus : true);
+export function BulkBar({ count, canAssign, canChangeStatus, canMerge, onAction, onClose, busy, exporting }) {
+  const allowed = (needs) => (needs === "assign" ? canAssign : needs === "manage" ? canChangeStatus : needs === "merge" ? canMerge : true);
   return (
     <div className="bulk_bar d-flex flex-wrap align-items-center gap-2 mb-2">
       <strong className="me-2">{count.toLocaleString()} selected</strong>
       {BULK_ACTIONS.filter((a) => allowed(a.needs)).map((a) => (
-        <Button key={a.kind} size="sm" variant="light" disabled={!count || busy || (a.kind === "export" && exporting)}
+        <Button key={a.kind} size="sm" variant="light" disabled={!count || busy || (a.kind === "export" && exporting) || (a.kind === "merge" && (count < 2 || count > 20))}
+          title={a.kind === "merge" && (count < 2 || count > 20) ? "Tick 2 to 20 leads of the same customer" : undefined}
           onClick={() => onAction(a.kind)}>
           {a.kind === "export" && exporting ? <Spinner size="sm" className="me-1" /> : <i className={`fa-solid ${a.icon} me-1`}></i>}
           {a.label}
@@ -97,7 +84,6 @@ export function BulkBar({ count, canAssign, canChangeStatus, onAction, onClose, 
   );
 }
 
-// Grey placeholder rows while something loads (Bootstrap placeholders, the app's own CSS).
 export function SkeletonRows({ rows = 5, cols = 3 }) {
   return (
     <div className="placeholder-glow bulk_skeleton" aria-busy="true" aria-label="Loading">
@@ -110,8 +96,6 @@ export function SkeletonRows({ rows = 5, cols = 3 }) {
   );
 }
 
-// The selection line under the bar. Two rows: what is selected (big, clear) and Review; then the scope switch as
-// chips whose counts never stretch the line (28,668 shows as 28.7k, the exact number on hover).
 export function BulkScope({ scope, count, pageCount, matching, capped, loading, selected, onScope, onFirst, onPages,
   onDrop, unticked, perPage }) {
   const howRef = useRef(null);
@@ -243,7 +227,6 @@ export function BulkScope({ scope, count, pageCount, matching, capped, loading, 
   );
 }
 
-// ---- the side panel ----
 const FIELD_OF = { department: "department", lead_source: "lead_source", sub_source: "sub_source", campaign: "campaign", contact_type: "contact_type" };
 const UP_TYPES = [["internet", "Internet"], ["phone", "Phone Up"], ["walk_in", "Walk-In"]];
 const upTypeName = (v) => UP_TYPES.find(([k]) => k === v)?.[1] || v;
@@ -256,7 +239,6 @@ const deptName = (v) => (DEPARTMENTS.find((d) => d.key === (v || "sales")) || DE
 const TITLES = { reassign: "Reassign", status: "Change status of", source: "Set the source of", note: "Add a note to",
   task: "Add a call task to" };
 
-// Quick due times in the dealer's time zone: in 1 hour, today 4 PM (while it is still ahead), tomorrow 9 AM.
 function dueChoices(tz) {
   const now = moment().tz(tz);
   const list = [{ key: "hour", label: "In 1 hour", at: now.clone().add(1, "hour").startOf("minute") }];
@@ -266,7 +248,6 @@ function dueChoices(tz) {
   return list;
 }
 
-// A searchable, scrollable radio list (lead sources can run to hundreds).
 function PickList({ items, value, onChange, placeholder, empty, noneLabel }) {
   const [q, setQ] = useState("");
   const shown = items.filter((it) => it.name.toLowerCase().includes(q.trim().toLowerCase()));
@@ -303,9 +284,9 @@ export function BulkPanel({ kind, show, dealerId, leads, staffList, timezone = "
   const [to, setTo] = useState("");
   const [status, setStatus] = useState(BULK_STATUSES[0]);
   const [dept, setDept] = useState("service");
-  const [field, setField] = useState("lead_source"); // source panel: lead_source | campaign
+  const [field, setField] = useState("lead_source");
   const [fieldValue, setFieldValue] = useState("");
-  const [options, setOptions] = useState(null); // { sources: [{name, meta}], campaigns: [{name, meta}] }
+  const [options, setOptions] = useState(null);
   const [note, setNote] = useState("");
   const [internal, setInternal] = useState(true);
   const choices = useMemo(() => dueChoices(timezone), [timezone]);
@@ -318,10 +299,9 @@ export function BulkPanel({ kind, show, dealerId, leads, staffList, timezone = "
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
-  // Keyed on the ids themselves: a new array with the same leads (a parent re-render) never re-runs the preview.
   const idsKey = leads.map((l) => l._id).join(",");
   const ids = useMemo(() => (idsKey ? idsKey.split(",") : []), [idsKey]);
-  const byId = useMemo(() => new Map(leads.map((l) => [l._id, l])), [idsKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const byId = useMemo(() => new Map(leads.map((l) => [l._id, l])), [idsKey]);
 
   const dueAt = dueKey === "custom" ? (dueCustom ? moment.tz(dueCustom, timezone) : null) : choices.find((c) => c.key === dueKey)?.at;
   const targetName = isStatus ? statusLabel(status)
@@ -330,7 +310,6 @@ export function BulkPanel({ kind, show, dealerId, leads, staffList, timezone = "
         : kind === "source" ? ((field === "contact_type" ? upTypeName(fieldValue) : fieldValue) || (field === "campaign" ? "No campaign" : "None"))
           : note.trim().slice(0, 60);
 
-  // The source panel's choices: the dealer's lead sources and campaigns (Leads > Lead source > Edit list), most used first.
   useEffect(() => {
     if (!show || kind !== "source" || options) return;
     fetch(`/api/lead-sources?dealer_id=${encodeURIComponent(dealerId)}`, { headers: { Authorization: `Bearer ${token()}` } })
@@ -348,7 +327,6 @@ export function BulkPanel({ kind, show, dealerId, leads, staffList, timezone = "
       .catch(() => setOptions({ sources: [], campaigns: [] }));
   }, [show, kind, dealerId, options]);
 
-  // Reassign / status preview: nothing is written. In calls of 200 (the routes' maximum), merged.
   useEffect(() => {
     if (!show || !serverPreview || !ids.length) return undefined;
     let gone = false;
@@ -365,9 +343,8 @@ export function BulkPanel({ kind, show, dealerId, leads, staffList, timezone = "
       } catch (e) { if (!gone) setError(e.message); } finally { if (!gone) setBusy(false); }
     })();
     return () => { gone = true; };
-  }, [show, ids, kind, isStatus, dealerId, status, to]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [show, ids, kind, isStatus, dealerId, status, to]);
 
-  // Every kind as the same rows: { lead_id, name, current, will_be, change, error }
   const editField = kind === "department" ? "department" : kind === "source" ? field : null;
   const rows = useMemo(() => {
     if (serverPreview) return serverRows;
@@ -423,7 +400,6 @@ export function BulkPanel({ kind, show, dealerId, leads, staffList, timezone = "
     setSaving(true); setError(null);
     const batchId = newBatchId();
     const total = { updated: 0, unchanged: 0, failed: [] };
-    // Every selected lead is sent (the route reports unchanged ones), so Bulk history counts the whole selection.
     const sendIds = (rows || []).map((r) => r.lead_id);
     const names = new Map((rows || []).map((r) => [r.lead_id, r.name]));
     const before = new Map((rows || []).map((r) => [r.lead_id, r.current ?? null]));
@@ -435,7 +411,6 @@ export function BulkPanel({ kind, show, dealerId, leads, staffList, timezone = "
           total.unchanged += res.unchanged || 0;
           total.failed.push(...(res.failed || []).map((f) => ({ ...f, name: f.name || names.get(f.lead_id) || null })));
         } catch (e) {
-          // One call refused (e.g. the connection dropped): its leads are reported as failed; the other calls still run.
           total.failed.push(...part.map((id) => ({ lead_id: id, name: names.get(id) || null, reason: e.message || "The server did not answer" })));
         }
       }
@@ -635,7 +610,6 @@ export function BulkPanel({ kind, show, dealerId, leads, staffList, timezone = "
   );
 }
 
-// ---- the notice at the top right ----
 const DONE_TEXT = {
   reassign: (r) => `reassigned to ${r.targetName}`, status: (r) => `set to ${r.targetName}`, department: (r) => `moved to ${r.targetName}`,
   source: (r) => `updated: ${r.targetName}`, note: () => "got the note", task: () => "got the call task",
@@ -646,7 +620,6 @@ export function BulkNotice({ result, onClose, onUndo, onRetry }) {
   const [showAll, setShowAll] = useState(false);
   const [undoing, setUndoing] = useState(false);
   const [undoError, setUndoError] = useState(null);
-  // The undo's answer lives on the result itself (the parent keeps it), so a list reload never loses it.
   const undone = result?.undone || (undoError ? { error: undoError } : null);
   const failed = result?.failed || [];
   const sticky = failed.length > 0 || undoing || Boolean(undone?.failed) || Boolean(undone?.error);
@@ -733,7 +706,6 @@ export async function undoBulk(batchId) {
   return post(`/api/leads/bulk-history/${encodeURIComponent(batchId)}/undo`, {});
 }
 
-// Export on the bulk bar: the chosen leads as the Leads list's CSV.
 export async function exportBulk(dealerId, ids) {
   const res = await fetch("/api/leads/bulk-export", {
     method: "POST",

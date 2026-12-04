@@ -1,6 +1,6 @@
 // Records a staff action on the customer timeline (app/models/ActivityLog.js). Never throws: a timeline entry that
 // can't be written is logged, the action itself always stands.
-import ActivityLog from '@models/ActivityLog';
+import ActivityLog from '../models/ActivityLog.js';
 
 export async function logActivity(entry, { Model = ActivityLog, logger = console } = {}) {
   try {

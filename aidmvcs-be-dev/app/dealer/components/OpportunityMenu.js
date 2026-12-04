@@ -1,13 +1,4 @@
 "use client";
-// The lead's "..." menu (19 Nov 2026, SOW reference B5 - DealerSocket's opportunity menu), on the lead card (Leads page
-// and the customer's Leads tab). Each item opens something that already exists, from this one place:
-//   Print a document     the Forms Library's fill-and-print (ExportFormButton, SOW K)
-//   Print work notes     the lead's notes (/api/conversations/notes), as a printable page
-//   Delivery checklist   the Sold Pending checklist of the lead's Desk Log visit, ticked as on the Desk Log
-//   Change lead type     Sales / Service / Parts - the lead's department (PATCH /api/leads/[id]/details, which emails
-//                        the new department's staff), done by the card that owns the lead (onDepartment)
-//   View audit log       every logged change on the lead, who and when (/api/leads/[id]/opportunity/menu)
-//   Add to campaign      one of the dealership's campaigns that hasn't started sending (/api/campaigns/[id]/leads)
 import { forwardRef, useState } from "react";
 import { Alert, Badge, Button, Dropdown, Form, ListGroup, Modal, Spinner } from "react-bootstrap";
 import ExportFormButton from "../customers/[id]/components/ExportFormButton";
@@ -39,14 +30,23 @@ const Dots = forwardRef(function Dots({ onClick }, ref) {
   );
 });
 
-export default function OpportunityMenu({ lead, timezone, onDepartment }) {
-  const [open, setOpen] = useState(null); // "print" | "checklist" | "type" | "audit" | "campaign"
-  const [info, setInfo] = useState(null); // GET /api/leads/[id]/opportunity/menu
+const MoreButton = forwardRef(function MoreButton({ onClick }, ref) {
+  return (
+    <Button ref={ref} size="sm" variant="outline-custom" className="text-nowrap" title="Print a document, print work notes, change lead type, View ADF, audit log, campaign"
+      onClick={(e) => { e.preventDefault(); onClick?.(e); }}>
+      <i className="fa-solid fa-ellipsis me-1" />More <i className="fa-solid fa-chevron-down ms-1" style={{ fontSize: "0.65em" }} />
+    </Button>
+  );
+});
+
+export default function OpportunityMenu({ lead, timezone, onDepartment, labelled = false, hideAdf = false, extraItems = [], toggleClassName }) {
+  const [open, setOpen] = useState(null);
+  const [info, setInfo] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(null);
-  const [adfOpen, setAdfOpen] = useState(false); // 24 Nov 2026: the lead's ADF file, from the lead page too
+  const [adfOpen, setAdfOpen] = useState(false);
   const leadId = lead?._id;
   const dealerId = lead?.dealer_id ? String(lead.dealer_id) : null;
   const customerId = lead?.customer_id ? String(lead.customer_id?._id || lead.customer_id) : null;
@@ -63,7 +63,7 @@ export default function OpportunityMenu({ lead, timezone, onDepartment }) {
 
   const printNotes = async () => {
     setNotice(""); setError("");
-    const win = window.open("", "_blank"); // opened at the click, so the browser doesn't block it
+    const win = window.open("", "_blank");
     try {
       const data = await call(`/api/conversations/notes?${new URLSearchParams({ lead_id: leadId, dealer_id: dealerId })}`);
       const notes = (data.notes || []).slice().reverse();
@@ -119,9 +119,10 @@ export default function OpportunityMenu({ lead, timezone, onDepartment }) {
 
   return (
     <>
-      <Dropdown align="end" onToggle={(isOpen) => { if (isOpen && !info) load(); }}>
-        <Dropdown.Toggle as={Dots} />
-        <Dropdown.Menu className="opp_menu">
+      <Dropdown align={labelled ? "start" : "end"} onToggle={(isOpen) => { if (isOpen && !info) load(); }}>
+        <Dropdown.Toggle as={labelled ? MoreButton : Dots} />
+        <Dropdown.Menu className="opp_menu" popperConfig={{ modifiers: [{ name: "preventOverflow", options: { padding: 8 } }, { name: "flip", options: { fallbackPlacements: ["top-start", "bottom-end", "top-end"] } }] }}>
+          {extraItems.map((x) => <Dropdown.Item key={x.label} onClick={x.onClick}><i className={x.icon} />{x.label}</Dropdown.Item>)}
           <Dropdown.Item onClick={() => show("print")} disabled={!customerId}>
             <i className="fa-regular fa-print" />Print a document{!customerId && <small className="d-block text-muted">Needs a customer profile</small>}
           </Dropdown.Item>
@@ -135,7 +136,7 @@ export default function OpportunityMenu({ lead, timezone, onDepartment }) {
             <Dropdown.Item onClick={() => show("type")}><i className="fa-regular fa-arrows-rotate" />Change lead type
               <small className="d-block text-muted">Now: {DEPARTMENT_NAMES[leadDepartment(lead)]}</small></Dropdown.Item>
           )}
-          <Dropdown.Item onClick={() => setAdfOpen(true)}><i className="fa-regular fa-file-code" />View ADF</Dropdown.Item>
+          {!hideAdf && <Dropdown.Item onClick={() => setAdfOpen(true)}><i className="fa-regular fa-file-code" />View ADF</Dropdown.Item>}
           <Dropdown.Item onClick={() => show("audit")}><i className="fa-regular fa-clock-rotate-left" />View audit log</Dropdown.Item>
           <Dropdown.Item onClick={() => show("campaign")}><i className="fa-regular fa-bullhorn" />Add customer to campaign</Dropdown.Item>
           {loading && <div className="px-3 small text-muted"><Spinner size="sm" className="me-1" />Loading...</div>}

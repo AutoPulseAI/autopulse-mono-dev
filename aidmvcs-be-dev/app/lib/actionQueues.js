@@ -1,8 +1,3 @@
-// The Actions page (SOW Deliverables B b3 + D; approved by the user, 24 Nov 2026). Read only: it shows work already kept
-// elsewhere and never schedules, sends or changes anything, so the AI's cadence stays the one workflow (D5).
-//   stuck leads   an open lead from the last 90 days that nobody is moving, with one reason each
-//   team board    each person's open work
-//   lead facts    source, department, owner, sales type, new/used and next step of a lead
 import mongoose from 'mongoose';
 import Lead from '../models/Lead.js';
 import Booking from '../models/Booking.js';
@@ -10,23 +5,23 @@ import Email from '../models/Email.js';
 import User from '../models/User.js';
 import ActivityLog from '../models/ActivityLog.js';
 import LeadReminder from '../models/LeadReminder.js';
-import { duplicateGroups } from './duplicateCustomers.js';
+import { allGroups } from './leadDuplicates.js';
 import { openTasks } from './customerTasks.js';
 import { leadDepartment } from './departmentNames.js';
 
 const DAY = 86400000;
 const WINDOW_DAYS = 90;
 const MAX_LEADS = 1500;
-const FIRST_RESPONSE_MS = 5 * 60000; // the first-response target
+const FIRST_RESPONSE_MS = 5 * 60000;
 const FIRST_RESPONSE_DAYS = 7;
-const CACHE_MS = 5 * 60000; // the list is worked out at most every 5 minutes per dealership (it reads many records)
-const DUP_CACHE_MS = 15 * 60000; // possible duplicates change slowly and read every customer
+const CACHE_MS = 5 * 60000;
+const DUP_CACHE_MS = 15 * 60000;
 const dupCache = new Map();
 async function duplicateCustomerIds(dealerId, now) {
   const hit = dupCache.get(dealerId);
   if (hit && now - hit.at < DUP_CACHE_MS) return hit.ids;
-  const groups = await duplicateGroups(dealerId).catch(() => ({ groups: [] }));
-  const ids = new Set((groups.groups || []).flatMap((g) => g.customers.map((c) => String(c._id))));
+  const groups = await allGroups(dealerId).catch(() => []);
+  const ids = new Set(groups.flatMap((g) => [...(g.customers || []).map((c) => String(c._id)), ...g.leads.map((r) => r.customer_id).filter(Boolean)]));
   dupCache.set(dealerId, { at: now, ids });
   return ids;
 }
@@ -34,10 +29,8 @@ const CLOSED_CALL = ['completed', 'dismissed', 'cancelled', 'missed'];
 const NEXT_STEP_KINDS = ['cadence_touch', 'next_action', 'visit_followup', 'owner_touch', 'channel_switch'];
 const cache = new Map();
 
-/** A lead still being worked. Unsold stays open: it needs a showroom follow-up. */
 export const openStatusFilter = { $not: /^(sold|closed|lost|opted out|dnd)/i };
 
-/** One reason per lead, the most urgent first. Pure. */
 export function stuckReason(lead, facts, now = new Date()) {
   const id = String(lead._id);
   const age = now - new Date(lead.createdAt);
@@ -47,7 +40,7 @@ export function stuckReason(lead, facts, now = new Date()) {
   if (!lead.assigned_to) return ['No owner', 'Nobody owns this lead.', 'Assign'];
   if (facts.noShow.has(id) && !facts.booked.has(id)) return ['No-show recovery', 'Missed a visit and has no new appointment.', 'Add task'];
   if (lead.customer_id && facts.duplicates.has(String(lead.customer_id))) {
-    return ['Possible duplicate', 'Shares a phone or email with another customer.', 'Review merge'];
+    return ['Possible duplicate', 'May be the same person and car as another lead or customer.', 'Review merge'];
   }
   if (!facts.hasNext.has(id)) {
     return /unsold/i.test(lead.fe_lead_status || '')
@@ -57,14 +50,14 @@ export function stuckReason(lead, facts, now = new Date()) {
   return null;
 }
 
-async function workOutStuck(dealerId, now) {
-  const leads = await Lead.find({ dealer_id: dealerId, createdAt: { $gte: new Date(now - WINDOW_DAYS * DAY) },
+export async function workOutStuck(dealerId, now, max = MAX_LEADS) {
+  const leads = await Lead.find({ dealer_id: dealerId, merged_into: { $in: [null] }, createdAt: { $gte: new Date(now - WINDOW_DAYS * DAY) },
     fe_lead_status: openStatusFilter })
     .select('name phone vehicle_year vehicle_make vehicle_model fe_lead_status lead_source source department assigned_to customer_id createdAt')
     .populate({ path: 'assigned_to', select: 'name', strictPopulate: false })
-    .sort({ createdAt: -1 }).limit(MAX_LEADS + 1).lean();
-  const capped = leads.length > MAX_LEADS;
-  const list = leads.slice(0, MAX_LEADS);
+    .sort({ createdAt: -1 }).limit(max + 1).lean();
+  const capped = leads.length > max;
+  const list = leads.slice(0, max);
   const ids = list.map((l) => String(l._id));
   const oids = list.map((l) => l._id);
   const db = mongoose.connection.db;
@@ -119,7 +112,6 @@ export async function stuckLeads(dealerId, scope, now = new Date()) {
   return { rows: hit.rows.filter(canSee(scope)), capped: hit.capped };
 }
 
-/** The staff member's open reminders (or all the team's), newest work first. */
 export async function reminderRows(dealerId, scope) {
   const rows = await LeadReminder.find({ dealer_id: String(dealerId) }).sort({ done_at: 1, due_at: 1 }).limit(1000).lean();
   const leads = await Lead.find({ _id: { $in: rows.map((r) => r.lead_id) } })
@@ -137,7 +129,6 @@ export async function reminderRows(dealerId, scope) {
   }).filter(canSee(scope));
 }
 
-/** Each person's open work. Alerts come from the AI service, so the page adds them. */
 export async function teamBoard(dealerId, scope, now = new Date()) {
   const key = String(dealerId);
   const staff = await User.find({ $or: [{ _id: key }, { parent_id: key }] }).select('name departments role')
@@ -175,7 +166,6 @@ export async function teamBoard(dealerId, scope, now = new Date()) {
   }).sort((a, b) => (b.overdue + b.stuck + b.calls) - (a.overdue + a.stuck + a.calls) || a.name.localeCompare(b.name));
 }
 
-/** Same rule as the AI (agentic-upsell slots/requirements.py lead_type_for), with credit shown by name. Pure. */
 export function salesType(lead) {
   const explicit = lead?.data?.lead_type || lead?.lead_type;
   if (explicit === 'service' || lead?.department === 'service') return 'Service';
@@ -186,7 +176,6 @@ export function salesType(lead) {
   return 'General';
 }
 
-/** Light facts for table rows: source, department, status and owner. */
 export async function leadRowFacts(dealerId, ids) {
   const clean = [...new Set(ids.map(String))].filter((id) => mongoose.isValidObjectId(id)).slice(0, 1000);
   if (!clean.length) return {};
@@ -199,7 +188,6 @@ export async function leadRowFacts(dealerId, ids) {
     customer_id: l.customer_id ? String(l.customer_id) : null }]));
 }
 
-/** Read-only type, new/used and next step for the lead card. */
 export async function leadCardFacts(dealerId, leadId) {
   if (!mongoose.isValidObjectId(leadId)) return null;
   const lead = await Lead.findOne({ _id: leadId, dealer_id: String(dealerId) }).select('source lead_source department data customer_id').lean();

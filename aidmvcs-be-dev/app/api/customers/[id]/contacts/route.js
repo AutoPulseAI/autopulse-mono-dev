@@ -2,10 +2,11 @@
 // gap G-061: "labeled phones, emails, postal addresses; format validation; prior values kept; a stale import cannot
 // undo a confirmed correction").
 //   body { dealer_id, kind: 'phone' | 'email' | 'address', action, ... , update_open_leads?: true }
-//     add          { value, label? }  (address: { address: {label, line1, line2, city, state, zip} })
+//     add          { value, label? }  (address: { address: {label, line1, line2, city, state, zip, county} })
 //     remove       { value }          (address: { address_id })  - removed phones / emails are remembered, so a later
 //                                     lead or import never adds them back (lib/customerResolver.js)
 //     set_primary  { value }          (address: { address_id })
+//     restore      { value } (address: { address_id }) put back a removed phone / email / address (soft delete, 29 Nov 2026)
 //     label        { value, label }
 //     replace      { value, to }      (phone / email) correct a number or address in place: same label and main-ness,
 //                                     the old one is remembered as removed, open leads on it get the new one
@@ -22,6 +23,7 @@ import { requireDealerAccess } from "@lib/apiGuard";
 import { normalizeEmail, normalizePhone } from "@lib/customerResolver";
 import { customerFamily } from "@lib/customerFamily";
 import { logActivity } from "@lib/activityLog";
+import { liveAddresses } from "@lib/customerAddresses";
 
 export const runtime = "nodejs";
 const fail = (message, status) => Response.json({ message, error: message }, { status });
@@ -51,7 +53,7 @@ export async function POST(req, { params }) {
   const user = access.user;
   const { kind, action } = body;
   if (!["phone", "email", "address"].includes(kind)) return fail("kind must be phone, email or address", 400);
-  if (!["add", "remove", "set_primary", "label", "replace"].includes(action)) return fail("action must be add, remove, set_primary, label or replace", 400);
+  if (!["add", "remove", "set_primary", "label", "replace", "restore"].includes(action)) return fail("action must be add, remove, set_primary, label, replace or restore", 400);
   if (action === "replace" && kind === "address") return fail("replace is for a phone or an email", 400);
 
   const customer = await Customer.findOne({ _id: id, dealer_id: dealerId }).lean();
@@ -61,10 +63,11 @@ export async function POST(req, { params }) {
 
   // ---- postal addresses ----
   if (kind === "address") {
-    const list = customer.addresses || [];
+    const list = liveAddresses(customer);
     if (action === "add") {
       const a = body.address || {};
-      const clean = Object.fromEntries(["line1", "line2", "city", "state", "zip"].map((k) => [k, String(a[k] || "").trim()]));
+      const clean = Object.fromEntries(["line1", "line2", "city", "state", "zip", "county"].map((k) => [k, String(a[k] || "").trim()]));
+      if (!clean.county) delete clean.county;
       if (!clean.line1 || !clean.city) return fail("An address needs at least a street and a city", 422);
       if (clean.zip && !/^\d{5}(-\d{4})?$/.test(clean.zip)) return fail("ZIP must be 5 digits (or 5+4)", 422);
       const label = LABELS.address.includes(a.label) ? a.label : "home";
@@ -72,11 +75,22 @@ export async function POST(req, { params }) {
       await Customer.updateOne({ _id: id }, { $push: { addresses: entry,
         contact_history: history({ field: "address", action: "added", to: [clean.line1, clean.city].join(", ") }) } });
     } else {
-      const target = list.find((a) => String(a._id) === String(body.address_id));
+      const pool = action === "restore" ? (customer.addresses || []).filter((a) => a.is_deleted) : list;
+      const target = pool.find((a) => String(a._id) === String(body.address_id));
       if (!target) return fail("Address not found", 404);
       if (action === "remove") {
-        await Customer.updateOne({ _id: id }, { $pull: { addresses: { _id: target._id } },
+        // Soft delete: flagged and kept, never pulled out (the user, 29 Nov 2026). A removed main address hands "main"
+        // to the next one still on file.
+        const nextMain = target.is_primary ? list.find((a) => String(a._id) !== String(target._id)) : null;
+        await Customer.updateOne({ _id: id, "addresses._id": target._id }, {
+          $set: { "addresses.$.is_deleted": true, "addresses.$.deleted_at": now, "addresses.$.deleted_by": user._id, "addresses.$.is_primary": false },
           $push: { contact_history: history({ field: "address", action: "removed", from: [target.line1, target.city].join(", ") }) } });
+        if (nextMain) await Customer.updateOne({ _id: id, "addresses._id": nextMain._id }, { $set: { "addresses.$.is_primary": true } });
+      } else if (action === "restore") {
+        await Customer.updateOne({ _id: id, "addresses._id": target._id }, {
+          $set: { "addresses.$.is_deleted": false, "addresses.$.is_primary": !list.length },
+          $unset: { "addresses.$.deleted_at": "", "addresses.$.deleted_by": "" },
+          $push: { contact_history: history({ field: "address", action: "restored", to: [target.line1, target.city].join(", ") }) } });
       } else if (action === "set_primary") {
         await Customer.updateOne({ _id: id }, { $set: { "addresses.$[].is_primary": false } });
         await Customer.updateOne({ _id: id, "addresses._id": target._id }, { $set: { "addresses.$.is_primary": true },
@@ -125,6 +139,16 @@ export async function POST(req, { params }) {
       $pull: { removed_contacts: { kind, value } } });
     if (!res.modifiedCount) return fail("Changed by someone else meanwhile - reload and try again", 409);
     if (entry.is_primary) { newPrimary = value; if (oldPrimary) replaced = [oldPrimary]; }
+  } else if (action === "restore") {
+    if (current) return fail(`${show(kind, value)} is already on file`, 409);
+    const removed = [...(customer.removed_contacts || [])].reverse().find((r) => r.kind === kind && r.value === value);
+    if (!removed) return fail(`${show(kind, value)} was not removed`, 404);
+    const entry = { ...(removed.entry || { value, source: "staff" }), value, is_primary: !list.length };
+    const res = await Customer.updateOne({ _id: id, [`${field}.value`]: { $ne: value } }, {
+      $push: { [field]: entry, contact_history: history({ field: kind, action: "restored", to: value }) },
+      $pull: { removed_contacts: { kind, value } } });
+    if (!res.modifiedCount) return fail("Changed by someone else meanwhile - reload and try again", 409);
+    if (entry.is_primary) newPrimary = value;
   } else {
     if (!current) return fail(`${show(kind, value)} is not on file`, 404);
     if (action === "remove") {
@@ -132,7 +156,8 @@ export async function POST(req, { params }) {
       const next = current.is_primary ? rest[0]?.value || null : oldPrimary;
       await Customer.updateOne({ _id: id }, {
         $pull: { [field]: { value } },
-        $push: { removed_contacts: { kind, value, at: now, by: user._id },
+        // Soft delete: the whole entry is kept in removed_contacts and can be put back (restore).
+        $push: { removed_contacts: { kind, value, at: now, by: user._id, entry: current },
           contact_history: history({ field: kind, action: "removed", from: value }) } });
       if (current.is_primary && next) {
         await Customer.updateOne({ _id: id, [`${field}.value`]: next }, { $set: { [`${field}.$.is_primary`]: true } });

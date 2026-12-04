@@ -1,4 +1,5 @@
-import dbConnect from "@lib/mongodb"; //  Correct Relative Import
+import dbConnect from "@lib/mongodb";
+import { employeeClash, retireEmail } from '@lib/employeeIdentity';
 import User from "@models/User";
 import nodemailer from "nodemailer";
 import jwt from "jsonwebtoken";
@@ -12,8 +13,6 @@ import mongoose from "mongoose";
 import { requireUser, denied } from "@lib/apiGuard";
 import { validDepartments } from "@lib/departments";
 
-// The signed-in caller and the account its employees belong to: a dealer or agency owner's own id, or for their
-// staff the owner (parent_id). Super admins (type "admin") manage every account as before.
 async function staffCaller(req) {
   const { user, response } = await requireUser(req);
   if (response) return { response };
@@ -24,8 +23,6 @@ function isOwnStaff(caller, staff) {
   return staff.type === caller.user.type && String(staff.parent_id || '') === caller.root;
 }
 
-// A dealer/agency may not pick another type or parent, nor give an admin-only role. Its staff (not the owner) need
-// the "Manage Employee" permission, the one that shows the Employee Management page (dealer/agency Sidebar).
 async function manageStaffDenial(caller, { type, parent_id, role }) {
   const { user, root } = caller;
   if (type !== undefined && type !== null && type !== '' && type !== user.type) return denied(403);
@@ -56,19 +53,16 @@ export async function GET(req) {
     const limit = 10;
     const caller = await staffCaller(req);
     if (caller.response) return caller.response;
-    // Build the base query. A dealer or agency only ever lists its own employees (it used to be able to pass any
-    // type/parent_id and list admins or other dealerships' staff).
-    let query = { type: type };
-    
+    let query = { type: type, is_deleted: { $ne: true } };
+
     if (caller.user.type !== 'admin') {
-      query = { type: caller.user.type, parent_id: caller.root };
+      query = { type: caller.user.type, parent_id: caller.root, is_deleted: { $ne: true } };
     } else if (parent_id && type !== 'admin') {
       query.parent_id = parent_id;
     }
 
-    // Add search filters if provided
     if (name) {
-      query.name = { $regex: name, $options: 'i' }; // Case-insensitive search
+      query.name = { $regex: name, $options: 'i' };
     }
     if (email) {
       query.email = { $regex: email, $options: 'i' };
@@ -106,15 +100,11 @@ export async function POST(req) {
     const { name, email, password, role, work_schedule, departments } = body;
     let { type, parent_id } = body;
     const emailNorm = normalizeUserEmail(email);
-    // Staff work schedule (app/lib/workSchedule.js); unset = the dealership's opening hours.
     const schedule = work_schedule === undefined ? { value: undefined } : parseWorkSchedule(work_schedule);
     if (schedule.error) return Response.json({ message: schedule.error }, { status: 422 });
 
-    // Check if email already exists (stored canonical lowercase)
     const caller = await staffCaller(req);
     if (caller.response) return caller.response;
-    // Only a super admin may choose the new user's type and parent. A dealer or agency creates its own employees:
-    // same type, under its own account (before this any signed-in user could create a super admin).
     if (caller.user.type !== 'admin') {
       const denial = await manageStaffDenial(caller, { type, parent_id, role });
       if (denial) return denial;
@@ -122,24 +112,16 @@ export async function POST(req) {
       parent_id = caller.root;
     }
 
-    const existingUser = await User.findOne({ email: emailNorm });
-    if (existingUser) {
-      return Response.json(
-        { message: "Email already exists. Please use a different email." },
-        { status: 400 }
-      );
-    }
-    const hashedPassword = await bcrypt.hash(password, 10); 
-    // Create a new user
+    const clash = await employeeClash({ dealerId: parent_id, email: emailNorm });
+    if (clash) return Response.json({ message: clash }, { status: 400 });
+    const hashedPassword = await bcrypt.hash(password, 10);
     const newStaff = new User({ name, email: emailNorm, password:hashedPassword, role, type,parent_id:parent_id||null,
       ...(schedule.value ? { work_schedule: schedule.value } : {}),
       ...(validDepartments(departments).length ? { departments: validDepartments(departments) } : {}) });
     await newStaff.save();
 
-    // Populate role details
     const updatedStaff = await User.findById(newStaff._id).populate("role", "name");
 
-    // Send email with credentials
     let loginurl = `${process.env.NEXT_PUBLIC_BASE_URL}`;
     if(type==='vendor'){
       loginurl=`${process.env.NEXT_PUBLIC_BASE_URL}/agency`;
@@ -150,7 +132,7 @@ export async function POST(req) {
     await sendStaffAccountEmail({
       email: emailNorm,
       name,
-      password, // The plain text password (before hashing)
+      password,
       type,
       createdBy: parentUser|| null,
       loginUrl: loginurl
@@ -171,12 +153,10 @@ export async function PUT(req) {
 
     const caller = await staffCaller(req);
     if (caller.response) return caller.response;
-    // Find the staff member to update
     const staff = mongoose.isValidObjectId(staffId) ? await User.findById(staffId) : null;
     if (!staff) {
       return new Response(JSON.stringify({ message: "Staff not found" }), { status: 404 });
     }
-    // A dealer or agency edits only its own employees (name, email, password, role).
     if (caller.user.type !== 'admin') {
       if (!isOwnStaff(caller, staff)) return new Response(JSON.stringify({ message: "Staff not found" }), { status: 404 });
       const denial = await manageStaffDenial(caller, { role });
@@ -185,27 +165,16 @@ export async function PUT(req) {
 
     const emailNorm = email != null && String(email).trim() !== "" ? normalizeUserEmail(email) : null;
 
-    // Check if email is being updated and if it already exists for another user
     if (emailNorm && emailNorm !== normalizeUserEmail(staff.email)) {
-      const existingUser = await User.findOne({
-        email: emailNorm,
-        _id: { $ne: staffId },
-      });
-
-      if (existingUser) {
-        return new Response(
-          JSON.stringify({ message: "Email already registered with another user" }),
-          { status: 400 }
-        );
-      }
+      const clash = await employeeClash({ dealerId: staff.parent_id || staff._id, email: emailNorm, exceptId: staff._id });
+      if (clash) return new Response(JSON.stringify({ message: clash }), { status: 400 });
     }
 
-    // Update fields
     staff.name = name || staff.name;
     staff.role = role || staff.role;
     if (emailNorm) staff.email = emailNorm;
-    if (schedule) staff.work_schedule = schedule.value ?? undefined; // null: back to the dealership's hours
-    if (departments !== undefined) staff.departments = validDepartments(departments); // [] = no department
+    if (schedule) staff.work_schedule = schedule.value ?? undefined;
+    if (departments !== undefined) staff.departments = validDepartments(departments);
 
     const plainPassword =
       password && String(password).trim() ? String(password).trim() : null;
@@ -241,21 +210,20 @@ export async function PUT(req) {
     const updatedStaff = await User.findById(staffId).populate("role", "name");
 
     return new Response(
-      JSON.stringify({ 
-        message: "Staff updated successfully", 
-        staff: updatedStaff 
-      }), 
+      JSON.stringify({
+        message: "Staff updated successfully",
+        staff: updatedStaff
+      }),
       { status: 200 }
     );
 
   } catch (error) {
     return new Response(
-      JSON.stringify({ message: error.message }), 
+      JSON.stringify({ message: error.message }),
       { status: 500 }
     );
   }
 }
-
 
 export async function DELETE(req) {
   try {
@@ -272,10 +240,12 @@ export async function DELETE(req) {
       if (denial) return denial;
     }
 
-    const user = await User.findByIdAndDelete(staffId);
+    const user = mongoose.isValidObjectId(staffId) ? await User.findOneAndUpdate({ _id: staffId, parent_id: { $ne: null } },
+      { $set: { is_deleted: true, deleted_at: new Date(), login_disabled: true } }, { new: true }) : null;
     if (!user) {
       return new Response(JSON.stringify({ message: "User not found" }), { status: 404 });
     }
+    await retireEmail(user);
 
     return new Response(JSON.stringify({ message: "Staff deleted successfully" }), { status: 200 });
 
@@ -283,6 +253,4 @@ export async function DELETE(req) {
     return new Response(JSON.stringify({ message: error.message }), { status: 500 });
   }
 }
-
-
 

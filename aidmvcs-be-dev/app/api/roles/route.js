@@ -1,4 +1,4 @@
-import dbConnect from "@lib/mongodb"; //  Correct Relative Import
+import dbConnect from "@lib/mongodb";
 import Role from "@models/Role";
 import Permission from "@models/Permission";
 import User from "@models/User";
@@ -9,12 +9,10 @@ import { roleEditGuard, foreignPermissions } from "@lib/roleAccess";
 export async function POST(req) {
   try {
     await dbConnect();
-    
-    // Security fix (Nov 2026): a bad token was a 500 and the caller could pick any entity (a dealer could create an
-    // "admin" role) with any permissions. Now a valid sign-in, the caller's own kind of role, and permissions of it.
+
     const signedIn = await requireUser(req);
     if (signedIn.response) return signedIn.response;
-    const userId = signedIn.user._id; // Get current user ID
+    const userId = signedIn.user._id;
     const { name, entity, permissions } = await req.json();
     if (entity !== signedIn.user.type) {
       return new Response(JSON.stringify({ message: "You can only create roles for your own account." }), { status: 403 });
@@ -37,7 +35,8 @@ export async function POST(req) {
       name,
       entity,
       permissions,
-      entity_id: userId, // Assign the current user ID
+      entity_id: userId,
+      ...(entity === 'dealer' ? { custom: true } : {}),
     });
 
     await newRole.save();
@@ -52,32 +51,30 @@ export async function GET(request) {
   try {
     await dbConnect();
     const { searchParams } = new URL(request.url);
-    const type = searchParams.get("type"); // Get the type parameter from the request
-    const entity_id = searchParams.get("entity_id"); // Get the entity_id parameter
+    const type = searchParams.get("type");
+    const entity_id = searchParams.get("entity_id");
 
-    // Security fix (Nov 2026): any signed-in user could list any account's roles. With entity_id: that account (its
-    // owner/staff, its agency or a super admin); without one (the admin's role pages): super admin.
     const guard = entity_id ? await requireActingFor(request, entity_id) : await requireSuperAdmin(request);
     if (guard.response) return guard.response;
 
-    const query = {};
+    const query = { personal_for: { $exists: false }, is_deleted: { $ne: true } };
     if (type) {
       query.entity = type;
     }
-    
+
     if (entity_id) {
       query.entity_id = entity_id;
     }
 
     const roles = await Role.find(query).populate({
       path: "permissions",
-      model: "Permission", // Ensure the correct model name
+      model: "Permission",
     });
 
     if (!Array.isArray(roles)) {
-      return Response.json([], { status: 200 }); // Always return an array
+      return Response.json([], { status: 200 });
     }
-  
+
     return Response.json(roles, { status: 200 });
 
   } catch (error) {
@@ -94,7 +91,6 @@ export async function PUT(req) {
     if (!role) {
       return new Response(JSON.stringify({ message: "Role not found" }), { status: 404 });
     }
-    // Security fix (Nov 2026): any signed-in user could rename any role or give it any permissions.
     const guard = await roleEditGuard(req, role);
     if (guard.response) return guard.response;
     const foreign = await foreignPermissions(permissions, role.entity);
@@ -115,7 +111,6 @@ export async function DELETE(req) {
     await dbConnect();
     const { roleId } = await req.json();
 
-    // Security fix (Nov 2026): any signed-in user could delete any role.
     const signedIn = await requireUser(req);
     if (signedIn.response) return signedIn.response;
     const found = await Role.findById(roleId);

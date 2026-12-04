@@ -2,10 +2,6 @@ import Customer from "../models/Customer.js";
 import { survivorOf } from "./customerFamily.js";
 import { cleanPart, joinName } from "./personName.js";
 
-// The AI extraction pipeline (Ollama/n8n) emits these literal strings when a
-// field couldn't be found in the source email/SMS text, instead of omitting
-// the field. Left unfiltered, "NA" would normalize to a truthy fake email
-// and silently merge every lead with a failed extraction into one Customer.
 const EMAIL_SENTINEL_VALUES = new Set([
   "na",
   "n/a",
@@ -22,10 +18,6 @@ export function normalizeEmail(value) {
   return normalized;
 }
 
-// For sanitizing a raw LLM-extracted value *before* it's stored on a Lead
-// (as opposed to normalizeEmail, which also lowercases/trims for the
-// Customer-identity lookup key). Lets callers null out a sentinel without
-// otherwise touching the value's original casing/formatting.
 export function isEmailSentinel(value) {
   if (typeof value !== "string") return false;
   return EMAIL_SENTINEL_VALUES.has(value.trim().toLowerCase());
@@ -40,11 +32,6 @@ export function normalizePhone(value) {
   let digits = input.replace(/\D/g, "");
   if (!digits) return null;
 
-  // Collapse the optional US/Canada '1' country-code prefix so the same
-  // number normalizes identically whether it arrives as '4155551212'
-  // (e.g. LLM-extracted from message text) or '+14155551212' (Twilio's
-  // E.164 'From'). Mirrors the default-to-US convention already used by
-  // formatPhoneForTwilio() in the workers.
   if (digits.length === 11 && digits.startsWith("1")) {
     digits = digits.slice(1);
   }
@@ -62,51 +49,49 @@ function hasDealerVaultOrigin(customer) {
     || (Array.isArray(customerNumbers) ? customerNumbers.length > 0 : typeof customerNumbers === "string");
 }
 
-function isDealerVaultOnly(customer) {
-  return hasDealerVaultOrigin(customer) && customer.inbound_lead !== true;
+export function identityConfirmed(customer) {
+  return (customer?.merge_history || []).some((h) => h && !h.reversed_at);
+}
+
+export function autoLinkAllowed(customer) {
+  return !hasDealerVaultOrigin(customer) || identityConfirmed(customer);
 }
 
 function sameCustomer(first, second) {
   return first && second && String(first._id) === String(second._id);
 }
 
-// A merged customer (G-008, app/lib/customerFamily.js) hands its new leads to the customer it was merged into.
 async function keptCustomer(customer, dealerId) {
   if (!customer?.merged_into) return customer;
   return Customer.findOne({ _id: await survivorOf(customer._id, dealerId), dealer_id: String(dealerId) });
 }
 
-async function findContactMatches(dealerId, email, phone) {
-  const [emailFound, phoneFound] = await Promise.all([
-    email
-      ? Customer.findOne({ dealer_id: String(dealerId), "emails.value": email })
-      : null,
-    phone
-      ? Customer.findOne({ dealer_id: String(dealerId), "phones.value": phone })
-      : null,
-  ]);
-  const [emailCustomer, phoneCustomer] = await Promise.all([
-    keptCustomer(emailFound, dealerId), keptCustomer(phoneFound, dealerId)]);
-  return { emailCustomer, phoneCustomer };
+async function contactCandidates(dealerId, field, value) {
+  if (!value) return { usable: null, heldBack: [] };
+  const found = await Customer.find({ dealer_id: String(dealerId), [field]: value }).sort({ createdAt: 1 }).limit(20);
+  const seen = new Set();
+  const kept = [];
+  for (const c of found || []) {
+    const k = await keptCustomer(c, dealerId);
+    if (k && !seen.has(String(k._id))) { seen.add(String(k._id)); kept.push(k); }
+  }
+  return { usable: kept.find(autoLinkAllowed) || null, heldBack: kept.filter((c) => !autoLinkAllowed(c)) };
 }
 
-function selectInboundCustomer(emailCustomer, phoneCustomer, email, phone) {
+async function findContactMatches(dealerId, email, phone) {
+  const [byEmail, byPhone] = await Promise.all([
+    contactCandidates(dealerId, "emails.value", email),
+    contactCandidates(dealerId, "phones.value", phone),
+  ]);
+  return { emailCustomer: byEmail.usable, phoneCustomer: byPhone.usable,
+    heldBack: [...byEmail.heldBack, ...byPhone.heldBack] };
+}
+
+function selectInboundCustomer(emailCustomer, phoneCustomer) {
   if (emailCustomer && phoneCustomer && !sameCustomer(emailCustomer, phoneCustomer)) {
     return { customer: null, conflict: true };
   }
-
-  const customer = emailCustomer || phoneCustomer;
-  if (!customer) return { customer: null, conflict: false };
-
-  // Joining DealerVault and inbound identities requires both normalized
-  // contacts to identify the same Customer. Inbound-to-inbound matching
-  // retains the established email-or-phone behavior.
-  if (isDealerVaultOnly(customer)
-      && (!email || !phone || !sameCustomer(emailCustomer, phoneCustomer))) {
-    return { customer: null, conflict: false };
-  }
-
-  return { customer, conflict: false };
+  return { customer: emailCustomer || phoneCustomer || null, conflict: false };
 }
 
 function unresolvedResult() {
@@ -124,15 +109,11 @@ async function pushIfMissing(customerId, arrayField, matchValue, entry) {
     {
       _id: customerId,
       [`${arrayField}.value`]: { $ne: matchValue },
-      // G-061: a contact staff removed from this customer is never added back by a later lead or import.
       removed_contacts: { $not: { $elemMatch: { kind: arrayField === "emails" ? "email" : "phone", value: matchValue } } },
     },
     { $push: { [arrayField]: entry } }
   );
 
-  // A zero-match conditional update is an expected no-op: the value may
-  // already have been added concurrently, or the Customer may have been
-  // removed.
   return result.matchedCount === 1 && result.modifiedCount === 1;
 }
 
@@ -163,11 +144,6 @@ async function appendPhoneIfMissing(customerId, normalizedPhone, source, smsOptI
   const introduced = await pushIfMissing(customerId, "phones", normalizedPhone, phone);
 
   if (!introduced && smsOptIn === true) {
-    // The phone already existed on this Customer, so the $push above never
-    // ran — but this contact just confirmed opt-in via this channel (e.g. an
-    // inbound SMS), so still record it on the existing entry. Only ever sets
-    // it to true, and only writes when it isn't already true, to avoid
-    // clobbering an explicit false with a weaker signal.
     await Customer.updateOne(
       {
         _id: customerId,
@@ -206,7 +182,6 @@ async function enrichCustomer(customer, { email, phone, source, smsOptIn }) {
   };
 }
 
-// The lead provider's first / middle / last (ADF) as Customer fields, or null.
 function adfParts(nameParts) {
   if (!nameParts) return null;
   const parts = { first_name: cleanPart(nameParts.first), middle_name: cleanPart(nameParts.middle),
@@ -214,7 +189,6 @@ function adfParts(nameParts) {
   return parts.first_name || parts.last_name ? parts : null;
 }
 
-// An existing customer with no name parts (or only guessed ones) takes the provider's, when it is the same name.
 async function fillAdfParts(customerId, name, nameParts) {
   const parts = adfParts(nameParts);
   if (!parts || !customerId) return;
@@ -223,7 +197,36 @@ async function fillAdfParts(customerId, name, nameParts) {
   try {
     await Customer.updateOne({ _id: customerId, name: exact, name_parts_from: { $in: [null, "guess"] } },
       { $set: { ...parts, name_parts_from: "adf" } });
-  } catch { /* the name parts never stop a lead being linked */ }
+  } catch {  }
+}
+
+async function createCustomer({ dealerId, name, nameParts, normalizedEmail, normalizedPhone, source, smsOptIn }) {
+  const customer = new Customer({
+    dealer_id: String(dealerId),
+    name,
+    ...(adfParts(nameParts) ? { ...adfParts(nameParts), name_parts_from: "adf" } : {}),
+    dealervault_upload: false,
+    inbound_lead: true,
+    emails: normalizedEmail
+      ? [{
+          value: normalizedEmail,
+          is_primary: true,
+          source,
+          added_at: new Date(),
+        }]
+      : [],
+    phones: normalizedPhone
+      ? [{
+          value: normalizedPhone,
+          is_primary: !normalizedEmail,
+          ...(smsOptIn !== undefined && smsOptIn !== null ? { sms_opt_in: smsOptIn } : {}),
+          source,
+          added_at: new Date(),
+        }]
+      : [],
+  });
+
+  return customer.save();
 }
 
 export async function resolveCustomerForLead({
@@ -255,17 +258,12 @@ export async function resolveCustomerForLead({
     };
   }
 
-  const { emailCustomer, phoneCustomer } = await findContactMatches(
+  const { emailCustomer, phoneCustomer, heldBack } = await findContactMatches(
     dealerId,
     normalizedEmail,
     normalizedPhone
   );
-  const initialMatch = selectInboundCustomer(
-    emailCustomer,
-    phoneCustomer,
-    normalizedEmail,
-    normalizedPhone
-  );
+  const initialMatch = selectInboundCustomer(emailCustomer, phoneCustomer);
 
   if (initialMatch.conflict) {
     console.warn("Customer identity conflict; leaving Lead unlinked", {
@@ -288,24 +286,8 @@ export async function resolveCustomerForLead({
     });
   }
 
-  // TODO(customer-dedup-race): this recheck-then-create is not race-safe.
-  // Two concurrent resolveCustomerForLead calls for the same new identifier
-  // (e.g. an email job and an SMS job for the same brand-new customer firing
-  // near-simultaneously) can both miss here and both proceed to `customer.save()`
-  // below, creating two Customer docs for one person, because the indexes on
-  // { dealer_id, "emails.value" } / { dealer_id, "phones.value" } (Customer.js)
-  // are not unique. Fix: make those indexes `unique` (with a partialFilterExpression
-  // so empty arrays don't collide), then replace this recheck with a
-  // try { await customer.save() } catch (err) { if (err.code === 11000) { re-findOne
-  // and enrichCustomer() the winner instead } } around the create below, so Mongo's
-  // uniqueness constraint — not an app-level read — is what closes the race.
   const recheckedMatches = await findContactMatches(dealerId, normalizedEmail, normalizedPhone);
-  const rechecked = selectInboundCustomer(
-    recheckedMatches.emailCustomer,
-    recheckedMatches.phoneCustomer,
-    normalizedEmail,
-    normalizedPhone
-  );
+  const rechecked = selectInboundCustomer(recheckedMatches.emailCustomer, recheckedMatches.phoneCustomer);
   if (rechecked.conflict) return unresolvedResult();
   const recheckedCustomer = rechecked.customer;
   if (recheckedCustomer) {
@@ -318,35 +300,16 @@ export async function resolveCustomerForLead({
     });
   }
 
-  const customer = new Customer({
-    dealer_id: String(dealerId),
-    name,
-    ...(adfParts(nameParts) ? { ...adfParts(nameParts), name_parts_from: "adf" } : {}),
-    dealervault_upload: false,
-    inbound_lead: true,
-    emails: normalizedEmail
-      ? [{
-          value: normalizedEmail,
-          is_primary: true,
-          source,
-          added_at: new Date(),
-        }]
-      : [],
-    phones: normalizedPhone
-      ? [{
-          value: normalizedPhone,
-          is_primary: !normalizedEmail,
-          ...(smsOptIn !== undefined && smsOptIn !== null ? { sms_opt_in: smsOptIn } : {}),
-          source,
-          added_at: new Date(),
-        }]
-      : [],
-  });
-
-  const savedCustomer = await customer.save();
+  const savedCustomer = await createCustomer({ dealerId, name, nameParts, normalizedEmail, normalizedPhone, source, smsOptIn });
+  if (heldBack.length) {
+    console.info("Lead not joined to a DealerVault customer until a manager confirms the match", {
+      dealer_id: String(dealerId), lead_id: String(leadId), new_customer_id: String(savedCustomer._id),
+      possible_match_ids: [...new Set(heldBack.map((c) => String(c._id)))],
+    });
+  }
   return {
+    ...(heldBack.length ? { possibleMatchIds: [...new Set(heldBack.map((c) => String(c._id)))] } : {}),
     customerId: savedCustomer._id,
-    // Always null here - a brand-new Customer has no assignment yet.
     assignedTo: null,
     introducedEmails: normalizedEmail ? [normalizedEmail] : [],
     introducedPhones: normalizedPhone ? [normalizedPhone] : [],
@@ -355,27 +318,24 @@ export async function resolveCustomerForLead({
   };
 }
 
-/**
- * Resolves/creates the Customer for an already-saved Lead and links them.
- *
- * Takes a Lead that has already been persisted (has a real `_id` and won't
- * disappear on error) so that Customer mutations only ever happen for leads
- * that actually made it to the database — if this is called before the lead
- * is saved and the save then fails, an identifier can get permanently marked
- * as "already introduced" on the Customer with no lead left to point at it.
- *
- * Returns the underlying customer-resolution result (see
- * resolveCustomerForLead) - notably `customerId` and `created` (true only
- * when a brand-new Customer was made, false when an existing one was
- * matched/enriched) - or `undefined` if resolution itself threw. Most
- * callers ignore the return value; it exists for callers (e.g. the
- * orphaned-leads backfill script) that need to know whether a new Customer
- * was created.
- */
-export async function linkCustomerToLead(savedLead, { source, smsOptIn } = {}) {
+async function chosenCustomer(lead, choice, { source, smsOptIn }) {
+  const fields = { email: normalizeEmail(lead.email), phone: normalizePhone(lead.phone), source: source || lead.source, smsOptIn };
+  if (choice !== "new" && /^[a-f0-9]{24}$/i.test(String(choice))) {
+    const found = await Customer.findOne({ _id: String(choice), dealer_id: String(lead.dealer_id) });
+    const kept = found ? await keptCustomer(found, lead.dealer_id) : null;
+    if (kept) return enrichCustomer(kept, fields);
+  }
+  const nameParts = lead.first_name || lead.last_name ? { first: lead.first_name, middle: lead.middle_name, last: lead.last_name } : null;
+  const saved = await createCustomer({ dealerId: lead.dealer_id, name: lead.name, nameParts, normalizedEmail: fields.email,
+    normalizedPhone: fields.phone, source: fields.source, smsOptIn });
+  return { customerId: saved._id, assignedTo: null, introducedEmails: fields.email ? [fields.email] : [],
+    introducedPhones: fields.phone ? [fields.phone] : [], resolutionSucceeded: true, created: true };
+}
+
+export async function linkCustomerToLead(savedLead, { source, smsOptIn, choice, quiet } = {}) {
   let customerResolution;
   try {
-    customerResolution = await resolveCustomerForLead({
+    customerResolution = choice ? await chosenCustomer(savedLead, choice, { source, smsOptIn }) : await resolveCustomerForLead({
       dealerId: savedLead.dealer_id,
       name: savedLead.name,
       nameParts: savedLead.first_name || savedLead.last_name
@@ -395,11 +355,7 @@ export async function linkCustomerToLead(savedLead, { source, smsOptIn } = {}) {
 
   try {
     savedLead.customer_id = customerResolution.customerId;
-    // Inherit the customer's current owner so a newly linked lead doesn't
-    // start unassigned (or differently assigned) under an already-assigned
-    // customer - see app/api/customers/[id]/route.js PUT, which cascades the
-    // other direction (assigning the customer reassigns its existing leads).
-    savedLead.assigned_to = customerResolution.assignedTo || null;
+    savedLead.assigned_to = customerResolution.assignedTo || savedLead.assigned_to || null;
     await savedLead.save();
   } catch (linkError) {
     console.error(`Failed to set customer_id on lead ${savedLead._id}:`, linkError);
@@ -416,6 +372,7 @@ export async function linkCustomerToLead(savedLead, { source, smsOptIn } = {}) {
     }
   }
 
+  if (!quiet) await import('./leadDuplicates.js').then((m) => m.noteNewDuplicate(savedLead)).catch(() => null);
   return customerResolution;
 }
 

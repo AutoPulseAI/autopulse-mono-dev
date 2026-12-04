@@ -160,7 +160,7 @@ export function buildOverviewFeed({ leads = [], deals = [], repairOrders = [], a
 // Header value snapshot: total deal $ and total RO $ (both RO totals,
 // labeled - see getRepairOrderTotals), plus the most recent activity date
 // across every collection.
-export function buildValueSnapshot({ leads = [], deals = [], repairOrders = [], appointments = [] }) {
+export function buildValueSnapshot({ leads = [], deals = [], repairOrders = [], appointments = [] }, now = new Date()) {
   const totalDealPrice = deals.reduce((sum, deal) => sum + (getDealPrice(deal) || 0), 0);
   const totalSale = repairOrders.reduce((sum, ro) => sum + (getRepairOrderTotals(ro).total_sale || 0), 0);
   const totalCustomerSale = repairOrders.reduce((sum, ro) => sum + (getRepairOrderTotals(ro).customer_total_sale || 0), 0);
@@ -170,7 +170,10 @@ export function buildValueSnapshot({ leads = [], deals = [], repairOrders = [], 
     ...deals.map(getDealDate),
     ...repairOrders.map(getRepairOrderDate),
     ...appointments.map(getAppointmentDate),
-  ].filter(Boolean);
+  ].filter(Boolean)
+    // "Last activity" is the last thing that already happened: an upcoming appointment is not activity yet (PulseLoop360
+    // review, 30 Nov 2026: Liam Anderson read "Dec 2" on Nov 30). Kept the same in agentic-upsell customer360.py.
+    .filter((date) => date.getTime() <= now.getTime());
   const lastActivityAt = allDates.length ? new Date(Math.max(...allDates)) : null;
 
   return {

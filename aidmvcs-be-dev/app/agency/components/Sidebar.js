@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import OpenConnectLink from "../../components/connect/OpenConnectLink";
 import { useCan } from "../../hooks/VendorPermissionsContext";
 import { usePathname } from "next/navigation";  // Use usePathname instead of useRouter
 import { useEffect, useRef, useState } from "react";
@@ -114,9 +115,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         )}
         
         <li>
-          <Link href="https://chat.autopulse.ai/login" target="_blank" className="nav-link">
-            <i className="fa-regular fa-message-bot"></i>Autopulse Chat
-          </Link>
+          <OpenConnectLink tokenKey="vendortoken" />
         </li>
 
         {(manage_role || manage_staff) && (

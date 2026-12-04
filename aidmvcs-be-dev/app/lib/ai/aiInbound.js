@@ -20,8 +20,10 @@ import Lead from '../../models/Lead.js';
 import Email from '../../models/Email.js';
 import { linkCustomerToLead } from '../customerResolver.js';
 import { parseAdfLeadEmail } from '../adfLeadParser.js';
+import { saveAdfTradeIns } from '../adfTradeRecords.js';
 import { notifyAiOfInbound, notifyAiOfNewLead } from './aiDispatch.js';
 import { isPlaceholderName } from '../placeholderName.js';
+import { releaseAiHold } from './aiHoldRelease.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -115,7 +117,7 @@ export function customerFromLeadEmail(text, senderEmail) {
         return { kind: 'adf', name: realName(adf.name), email: adf.email ? adf.email.toLowerCase() : undefined,
           phone: adf.phone ? String(adf.phone).replace(/\D/g, '').slice(-10) || undefined : undefined,
           comments: adf.comments || '', source: adf.source || 'ADF/XML', sub_source: adf.subSource || null,
-          vehicle: adfVehicle(adf.vehicle) };
+          vehicle: adfVehicle(adf.vehicle), tradeIns: adf.tradeIns || [] };
       }
     } catch {
       // an ADF the parser can't read falls through to the plain-email reading
@@ -245,9 +247,11 @@ export async function handleInboundSmsLive({ currentSMS, dealer, notifyNewLead =
   await Lead.updateOne({ _id: lead._id }, { $set: { response_mode: 'sms', last_inbound_at: new Date() } });
 
   // 3. Tell the AI service.
-  const event = created
-    ? await notifyNewLead({ lead, dealerId, channel: 'sms', mode, logger })
-    : await notifyInbound({ emailRecord: record, lead, dealerId, channel: 'sms', text, mode, logger });
+  const held = !created && lead.ai_hold_until ? await releaseAiHold({ leadId: lead._id, reason: 'customer replied' }) : null;
+  const event = held?.released && held.kind !== 'paused' ? { status: 'sent' }
+    : created
+      ? await notifyNewLead({ lead, dealerId, channel: 'sms', mode, logger })
+      : await notifyInbound({ emailRecord: record, lead, dealerId, channel: 'sms', text, mode, logger });
   logger.info?.('[ai] live inbound SMS handled', {
     lead_id: String(lead._id), created, email_id: String(record._id), event: event?.status,
   });
@@ -306,10 +310,15 @@ export async function handleInboundEmailLive({ currentEmail, dealer, notifyNewLe
       ...(leadEmail ? { source: leadEmail.source, sub_source: leadEmail.sub_source || null,
         ...vehicleFields(leadEmail.vehicle),
         data: { comments: leadEmail.comments || text, channel, created_by: `ai_live_inbound_${leadEmail.kind}`,
-          ...(leadEmail.vehicle ? { vehicle: leadEmail.vehicle } : {}) } } : {}),
+          ...(leadEmail.vehicle ? { vehicle: leadEmail.vehicle } : {}),
+          ...(leadEmail.tradeIns?.length ? { trade_ins: leadEmail.tradeIns } : {}) } } : {}),
       ...(returning ? { previous_lead_id: returning._id } : {}),
     }).save();
     await linkCustomerToLead(lead, { source: leadEmail ? leadEmail.kind : 'email' });
+    // An ADF lead's trade-in vehicle (interest="trade-in") as the customer's trade-in record (app/lib/adfTradeRecords.js).
+    if (leadEmail?.tradeIns?.length) {
+      await saveAdfTradeIns({ lead, tradeIns: leadEmail.tradeIns, messageId: currentEmail.message_id, logger });
+    }
     created = true;
   }
 
@@ -321,9 +330,11 @@ export async function handleInboundEmailLive({ currentEmail, dealer, notifyNewLe
   await Lead.updateOne({ _id: lead._id }, { $set: { response_mode: replyChannel,
     ...(leadEmail ? {} : { last_inbound_at: new Date() }) } });
 
-  const event = created
-    ? await notifyNewLead({ lead, dealerId, channel: replyChannel, mode, logger })
-    : await notifyInbound({ emailRecord: record, lead, dealerId, channel: 'email', text, mode, logger });
+  const held = !created && !leadEmail && lead.ai_hold_until ? await releaseAiHold({ leadId: lead._id, reason: 'customer replied' }) : null;
+  const event = held?.released && held.kind !== 'paused' ? { status: 'sent' }
+    : created
+      ? await notifyNewLead({ lead, dealerId, channel: replyChannel, mode, logger })
+      : await notifyInbound({ emailRecord: record, lead, dealerId, channel: 'email', text, mode, logger });
   logger.info?.('[ai] live inbound email handled', {
     lead_id: String(lead._id), created, email_id: String(record._id), event: event?.status,
   });

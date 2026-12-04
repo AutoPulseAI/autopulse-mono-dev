@@ -24,6 +24,7 @@ import SlotFullNotice from "../../components/SlotFullNotice";
 import { CALL_OUTCOMES, CHANNEL_LABELS, aiFetch, callOutcomeLabel } from "./aiShared";
 import { useCan } from "../../../hooks/PermissionsContext";
 import { DISMISS_TASKS } from "../../components/DismissTaskModal";
+import { useUser } from "../../context/UserContext";
 
 const LEAD_OUTCOMES = [
   { value: "appointment", label: "Booked an appointment", needsContact: true },
@@ -48,6 +49,7 @@ export default function CallOutcomeModal({ show, task, dealerId, onDone, onNotCa
   const [dismissMode, setDismissMode] = useState(false);
   // Only people whose role has "Dismiss Tasks" (app/lib/taskPermission.js) see the dismiss link.
   const canDismiss = useCan(DISMISS_TASKS);
+  const { user } = useUser();
   const [conflict, setConflict] = useState(null); // a full appointment slot
 
   useEffect(() => {
@@ -85,6 +87,7 @@ export default function CallOutcomeModal({ show, task, dealerId, onDone, onNotCa
       return "Pick the appointment date and time.";
     }
     if (form.leadOutcome === "specific_followup" && !form.followDate) return "Pick the follow-up date.";
+    if (connected && !form.notes.trim()) return "Write what you talked about, so the AI carries on from it.";
     return null;
   })();
 
@@ -144,6 +147,12 @@ export default function CallOutcomeModal({ show, task, dealerId, onDone, onNotCa
           method: "POST",
           body: JSON.stringify({ lead_id: task.lead_id, dealer_id: leadDealerId, content: note, internal_use: true }),
         }).catch(() => null); // the call result still gets saved below
+        if (!dismissMode && connected && form.notes.trim()) {
+          await aiFetch("/api/conversations/notes", {
+            method: "POST",
+            body: JSON.stringify({ lead_id: task.lead_id, dealer_id: leadDealerId, content: `${user?.name || "Staff"} spoke with the customer: ${form.notes.trim()}`, internal_use: false }),
+          }).catch(() => null);
+        }
       }
       // 3. Close the call task in the AI service.
       await aiFetch(`/api/dealer-ai/call-tasks/${task.id}`, {
@@ -296,7 +305,7 @@ export default function CallOutcomeModal({ show, task, dealerId, onDone, onNotCa
             )}
 
             <Form.Group>
-              <Form.Label>Notes (optional)</Form.Label>
+              <Form.Label>{connected ? "What did you talk about? (required, the AI reads it)" : "Notes (optional)"}</Form.Label>
               <Form.Control as="textarea" rows={2} value={form.notes} onChange={set("notes")} />
             </Form.Group>
           </>

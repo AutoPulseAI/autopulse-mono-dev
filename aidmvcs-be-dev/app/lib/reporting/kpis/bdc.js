@@ -237,7 +237,7 @@ export const BDC_KPIS = [
     evaluate: async (args, ctx) => {
       const w = await windowFor(args);
       const cutoff = new Date(Math.min(w.end.getTime(), Date.now()));
-      const entries = await collection('desklogentries').find({ dealer_id: String(args.dealerId),
+      const entries = await collection('desklogentries').find({ dealer_id: String(args.dealerId), is_deleted: { $ne: true },
         next_step_at: { $ne: null, $lt: cutoff }, outcome: { $nin: ['SOLD PENDING', 'SOLD DELIVERED'] },
         unsold_reason: { $ne: 'DND' } }, { projection: { lead_id: 1, next_step_at: 1 } }).toArray();
       const at = new Map(entries.map((e) => [String(e.lead_id), e.next_step_at]));

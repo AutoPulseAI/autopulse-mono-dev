@@ -1,7 +1,4 @@
 "use client";
-// Administration (19 Nov 2026, SOW references B7-B9 - DealerSocket's System Administration: Dealership Setup,
-// Dealership Data, Email / Lead & Text, Sales, Marketing, Service). One page that lists every setup screen the
-// dealership has, grouped the same way, each opening where the work is done. Only what this person may use is shown.
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Form } from "react-bootstrap";
@@ -18,6 +15,7 @@ export default function AdministrationPage() {
     leads: useCan("Manage Leads"),
     viewLeads: viewAssigned || viewAll,
     account: useCan("Manage Account Information"),
+    forms: useCan("Manage Forms"),
     settings: useCan("Manage Follow-up setting"),
     templates: useCan("Manage Message Template"),
     email: useCan("Manage Email Accounts"),
@@ -30,7 +28,7 @@ export default function AdministrationPage() {
     ["Dealership setup", "fa-store", [
       { label: "Dealership contact information and store hours", onClick: fire("open-dealer-setup"), show: can.account,
         about: "Name, address, phone, website, time zone and opening hours" },
-      { label: "Teams / roles and role-based permissions", href: "/dealer/roles", show: can.roles,
+      { label: "Teams / roles and role-based permissions", href: "/dealer/staff?tab=roles", show: can.roles,
         about: "Roles and what each one may see and do" },
       { label: "Dealership users and work schedules", href: "/dealer/staff", show: can.staff,
         about: "Staff accounts, departments and each person's working hours" },
@@ -70,7 +68,7 @@ export default function AdministrationPage() {
     ["Sales", "fa-handshake", [
       { label: "Desk Log", href: "/dealer/desk-log", show: can.leads || can.viewLeads,
         about: "Showroom visits; Rules: manager alerts and the delivery checklist" },
-      { label: "Forms library", href: "/dealer/forms", show: can.account,
+      { label: "Forms library", href: "/dealer/forms", show: can.forms,
         about: "The dealership's own PDF forms, filled from customer data" },
       { label: "Reports", href: "/dealer/reports", show: can.leads,
         about: "Executive, BDC, sales and source reports" },
@@ -90,7 +88,7 @@ export default function AdministrationPage() {
     ["Help", "fa-circle-question", [
       { label: "Support tickets", href: "/dealer/support", show: can.support, about: "Ask AutoPulse for help" },
     ]],
-  ], [can.roles, can.staff, can.leads, can.viewLeads, can.account, can.settings, can.templates, can.email,
+  ], [can.roles, can.staff, can.leads, can.viewLeads, can.account, can.forms, can.settings, can.templates, can.email,
     can.conversations, can.support]);
 
   const needle = q.trim().toLowerCase();

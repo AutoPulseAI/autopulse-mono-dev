@@ -9,7 +9,7 @@
 // Stock #: typing it searches the dealer's inventory (stock # or VIN); picking a car fills the stock #, the year /
 // make / model and VIN of the visit (and of a new customer's vehicle of interest).
 import { useEffect, useState } from "react";
-import { Alert, Button, Form, ListGroup, Modal, Spinner } from "react-bootstrap";
+import { Alert, Badge, Button, Form, ListGroup, Modal, Spinner } from "react-bootstrap";
 import moment from "moment-timezone";
 import { STAGES } from "../../../lib/deskLog/constants";
 import LeadSourcePicker from "../../leads/components/LeadSourcePicker";
@@ -240,7 +240,7 @@ export default function CheckInModal({ dealerId, staff, tz, onHide, onDone, init
                   <ListGroup className="position-absolute w-100 shadow-sm" style={{ zIndex: 5 }}>
                     {cars.map((c) => (
                       <ListGroup.Item key={c.vin || c.stock_number} action onClick={() => pickCar(c)} className="py-1">
-                        <strong>{c.stock_number || "No stock #"}</strong> {carName(c)}
+                        <strong>{c.stock_number || "No stock #"}</strong> {carName(c)}{c.in_stock === false && <Badge bg="secondary" className="ms-1">Not in stock</Badge>}
                         <small className="d-block text-muted">{[c.condition, c.color, c.mileage ? `${c.mileage.toLocaleString()} mi` : null,
                           c.price ? `$${c.price.toLocaleString()}` : null, c.vin].filter(Boolean).join(" - ")}</small>
                       </ListGroup.Item>

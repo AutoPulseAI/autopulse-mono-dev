@@ -1,20 +1,6 @@
 "use client";
-// The lead's details on the lead page (and on the customer profile's Leads tab), editable in one click (13 Nov 2026
-// meeting: edit the customer's name and phone from the lead page; lead type and lead source viewable and editable;
-// the lead date is never editable. BB, 17 Nov 2026: "too many duplication").
-//   - Up type, department, source, sub-source and campaign each show as a labelled field with an icon (23 Nov 2026,
-//     as the source / sub-source report names them: Up Type > Source > Sub-Source); sub-source is editable too;
-//   - Edit turns the card into a form that saves by itself (SOW G-082): a typed field when it loses focus or on Enter,
-//     a menu at once; only what changed is sent (PATCH /api/leads/[id]/details) and the customer record follows (name,
-//     phone, email); a field someone else changed meanwhile is refused, not overwritten. "Saving / All changes saved /
-//     Not saved + Try again" shows beside Done; Escape in a field puts back the saved value;
-//   - the lead date shows once, with a lock;
-//   - the lead's status is a pill beside its type and source, in view and edit mode alike; clicking it opens Update
-//     Status (17 Nov 2026: "the status is hidden among all of these things");
-//   - VIN: typing a VIN or stock # searches the dealer's inventory (api/inventory/lookup); picking a car fills the VIN,
-//     year, make and model. Any VIN can still be typed by hand.
 import { useEffect, useRef, useState } from "react";
-import { Alert, Button, Form, Modal, Spinner } from "react-bootstrap";
+import { Alert, Badge, Button, Form, Modal, Spinner } from "react-bootstrap";
 import useAutosave, { SaveStatus } from "../../../hooks/useAutosave";
 import { formatTimestamp } from "../../../utils/dateUtils";
 import { leadStatusLabel } from "@lib/statusLabels";
@@ -23,10 +9,10 @@ import LeadSourcePicker from "./LeadSourcePicker";
 import { DEPARTMENT_NAMES, leadDepartment } from "@lib/departmentNames";
 import LeadJourney from "../../components/LeadJourney";
 import OpportunityMenu from "../../components/OpportunityMenu";
+import CallButton from "../../components/CallButton";
 
 const TYPE_NAMES = { internet: "Internet", phone: "Phone Up", walk_in: "Walk-In" };
 const TYPE_COLOR = { Internet: "#1d6fe0", "Phone Up": "#7c3aed", "Walk-In": "#2fb344", Campaign: "#f7931e" };
-// The status bar's colour by the kind of status (labels: app/lib/statusLabels.js).
 function statusColor(label) {
   const s = String(label || "").toLowerCase();
   if (/sold/.test(s)) return "#2fb344";
@@ -50,7 +36,6 @@ export function leadTypeName(lead) {
 const str = (v) => (v == null ? "" : String(v));
 const auth = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("dealertoken")}` });
 
-// One labelled field of where the lead came from: icon, small label, value (a colour dot when the value has one).
 export function LeadFact({ icon, label, color, muted, children }) {
   const text = typeof children === "string" ? children : undefined;
   return (
@@ -63,7 +48,6 @@ export function LeadFact({ icon, label, color, muted, children }) {
   );
 }
 
-// Where the lead came from, each in its own labelled field; the lead card and the customer profile show the same block.
 export function LeadFacts({ lead, extra = null }) {
   const type = leadTypeName(lead);
   return (
@@ -79,7 +63,6 @@ export function LeadFacts({ lead, extra = null }) {
   );
 }
 
-// SOW B2, read only: the sales type and new / used the AI works from, and what happens next on this lead.
 function LeadPlan({ lead, timezone }) {
   const [plan, setPlan] = useState(null);
   const id = lead?._id;
@@ -89,9 +72,9 @@ function LeadPlan({ lead, timezone }) {
     let live = true;
     setPlan(null);
     fetch(`/api/dealer-ai/actions?tab=lead&lead_id=${id}${dealerId ? `&dealer_id=${encodeURIComponent(dealerId)}` : ""}`, { headers: auth() })
-      .then((r) => (r.ok ? r.json() : null)).then((d) => { if (live) setPlan(d); }).catch(() => {});
+      .then((r) => (r.ok ? r.json() : null)).then((d) => { if (live) { setPlan(d); onPlan?.(d); } }).catch(() => {});
     return () => { live = false; };
-  }, [id, dealerId, lead?.fe_lead_status]);
+  }, [id, dealerId, lead?.fe_lead_status]); // eslint-disable-line react-hooks/exhaustive-deps
   const next = plan?.next_step;
   return (
     <>
@@ -111,7 +94,32 @@ function LeadPlan({ lead, timezone }) {
   );
 }
 
-// The lead's status as a pill next to its type and source: tinted in its colour, click to change it.
+export function LeadNextStep({ lead, timezone, hideFacts = false, onPlan }) {
+  const [plan, setPlan] = useState(null);
+  const id = lead?._id;
+  const dealerId = lead?.dealer_id;
+  useEffect(() => {
+    if (!id) return undefined;
+    let live = true;
+    setPlan(null);
+    fetch(`/api/dealer-ai/actions?tab=lead&lead_id=${id}${dealerId ? `&dealer_id=${encodeURIComponent(dealerId)}` : ""}`, { headers: auth() })
+      .then((r) => (r.ok ? r.json() : null)).then((d) => { if (live) { setPlan(d); onPlan?.(d); } }).catch(() => {});
+    return () => { live = false; };
+  }, [id, dealerId, lead?.fe_lead_status]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!plan) return null;
+  const next = plan.next_step;
+  return (
+    <div className="lead_next_row">
+      <div className={`lead_next${next ? "" : " none"}`}>
+        <i className={`fa-solid ${next?.who === "AI" ? "fa-robot" : next ? "fa-list-check" : "fa-road-barrier"}`} aria-hidden="true" />
+        <span><strong>Next step:</strong> {next ? `${next.text}${next.at ? `, ${formatTimestamp(next.at, timezone)}` : ""}${next.who && next.who !== "AI" ? ` (${next.who})` : ""}` : "None planned"}</span>
+      </div>
+      {!hideFacts && <span className="lead_next_fact"><i className="fa-solid fa-robot" aria-hidden="true" /> AI type: <strong>{plan.sales_type || "-"}</strong></span>}
+      {!hideFacts && <span className="lead_next_fact"><i className="fa-solid fa-car-side" aria-hidden="true" /> Vehicle wanted: <strong>{plan.vehicle_wanted || "Not known yet"}</strong></span>}
+    </div>
+  );
+}
+
 function StatusPill({ lead, onStatusClick }) {
   const label = leadStatusLabel(lead) || "No status";
   const color = statusColor(label);
@@ -124,8 +132,6 @@ function StatusPill({ lead, onStatusClick }) {
   );
 }
 
-// The VIN box: free text, plus cars from the dealer's inventory matching what is typed (VIN or stock #).
-// The dealer's campaigns (Lead sources > Edit list > Campaigns) to put the lead in; shown only when it has some.
 function CampaignPicker({ dealerId, value, onChange }) {
   const [names, setNames] = useState(null);
   useEffect(() => {
@@ -172,7 +178,7 @@ function VinLookup({ dealerId, value, onChange, onPick, onCommit }) {
           {cars.map((c) => (
             <button type="button" key={c.vin || c.stock_number} className="list-group-item list-group-item-action py-1 small"
               onMouseDown={(e) => e.preventDefault()} onClick={() => { onPick(c); setOpen(false); }}>
-              <strong>{name(c)}</strong>{c.stock_number ? ` · stock #${c.stock_number}` : ""}
+              <strong>{name(c)}</strong>{c.stock_number ? ` · stock #${c.stock_number}` : ""}{c.in_stock === false && <Badge bg="secondary" className="ms-1">Not in stock</Badge>}
               <span className="d-block text-muted">{[c.vin, c.condition, c.color].filter(Boolean).join(" · ")}</span>
             </button>
           ))}
@@ -182,10 +188,8 @@ function VinLookup({ dealerId, value, onChange, onPick, onCommit }) {
   );
 }
 
-// Who owns the lead, and - for managers - Manager override (SOW Deliverable B b3; the user, 24 Nov 2026): take the lead
-// off its owner now, with a reason the owner sees in the bell; an internal note goes into the conversation.
-function OwnerLine({ lead, onSaved }) {
-  const [info, setInfo] = useState(null); // { owner, can_override, staff }
+export function OwnerLine({ lead, onSaved }) {
+  const [info, setInfo] = useState(null);
   const [open, setOpen] = useState(false);
   const [to, setTo] = useState("");
   const [reason, setReason] = useState("");
@@ -255,7 +259,6 @@ function OwnerLine({ lead, onSaved }) {
   );
 }
 
-// The lead's last reassignment, with Undo while the lead is still with the person it went to (BB, 14 Nov 2026).
 function UndoReassign({ lead, onSaved }) {
   const [last, setLast] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -287,15 +290,13 @@ function UndoReassign({ lead, onSaved }) {
   );
 }
 
-export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onStatusClick }) {
+export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onStatusClick, settingsOnly = false, variant = "card", editTick = 0 }) {
   const [lead, setLead] = useState(given);
-  const [form, setForm] = useState(null); // null = viewing
-  const leadRef = useRef(given); // the saved lead the next save compares against (a save can finish after a re-render)
+  const [form, setForm] = useState(null);
+  const leadRef = useRef(given);
   leadRef.current = lead;
-  // A different lead (or a newer copy of it) replaces what is shown; a re-render with the same copy keeps a saved edit.
   useEffect(() => { setLead(given); setForm(null); }, [given?._id, given?.updatedAt]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The value a field holds now, as the form shows it (a lead with no department is a sales lead).
   const current = (l, f) => (f === "department" ? leadDepartment(l) : str(l?.[f]).trim());
   const auto = useAutosave(async (values) => {
     const saved = leadRef.current;
@@ -311,7 +312,8 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
   }, { delayMs: null });
 
   const startEdit = () => { setForm({ ...Object.fromEntries(FIELDS.map((f) => [f, str(lead?.[f])])), department: leadDepartment(lead) }); };
-  // Typing keeps the change; it is saved when the field loses focus (or Enter). A menu or a picked car saves at once.
+  useEffect(() => { if (editTick) startEdit(); }, [editTick]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const put = (patch, now = false) => setForm((f) => {
     const next = { ...f, ...patch };
     auto.change(next);
@@ -326,7 +328,6 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
   } };
   const done = async () => { await auto.flush(); if (!auto.unsaved()) setForm(null); };
 
-  // "Change lead type" in the "..." menu: the department, saved like the form's own department menu.
   const changeDepartment = async (dept) => {
     const saved = leadRef.current;
     const res = await fetch(`/api/leads/${saved._id}/details`, { method: "PATCH", headers: auth(),
@@ -390,6 +391,28 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
     );
   }
 
+  if (variant === "profile") {
+    return (
+      <div className="lp_details_tools">
+        <UndoReassign lead={lead} onSaved={onSaved} />
+      </div>
+    );
+  }
+
+  if (variant === "row") {
+    return (
+      <div className="lead_details_row">
+        <Button size="sm" variant="outline-custom" className="text-nowrap" onClick={startEdit} title="Edit the lead's details">
+          <i className="fa-solid fa-pen me-1" />Edit</Button>
+        <OpportunityMenu lead={lead} timezone={dealerTimezone} onDepartment={changeDepartment} labelled />
+        <span className="ldr_fact"><small>VEHICLE</small>{vehicle || "Not given"}{lead?.vin ? <span className="text-muted"> · VIN {lead.vin}</span> : null}</span>
+        <span className="ldr_fact"><small>LEAD DATE</small>{formatTimestamp(lead.createdAt, dealerTimezone)}</span>
+        {lead?.hot && <span className="cp_hot on"><i className="fa-solid fa-fire me-1" />HOT</span>}
+        <span className="ldr_owner"><OwnerLine lead={lead} onSaved={onSaved} /><UndoReassign lead={lead} onSaved={onSaved} /></span>
+      </div>
+    );
+  }
+
   return (
     <div className="lead_view mb-1">
       <div className="lead_head mb-2">
@@ -400,16 +423,20 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
           <OpportunityMenu lead={lead} timezone={dealerTimezone} onDepartment={changeDepartment} />
         </div>
       </div>
-      <div className="d-flex flex-wrap align-items-center gap-1 mb-2">
-        <StatusPill lead={lead} onStatusClick={onStatusClick} />
-        {lead?.hot && <span className="cp_hot on" title="Marked hot on the customer's profile"><i className="fa-solid fa-fire me-1" />HOT</span>}
-      </div>
-      {/* Where the lead came from, each in its own labelled field (23 Nov 2026), named as the source / sub-source
-          report names them: Up Type > Source > Sub-Source, plus department and campaign. */}
-      <LeadPlan lead={lead} timezone={dealerTimezone} />
-      {lead?._id && <LeadJourney key={`${lead._id}-${lead.fe_lead_status || ""}`} leadId={lead._id} timezone={dealerTimezone} />}
-      <p className="mb-1 small text-break"><i className="fa-solid fa-phone me-2 text-muted" />{lead?.phone || "No phone"}</p>
-      <p className="mb-1 small text-break"><i className="fa-solid fa-envelope me-2 text-muted" />{lead?.email || "No email"}</p>
+      {!settingsOnly && (
+        <>
+          <div className="d-flex flex-wrap align-items-center gap-1 mb-2">
+            <StatusPill lead={lead} onStatusClick={onStatusClick} />
+            {lead?.hot && <span className="cp_hot on" title="Marked hot on the customer's profile"><i className="fa-solid fa-fire me-1" />HOT</span>}
+          </div>
+
+          <LeadPlan lead={lead} timezone={dealerTimezone} />
+          {lead?._id && <LeadJourney key={`${lead._id}-${lead.fe_lead_status || ""}`} leadId={lead._id} timezone={dealerTimezone} />}
+          <p className="mb-1 small text-break"><i className="fa-solid fa-phone me-2 text-muted" />{lead?.phone || "No phone"}</p>
+          <p className="mb-1 small text-break"><i className="fa-solid fa-envelope me-2 text-muted" />{lead?.email || "No email"}</p>
+        </>
+      )}
+      {settingsOnly && lead?.hot && <p className="mb-1"><span className="cp_hot on"><i className="fa-solid fa-fire me-1" />HOT</span></p>}
       <p className="mb-1 small"><strong>Vehicle:</strong> {vehicle || "Not given"}{lead?.vin ? <span className="text-muted"> · VIN {lead.vin}</span> : null}</p>
       <p className="mb-0 small text-muted"><i className="fa-solid fa-lock me-1" />Lead date {formatTimestamp(lead.createdAt, dealerTimezone)}</p>
       <OwnerLine lead={lead} onSaved={onSaved} />

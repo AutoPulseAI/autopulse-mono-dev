@@ -32,6 +32,8 @@ export const STAFF_OWNED_STATUSES = Object.freeze([
   // The SOW's working stages (client, 8 Oct 2026): staff setting one puts the lead back on the follow-up cadence
   // (the same workflow Unsold restarts) at that stage, and the AI takes it back.
   'Lead Not Contacted', 'Contacted - No Next Action',
+  // Staff picked "Opted Out" by hand: the AI stops on every channel, like DND (the user, 27 Nov 2026).
+  'Opted Out',
 ]);
 
 // The outcome a manager must pick when a lead is set to "Visited" (MASTER_PLAN_3 C5).
@@ -78,6 +80,13 @@ async function sendIfAiActive(type, event, { dealerId, mode, send, logger }) {
   }
 }
 
+export async function notifyAiOfAiClosing({ leadId, dealerId, reason, mode, send = sendAiEvent, logger = console,
+  now = Date.now }) {
+  const event = buildLeadPausedEvent({ leadId, dealerId, eventId: `ai-closed-${leadId}-${now()}`,
+    reason: `The AI closed the lead as "Closed - Lost": ${reason}` });
+  return sendIfAiActive('lead-paused', event, { dealerId, mode, send, logger });
+}
+
 // A staff member replied to the customer by hand (conversations/reply).
 export async function notifyAiOfStaffReply({
   leadId, dealerId, emailRecordId, staffName, mode, send = sendAiEvent, logger = console,
@@ -115,6 +124,13 @@ export async function notifyAiOfStaffStatus({
       + `${reason ? ` (unsold reason: "${reason}")` : ''}${at ? ` (follow up at: "${at}")` : ''}`,
   });
   return sendIfAiActive('lead-paused', event, { dealerId, mode, send, logger });
+}
+
+export async function notifyAiOfVisitRemoved({ leadId, dealerId, entryId, toldAt = null, mode, send = sendAiEvent,
+  logger = console }) {
+  const event = leadId && dealerId ? { event_id: safeId(`visit-removed-${entryId}`), dealer_id: String(dealerId),
+    lead_id: String(leadId), checked_in_at: toldAt ? new Date(toldAt).toISOString() : null } : null;
+  return sendIfAiActive('visit-removed', event, { dealerId, mode, send, logger });
 }
 
 // Staff cancelled or moved a booking in the CRM (PUT /api/booking, or the status screen taking a lead off

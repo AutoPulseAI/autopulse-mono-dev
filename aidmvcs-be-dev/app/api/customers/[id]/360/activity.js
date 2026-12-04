@@ -1,16 +1,7 @@
-// The customer timeline's "who did what" entries (client, 10 Oct 2026: "if a user manually does something it needs
-// to be logged on the timeline; all AI actions need to be logged in the timeline"). Each action is read from the
-// one place it is already recorded, so nothing is stored twice:
-//   staff        status changes, AI on/off for a lead       ActivityLog (app/lib/activityLog.js)
-//   messages     texts and emails, in and out, and notes    the lead conversation (Email)
-//   AI           the lead's stage as the AI moves it        ai_lead_state.stage_history (agentic-upsell)
-//   customer     opt-outs and opt-ins (STOP / START)        ai_consent (agentic-upsell)
-// Lead creation, sales, service, appointments and assignments stay in the existing overview feed (assemble.js).
 import mongoose from "mongoose";
 
 const MAX = 200;
 const INBOUND = ["received", "incoming"];
-// Stage changes staff made are already in ActivityLog (status_changed); the AI's own record of them isn't repeated.
 const STAFF_SOURCES = new Set(["staff_status", "manager_outcome"]);
 const STAGE_LABELS = {
   new_lead: "New Lead", no_contact_made: "No Contact Made", contact_made_no_next_action: "Contact Made - No Next Action",
@@ -35,11 +26,9 @@ export function messageEntry(m) {
   const actor = inbound ? "customer" : m.ai_generated ? "ai" : m.message_by ? "staff" : "system";
   const verb = inbound ? `${channel} from the customer` : `${channel} sent${m.status && !["sent", "delivered"].includes(m.status) ? ` (${m.status})` : ""}`;
   const subject = m.communication_type === "email" && m.subject ? `${m.subject} — ` : "";
-  // 13 Nov 2026 meeting (6.1, 6.2): a Service / Parts message is tagged, so Sales sees it on the profile for what it is.
   const dept = m.department === "service" ? "[Service] " : m.department === "parts" ? "[Parts] " : "";
   const text = `${dept}${verb}: ${subject}${short(m.mail_content)}`;
   const full = `${dept}${verb}: ${subject}${short(m.mail_content, 4000)}`;
-  // G-026: the whole message is one click away ("more") when the line is cut short.
   return { type: "activity", kind: inbound ? "message_in" : "message_out", actor, at: m.timestamp || m.date,
     lead_id: m.lead_id, text, ...(full !== text ? { full } : {}) };
 }
@@ -61,7 +50,7 @@ export function consentEntry(c) {
 export function staffEntry(a) {
   const who = a.actor_name || (a.actor_type === "staff" ? "Staff" : a.actor_type);
   const what = a.action === "status_changed" ? `changed the status${a.from ? ` from ${a.from}` : ""} to ${a.to}`
-    : a.action === "ai_turned_off" ? "turned the AI off for this lead" : a.action === "ai_turned_on" ? "turned the AI back on for this lead" : a.action === "ai_turn_on_blocked" ? "tried to turn the AI back on (blocked: the customer opted out)"
+    : a.action === "ai_suppressed_today" ? "suppressed the AI for today" : a.action === "ai_hold_released" ? `started the AI${a.detail === "customer replied" ? " (the customer wrote in)" : a.detail === "time" ? " (opening time)" : ""}` : a.action === "ai_turned_off" ? "turned the AI off for this lead" : a.action === "ai_turned_on" ? "turned the AI back on for this lead" : a.action === "ai_turn_on_blocked" ? "tried to turn the AI back on (blocked: the customer opted out)"
     : a.action === "email_added_by_ai" || a.action === "phone_added_by_ai"
       ? `added the ${a.action.split("_")[0]} ${a.to}${a.detail ? ` (${a.detail})` : ""}`
     : a.action === "customer_merged" ? `merged the customer ${a.from || ""} into this one${a.detail ? ` (${a.detail})` : ""}`
@@ -75,12 +64,16 @@ export function staffEntry(a) {
     : a.action === "contact_label" ? `relabelled the ${a.from} ${a.to}`
     : a.action === "customer_merge_undone" ? `undid the merge of ${a.to || "a customer"} into this one`
     : a.action === "customer_merged_away" ? `merged this customer into ${a.to || "another customer"}`
-    : a.action === "not_duplicate" ? "marked this customer as a different person from a possible duplicate"
+    : a.action === "not_duplicate" ? (a.detail === "lead" ? "marked this lead as not a duplicate" : "marked this customer as a different person from a possible duplicate")
+    : a.action === "lead_merged" ? `merged the lead ${a.from || ""} into this one`
+    : a.action === "lead_merged_away" ? `merged this lead into ${a.to || "another lead"}`
+    : a.action === "lead_unmerged" ? `unmerged ${a.to || "a lead"}`
     : a.action === "lead_reassigned"
       ? (a.to ? `reassigned the lead${a.from ? ` from ${a.from}` : ""} to ${a.to}` : `unassigned the lead${a.from ? ` from ${a.from}` : ""}`)
     : a.action === "desk_log_stage" ? `moved the showroom visit to ${a.to}${a.from ? ` (was ${a.from})` : ""} on the Desk Log`
     : a.action === "desk_log_person" ? `set the ${a.detail} to ${a.to} on the Desk Log`
     : a.action === "desk_log_note" ? `added a Desk Log note: "${a.detail}"`
+    : a.action === "desk_log_check_in_deleted" ? `deleted the Desk Log check-in${a.detail ? ` (${a.detail})` : ""}`
     : a.action === "showroom_check_in" ? `checked the customer in on the Desk Log${a.detail?.includes("appointment") ? " - appointment showed" : ""}`
     : a.action === "reminder_set" ? `set a reminder for ${a.to ? new Date(a.to).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "later"}`
     : a.action === "reminder_done" ? "marked a reminder done"
@@ -92,11 +85,9 @@ export function staffEntry(a) {
     : a.action === "name_updated_by_ai" ? `updated the name${a.from ? ` from ${a.from}` : ""} to ${a.to}${a.detail ? ` (${a.detail})` : ""}`
     : a.action.replace(/_/g, " ");
   return { type: "activity", kind: a.action, actor: a.actor_type, who: a.actor_name || null, detail: a.detail || null, at: a.at, lead_id: a.lead_id,
-    text: `${who} ${what}${a.detail ? ` (${short(a.detail, 100)})` : ""}` };
+    text: `${who} ${what}${a.detail && a.action !== "not_duplicate" ? ` (${short(a.detail, 100)})` : ""}` };
 }
 
-// Sales appointments on the timeline (SOW D, G-026): each booking's own history (booked, moved, status changes,
-// cancelled, showed / no-show; bookingService.js), or "booked" alone for a booking from before the history existed.
 const APPT_WHO = { ai: "ai", staff: "staff", customer: "customer", system: "system" };
 const slotText = (v) => (v && (v.date || v.time) ? `${v.date || ""} ${v.time || ""}`.trim() : "");
 export function bookingEntries(b) {
@@ -128,17 +119,20 @@ export async function buildActivity({ dealerId, customerId, customerIds = null, 
       .sort({ at: -1 }).limit(MAX).lean(),
     ids.length ? db.collection("emails").find({ lead_id: { $in: ids } })
       .project({ mail_content: 1, subject: 1, status: 1, communication_type: 1, ai_generated: 1, message_by: 1, department: 1,
-        is_note: 1, timestamp: 1, date: 1, lead_id: 1 })
+        is_note: 1, timestamp: 1, date: 1, lead_id: 1, acted_by_name: 1 })
       .sort({ timestamp: -1, _id: -1 }).limit(MAX).toArray() : [],
     strIds.length ? db.collection("ai_lead_state").find({ lead_id: { $in: strIds } }).project({ lead_id: 1, stage_history: 1 }).toArray() : [],
     db.collection("ai_consent").find({ customer_id: { $in: (customerIds || [customerId]).map(String) }, consent_type: "opt_out" }).sort({ recorded_at: -1 }).limit(50).toArray(),
     strIds.length ? db.collection("bookings").find({ lead_id: { $in: strIds } })
       .project({ lead_id: 1, history: 1, createdAt: 1, created_by: 1, bookingTime: 1, appointment_type: 1 }).limit(MAX).toArray() : [],
   ]);
+  const actedIds = [...new Set(messages.filter((m) => m.acted_by_name && m.message_by).map((m) => String(m.message_by)))];
+  const names = new Map(actedIds.length ? (await db.collection("users").find({ _id: { $in: actedIds.map((x) => new mongoose.Types.ObjectId(x)) } })
+    .project({ name: 1 }).toArray()).map((u) => [String(u._id), u.name]) : []);
+  const tag = (m) => (m.acted_by_name ? { who: `${m.acted_by_name} (as ${names.get(String(m.message_by)) || "staff"})` } : {});
   const entries = [
-    // The AI's status changes are shown by their note ("Set to ... by the AI"); its ActivityLog copy is for Reports.
     ...staff.filter((a) => !(a.actor_type === "ai" && a.action === "status_changed")).map(staffEntry),
-    ...messages.filter((m) => !isRawLeadFile(m.mail_content)).map(messageEntry),
+    ...messages.filter((m) => !isRawLeadFile(m.mail_content)).map((m) => ({ ...messageEntry(m), ...tag(m) })),
     ...states.flatMap(stageEntries),
     ...consents.map(consentEntry),
     ...bookings.flatMap(bookingEntries),

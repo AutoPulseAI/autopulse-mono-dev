@@ -4,6 +4,7 @@
 // back by a later lead or import. "Also update their open leads" sends their texts / emails to the new main contact.
 import { useState } from "react";
 import { Alert, Badge, Button, Form, InputGroup } from "react-bootstrap";
+import { liveAddresses } from "../../../lib/customerAddresses";
 
 const PHONE_LABELS = ["mobile", "home", "work", "other"];
 const EMAIL_LABELS = ["home", "work", "other"];
@@ -94,7 +95,7 @@ export default function ContactEditor({ customer, dealerId, onChanged }) {
 
       <div className="fw-semibold small mb-1">Addresses</div>
       <ul className="list-unstyled mb-2">
-        {(data.addresses || []).map((a) => (
+        {liveAddresses(data).map((a) => (
           <li key={a._id} className="d-flex flex-wrap align-items-center gap-2 mb-1">
             <span>{[a.line1, a.line2, a.city, a.state, a.zip].filter(Boolean).join(", ")}</span>
             <Badge bg="light" text="dark">{a.label}</Badge>
@@ -108,7 +109,7 @@ export default function ContactEditor({ customer, dealerId, onChanged }) {
             </Button>
           </li>
         ))}
-        {!data.addresses?.length && <li className="text-muted small">None on file</li>}
+        {!liveAddresses(data).length && <li className="text-muted small">None on file</li>}
       </ul>
       <div className="d-flex flex-wrap gap-1 mb-2">
         {["line1", "line2", "city", "state", "zip"].map((k) => (

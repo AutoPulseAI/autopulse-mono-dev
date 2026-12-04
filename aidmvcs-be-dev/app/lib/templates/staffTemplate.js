@@ -8,6 +8,7 @@ export const staffTemplate = (staffData) => {
     type, 
     createdBy, 
     loginUrl = 'https://your-app-url.com/login',
+    purpose,
     supportEmail = 'support@yourcompany.com'
   } = staffData;
   const baseurl = `${process.env.NEXT_PUBLIC_BASE_URL}`;
@@ -243,7 +244,27 @@ export const staffTemplate = (staffData) => {
     }
   };
 
-  const roleContent = getRoleSpecificContent();
+  const line = (text) => `
+            <tr>
+              <td class="padding-8px-75px-8px-75px" style="font-size:0px;padding:8px 25px 8px 25px;word-break:break-word;text-align:left">
+                <div class="links-1A73E8-bold">
+                  <div style="font-family:'Google Sans Text',Arial,sans-serif;font-size:15px;letter-spacing:none;line-height:1.50;text-align:left;color:#3c4043">
+                    <p style="margin:0 0">${text}</p>
+                  </div>
+                </div>
+              </td>
+            </tr>`;
+  const SIGN_IN = {
+    resend: { title: 'Your Autopulse.AI sign-in details',
+      text: 'Here are your sign-in details for Autopulse.AI. A new password has been set for you.' },
+    email_changed: { title: 'Your Autopulse.AI sign-in email has changed',
+      text: 'Your Autopulse.AI sign-in email is now this address. A new password has been set for you.' },
+  };
+  const base = getRoleSpecificContent();
+  const roleContent = SIGN_IN[purpose]
+    ? { ...base, title: SIGN_IN[purpose].title, description: line(SIGN_IN[purpose].text),
+      instructions: line('Please change your password after you sign in.') }
+    : base;
   const acctype = roleContent.acctype || '';
 
   const content = `

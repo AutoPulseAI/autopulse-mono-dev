@@ -1,17 +1,3 @@
-// Who may call an API route (security fixes, Nov 2026). Middleware protects no /api route, so each route checks here.
-//
-// A caller is recognised the way the CRM's own pages send their sign-in:
-//   1. `Authorization: Bearer <token>` (localStorage "dealertoken" / "vendortoken" / "token"), and when that is
-//      missing or invalid,
-//   2. the sign-in cookies set at login (`admintoken`, `dealertoken`, `vendortoken`, app/api/auth/login), which the
-//      browser sends with the pages' same-origin fetches that carry no header (e.g. the admin cron buttons, the
-//      dealer lead list's stats call).
-// The user is always re-read from the database (a deleted user's token stops working). Dealer scope uses the
-// existing rule in customerListing.js (isAuthorizedForDealer): super admin -> any dealer, dealer owner/staff -> their
-// own dealership, agency (and its staff) -> dealers whose vendor_id is the agency. "Login as" tokens carry the
-// target user's id, so a super admin or agency inside a dealer account acts as that dealer.
-//
-// Each require* returns { user } when allowed, or { response } (401/403) to return as is.
 
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
@@ -59,13 +45,20 @@ async function userFromToken(token) {
     return null;
   }
   if (!decoded?.userId || !mongoose.isValidObjectId(decoded.userId)) return null;
-  await dbConnect(); // some routes (e.g. /api/cron/report-service) never connect themselves
+  await dbConnect();
   const user = await User.findById(decoded.userId).select(USER_FIELDS);
+  if (user && decoded.impersonated_by) user.$locals.impersonated = true;
+  if (user && decoded.view_as === true) user.$locals.viewAs = true;
   return user || null;
 }
 
-// Every signed-in user the request carries: the Bearer one alone when it is valid, else each valid session cookie.
 export async function requestUsers(req) {
+  const users = await signedInUsers(req);
+  if (users[0]) await backFromAwayOnAction(req, users[0]);
+  return users;
+}
+
+async function signedInUsers(req) {
   const bearer = await userFromToken(bearerToken(req));
   if (bearer) return [bearer];
   const users = [];
@@ -88,14 +81,26 @@ export async function requireSuperAdmin(req) {
   return admin ? { user: admin } : { response: denied(403) };
 }
 
-// An agency user may also name its own agency: the agency's Email Accounts and Conversations pages send the agency's
-// own id as dealer_id (its own records).
-// A change (not GET / HEAD) by a staff member whose role is read-only.
 async function readOnlyStaffWrite(req, user) {
   const method = String(req?.method || 'GET').toUpperCase();
-  if (method === 'GET' || method === 'HEAD' || !user?.parent_id || user.type !== 'dealer' || !user.role) return false;
+  if (method === 'GET' || method === 'HEAD') return false;
+  if (!user?.parent_id || user.type !== 'dealer' || !user.role) return false;
   const full = await User.findById(user._id).select('role').populate({ path: 'role', populate: { path: 'permissions' } }).lean();
   return isReadOnly((full?.role?.permissions || []).map((p) => p?.permission_name).filter(Boolean));
+}
+
+async function backFromAwayOnAction(req, user) {
+  try {
+    const method = String(req?.method || 'GET').toUpperCase();
+    if (method === 'GET' || method === 'HEAD' || user?.$locals?.viewAs || user?.$locals?.impersonated || !user?.parent_id) return;
+    const path = (() => { try { return new URL(req.url).pathname; } catch { return ''; } })();
+    if (/^\/api\/(auth|team|topbar|conversations\/(translate|detect-language))(\/|$)/.test(path)) return;
+    if (!(await User.exists({ _id: user._id, 'away.kind': { $exists: true }, $or: [{ 'away.return_at': null }, { 'away.return_at': { $lte: new Date() } }] }))) return;
+    const { endCurrent } = await import('./timeOff.js');
+    await endCurrent(user._id, 'action', user.name || null);
+  } catch (error) {
+    console.error('[away] could not mark back', error?.message);
+  }
 }
 
 export async function requireDealerAccess(req, dealerId) {
@@ -104,9 +109,7 @@ export async function requireDealerAccess(req, dealerId) {
   if (dealerId === null || dealerId === undefined || String(dealerId) === "") return { response: denied(403) };
   for (const user of users) {
     if (await isAuthorizedForDealer(user, String(dealerId))) {
-      // IP restriction (lib/ipRestriction.js): the dealership's own users only from its listed networks, if any.
       if (await ipBlocked(req, user)) return { response: ipBlockedResponse() };
-      // A read-only role (app/lib/standardRoles.js, SOW G-054) looks and never changes: every change is refused here.
       if (await readOnlyStaffWrite(req, user)) return { response: Response.json({ error: "Your role is read-only: it can't change anything", message: "Your role is read-only: it can't change anything" }, { status: 403 }) };
       return { user };
     }
@@ -115,15 +118,11 @@ export async function requireDealerAccess(req, dealerId) {
   return { response: denied(403) };
 }
 
-// Routes that take an optional dealer_id: with one, that dealer's access rule; without one (all dealers' data), super
-// admin only.
 export async function requireDealerOrSuperAdmin(req, dealerId) {
   if (dealerId === null || dealerId === undefined || String(dealerId) === "") return requireSuperAdmin(req);
   return requireDealerAccess(req, dealerId);
 }
 
-// Agency dashboards (?vendor_id=&dealer_id=): a super admin, or an agency user asking for its own agency (the agency
-// owner's id; the dashboard sends the signed-in user's own id) and, when named, one of that agency's dealers.
 export async function requireAgencyAccess(req, vendorId, dealerId) {
   const users = await requestUsers(req);
   if (!users.length) return { response: denied(401) };
@@ -138,9 +137,6 @@ export async function requireAgencyAccess(req, vendorId, dealerId) {
   return { response: denied(403) };
 }
 
-// Routes that act for one account named in the request (a ticket's creator, a subscription's owner, ...): the
-// account itself, a super admin, its dealership's owner/staff, its agency's staff, or the agency of that dealer
-// (the same rule as requireDealerAccess, plus "yourself").
 export async function requireActingFor(req, accountId) {
   const users = await requestUsers(req);
   if (!users.length) return { response: denied(401) };
@@ -150,7 +146,6 @@ export async function requireActingFor(req, accountId) {
   return requireDealerAccess(req, accountId);
 }
 
-// A signed-in caller's own dealership (dealer owner -> self, dealer staff -> parent), or null for admin/agency.
 export function ownDealerId(user) {
   if (!user || user.type !== "dealer") return null;
   return String(user.parent_id || user._id);
@@ -162,8 +157,6 @@ function constantTimeEquals(a, b) {
   return crypto.timingSafeEqual(da, db);
 }
 
-// The server's own scheduled calls to /api/cron/*: header `x-cron-secret: <CRON_SECRET>` or
-// `Authorization: Bearer <CRON_SECRET>`. False when CRON_SECRET is not set.
 export function hasCronSecret(req) {
   const expected = process.env.CRON_SECRET;
   if (!expected) return false;
@@ -171,11 +164,6 @@ export function hasCronSecret(req) {
   return Boolean(given) && constantTimeEquals(given, expected);
 }
 
-// /api/cron/* routes: a super admin (the admin panel's buttons) or the cron secret.
-// `openUntilSecretSet`: routes the server's scheduler may call without a header today (documented crontab/curl
-// callers this repo cannot see, and app/lib/appointmentReminderCronService.js calling back into the app). For those,
-// until CRON_SECRET is configured, calls are still let through (logged) so scheduled campaigns and reminders keep
-// running; once CRON_SECRET is set they need it.
 export async function requireCronCaller(req, { openUntilSecretSet = false } = {}) {
   if (hasCronSecret(req)) return { user: null, cron: true };
   const users = await requestUsers(req);

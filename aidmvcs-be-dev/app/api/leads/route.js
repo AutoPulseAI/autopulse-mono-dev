@@ -1,3 +1,5 @@
+import { oneBoxConditions } from "@lib/leadSearch";
+import { attachInboxPreview } from "@lib/leadInbox";
 import { REPLY_AGE_GROUPS, contactedLeadIds, repliedLeadIds, replyAgeGroup, replySplitGroup } from '@lib/contactedLeads';
 import { contactTypeLabel, validContactType } from '@lib/leadContactType';
 import { namePartsOf } from '@lib/personName';
@@ -37,24 +39,21 @@ import { CARD_KPIS } from '@lib/deskLog/cards';
 import { REPORTS, parseFilterSpec } from '@lib/reporting/filters';
 import { callerSeesFeature, localRange } from '../reports/reply-cohorts/reportAccess.js';
 import { departmentMatch } from '@lib/departmentNames';
+import { leadScopeLevel } from '@lib/jobRoles';
+import { contactMatches } from '@lib/leadDuplicates';
+import { nextOpening } from '@lib/aiHold';
 
-// Helper function to normalize phone numbers for search
-// Removes +1, spaces, dashes, parentheses, and other formatting
 function normalizePhoneForSearch(phone) {
   if (!phone) return '';
-  // Remove all non-digit characters
   return phone.replace(/\D/g, '');
 }
 
-// GET: Fetch all leads with filtering
 export async function GET(req) {
   try {
-    // Connect to MongoDB
     await dbConnect();
     const url = new URL(req.url);
-    const format = url.searchParams.get("format"); // 'csv' for export
-    
-    // Get current user from token for permission-based filtering
+    const format = url.searchParams.get("format");
+
     let currentUser = null;
     let userPermissions = [];
     try {
@@ -71,23 +70,19 @@ export async function GET(req) {
         }else{
           return new Response(JSON.stringify({ message: "Unauthorized" }), { status: 401 });
         }
-       
+
       }else{
         return new Response(JSON.stringify({ message: "Unauthorized" }), { status: 401 });
       }
     } catch (err) {
       console.warn("Token verification failed in leads API:", err.message);
-      // Return unauthorized if token verification fails
-      return new Response(JSON.stringify({ message: "Unauthorized" }), { 
+      return new Response(JSON.stringify({ message: "Unauthorized" }), {
         status: 401,
         headers: { 'Content-Type': 'application/json' }
       });
     }
-    
-    // Get all filter parameters
+
     let dealerId = url.searchParams.get("dealer_id");
-    // A dealer_id in the query (list and CSV export) must be the caller's own dealership, a dealer of the caller's
-    // agency, or any dealer for a super admin; it used to be trusted as sent.
     if (dealerId && !(await isAuthorizedForDealer(currentUser, dealerId))) {
       return new Response(JSON.stringify({ message: "Forbidden" }), {
         status: 403,
@@ -100,30 +95,27 @@ export async function GET(req) {
         : (currentUser.parent_id ? currentUser.parent_id.toString() : null);
     }
     const customerId = url.searchParams.get("customer_id");
-    const assignmentFilter = url.searchParams.get("assignment"); // 'my', 'all', 'unassigned'
+    const assignmentFilter = url.searchParams.get("assignment");
     const name = url.searchParams.get("name");
     const email = url.searchParams.get("email");
     const phone = url.searchParams.get("phone");
+    const q = String(url.searchParams.get("q") || "").trim().slice(0, 100);
     const status = url.searchParams.get("fe_lead_status");
     const leadSources = url.searchParams.getAll("lead_source");
-    const department = departmentMatch(url.searchParams.get("department")); // Sales / Service / Parts (missing = sales)
+    const department = departmentMatch(url.searchParams.get("department"));
     const source = url.searchParams.get("source");
-    const responseMode = url.searchParams.getAll("response_mode"); // Get all values for multi-select
-    const followupPreference = url.searchParams.getAll("followup_preference"); // Get all values for multi-select
+    const responseMode = url.searchParams.getAll("response_mode");
+    const followupPreference = url.searchParams.getAll("followup_preference");
     const startDate = url.searchParams.get("startDate");
     const endDate = url.searchParams.get("endDate");
     const bookingStartDate = url.searchParams.get("bookingStartDate");
     const bookingEndDate = url.searchParams.get("bookingEndDate");
-    // Betsy, 27 Oct 2026 ("if the dashboard says 11, when I click it I should see 11"): the Appointments Made card
-    // counts bookings created in the range (app/lib/appointmentFunnel.js); these list exactly those leads.
     const madeStartDate = url.searchParams.get("madeStartDate");
     const madeEndDate = url.searchParams.get("madeEndDate");
-    // Betsy, 28 Oct 2026 meeting ("Appointments Showed says 1, click it and there's nothing - Deyvi Lopez should be
-    // there"): the Showed and Sold cards' own leads (app/lib/appointmentFunnel.js funnelLeadIds).
-    const funnelStep = ['showed', 'sold'].includes(url.searchParams.get("funnel")) ? url.searchParams.get("funnel") : null;
+    const funnelStep = ['made', 'scheduled', 'showed', 'sold'].includes(url.searchParams.get("funnel")) ? url.searchParams.get("funnel") : null;
     const funnelStartDate = url.searchParams.get("funnelStartDate");
     const funnelEndDate = url.searchParams.get("funnelEndDate");
-    const messageFilter = url.searchParams.get("message_filter"); // 'unread', 'read', or empty
+    const messageFilter = url.searchParams.get("message_filter");
     const vehicleMakes = url.searchParams.getAll("make");
     const vehicleModels = url.searchParams.getAll("model").concat(url.searchParams.getAll("vehicle_model"));
     const vehicleYears = url.searchParams.getAll("year").concat(url.searchParams.getAll("vehicle_year"));
@@ -161,78 +153,81 @@ export async function GET(req) {
       }
     }
 
-    // Build query object
-    let query = { dealer_id: dealerId };
-    if (customerFilter) query.customer_id = { $in: await customerFamily(customerFilter._id, dealerId) }; // with merged-in customers (G-008)
+    let query = { dealer_id: dealerId, merged_into: { $in: [null] } };
+    if (customerFilter) query.customer_id = { $in: await customerFamily(customerFilter._id, dealerId) };
     let unassignedFilter = null;
-    let orConditions = []; // Collect all $or conditions to combine later
-    
-    // Handle assignment filter parameter FIRST (it takes precedence)
+    let orConditions = [];
+
     if (assignmentFilter === 'my' && currentUser) {
       query.assigned_to = currentUser._id;
     } else if (assignmentFilter === 'unassigned') {
-      // Store unassigned condition separately to apply after other filters
-      // Check for null or missing field - MongoDB will match both
       unassignedFilter = [
         { assigned_to: null },
         { assigned_to: { $exists: false } }
       ];
     } else if (assignmentFilter === 'all') {
-      // Only allow viewing all leads if user has Manage Leads (or the read-only role's "View All Leads (Read Only)",
-      // SOW G-054 - it sees every lead and the server refuses its changes)
       if (currentUser && currentUser.parent_id) {
         const hasManageLeads = userPermissions.includes("Manage Leads") || userPermissions.includes("View All Leads (Read Only)");
         if (!hasManageLeads) {
-          // Restrict to only user's assigned leads
           query.assigned_to = currentUser._id;
         }
       }
     } else {
-      // No assignment filter specified - apply permission-based filtering for staff
       if (currentUser && currentUser.parent_id) {
-        // User is staff (has parent_id)
         const hasManageLeads = userPermissions.includes("Manage Leads") || userPermissions.includes("View All Leads (Read Only)");
         const hasViewAssigned = userPermissions.includes("View Assigned Leads");
-        
+
         if (!hasManageLeads && hasViewAssigned) {
-          // Staff can only see assigned leads
           query.assigned_to = currentUser._id;
         }
-        // If hasManageLeads, no restriction (can see all)
       }
     }
-  
-    // 'all' or no filter = no additional restriction
-    
+
+    if (currentUser?.parent_id && currentUser.role) {
+      const shape = currentUser.role.base_role
+        ? await Role.findById(currentUser.role.base_role).select('level department lead_scope').lean()
+        : currentUser.role;
+      const jobScope = leadScopeLevel(shape);
+      if (jobScope && (q || customerFilter)) {
+        if (jobScope !== 'none' && assignmentFilter !== 'my' && String(query.assigned_to || '') === String(currentUser._id)) delete query.assigned_to;
+      } else if (jobScope === 'own' && assignmentFilter === 'unassigned') {
+        const depts = currentUser.departments?.length ? currentUser.departments : (shape.department ? [shape.department] : []);
+        const matches = depts.map((d) => departmentMatch(d)).filter(Boolean);
+        if (matches.length) orConditions.push(matches);
+      } else if (jobScope === 'none') {
+        query._id = null;
+      } else if (jobScope === 'department') {
+        if (assignmentFilter !== 'my' && String(query.assigned_to || '') === String(currentUser._id)) delete query.assigned_to;
+        const depts = currentUser.departments?.length ? currentUser.departments : (shape.department ? [shape.department] : []);
+        const matches = depts.map((d) => departmentMatch(d)).filter(Boolean);
+        if (matches.length) orConditions.push([...matches, { assigned_to: currentUser._id }]);
+      }
+    }
+
+    const ownerParam = url.searchParams.get("owner");
+    if (ownerParam && !query.assigned_to && !unassignedFilter && mongoose.isValidObjectId(ownerParam)) {
+      query.assigned_to = new mongoose.Types.ObjectId(ownerParam);
+    }
+
     if (name) query.name = { $regex: name, $options: "i" };
     if (email) query.email = { $regex: email, $options: "i" };
     if (phone) {
-      // Normalize the search phone number (remove +1, spaces, dashes, etc.)
       const normalizedSearchPhone = normalizePhoneForSearch(phone);
-      
+
       if (normalizedSearchPhone) {
-        // Remove leading "1" if present (US country code)
         let searchDigits = normalizedSearchPhone;
         if (searchDigits.startsWith('1') && searchDigits.length > 10) {
           searchDigits = searchDigits.substring(1);
         }
-        
-        // Create a regex that matches phone numbers with or without +1 prefix
-        // This will match:
-        // - +11234567890 (matches "1234567890" in search)
-        // - 1234567890 (matches "1234567890" in search)
-        // - +1-123-456-7890 (matches "1234567890" in search)
-        // - (123) 456-7890 (matches "1234567890" in search)
-        // The regex allows for optional +1 prefix and any non-digit characters between digits
+
         const escapedDigits = searchDigits.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        // Match: optional +1, then the digits (with optional non-digit separators)
-        query.phone = { 
-          $regex: `(\\+?1[^0-9]*)?${escapedDigits.split('').join('[^0-9]*')}`, 
-          $options: "i" 
+        query.phone = {
+          $regex: `(\\+?1[^0-9]*)?${escapedDigits.split('').join('[^0-9]*')}`,
+          $options: "i"
         };
       }
     }
-    // "Contacted" = the customer actually talked to us (app/lib/contactedLeads.js), applied once the other filters are in.
+    if (q) orConditions.push(await oneBoxConditions(q, dealerId));
     if (status && status !== 'Contacted') query.fe_lead_status = status;
     if (leadSources && leadSources.length > 0) {
       const knownSources = leadSources.filter((s) => s && s.toLowerCase() !== 'unknown');
@@ -260,7 +255,6 @@ export async function GET(req) {
     }
     if (department) Object.assign(query, department);
     if (source && source.startsWith('up:')) {
-      // Source type = how the lead came in, the same rule as each row's badge (app/lib/leadContactType.js).
       const untyped = { contact_type: { $nin: ['internet', 'phone', 'walk_in'] } };
       const manualSource = { $or: [{ source: null }, { source: { $exists: false } }, { source: { $regex: '^\\s*(email|sms|manual)?\\s*$', $options: 'i' } }] };
       const want = source.slice(3);
@@ -270,7 +264,6 @@ export async function GET(req) {
       if (!cond) return NextResponse.json({ message: 'Unknown source type' }, { status: 400 });
       query.$and = [...(query.$and || []), cond];
     } else if (source) {
-      // Special handling for "Unknown" - match null, undefined, empty string, or literal "Unknown"
       if (source.toLowerCase() === 'unknown') {
         orConditions.push([
           { source: null },
@@ -279,7 +272,7 @@ export async function GET(req) {
           { source: { $regex: `^${source}$`, $options: "i" } }
         ]);
       } else {
-        query.source = { $regex: `^${source}$`, $options: "i" }; // Case-insensitive exact match
+        query.source = { $regex: `^${source}$`, $options: "i" };
       }
     }
     if (responseMode && responseMode.length > 0) {
@@ -289,7 +282,6 @@ export async function GET(req) {
       query.followup_preference = { $in: followupPreference.map(pref => new RegExp(`^${pref}$`, 'i')) };
     }
 
-    // Inventory search: look up matching vehicles → get VIN(s) → match leads by vin
     const hasInventoryFilter =
       vehicleMakes.length > 0 ||
       vehicleModels.length > 0 ||
@@ -356,66 +348,51 @@ export async function GET(req) {
 
       query.vin = vins.length > 0 ? { $in: vins } : { $in: [] };
     }
-    
-    // Get dealer timezone for date parsing
+
     let dealerTimezone = 'America/New_York';
     if (dealerId) {
       const dealer = await User.findById(dealerId);
       dealerTimezone = dealer?.dealer_account_information?.time_zone || 'America/New_York';
     }
-    
-    // Parse date range in dealer timezone (for createdAt filter)
+
     if (startDate && endDate) {
-      // The frontend sends dates as UTC ISO strings where:
-      // - startDate is start of day in dealer timezone (converted to UTC)
-      // - endDate is end of day in dealer timezone (converted to UTC)
-      // IMPORTANT: Convert the UTC dates back to dealer timezone to get the correct calendar date
-      // Convert UTC to dealer timezone to get the correct calendar date
       const startMomentInDealer = moment.utc(startDate).tz(dealerTimezone);
       const endMomentInDealer = moment.utc(endDate).tz(dealerTimezone);
-      
-      // Extract the date strings from dealer timezone
+
       const startDateStr = startMomentInDealer.format('YYYY-MM-DD');
       const endDateStr = endMomentInDealer.format('YYYY-MM-DD');
-      
-      // Parse dates in dealer timezone
+
       const startMoment = moment.tz(startDateStr, 'YYYY-MM-DD', dealerTimezone).startOf('day');
       const endMoment = moment.tz(endDateStr, 'YYYY-MM-DD', dealerTimezone).endOf('day');
-      
+
       query.createdAt = {
         $gte: startMoment.utc().toDate(),
         $lte: endMoment.utc().toDate()
       };
     }
     console.log(query);
-    
+
     const bookingStatus = url.searchParams.get("booking_status");
-    // Add booking status filter if provided
-    if (bookingStatus && !(madeStartDate && madeEndDate) && !funnelStep) {  // the cards count bookings whatever happened since
+    if (bookingStatus && !(madeStartDate && madeEndDate) && !funnelStep) {
         query.booking_status = bookingStatus === "1";
     }
-    
-    // Add booking date range filter if provided (also in dealer timezone)
+
     if (bookingStartDate && bookingEndDate) {
-        // Convert UTC to dealer timezone to get the correct calendar date
         const bookingStartMomentInDealer = moment.utc(bookingStartDate).tz(dealerTimezone);
         const bookingEndMomentInDealer = moment.utc(bookingEndDate).tz(dealerTimezone);
-        
-        // Extract the date strings from dealer timezone
+
         const bookingStartDateStr = bookingStartMomentInDealer.format('YYYY-MM-DD');
         const bookingEndDateStr = bookingEndMomentInDealer.format('YYYY-MM-DD');
-        
+
         const bookingStartMoment = moment.tz(bookingStartDateStr, 'YYYY-MM-DD', dealerTimezone).startOf('day');
         const bookingEndMoment = moment.tz(bookingEndDateStr, 'YYYY-MM-DD', dealerTimezone).endOf('day');
-        
-        // Use dot notation for nested field query
+
         query["booking.booking_date"] = {
             $gte: bookingStartMoment.utc().toDate(),
             $lte: bookingEndMoment.utc().toDate()
         };
     }
-    
-    // Appointments list: sales or service only (SOW Deliverable E, G-030) - leads whose latest booking is that type.
+
     const apptType = url.searchParams.get("appointment_type");
     if (bookingStatus && (apptType === "sales" || apptType === "service")) {
         const latest = await Booking.aggregate([
@@ -430,7 +407,6 @@ export async function GET(req) {
     }
 
     if (madeStartDate && madeEndDate) {
-        // Whole dealer-local days, as the card counts them (app/api/leads/stats: start/end of each day).
         const madeFrom = moment.tz(moment.utc(madeStartDate).tz(dealerTimezone).format('YYYY-MM-DD'), 'YYYY-MM-DD',
           dealerTimezone).startOf('day').utc().toDate();
         const madeTo = moment.tz(moment.utc(madeEndDate).tz(dealerTimezone).format('YYYY-MM-DD'), 'YYYY-MM-DD',
@@ -447,7 +423,6 @@ export async function GET(req) {
     }
 
     if (funnelStep) {
-        // Whole dealer-local days, as the card counts them.
         const day = (v, edge) => v ? moment.tz(moment.utc(v).tz(dealerTimezone).format('YYYY-MM-DD'), 'YYYY-MM-DD',
           dealerTimezone)[edge]('day').utc().toDate() : null;
         const ids = (await funnelLeadIds({ dealerId, step: funnelStep, start: day(funnelStartDate, 'startOf'),
@@ -455,22 +430,15 @@ export async function GET(req) {
         query._id = { $in: ids.map((id) => new mongoose.Types.ObjectId(id)) };
     }
 
-    // The dashboard's "Customer replies by lead age" cards and "Appointments made" split (admin section): exactly the
-    // leads behind the number, for the picked dealer-local days (startDate/endDate are then the reply / booking
-    // dates, not the lead's). Ignored unless the caller may see those features (same gate as the section).
     const drill = await drillFilter({ req, url, currentUser, dealerId, startDate, endDate });
     let replyDrillOrder = null;
     if (drill) {
-        const replyWindow = query.createdAt; // the picked dealer-local days
+        const replyWindow = query.createdAt;
         delete query.createdAt;
         const allowed = query._id?.$in ? new Set(query._id.$in.map(String)) : null;
         const ids = drill.lead_ids.filter((id) => mongoose.isValidObjectId(id) && (!allowed || allowed.has(String(id))));
         query._id = { $in: ids.map((id) => new mongoose.Types.ObjectId(id)) };
         if (url.searchParams.get("reply_cohort") && replyWindow) {
-          // Betsy, 12 Nov 2026: "all replies TODAY regardless of lead created date, in the order in which they
-          // replied" - the reply-age lists are ordered like the Customer Replied list: newest reply in the picked
-          // days first, each row with its reply time (they were sorted by lead created date, so a re-engaged older
-          // lead looked like an all-time reply).
           const order = await repliedLeadIds(query._id.$in, replyWindow.$gte, replyWindow.$lte);
           const seen = new Set(order.map((r) => String(r._id)));
           replyDrillOrder = [...order, ...query._id.$in.filter((id) => !seen.has(String(id)))
@@ -478,43 +446,33 @@ export async function GET(req) {
         }
     }
 
-    // Apply unassigned filter if needed
     if (unassignedFilter) {
       orConditions.push(unassignedFilter);
     }
-    
-    // Combine all $or conditions using $and if there are multiple
+
     if (orConditions.length > 0) {
       if (orConditions.length === 1) {
-        // Only one $or condition - merge it directly into query
         query.$or = orConditions[0];
       } else {
-        // Multiple $or conditions - use $and to combine them
         query.$and = orConditions.map(orArray => ({ $or: orArray }));
       }
       console.log('Combined query with OR conditions:', JSON.stringify(query, null, 2));
     }
 
-    // Apply message filter (read/unread) if specified
     if (messageFilter && (messageFilter === 'unread' || messageFilter === 'read')) {
-      // Client, 2 Nov 2026 ("Unread Messages not working"): only the customer's messages can be unread - our own
-      // AI/staff messages are never opened, so counting them put 12,188 of the 12,068 listed leads under Unread.
       const messageQuery = {
         dealer_id: dealerId,
         lead_id: { $exists: true, $ne: null },
         status: { $in: ['received', 'incoming'] }
       };
-      // The top bar's mail / chat icons (19 Nov 2026): unread by channel.
       const unreadChannel = url.searchParams.get("channel");
       if (['email', 'sms'].includes(unreadChannel)) messageQuery.communication_type = unreadChannel;
       const leadsWithUnread = await Email.distinct('lead_id', { ...messageQuery, read: { $ne: true } });
       let ids = leadsWithUnread;
       if (messageFilter === 'read') {
-        // Leads whose customer messages have all been opened
         const unread = new Set(leadsWithUnread.map(String));
         ids = (await Email.distinct('lead_id', messageQuery)).filter((id) => !unread.has(String(id)));
       }
-      // Within the other lead-id filters (Stopped, the dashboard cards' lists), not instead of them
       if (query._id?.$in) {
         const allowed = new Set(query._id.$in.map(String));
         ids = ids.filter((id) => allowed.has(String(id)));
@@ -525,18 +483,12 @@ export async function GET(req) {
     let repliedOrder = replyDrillOrder;
     const messagesSent = url.searchParams.get("messages") === "sent";
     if ((status === 'Contacted' && query.createdAt) || messagesSent) {
-      // Customer Replied for a date range: who replied in it, whenever the lead came in, latest reply first. The
-      // Messages card's list (messages=sent): who we messaged in it, latest first (Betsy, 27 Oct 2026 meeting).
       const { $gte: from, $lte: to } = query.createdAt || {};
       delete query.createdAt;
       const candidates = (await Lead.find(query).select('_id').lean()).map((l) => l._id);
-      // Betsy, 2 Nov 2026 meeting: "a filter - filter by SMS, filter by email" (replied_by=sms|email; a customer
-      // who did both is in both).
       const repliedBy = { sms: 'text', email: 'email' }[url.searchParams.get("replied_by")] || null;
       repliedOrder = await repliedLeadIds(candidates, from, to, { direction: messagesSent ? 'sent' : 'received',
         channel: messagesSent ? url.searchParams.get("channel") : repliedBy });
-      // The Dashboard's reply breakdown boxes (reply_age=new | d1_7 | d8_15 | d16_30 | d31_60 | d61_plus | older):
-      // exactly the leads each box counted (app/lib/contactedLeads.js replyAgeGroup).
       const replyAge = messagesSent ? null : url.searchParams.get("reply_age");
       if (replyAge && (replyAge === 'new' || replyAge === 'older' || REPLY_AGE_GROUPS.some(([k]) => k === replyAge))) {
         const created = new Map((await Lead.find({ _id: { $in: repliedOrder.map((r) => r._id) } }).select('createdAt').lean())
@@ -556,6 +508,15 @@ export async function GET(req) {
         const by = new Set((await repliedLeadIds(contacted, null, null, { channel: repliedBy })).map((r) => String(r._id)));
         contacted = contacted.filter((id) => by.has(String(id)));
       }
+      const replyAge = url.searchParams.get("reply_age");
+      if (replyAge && REPLY_AGE_GROUPS.some(([k]) => k === replyAge)) {
+        const replies = await repliedLeadIds(contacted, null, null);
+        const created = new Map((await Lead.find({ _id: { $in: replies.map((r) => r._id) } }).select('createdAt').lean())
+          .map((l) => [String(l._id), l.createdAt]));
+        const keep = new Set(replies.filter((r) => replyAgeGroup(created.get(String(r._id)), r.first_reply_at, dealerTimezone) === replyAge)
+          .map((r) => String(r._id)));
+        contacted = contacted.filter((id) => keep.has(String(id)));
+      }
       query._id = { $in: contacted };
     }
 
@@ -563,9 +524,6 @@ export async function GET(req) {
     if (onlyIds.length) query._id = query._id ? { $in: onlyIds.filter((v) => (query._id.$in || []).map(String).includes(v)) } : { $in: onlyIds };
 
     if (format === 'ids') {
-      // Bulk actions, "All leads matching your filters" (SOW Deliverable B b5): the same leads as the list with the same
-      // filters and order, as light rows (id, name, owner, status) - one query, no populate beyond the owner's name.
-      // Capped at BULK_IDS_MAX; `capped` says when the list holds more.
       const BULK_IDS_MAX = 2000;
       const sort = url.searchParams.get("sort");
       let ordered;
@@ -593,14 +551,11 @@ export async function GET(req) {
     }
 
     if (format === 'csv') {
-      // Handle CSV export
       const leads = await Lead.find(query)
         .select("name first_name middle_name last_name email phone source lead_source sub_source contact_type campaign fe_lead_status vin booking booking_status createdAt")
         .lean();
 
-      // Convert to CSV
       const csvData = leads.map(lead => {
-        // Format booking date
         let bookingDate = 'N/A';
         if (lead.booking?.booking_date) {
           const date = new Date(lead.booking.booking_date);
@@ -611,7 +566,6 @@ export async function GET(req) {
           });
         }
 
-        // Format appointment time
         let appointmentTime = 'N/A';
         if (lead.booking?.booking_time) {
           appointmentTime = lead.booking.booking_time;
@@ -624,7 +578,6 @@ export async function GET(req) {
           });
         }
 
-        // Check if there's an appointment
         const hasAppointment = lead.booking_status === true || lead.booking?.booking_date ? 'Yes' : 'No';
 
         const parts = namePartsOf(lead);
@@ -650,8 +603,8 @@ export async function GET(req) {
       });
 
       const csvHeaders = Object.keys(csvData[0] || {}).join(',');
-      const csvRows = csvData.map(row => 
-        Object.values(row).map(field => 
+      const csvRows = csvData.map(row =>
+        Object.values(row).map(field =>
           `"${String(field).replace(/"/g, '""')}"`
         ).join(',')
       ).join('\n');
@@ -666,13 +619,10 @@ export async function GET(req) {
         status: 200
       });
     } else {
-      // Normal paginated response
       const page = parseInt(url.searchParams.get("page")) || 1;
       const limit = parseInt(url.searchParams.get("limit")) || 10;
-      
+
       const totalLeads = await Lead.countDocuments(query);
-      // Betsy, 2 Nov 2026 meeting ("can you sort them by created, newest?"): sort=created_desc | created_asc; the
-      // Customer Replied list is otherwise latest reply first, every other list newest lead first.
       const sort = url.searchParams.get("sort");
       if (repliedOrder && (sort === 'created_desc' || sort === 'created_asc')) {
         const created = new Map((await Lead.find({ _id: { $in: repliedOrder.map((r) => r._id) } }).select('createdAt')
@@ -697,11 +647,9 @@ export async function GET(req) {
           .limit(limit)
           .lean();
       }
-      // The AI's stage per lead, read only (app/lib/ai/aiStage.js).
       await attachAiStages(leads);
-      // AutoPulse super admins only: the AI's bucket, stage and next message - never sent to a dealer's users.
+      if (url.searchParams.get("preview") === "1") await attachInboxPreview(leads).catch(() => null);
       if ((await loadSettingsEditor(req)).superAdmin) await attachAiAdminLabels(leads);
-      // Appointments list: "Made by AI" / "Made by Staff" on each one.
       if (bookingStatus) {
         const details = await bookingDetailsForLeads(leads.map((l) => l._id));
         for (const lead of leads) Object.assign(lead, details.get(String(lead._id)) || {});
@@ -725,8 +673,6 @@ export async function GET(req) {
   }
 }
 
-// ?reply_cohort= / ?appt_attribution= (dashboard admin section): null when absent, unknown or not visible to the
-// caller (the list is then exactly as without them); otherwise { lead_ids, meta } - meta is shown on the list.
 async function drillFilter({ req, url, currentUser, dealerId, startDate, endDate }) {
   const cohort = url.searchParams.get("reply_cohort");
   const appt = url.searchParams.get("appt_attribution");
@@ -737,7 +683,6 @@ async function drillFilter({ req, url, currentUser, dealerId, startDate, endDate
   if (!dealerId || (!wantCohort && !wantAppt && !wantReport)) return null;
   const seeCohort = wantCohort && await callerSeesFeature(req, currentUser, dealerId, "reply_cohorts");
   const seeAppt = wantAppt && await callerSeesFeature(req, currentUser, dealerId, "appointment_attribution");
-  // The Desk Log's cards open their Reports numbers too: whoever sees the Desk Log may open those lists.
   const seeReport = wantReport && (await callerSeesFeature(req, currentUser, dealerId, "reports_page")
     || (CARD_KPIS.has(reportDef.id) && await callerSeesFeature(req, currentUser, dealerId, "desk_log")));
   if (!seeCohort && !seeAppt && !seeReport) return null;
@@ -777,9 +722,6 @@ async function drillFilter({ req, url, currentUser, dealerId, startDate, endDate
   return { lead_ids: ids, meta };
 }
 
-// ?report_kpi=<id> (the Reports page, admins): the leads behind that number for the picked dealer-local days, with the
-// page's filters (report_filters, the Reports page's own query string), a breakdown group (report_by + report_group)
-// and the rate's "out of" part (report_part=denominator). Rows come from the KPI registry, so the list is the number.
 async function reportDrill({ url, dealerId, def, startDate, endDate }) {
   const p = url.searchParams;
   const tz = await getDealerTimezone(dealerId);
@@ -815,13 +757,11 @@ async function reportDrill({ url, dealerId, def, startDate, endDate }) {
     note }] } };
 }
 
-// POST: Create a new lead
 export async function POST(req) {
     try {
       let data = await req.json();
       await dbConnect();
-  
-      // Validate required fields
+
       if (!data.dealer_id) {
         throw new Error('Dealer ID is required');
       }
@@ -831,17 +771,15 @@ export async function POST(req) {
       if (!data.email && !data.phone) {
         throw new Error('Either email or phone is required');
       }
-  
-      // Check dealer subscription
+
       const dealer = await User.findById(data.dealer_id);
       if (!dealer) {
         throw new Error('Dealer not found');
       }
-      // Security fix (Nov 2026): a bad or expired token fell through (the catch below only warns), so anyone could
-      // add a lead to any dealer, which queues the first message to that customer. Now that dealer, its agency or a
-      // super admin.
       const dealerGuard = await requireDealerAccess(req, String(dealer._id));
       if (dealerGuard.response) return dealerGuard.response;
+      let currentUser = null;
+      let userPermissions = [];
       try {
         const authHeader = req.headers.get("Authorization");
         if (authHeader && authHeader.startsWith("Bearer ")) {
@@ -856,7 +794,7 @@ export async function POST(req) {
           }else{
             return new Response(JSON.stringify({ message: "Unauthorized" }), { status: 401 });
           }
-         
+
         }else{
           return new Response(JSON.stringify({ message: "Unauthorized" }), { status: 401 });
         }
@@ -864,23 +802,22 @@ export async function POST(req) {
         console.warn("Token verification failed in leads API:", err.message);
       }
       const dealerEmailAccount = await EmailAccount.findOne({ dealer_id: dealer._id });
-  
-      // Check subscription validity
+
       let subscriptionValid = false;
       if (dealer.vendor_id) {
         const agency = await User.findById(dealer.vendor_id);
-       
+
         subscriptionValid = Boolean(agency && isPackageExpiryValid(agency.package_expiry));
       } else {
         subscriptionValid = isPackageExpiryValid(dealer.package_expiry);
       }
-     
+
       if (!subscriptionValid) {
         await sendSubscriptionExpiryNotification({
           account: dealer.vendor_id ? await User.findById(dealer.vendor_id) : dealer,
           dealer: dealer.vendor_id ? dealer : null
         });
-        return new Response(JSON.stringify({ 
+        return new Response(JSON.stringify({
           message: 'Subscription expired or invalid',
           error: 'Payment Required'
         }), {
@@ -888,22 +825,28 @@ export async function POST(req) {
           headers: { 'Content-Type': 'application/json' },
         });
       }
-      // Prioritize phone (SMS) if phone number exists and is valid, even when
-      // an email is also present.
+      const choice = String(data.customer_choice || '').trim();
+      if (choice && choice !== 'new') {
+        if (!mongoose.isValidObjectId(choice) || !(await Customer.exists({ _id: choice, dealer_id: String(dealer._id) }))) {
+          return NextResponse.json({ error: 'That customer was not found' }, { status: 400 });
+        }
+      }
+      if (!choice) {
+        const found = await contactMatches(String(dealer._id), { phone: data.phone, email: data.email });
+        if (found.matches.length) return NextResponse.json({ error: 'possible_match', ...found }, { status: 409 });
+      }
+
       if (data.phone && data.phone.length >= 10) {
         data.followup_preference = 'sms';
       } else if (!data.followup_preference) {
-        // Default to email if no preference set and no valid phone
         data.followup_preference = 'email';
       }
 
-      // Determine sender and recipient based on followup_preference
-      const sender = data.followup_preference === 'sms' 
-      ? dealer.dealer_account_information?.sms_conversion_phone 
+      const sender = data.followup_preference === 'sms'
+      ? dealer.dealer_account_information?.sms_conversion_phone
       : dealerEmailAccount?.email_address;
       const recipient = data.followup_preference === 'sms' ? data.phone : data.email;
-  
-      // Prepare lead data
+
       const leadData = {
         name: data.name,
         email: data.email || null,
@@ -917,12 +860,14 @@ export async function POST(req) {
         dealer_id: data.dealer_id,
         source: data.source || data.followup_preference || 'email',
         contact_type: validContactType(data.contact_type),
-        // Gap G-009: the source staff picked from the dealer's list (app/api/lead-sources).
         ...(String(data.lead_source || '').trim() ? { lead_source: String(data.lead_source).trim().slice(0, 60) } : {}),
+        added_manually: true,
+        ...(data.suppress_ai === true ? { ai_hold_until: nextOpening(dealer), ai_hold_kind: 'new',
+          ai_hold_by_name: currentUser?.name || currentUser?.email || null } : {}),
       };
-      
+
       const jobData = {
-     
+
         currentSMS:{
           contact_type: validContactType(data.contact_type),
           message_id: null,
@@ -943,10 +888,9 @@ export async function POST(req) {
           dealer_id: data.dealer_id,
           communication_type: data.followup_preference || '',
         }
-        
+
       };
-  
-      // Create Redis connection
+
       const redis = new Redis({
         host: process.env.REDIS_HOST || 'localhost',
         port: process.env.REDIS_PORT || 6379,
@@ -954,16 +898,15 @@ export async function POST(req) {
         password: process.env.REDIS_PASSWORD || undefined,
         maxRetriesPerRequest: null,
       });
-  
-      // Create queue for processing
+
       const leadQueue = new Queue('leadProcessingQueue', { connection: redis });
-  
-      // Add job to queue
+
       await leadQueue.add('processLead', {
         leadData,
         action: 'create',
         dealer: dealer,
-        jobData
+        jobData,
+        customerChoice: choice || null
       }, {
         attempts: 1,
         backoff: {
@@ -971,21 +914,20 @@ export async function POST(req) {
           delay: 5000
         }
       });
-  
-      // Return immediate response
-      return new Response(JSON.stringify({ 
+
+      return new Response(JSON.stringify({
         message: 'Lead processing started',
         status: 'queued'
       }), {
         status: 202,
         headers: { 'Content-Type': 'application/json' },
       });
-  
+
     } catch (error) {
       console.error('Error processing lead:', error);
-      return new Response(JSON.stringify({ 
+      return new Response(JSON.stringify({
         message: 'Internal Server Error',
-        error: error.message 
+        error: error.message
       }), {
         status: 500,
         headers: { 'Content-Type': 'application/json' },
@@ -993,10 +935,7 @@ export async function POST(req) {
     }
 }
 
-// DELETE: Remove a lead by ID
 export async function DELETE(req) {
-    // Security fix (Nov 2026): this deleted any lead by id with no sign-in. Now the lead's own dealer (owner or
-    // staff), its agency or a super admin.
     const signedIn = await requireUser(req);
     if (signedIn.response) return signedIn.response;
     try {
@@ -1015,26 +954,22 @@ export async function DELETE(req) {
 }
 
 function formatPhoneForTwilio(phone) {
-  // If phone is empty, undefined, or null, return null
   if (!phone || !phone.toString().trim()) {
     return null;
   }
 
-  // Remove all non-digit characters
   const cleaned = phone.replace(/\D/g, '');
 
-  // If no digits found, return null
   if (!cleaned || cleaned.length === 0) {
     return null;
   }
 
-  // If the number starts with a country code (e.g., 91 for India), keep it
   if (cleaned.length > 10 && cleaned.startsWith('1')) {
-    return `+${cleaned}`; // US numbers with country code
+    return `+${cleaned}`;
   } else if (cleaned.length > 10 && !cleaned.startsWith('1')) {
-    return `+${cleaned}`; // Other countries (e.g., India: +919876543210)
+    return `+${cleaned}`;
   } else if (cleaned.length === 10) {
-    return `+1${cleaned}`; // Default to US (+1) if 10 digits
+    return `+1${cleaned}`;
   } else {
     throw new Error('Invalid phone number format');
   }

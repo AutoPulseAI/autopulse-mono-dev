@@ -77,6 +77,9 @@ async def startup(ctx: dict[str, Any]) -> None:
     # (MASTER_PLAN_3 decision 66): faster than a per-minute cron, so a
     # campaign isn't slowed down by waiting for its answers.
     ctx["send_checks"] = asyncio.create_task(send_checks.run_forever(worker_id()))
+    # One-time repair (1 Dec 2026): ADF leads whose first text was never sent (scheduler/missed_first_texts.py).
+    from upsell_agent.scheduler import missed_first_texts
+    ctx["missed_first_texts"] = asyncio.create_task(missed_first_texts.repair_once())
     logger.info(
         "worker started (environment=%s, dev=%s, channel_driver=%s, platform_client=%s, first_reply=%s, "
         "models=%s/%s)",

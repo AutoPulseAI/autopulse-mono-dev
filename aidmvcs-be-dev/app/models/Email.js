@@ -1,5 +1,5 @@
-// models/Email.js
 import mongoose from 'mongoose';
+import { currentActing } from '../lib/actingAs.js';
 
 const emailSchema = new mongoose.Schema({
   sender: { type: String, required: true },
@@ -17,7 +17,6 @@ const emailSchema = new mongoose.Schema({
  
   timestamp: { type: Date, default: Date.now },
   
-  // Appointment notification fields
   is_appointment_notification: { type: Boolean, default: false },
   appointment_notification_type: { 
     type: String, 
@@ -25,7 +24,6 @@ const emailSchema = new mongoose.Schema({
     default: null 
   },
   
-  // Additional fields for conversation threading
   parent_message_id: { type: String },
   communication_type: { 
     type: String, 
@@ -42,18 +40,13 @@ const emailSchema = new mongoose.Schema({
   },
   lead_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Lead' },
   is_note: { type: Boolean, default: false },
-  // The portal's / ADF lead notification itself (client, 12 Oct 2026): shown as the lead card, never as the customer
-  // writing to us, and never counted as contact (app/lib/contactedLeads.js).
+  acted_by_name: { type: String, default: undefined },
   is_lead_email: { type: Boolean, default: false },
   
-  // Read/Unread tracking
   read: { type: Boolean, default: false },
   read_by: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   read_at: { type: Date },
 
-  // Written by the AI service through POST /api/internal/ai/messages
-  // (app/lib/ai/aiMessageRecord.js). ai_fallback marks the 24h re-send on
-  // the other channel; ai_idempotency_key makes recording a send idempotent.
   ai_generated: { type: Boolean, default: false },
   ai_fallback: { type: Boolean, default: false },
   ai_turn_id: { type: String },
@@ -108,19 +101,21 @@ export const EMAIL_DEALER_CREATEDAT_INDEX = {
 };
 
 emailSchema.index(EMAIL_CONVERSATION_INDEX.key, EMAIL_CONVERSATION_INDEX.options);
-// Deploy explicitly with scripts/ensure-email-indexes.js, like EMAIL_SMS_PAIR_INDEX.
 emailSchema.index(EMAIL_AI_IDEMPOTENCY_INDEX.key, { ...EMAIL_AI_IDEMPOTENCY_INDEX.options, _autoIndex: false });
-// Deploy explicitly with scripts/ensure-email-indexes.js before releasing the
-// synchronous webhook query that depends on it.
 emailSchema.index(EMAIL_SMS_PAIR_INDEX.key, { ...EMAIL_SMS_PAIR_INDEX.options, _autoIndex: false });
 // Deploy explicitly with scripts/ensure-email-indexes.js.
 emailSchema.index(EMAIL_MESSAGE_ID_INDEX.key, { ...EMAIL_MESSAGE_ID_INDEX.options, _autoIndex: false });
 emailSchema.index(EMAIL_DEALER_CREATEDAT_INDEX.key, { ...EMAIL_DEALER_CREATEDAT_INDEX.options, _autoIndex: false });
 
-// Sales / Service on every message (13 Nov 2026 meeting, 6.1 / 6.3; app/lib/departmentMessages.js): a new message
-// for a lead takes the lead's department; a customer's message on a Service / Parts lead alerts that department.
+emailSchema.pre('save', async function tagActingAs() {
+  if (!this.isNew || this.ai_generated || this.acted_by_name || ['incoming', 'received'].includes(this.status)) return;
+  if (!this.message_by && !this.is_note) return;
+  const acting = await currentActing();
+  if (acting) this.acted_by_name = acting.by_name;
+});
+
 emailSchema.pre('save', async function stampDepartment() {
-  this.$locals.wasNew = this.isNew; // the alert below is for new messages only
+  this.$locals.wasNew = this.isNew;
   if (!this.isNew || !this.lead_id || this.get('department')) return;
   const { departmentForLead } = await import('../lib/departmentMessages.js');
   const dept = await departmentForLead(this.lead_id);

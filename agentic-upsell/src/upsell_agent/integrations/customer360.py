@@ -180,13 +180,22 @@ def build_overview_feed(leads, deals, repair_orders, appointments, assignments) 
     return dated + [e for e in entries if not e["at"]]
 
 
-def build_value_snapshot(leads, deals, repair_orders, appointments) -> dict[str, Any]:
+def _not_after(d: datetime, now: datetime) -> bool:
+    if d.tzinfo is None:
+        return d <= now.replace(tzinfo=None)
+    return d <= now
+
+
+def build_value_snapshot(leads, deals, repair_orders, appointments, now: datetime | None = None) -> dict[str, Any]:
+    # "Last activity" = the last thing that already happened; an upcoming appointment is not activity yet (same rule as
+    # the CRM's assemble.js buildValueSnapshot, 30 Nov 2026).
+    now = now or datetime.now(UTC)
     all_dates = [d for d in (
         [_as_datetime(lead.get("createdAt")) for lead in leads]
         + [get_deal_date(d) for d in deals]
         + [get_repair_order_date(r) for r in repair_orders]
         + [get_appointment_date(a) for a in appointments]
-    ) if d]
+    ) if d and _not_after(d, now)]
     return {
         "total_deal_price": sum(get_deal_price(d) or 0 for d in deals),
         "total_repair_order_sale": sum(get_repair_order_totals(r)["total_sale"] or 0 for r in repair_orders),

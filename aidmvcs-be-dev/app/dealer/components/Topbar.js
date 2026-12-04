@@ -12,6 +12,7 @@ import Navbar from "react-bootstrap/Navbar";
 import { useUser } from "../context/UserContext";
 import { useCan } from "../../hooks/PermissionsContext";
 import TopbarTools from "./TopbarTools";
+import MyTimeOffModal from "./MyTimeOffModal";
 
 const Topbar = ({ toggleSidebar }) => {
   const manage_account_infor = useCan("Manage Account Information");
@@ -22,6 +23,7 @@ const Topbar = ({ toggleSidebar }) => {
   const [isBrandingModalOpen, setBrandingModalOpen] = useState(false);
   const [isDealerFormModalOpen, setDealerFormModalOpen] = useState(false);
   const [isFormSubmitted, setIsFormSubmitted] = useState(false);
+  const [timeOffOpen, setTimeOffOpen] = useState(false);
   const router = useRouter();
 
   // Determine which account information to use (parent's if exists, otherwise user's)
@@ -170,6 +172,11 @@ const handleCopy = async () => {
             <NavDropdown.Item onClick={() => setPasswordModalOpen(true)}>
               <i className="fa-regular fa-key me-2"></i>Change Password
             </NavDropdown.Item>
+            {user?.parent_id && (
+              <NavDropdown.Item onClick={() => setTimeOffOpen(true)}>
+                <i className="fa-regular fa-calendar-xmark me-2"></i>Plan time off
+              </NavDropdown.Item>
+            )}
 
             {manage_account_infor && (
               <>
@@ -188,6 +195,8 @@ const handleCopy = async () => {
               Logout
             </NavDropdown.Item>
           </NavDropdown>
+
+          <MyTimeOffModal show={timeOffOpen} onHide={() => setTimeOffOpen(false)} />
 
           {/* Profile Modal */}
           {isProfileModalOpen && (

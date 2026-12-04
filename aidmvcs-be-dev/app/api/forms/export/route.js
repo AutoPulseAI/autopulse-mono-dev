@@ -1,11 +1,3 @@
-// "Export to form" from a customer's profile (the user, 16 Nov 2026): the dealer's own PDF with this customer's data
-// written into its blanks, downloaded. The lead (deal) picked gives the vehicle, its trade-ins and the salesperson.
-//   POST { dealer_id, template_id, customer_id, lead_id?, overrides? } -> application/pdf (X-Filled / X-Empty /
-//        X-Unprintable headers: how many blanks were filled, which had no data, which had letters the font can't print)
-//   POST { ..., check: true } -> { fields: [{ id, n, label, page, value, auto, hand }] }: what each blank will get,
-//        shown to staff before downloading (17 Nov 2026); what they type comes back as overrides { [id]: text }.
-// The customer and lead must be this dealership's (merged customers included); the form switched on and allowed for
-// the caller. Payoff / lienholder only for "Manage Leads". Every export is logged (FormExport).
 import mongoose from 'mongoose';
 import dbConnect from '@lib/mongodb';
 import FormTemplate from '@models/FormTemplate';
@@ -15,7 +7,7 @@ import TradeIn from '@models/TradeIn';
 import { actorOf, canSeeFinance, canUseTemplate, fail, formsAccess } from '@lib/forms/access';
 import { collectValues } from '@lib/forms/sources';
 import { HAND_ONLY, fillForm } from '@lib/forms/fill';
-import { sourceLabel } from '@lib/forms/sources';
+import { sourceLabel, ticks } from '@lib/forms/sources';
 import { readFile } from '@lib/forms/storage';
 import { customerFamily } from '@lib/customerFamily';
 import { getDealerTimezone } from '@lib/reporting/time';
@@ -41,7 +33,6 @@ export async function POST(req) {
   const family = await customerFamily(customerId, dealerId);
   const lead = oid(body.lead_id) ? await Lead.findOne({ _id: oid(body.lead_id), dealer_id: dealerId }).select('customer_id').lean() : null;
   if (body.lead_id && (!lead || !family.map(String).includes(String(lead.customer_id)))) return fail('That lead is not this customer\'s', 400);
-  // Trade-ins: the lead's own, else the customer's most recent (proposed trade-ins belong to their lead).
   const trades = await TradeIn.find({ dealer_id: dealerId, customer_id: { $in: family },
     ...(lead ? { lead_id: lead._id } : {}) }).sort({ createdAt: -1 }).limit(5).select('_id').lean();
   let values;
@@ -51,11 +42,12 @@ export async function POST(req) {
   } catch (e) { return fail(e.message, e.status || 500); }
 
   if (body.check) {
-    return Response.json({ fields: v.fields.map((f, i) => {
+    return Response.json({ fields: v.fields.map((f, i) => [f, i]).filter(([f]) => f.field_type !== 'replace').map(([f, i]) => {
       const auto = Boolean(f.source) && f.fill_policy !== 'person';
       return { id: f.id, n: i + 1, label: f.label || `Blank ${i + 1}`, page: f.page, field_type: f.field_type || 'text',
-        hand: HAND_ONLY.includes(f.field_type), auto, fills_with: auto ? sourceLabel(f.source) : null,
-        value: auto ? String(values[f.source] ?? '') : '' };
+        hand: HAND_ONLY.includes(f.field_type) && !(auto && f.option), auto, fills_with: auto ? sourceLabel(f.source) : null,
+        option: f.option || null, ticked: auto && f.option ? ticks(f, values) : null,
+        value: auto ? (f.option ? (ticks(f, values) ? 'X' : '') : String(values[f.source] ?? '')) : '' };
     }) });
   }
   const overrides = body.overrides && typeof body.overrides === 'object' && !Array.isArray(body.overrides)

@@ -2,9 +2,12 @@
 // Leads > Actions > Bulk history (SOW Deliverable B b5: bulk "audit trail"; the user's design of 24 Nov 2026): every
 // bulk change - when, who, what, how many, result - with filters in the Leads filters' style, each change's leads
 // (before -> after, why one failed) and Undo for reassignments. Data: /api/leads/bulk-history.
+// 29 Nov 2026 (the user): one plain log table (date, change, changed to, done by, leads, changed / already so / failed,
+// status) with View opening that change's leads in a window and Undo; the kind of change in one dropdown; plain, CRM-like colours (29 Nov: chips looked cartoonish).
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Alert, Badge, Button, Col, Form, ListGroup, Modal, Offcanvas, Row, Spinner, Table } from "react-bootstrap";
+import { Alert, Button, Form, Modal, Table } from "react-bootstrap";
+import "./bulkHistory.css";
 import { useUser } from "../../context/UserContext";
 import { useCan } from "../../../hooks/PermissionsContext";
 import { formatTimestamp } from "../../../utils/dateUtils";
@@ -26,12 +29,52 @@ const changeText = (r) => ({
 }[r.action] || r.action);
 const EMPTY = { q: "", by: "", action: "", result: "", dateRange: { startDate: null, endDate: null } };
 
+// Each kind of change: chip label, icon, colour.
+const KINDS = [
+  ["reassign", "Reassign", "fa-user-group", "#2563eb"], ["status", "Status", "fa-circle-half-stroke", "#7c3aed"],
+  ["department", "Department", "fa-building", "#0d9488"], ["lead_source", "Lead source", "fa-filter", "#ea580c"],
+  ["sub_source", "Sub-source", "fa-sitemap", "#ca8a04"], ["contact_type", "Up type", "fa-tag", "#4f46e5"],
+  ["campaign", "Campaign", "fa-bullhorn", "#db2777"], ["note", "Note", "fa-note-sticky", "#d97706"], ["task", "Call task", "fa-phone", "#16a34a"],
+];
+const kindOf = (a) => KINDS.find(([k]) => k === a) || [a, a, "fa-bolt", "#64748b"];
+const leadsText = (n) => `${Number(n || 0).toLocaleString()} ${n === 1 ? "lead" : "leads"}`;
+// The change as one sentence: what was done to how many leads.
+function sentence(r) {
+  const n = <b>{leadsText(r.leads)}</b>;
+  const to = (t) => <b>{t}</b>;
+  switch (r.action) {
+    case "reassign": return <>Reassigned {n} to {to(r.to_label || "Unassigned")}</>;
+    case "status": return <>Changed {n} to {to(statusLabel(r.to_label) || r.to_label)}</>;
+    case "department": return <>Moved {n} to {to(r.to_label)}</>;
+    case "lead_source": return <>Set the lead source of {n} to {to(r.to_label || "None")}</>;
+    case "sub_source": return <>Set the sub-source of {n} to {to(r.to_label || "None")}</>;
+    case "contact_type": return <>Set the up type of {n} to {to(({ internet: "Internet", phone: "Phone Up", walk_in: "Walk-In" })[r.to_label] || r.to_label || "None")}</>;
+    case "campaign": return r.to_label ? <>Put {n} in the campaign {to(r.to_label)}</> : <>Took {n} out of their campaign</>;
+    case "note": return <>Added a note to {n}: <i>&ldquo;{r.to_label}&rdquo;</i></>;
+    case "task": return <>Created a call task on {n}: <i>&ldquo;{r.to_label}&rdquo;</i></>;
+    default: return <>{changeText(r)} ({leadsText(r.leads)})</>;
+  }
+}
+// What the leads were changed to, as plain text (the table's "Changed to" column).
+function toText(r) {
+  switch (r.action) {
+    case "reassign": return r.to_label || "Unassigned";
+    case "status": return statusLabel(r.to_label) || r.to_label || "";
+    case "contact_type": return ({ internet: "Internet", phone: "Phone Up", walk_in: "Walk-In" })[r.to_label] || r.to_label || "None";
+    case "note": case "task": return `“${r.to_label || ""}”`;
+    default: return r.to_label || "None";
+  }
+}
+
 export default function BulkHistoryPage() {
   const router = useRouter();
   const { user, dealerParent } = useUser();
   const dealerId = (dealerParent || user)?.id;
   const timezone = (dealerParent || user)?.dealer_account_information?.time_zone || "America/New_York";
   const canAssign = useCan("Assign Leads");
+  const canManage = useCan("Manage Leads");
+  // Undo a reassignment needs Assign Leads, any other change Manage Leads (the undo API checks the same).
+  const mayUndo = (r) => r.can_undo && (r.action === "reassign" ? canAssign : canManage);
   const [inputs, setInputs] = useState(EMPTY);
   const [applied, setApplied] = useState(inputs);
   const [page, setPage] = useState(1);
@@ -80,12 +123,18 @@ export default function BulkHistoryPage() {
       const res = await fetch(`/api/leads/bulk-history/${row._id}/undo`, { method: "POST", headers: { ...auth(), "Content-Type": "application/json" }, body: "{}" });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error || "Could not undo");
-      setNotice({ variant: "success", text: `Undone: ${body.restored} back to their earlier owner${body.changed_since ? `, ${body.changed_since} changed since (left alone)` : ""}${body.failed ? `, ${body.failed} failed` : ""}.` });
+      setNotice({ variant: "success", text: `Undone: ${body.restored} ${body.restored === 1 ? "lead is" : "leads are"} back as before${body.changed_since ? `, ${body.changed_since} changed since (left alone)` : ""}${body.failed ? `, ${body.failed} failed` : ""}.` });
       load();
     } catch (e) { setNotice({ variant: "danger", text: e.message }); }
   };
 
   const search = () => { setPage(1); setApplied(inputs); };
+  const applyNow = (patch) => { const next = { ...inputs, ...patch }; setInputs(next); setPage(1); setApplied(next); };
+  useEffect(() => {
+    if (inputs.q === applied.q) return undefined;
+    const t = setTimeout(() => { setPage(1); setApplied((a) => ({ ...a, q: inputs.q })); }, 450);
+    return () => clearTimeout(t);
+  }, [inputs.q, applied.q]);
   const clear = () => { setInputs(EMPTY); setPage(1); setApplied(EMPTY); };
   const set = (key) => (e) => setInputs((prev) => ({ ...prev, [key]: e.target.value }));
   const rows = data?.rows || [];
@@ -103,147 +152,118 @@ export default function BulkHistoryPage() {
       <div className="page_body">
         {notice && <Alert variant={notice.variant} dismissible onClose={() => setNotice(null)}>{notice.text}</Alert>}
         {error && <Alert variant="danger" dismissible onClose={() => setError(null)}>{error}</Alert>}
-        <div className="w_card">
-          <Row className="search_filters gx-1 gy-1">
-            <Col xl={3} md={6} xs={12}>
-              <Form.Control size="sm" placeholder="Lead name, phone or email" value={inputs.q} onChange={set("q")}
-                onKeyDown={(e) => { if (e.key === "Enter") search(); }} />
-            </Col>
-            <Col xl={2} md={6} xs={6}>
-              <DateRangePickerComponent dateRange={inputs.dateRange} timezone={timezone} className="w-100"
-                onDateRangeChange={({ startDate, endDate }) => setInputs((prev) => ({ ...prev, dateRange: { startDate, endDate } }))} />
-            </Col>
-            <Col xl={2} md={4} xs={6}>
-              <Form.Select size="sm" value={inputs.by} onChange={set("by")} aria-label="Done by">
-                <option value="">Done by: anyone</option>
-                {(data?.people || []).map((p) => <option key={p} value={p}>{p}</option>)}
-              </Form.Select>
-            </Col>
-            <Col xl={2} md={4} xs={6}>
-              <Form.Select size="sm" value={inputs.action} onChange={set("action")} aria-label="Change">
-                <option value="">All changes</option>
-                <option value="reassign">Reassign</option>
-                <option value="status">Status</option>
-                <option value="department">Department</option>
-                <option value="lead_source">Lead source</option>
-                <option value="sub_source">Sub-source</option>
-                <option value="contact_type">Up type</option>
-                <option value="campaign">Campaign</option>
-                <option value="note">Note</option>
-                <option value="task">Call task</option>
-              </Form.Select>
-            </Col>
-            <Col xl={2} md={4} xs={6}>
-              <Form.Select size="sm" value={inputs.result} onChange={set("result")} aria-label="Result">
-                <option value="">All results</option>
-                <option value="done">Done, nothing failed</option>
-                <option value="failed">With failures</option>
-                <option value="undone">Undone</option>
-              </Form.Select>
-            </Col>
-            <Col xl="auto" md={4} xs={12}>
-              <div className="d-flex gap-1">
-                <Button variant="custom" size="sm" onClick={search}>Search</Button>
-                <Button variant="secondary" size="sm" onClick={clear}>Clear</Button>
-              </div>
-            </Col>
-          </Row>
-
-          <div className="w_card_list mt-3">
-            <ListGroup as="ul" variant="flush">
-              <ListGroup.Item as="li" className="w_card_list_head border-bottom-0">
-                <Row className="align-items-center w-100 g-0">
-                  <Col xs={2}><p className="label"><small>When</small></p></Col>
-                  <Col xs={2}><p className="label"><small>Who</small></p></Col>
-                  <Col xs={3}><p className="label"><small>Change</small></p></Col>
-                  <Col xs={1}><p className="label"><small>Leads</small></p></Col>
-                  <Col xs={3}><p className="label"><small>Result</small></p></Col>
-                  <Col xs={1}><p className="p_bold text-center"><small>Action</small></p></Col>
-                </Row>
-              </ListGroup.Item>
-              {loading ? (
-                <div className="py-3 px-2"><SkeletonRows rows={6} cols={5} /></div>
-              ) : rows.length ? rows.map((r) => (
-                <ListGroup.Item as="li" key={r._id} className="w_card_list_box d-flex align-items-center"
-                  style={r.undone_at ? { borderLeftColor: "var(--secondary3)" } : undefined}>
-                  <Row className={`align-items-center w-100 g-0${r.undone_at ? " text-muted" : ""}`}>
-                    <Col xs={2}><p>{formatTimestamp(r.at, timezone)}</p></Col>
-                    <Col xs={2}><p className="text-truncate">{r.by_name || "—"}</p></Col>
-                    <Col xs={3}><p className="text-truncate">{changeText(r)}</p></Col>
-                    <Col xs={1}><p>{r.leads.toLocaleString()}</p></Col>
-                    <Col xs={3}>
-                      <p className="text-truncate">
-                        {r.undone_at ? `Undone ${formatTimestamp(r.undone_at, timezone)}${r.undone_by_name ? ` by ${r.undone_by_name}` : ""}` : (
-                          <>
-                            <span className="text-success">{r.updated} done</span>
-                            {r.unchanged ? ` · ${r.unchanged} unchanged` : ""}
-                            {r.failed ? <> · <span className="text-danger">{r.failed} failed</span></> : null}
-                          </>
-                        )}
-                      </p>
-                    </Col>
-                    <Col xs={1}>
-                      <div className="d-flex gap-1 w_card_list_btns justify-content-end">
-                        <Button variant="custom" size="sm" title="See each lead" aria-label="See each lead" onClick={() => openRow(r)}>
-                          <i className="fa-regular fa-eye"></i>
-                        </Button>
-                        {r.can_undo && canAssign && (
-                          <Button variant="outline-custom" size="sm" title="Undo" aria-label="Undo" onClick={() => setConfirmUndo(r)}>
-                            <i className="fa-solid fa-rotate-left"></i>
-                          </Button>
-                        )}
-                      </div>
-                    </Col>
-                  </Row>
-                </ListGroup.Item>
-              )) : (
-                <div className="text-center py-4">No bulk changes found.</div>
-              )}
-            </ListGroup>
-            <div className="d-md-flex justify-content-center mt-3">
-              <ListPages current={page} total={data?.pagination?.totalPages || 1} onPage={setPage} />
+        <div className="w_card bh_card">
+          <div className="bh_toolbar">
+            <div className="bh_search">
+              <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+              <Form.Control size="sm" placeholder="Find a lead: name, phone or email" value={inputs.q} onChange={set("q")}
+                onKeyDown={(e) => { if (e.key === "Enter") search(); }} aria-label="Lead name, phone or email" />
             </div>
+            <div className="bh_dates">
+              <DateRangePickerComponent dateRange={inputs.dateRange} timezone={timezone} className="w-100"
+                onDateRangeChange={({ startDate, endDate }) => applyNow({ dateRange: { startDate, endDate } })} />
+            </div>
+            <Form.Select size="sm" className="bh_select" value={inputs.by} onChange={(e) => applyNow({ by: e.target.value })} aria-label="Done by">
+              <option value="">Done by: anyone</option>
+              {(data?.people || []).map((p) => <option key={p} value={p}>{p}</option>)}
+            </Form.Select>
+            <Form.Select size="sm" className="bh_select" value={inputs.action} onChange={(e) => applyNow({ action: e.target.value })} aria-label="Kind of change">
+              <option value="">All changes</option>
+              {KINDS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+            </Form.Select>
+            <Form.Select size="sm" className="bh_select" value={inputs.result} onChange={(e) => applyNow({ result: e.target.value })} aria-label="Result">
+              <option value="">All results</option>
+              <option value="done">Done, nothing failed</option>
+              <option value="failed">With failures</option>
+              <option value="undone">Undone</option>
+            </Form.Select>
+            <Button variant="link" size="sm" className="bh_clear" onClick={clear}>Clear</Button>
+          </div>
+          {data?.pagination && !loading && (
+            <div className="bh_count">{data.pagination.totalItems.toLocaleString()} {data.pagination.totalItems === 1 ? "change" : "changes"}</div>
+          )}
+
+          {/* A plain log table, as in the CRMs the dealers know (29 Nov 2026); View opens the change's leads in a window. */}
+          <div className="table-responsive bh_table_wrap">
+            <Table hover size="sm" className="bh_table mb-0 align-middle">
+              <thead>
+                <tr><th>Date</th><th>Change</th><th>Changed to</th><th>Done by</th><th className="text-end">Leads affected</th>
+                  <th>Result</th><th aria-label="Actions" /></tr>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr><td colSpan={7}><SkeletonRows rows={6} cols={5} /></td></tr>
+                ) : rows.length ? rows.map((r) => (
+                  <tr key={r._id} className={r.undone_at ? "bh_undone" : undefined}>
+                    <td className="text-nowrap">{formatTimestamp(r.at, timezone)}</td>
+                    <td className="text-nowrap">{kindOf(r.action)[1]}</td>
+                    <td className="bh_to" title={toText(r)}>{toText(r)}</td>
+                    <td className="text-nowrap">{r.by_name || "—"}</td>
+                    <td className="text-end">{(r.leads || 0).toLocaleString()}</td>
+                    <td className="small">{r.undone_at ? `Undone${r.undone_by_name ? ` by ${r.undone_by_name}` : ""}` : (
+                      <>{(r.updated || 0).toLocaleString()} changed{r.unchanged ? `, ${r.unchanged.toLocaleString()} already so` : ""}
+                        {r.failed ? <span className="text-danger fw-semibold">, {r.failed.toLocaleString()} failed</span> : null}</>
+                    )}</td>
+                    <td className="text-end">
+                      <div className="bh_btns">
+                        <Button size="sm" variant="outline-custom" onClick={() => openRow(r)}>View</Button>
+                        {mayUndo(r) && <Button size="sm" variant="outline-secondary" onClick={() => setConfirmUndo(r)}>Undo</Button>}
+                      </div>
+                    </td>
+                  </tr>
+                )) : (
+                  <tr><td colSpan={7} className="text-center py-4 text-muted">No bulk changes found.</td></tr>
+                )}
+              </tbody>
+            </Table>
+          </div>
+          <div className="d-md-flex justify-content-center mt-3">
+            <ListPages current={page} total={data?.pagination?.totalPages || 1} onPage={setPage} />
           </div>
         </div>
       </div>
 
-      <Offcanvas show={Boolean(open)} onHide={() => setOpen(null)} placement="end" className="bulk_panel">
-        <Offcanvas.Header closeButton>
-          <Offcanvas.Title>{open ? changeText(open.row) : ""}</Offcanvas.Title>
-        </Offcanvas.Header>
-        <Offcanvas.Body>
+      <Modal show={Boolean(open)} onHide={() => setOpen(null)} size="lg" centered scrollable>
+        <Modal.Header closeButton><Modal.Title as="h5">{open ? `${kindOf(open.row.action)[1]} log` : ""}</Modal.Title></Modal.Header>
+        <Modal.Body>
           {open && (
             <>
-              <p className="text-muted small mb-2">
-                {formatTimestamp(open.row.at, timezone)} · {open.row.by_name || "—"}
-                {open.row.undone_at ? <> · <Badge bg="secondary">Undone</Badge></> : null}
-              </p>
+              <p className="small mb-2">{sentence({ ...open.row, leads: open.pagination?.totalItems ?? open.row.leads })}
+                <span className="text-muted"> · {open.row.by_name || "—"} · {formatTimestamp(open.row.at, timezone)}
+                  {open.row.undone_at ? ` · Undone${open.row.undone_by_name ? ` by ${open.row.undone_by_name}` : ""}` : ""}</span></p>
               {!open.items ? <SkeletonRows rows={8} /> : (
-              <Table size="sm" className="small mb-2">
-                <thead><tr><th>Lead</th><th>Before</th><th>Result</th></tr></thead>
-                <tbody>
-                  {open.items.map((i) => (
-                    <tr key={String(i.lead_id)}>
-                      <td>{i.name || "N/A"}</td>
-                      <td>{open.row.action === "status" ? (statusLabel(i.from_label) || "No status") : (i.from_label || "—")}</td>
-                      <td className={i.result === "failed" ? "text-danger" : i.result === "updated" ? "text-success" : "text-muted"}>
-                        {i.result === "updated" ? "Changed" : i.result === "unchanged" ? "Already so" : `Failed: ${i.reason || ""}`}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
+                <Table bordered hover size="sm" className="small mb-2 align-middle bh_table">
+                  <thead><tr><th>Lead</th><th>Before</th><th>After</th><th>Result</th></tr></thead>
+                  <tbody>
+                    {open.items.map((i) => (
+                      <tr key={String(i.lead_id)}>
+                        <td><a href={`/dealer/leads?selectedLead=true&leadId=${i.lead_id}`}>{i.name || "N/A"}</a></td>
+                        <td>{["note", "task"].includes(open.row.action) ? "—"
+                          : open.row.action === "status" ? (statusLabel(i.from_label) || "No status") : (i.from_label || "—")}</td>
+                        <td>{["note", "task"].includes(open.row.action) ? (open.row.action === "note" ? "+ note" : "+ call task") : toText(open.row)}</td>
+                        <td className={i.result === "failed" ? "text-danger" : i.result === "unchanged" ? "text-muted" : undefined}>
+                          {i.result === "updated" ? "Changed" : i.result === "unchanged" ? "Already so" : `Failed${i.reason ? `: ${i.reason}` : ""}`}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
               )}
               <ListPages current={openPage} total={open.pagination?.totalPages || 1} onPage={(p) => openRow(open.row, p)} size="sm" />
             </>
           )}
-        </Offcanvas.Body>
-      </Offcanvas>
+        </Modal.Body>
+        <Modal.Footer><Button size="sm" variant="outline-custom" onClick={() => setOpen(null)}>Close</Button></Modal.Footer>
+      </Modal>
 
       <Modal show={Boolean(confirmUndo)} onHide={() => setConfirmUndo(null)} centered>
-        <Modal.Header closeButton><Modal.Title as="h5">Undo this reassignment?</Modal.Title></Modal.Header>
+        <Modal.Header closeButton><Modal.Title as="h5">Undo this change?</Modal.Title></Modal.Header>
         <Modal.Body>
-          {confirmUndo && `${confirmUndo.updated} leads go back to the owner each had before. A lead someone changed since is left alone.`}
+          {confirmUndo && <>
+            <p className="mb-2">{sentence(confirmUndo)}</p>
+            <p className="mb-0 text-muted small">{confirmUndo.action === "note" ? `The note is removed from ${leadsText(confirmUndo.updated)}.`
+              : confirmUndo.action === "task" ? `The call task is removed from ${leadsText(confirmUndo.updated)}.`
+              : `${leadsText(confirmUndo.updated)} go back to what each had before.`} A lead someone changed since is left alone.</p>
+          </>}
         </Modal.Body>
         <Modal.Footer>
           <Button variant="secondary" size="sm" onClick={() => setConfirmUndo(null)}>Cancel</Button>

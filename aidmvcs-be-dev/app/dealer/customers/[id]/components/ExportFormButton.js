@@ -1,28 +1,24 @@
 "use client";
-// "Export to form" on the customer's profile (the user, 16 Nov 2026): a list of the dealership's forms (Forms Library).
-// Clicking one opens a check before anything is printed (the user, 17 Nov 2026: "pop up - these are the fields that
-// will be filled; if someone needs to add data they can, then print"): every blank of the form with what it will get,
-// each editable; blanks with no data can be typed in; signatures, initials and checkboxes are done by hand. A customer
-// with more than one lead picks the deal at the top (its vehicle, trade-ins and salesperson go in). Then Download or
-// Print - the dealer's own PDF with the data in its blanks.
 import { useEffect, useState } from "react";
-import { Alert, Badge, Button, Dropdown, Form, Modal, Spinner, Table } from "react-bootstrap";
+import { Alert, Badge, Button, Form, Modal, Spinner, Table } from "react-bootstrap";
 
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("dealertoken")}` });
 const leadLabel = (l) => [[l.vehicle_year, l.vehicle_make, l.vehicle_model].filter(Boolean).join(" ") || "No vehicle",
   l.fe_lead_status, l.createdAt ? new Date(l.createdAt).toLocaleDateString() : null].filter(Boolean).join(" · ");
 
-// asTool: shown as an icon tool in the profile's toolbar (icon over a short label).
-export default function ExportFormButton({ customerId, dealerId, asTool = false, onMessage }) {
+export default function ExportFormButton({ customerId, dealerId, asTool = false, onMessage, pill = null, leadId = null }) {
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState([]);
+  const [dealId, setDealId] = useState(leadId);
   const [forms, setForms] = useState(null);
   const [leads, setLeads] = useState([]);
-  const [checking, setChecking] = useState(null); // { form, lead_id }
-  const [blanks, setBlanks] = useState(null); // from POST /api/forms/export { check: true }
-  const [typed, setTyped] = useState({}); // id -> what staff typed
+  const [checking, setChecking] = useState(null);
+  const [blanks, setBlanks] = useState(null);
+  const [typed, setTyped] = useState({});
   const [busy, setBusy] = useState(false);
   const [checkError, setCheckError] = useState(null);
-  const [ownMessage, setOwnMessage] = useState(null); // { variant, text }
-  // In the profile toolbar the message is shown by the header, full width under the toolbar (17 Nov 2026).
+  const [ownMessage, setOwnMessage] = useState(null);
+
   const message = onMessage ? null : ownMessage;
   const setMessage = (m) => (onMessage ? onMessage(m) : setOwnMessage(m));
 
@@ -36,6 +32,7 @@ export default function ExportFormButton({ customerId, dealerId, asTool = false,
       ]);
       setForms(f.templates || []);
       setLeads(l.data || []);
+      setDealId((d) => d || l.data?.[0]?._id || null);
     } catch { setForms([]); }
   };
 
@@ -43,7 +40,6 @@ export default function ExportFormButton({ customerId, dealerId, asTool = false,
     headers: { ...auth(), "Content-Type": "application/json" },
     body: JSON.stringify({ dealer_id: dealerId, template_id: form.id, customer_id: customerId, lead_id: leadId || null, ...extra }) });
 
-  // What each blank will get, for the deal picked.
   useEffect(() => {
     if (!checking) return undefined;
     let live = true;
@@ -58,6 +54,33 @@ export default function ExportFormButton({ customerId, dealerId, asTool = false,
   const valueOf = (b) => (Object.hasOwn(typed, b.id) ? typed[b.id] : b.value);
   const changed = (blanks || []).filter((b) => !b.hand && Object.hasOwn(typed, b.id) && typed[b.id] !== b.value);
 
+  const printPicked = async () => {
+    const list = (shown || []).filter((f) => picked.includes(f.id));
+    setBusy(true);
+    let done = 0;
+    const failed = [];
+    for (const form of list) {
+      try {
+        const res = await post(form, dealId, {});
+        if (!res.ok) throw new Error();
+        const url = URL.createObjectURL(await res.blob());
+        const frame = document.createElement("iframe");
+        frame.style.position = "fixed"; frame.style.width = "0"; frame.style.height = "0"; frame.style.border = "0";
+        frame.src = url;
+        await new Promise((resolve) => {
+          frame.onload = () => { try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch { window.open(url, "_blank"); } resolve(); };
+          document.body.appendChild(frame);
+        });
+        setTimeout(() => { frame.remove(); URL.revokeObjectURL(url); }, 120000);
+        done += 1;
+      } catch { failed.push(form.name); }
+    }
+    setBusy(false);
+    setPicking(false);
+    setPicked([]);
+    setMessage({ variant: failed.length ? "warning" : "success", text: `${done} form(s) sent to print.${failed.length ? ` Could not print: ${failed.join(", ")}.` : ""}` });
+  };
+
   const exportForm = async (print) => {
     const { form, lead_id: leadId } = checking;
     setBusy(true); setCheckError(null);
@@ -68,7 +91,6 @@ export default function ExportFormButton({ customerId, dealerId, asTool = false,
       const name = decodeURIComponent((res.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/)?.[1] || `${form.name}.pdf`);
       const url = URL.createObjectURL(await res.blob());
       if (print) {
-        // Print the filled PDF straight away (the browser's print dialog), without saving it first.
         const frame = document.createElement("iframe");
         frame.style.position = "fixed"; frame.style.width = "0"; frame.style.height = "0"; frame.style.border = "0";
         frame.src = url;
@@ -87,24 +109,55 @@ export default function ExportFormButton({ customerId, dealerId, asTool = false,
     } catch (e) { setCheckError(e.message); } finally { setBusy(false); }
   };
 
-  const choose = (form) => setChecking({ form, lead_id: leads[0]?._id || null });
+  const choose = (form) => { setPicking(false); setChecking({ form, lead_id: dealId || leads[0]?._id || null }); };
+  const open = () => { setPicking(true); setPicked([]); loadLists(); };
   const fillable = (blanks || []).filter((b) => !b.hand);
   const byHand = (blanks || []).filter((b) => b.hand);
+  const shown = forms && pill?.match ? forms.filter((f) => pill.match.test(f.name || "")) : forms;
 
   return (
     <>
-      <Dropdown onToggle={(open) => { if (open) loadLists(); }}>
-        <Dropdown.Toggle variant={asTool ? "link" : "outline-custom"} size="sm" disabled={busy} className={asTool ? "cp_tool act_forms" : ""}
-          title="Export to form">
+      {pill ? (
+        <button type="button" disabled={busy} className={pill.className || "pl_pill"} title={pill.title || pill.label} onClick={open}>
+          {busy ? <Spinner size="sm" /> : pill.label}
+        </button>
+      ) : (
+        <Button variant={asTool ? "link" : "outline-custom"} size="sm" disabled={busy} className={asTool ? "cp_tool act_forms" : ""}
+          title="Print forms" onClick={open}>
           {busy ? <Spinner size="sm" /> : <><i className={`${asTool ? "fa-duotone" : "fa-regular"} fa-file-pdf${asTool ? "" : " me-2"}`} />{asTool ? "Forms" : "Export to form"}</>}
-        </Dropdown.Toggle>
-        <Dropdown.Menu className="cp_forms_menu" style={{ maxHeight: 320, overflowY: "auto" }}
-          popperConfig={{ strategy: "fixed" }} renderOnMount>
-          {forms === null && <Dropdown.ItemText><Spinner size="sm" /></Dropdown.ItemText>}
-          {forms?.length === 0 && <Dropdown.ItemText className="small text-muted">No forms yet - upload them in Admin → Forms Library.</Dropdown.ItemText>}
-          {forms?.map((f) => <Dropdown.Item key={f.id} onClick={() => choose(f)}>{f.name}</Dropdown.Item>)}
-        </Dropdown.Menu>
-      </Dropdown>
+        </Button>
+      )}
+      <Modal show={picking} onHide={() => !busy && setPicking(false)} size="lg" centered scrollable>
+        <Modal.Header closeButton><Modal.Title as="h5">Please Select a Form</Modal.Title></Modal.Header>
+        <Modal.Body className="p-0">
+          {leads.length > 1 && (
+            <div className="px-3 pt-3">
+              <Form.Label className="mb-1 small fw-semibold">Deal</Form.Label>
+              <Form.Select size="sm" value={dealId || ""} onChange={(e) => setDealId(e.target.value)}>
+                {leads.map((l) => <option key={l._id} value={l._id}>{leadLabel(l)}</option>)}
+              </Form.Select>
+            </div>
+          )}
+          <div className="d-flex align-items-center px-3 py-2 border-bottom">
+            <Form.Check id="forms-all" label={<strong>Select All</strong>} disabled={!shown?.length}
+              checked={!!shown?.length && picked.length === shown.length}
+              onChange={(e) => setPicked(e.target.checked ? (shown || []).map((f) => f.id) : [])} />
+            <Button variant="custom" size="sm" className="ms-auto" disabled={busy || !picked.length} onClick={printPicked}>
+              {busy ? <Spinner size="sm" /> : <><i className="fa-solid fa-print me-1" />Print{picked.length ? ` (${picked.length})` : ""}</>}
+            </Button>
+          </div>
+          {forms === null && <div className="text-center p-4"><Spinner animation="border" /></div>}
+          {shown?.length === 0 && <p className="small text-muted p-3 mb-0">{pill?.match ? (pill.empty || "No matching form yet - add it in Admin → Forms Library.") : "No forms yet - upload them in Admin → Forms Library."}</p>}
+          {shown?.map((f) => (
+            <div key={f.id} className="d-flex align-items-center gap-3 px-3 py-2 border-bottom">
+              <Form.Check aria-label={`Select ${f.name}`} checked={picked.includes(f.id)}
+                onChange={(e) => setPicked((p) => (e.target.checked ? [...p, f.id] : p.filter((x) => x !== f.id)))} />
+              <button type="button" className="btn btn-link p-0 text-start text-decoration-none" onClick={() => choose(f)}
+                title="Check the blanks, then print or download">{f.name}</button>
+            </div>
+          ))}
+        </Modal.Body>
+      </Modal>
       {message && (
         <Alert variant={message.variant} dismissible onClose={() => setOwnMessage(null)} className="py-1 px-2 small mb-0 mt-1 w-100">
           {message.text}

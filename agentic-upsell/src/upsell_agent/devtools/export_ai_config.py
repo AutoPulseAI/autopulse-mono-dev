@@ -474,6 +474,7 @@ def compliance() -> list[dict[str, Any]]:
             "judge_before_sending": _module("judge").ON,
             # The user, 19 Nov 2026: a customer reply restarts the Day 91 clock (a lead that never replied still closes).
             "reply_restarts_day_91": _module("lifecycle").REPLY_RESTARTS_DAY_91,
+            "close_stuck_no_contact": True,
             # Betsy, 22 Oct 2026 (item 9): "I'm busy" -> what time works, and the check-back then.
             "busy_rule": _decide().BUSY_RULE, "busy_phrases": list(_decide().BUSY_PHRASES)}},
         # The user / Betsy, 25 Oct 2026: "check things at every message" - the last look before any message leaves.
@@ -607,7 +608,7 @@ LOCKED = {"prompts": ["extract", "judge"]}
 
 
 # Bump when the shape of a built-in item changes: an item nobody has edited yet takes the new built-in version.
-DEFAULTS_REVISION = 43  # 43: Service follow-up cadence for service leads (23 Nov 2026); 42: a customer reply restarts Day 91 (19 Nov 2026); 41: bought-elsewhere escalation
+DEFAULTS_REVISION = 45  # 45: close stuck leads with no phone or email (4 Dec 2026); 44: staff "Opted Out" -> the DND workflow (27 Nov 2026); 43: Service follow-up cadence for service leads (23 Nov 2026); 42: a customer reply restarts Day 91 (19 Nov 2026); 41: bought-elsewhere escalation
 
 
 def export() -> dict[str, Any]:

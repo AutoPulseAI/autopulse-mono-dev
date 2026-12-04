@@ -6,6 +6,7 @@ import LeadForm from "./components/LeadForm";
 import ViewConversations from "./components/viewConversations";
 import { Button } from "react-bootstrap";
 import { BackButton } from "../components/backLink";
+import { customerLeadHref, customerLeadHrefById, markLeadRead } from "../utils/leadProfileLink";
 
 // Content component that uses useSearchParams
 function LeadManagementContent() {
@@ -15,6 +16,7 @@ function LeadManagementContent() {
   const [selectedLead, setSelectedLead] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [opening, setOpening] = useState(() => Boolean(searchParams.get('leadId') || searchParams.get('lead')));
 
     // ✅ Detect screen size for responsive behavior (<992px = mobile)
     useEffect(() => {
@@ -48,12 +50,15 @@ function LeadManagementContent() {
     const leadId = searchParams.get('leadId') || searchParams.get('lead');
     if (!leadId || selectedLead?._id === leadId) return;
     let cancelled = false;
+    setOpening(true);
     (async () => {
       try {
-        const res = await fetch(`/api/leads/${leadId}`, {
-          headers: { Authorization: `Bearer ${localStorage.getItem('dealertoken')}` },
-        });
-        const data = await res.json();
+        const { href, lead } = await customerLeadHrefById(leadId);
+        if (!cancelled && href) {
+          router.replace(href);
+          return;
+        }
+        const data = { lead };
         if (!cancelled && data?.lead) {
           if (searchParams.get('selectedLead') !== 'true') {
             const params = new URLSearchParams(window.location.search);
@@ -67,11 +72,18 @@ function LeadManagementContent() {
       } catch (error) {
         console.error('Could not open the lead from the link:', error);
       }
+      if (!cancelled) setOpening(false);
     })();
     return () => { cancelled = true; };
   }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleLeadSelect = async (lead) => {
+    const href = customerLeadHref(lead) || (lead?._id ? (await customerLeadHrefById(lead._id)).href : null);
+    if (href) {
+      markLeadRead(lead._id);
+      if (new URLSearchParams(window.location.search).get('leadId')) router.replace(href); else router.push(href);
+      return;
+    }
     setSelectedLead(lead);
     setIsOpen(false);
     
@@ -143,7 +155,12 @@ function LeadManagementContent() {
       </div>
 
       <div className="page_body">
-        {selectedLead ? (
+        {opening && !selectedLead ? (
+          <div className="d-flex justify-content-center align-items-center" style={{ height: '300px' }}>
+            <div className="spinner-border text-dark" role="status"><span className="visually-hidden">Loading...</span></div>
+            <span className="ms-3">Opening the customer profile...</span>
+          </div>
+        ) : selectedLead ? (
           <ViewConversations
             lead={selectedLead}
             onBack={handleClose}

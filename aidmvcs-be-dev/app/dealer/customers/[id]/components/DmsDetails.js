@@ -1,9 +1,4 @@
 "use client";
-// "Key information" on the customer profile: what the dealership's DMS sales file says about this customer
-// (17 Nov 2026, BB's DealerSocket / VinSolutions screenshots): birthday, middle name, company or individual, other
-// emails, the DMS's Do Not Call / Email / Mail, the co-buyer, and each financed or leased car with its last payment
-// date. The yellow bar shows when the latest lease ends (DealerSocket's "eol" bar). Read-only (app/lib/dmsProfile.js);
-// empty when the customer has no DMS sale.
 import { useState } from "react";
 import { formatCurrency } from "../../../../utils/formatCurrency";
 
@@ -57,7 +52,7 @@ export function LeaseBar({ dms }) {
   );
 }
 
-export default function DmsDetails({ dms }) {
+export default function DmsDetails({ dms, hidePerson = false, hideCoBuyer = false }) {
   const [open, setOpen] = useState(true);
   if (!dms?.person && !dms?.finance?.length) return null;
   return (
@@ -69,14 +64,18 @@ export default function DmsDetails({ dms }) {
       </button>
       {open && (
         <div className="cp_body">
-          <section className="cp_section">
-            <h6 className="cp_section_title"><i className="fa-solid fa-id-card" />Customer</h6>
-            {dms.person ? <Person p={dms.person} /> : <p className="small text-muted mb-0">No buyer details in the DMS.</p>}
-          </section>
-          <section className="cp_section">
-            <h6 className="cp_section_title"><i className="fa-solid fa-user-group" />Co-buyer</h6>
-            {dms.co_buyer ? <Person p={dms.co_buyer} /> : <p className="small text-muted mb-0">No co-buyer on the latest deal.</p>}
-          </section>
+          {!hidePerson && (
+            <section className="cp_section">
+              <h6 className="cp_section_title"><i className="fa-solid fa-id-card" />Customer</h6>
+              {dms.person ? <Person p={dms.person} /> : <p className="small text-muted mb-0">No buyer details in the DMS.</p>}
+            </section>
+          )}
+          {!hideCoBuyer && (
+            <section className="cp_section">
+              <h6 className="cp_section_title"><i className="fa-solid fa-user-group" />Co-buyer</h6>
+              {dms.co_buyer ? <Person p={dms.co_buyer} /> : <p className="small text-muted mb-0">No co-buyer on the latest deal.</p>}
+            </section>
+          )}
           <section className="cp_section">
             <h6 className="cp_section_title"><i className="fa-solid fa-file-invoice-dollar" />Finance &amp; lease</h6>
             {!dms.finance?.length && <p className="small text-muted mb-0">No financed or leased deal (cash or none).</p>}

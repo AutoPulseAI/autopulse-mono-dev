@@ -1,17 +1,6 @@
 "use client";
-// What the AI is doing with one lead, for staff: on/off for this lead, the stage
-// in the client's words and why, the opportunity day, the next scheduled touch,
-// the appointment, an open call task, recent history and consent per channel.
-//
-// Shown on the lead's conversation screen (leads/components/viewConversations.js),
-// in the Lead Details drawer (leads/components/LeadDetailsSidebar.js) and in the
-// drawers on the Call Tasks and AI Alerts pages.
-//
-// Sections render only when the AI service sends their data, so new profile
-// fields (e.g. SOLD PENDING ownership, customer active/inactive, recall and
-// maintenance) can be added as one more <Section> below without touching the rest.
 
-import { useCallback, useEffect, useState, isValidElement } from "react";
+import { useCallback, useEffect, useRef, useState, isValidElement } from "react";
 import Link from "next/link";
 import { Alert, Badge, Button, Form, Modal, Spinner } from "react-bootstrap";
 import {
@@ -37,16 +26,12 @@ function Section({ title, icon, children }) {
 
 function Row({ label, children }) {
   if (children === null || children === undefined || children === "" || children === false) return null;
-  // The AI service's profile grows as workflows are added. A section that arrives as a record where this
-  // panel expected plain text must not take the whole lead screen down: skip the row instead.
   if (typeof children === "object" && !Array.isArray(children) && !isValidElement(children)) return null;
   return (
     <p className="mb-1 small"><strong>{label}:</strong> {children}</p>
   );
 }
 
-// Generic renderer for profile sections other streams add (ownership, recall...):
-// a flat object of simple values shown as label/value rows.
 function ExtraSection({ title, data }) {
   if (!data || typeof data !== "object") return null;
   const rows = Object.entries(data).filter(([, v]) => v !== null && v !== undefined && typeof v !== "object");
@@ -62,7 +47,6 @@ function ExtraSection({ title, data }) {
   );
 }
 
-// The client's three sales lead buckets (blueprint section 2).
 const BUCKET_LABELS = {
   credit: "Credit / financing",
   trade_in: "Trade-in / sell my car",
@@ -78,7 +62,7 @@ const EXTRA_SECTIONS = [
   ["sold_pending", "Sold Pending"],
 ];
 
-export default function AiLeadPanel({ leadId, leadStatus = null, className = "w_card mb-2" }) {
+export default function AiLeadPanel({ leadId, leadStatus = null, className = "w_card mb-2", compact = false }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -87,19 +71,27 @@ export default function AiLeadPanel({ leadId, leadStatus = null, className = "w_
   const [reason, setReason] = useState("");
   const [showAllHistory, setShowAllHistory] = useState(false);
 
+  const loadSeq = useRef(0);
   const load = useCallback(async () => {
     if (!leadId) return;
+    const seq = ++loadSeq.current;
     setLoading(true);
     setError("");
     try {
-      const fresh = await aiFetch(`/api/dealer-ai/leads/${leadId}`);
+      let fresh;
+      try { fresh = await aiFetch(`/api/dealer-ai/leads/${leadId}`); } catch (e) {
+        if (e?.name !== "TypeError") throw e;
+        await new Promise((r) => setTimeout(r, 1500));
+        fresh = await aiFetch(`/api/dealer-ai/leads/${leadId}`);
+      }
+      if (seq !== loadSeq.current) return fresh;
       setData(fresh);
       return fresh;
     } catch (err) {
-      setError(err.message);
+      if (seq === loadSeq.current) setError(err.message);
       return null;
     } finally {
-      setLoading(false);
+      if (seq === loadSeq.current) setLoading(false);
     }
   }, [leadId]);
 
@@ -117,9 +109,6 @@ export default function AiLeadPanel({ leadId, leadStatus = null, className = "w_
       });
       setConfirmOff(false);
       setReason("");
-      // The AI applies the change from its queue, which can take a few seconds: keep re-reading until it shows the
-      // new state (client, 12 Oct 2026 - "when you turn AI off, you cannot turn it back on": the switch was re-read
-      // after 1.5 s, before the change landed, and flipped back).
       for (let i = 0; i < 8; i += 1) {
         await new Promise((r) => setTimeout(r, 1500));
         const fresh = await load();
@@ -138,8 +127,6 @@ export default function AiLeadPanel({ leadId, leadStatus = null, className = "w_
   const profile = data?.profile;
   const life = profile?.lifecycle || {};
   const aiStatus = profile?.lead?.status;
-  // A repeat lead is worked on the customer's open lead, so the AI is on for it there (client, 12 Oct 2026: the
-  // switch showed Off on every repeat lead and "couldn't be turned back on").
   const linkedTo = profile?.lead?.duplicate_of || null;
   const aiOnForLead = profile
     ? !AI_STOPPED.includes(linkedTo ? profile.lead.workflow_status : aiStatus) : true;
@@ -151,7 +138,6 @@ export default function AiLeadPanel({ leadId, leadStatus = null, className = "w_
   const appointment = life.appointment;
   const callTask = profile?.call_task;
   const notice = profile?.staff_notice;
-  // The lead bucket arrives as a record: { bucket, original_bucket, why, overridden, ... } (older builds: a word).
   const bucketInfo = profile?.bucket ?? life.bucket;
   const bucketKey = typeof bucketInfo === "string" ? bucketInfo : bucketInfo?.bucket;
   const originalBucket = typeof bucketInfo === "object" ? bucketInfo?.original_bucket : null;
@@ -159,13 +145,51 @@ export default function AiLeadPanel({ leadId, leadStatus = null, className = "w_
     ? (BUCKET_LABELS[bucketKey] || bucketKey)
       + (originalBucket && originalBucket !== bucketKey ? ` (came in as ${BUCKET_LABELS[originalBucket] || originalBucket})` : "")
     : null;
-  // PLAN_4 stream L: new / used now, and as the lead came in (kept for reporting).
   const vehicleType = vehicleTypeText(profile?.vehicle_type ?? profile?.lead);
   const oppDay = typeof life.opportunity_age_days === "number" ? life.opportunity_age_days + 1 : null;
   const channels = data?.consent?.channels;
-  // Client, 20 Oct 2026 (Betsy, Josh Opray texted STOP and the panel still showed a text nudge): after a STOP the
-  // AI keeps working the lead by email and calls only - say so, and never show a text as the next touch.
   const textsStopped = Boolean(channels?.sms?.opted_out);
+
+  if (compact) {
+    return (
+      <div className={className}>
+        {data && !dealerAiOff && (
+          <Form.Check type="switch" id={`ai-lead-switch-c-${leadId}`} label="AI Active" reverse checked={aiOnForLead} disabled={saving}
+            title={!aiOnForLead && profile?.lead?.status_reason ? profile.lead.status_reason : undefined}
+            onChange={(e) => (e.target.checked ? setAiForLead(true) : setConfirmOff(true))} />
+        )}
+        {data && dealerAiOff && <small className="text-muted">AI off for the dealership</small>}
+        {!data && loading && <Spinner animation="border" size="sm" />}
+        {error && !data && <small className="text-danger">{error}</small>}
+      <Modal show={confirmOff} onHide={() => setConfirmOff(false)} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>Turn the AI off for this lead?</Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="bg_gray">
+          <p className="mb-2">
+            The AI will stop replying to this customer and cancel its scheduled follow-ups. You can turn it back on
+            at any time.
+          </p>
+          <Form.Group>
+            <Form.Label>Reason (optional)</Form.Label>
+            <Form.Control
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="e.g. I'm handling this customer myself"
+              maxLength={300}
+            />
+          </Form.Group>
+        </Modal.Body>
+        <Modal.Footer className="border-0 pt-0 justify-content-center bg_gray">
+          <Button variant="secondary" onClick={() => setConfirmOff(false)} disabled={saving}>Cancel</Button>
+          <Button variant="custom" onClick={() => setAiForLead(false)} disabled={saving}>
+            {saving && <Spinner animation="border" size="sm" className="me-2" />}Turn AI off
+          </Button>
+        </Modal.Footer>
+      </Modal>
+      </div>
+    );
+  }
 
   return (
     <div className={className}>
@@ -244,8 +268,7 @@ export default function AiLeadPanel({ leadId, leadStatus = null, className = "w_
           {profile && (
             <>
               <Section title="Where the lead stands" icon="fa-signal-bars">
-                {/* Client, 18 Oct 2026 (Betsy changed the status and the panel still showed the old one): the lead's
-                    own status first, the AI's stage under it. */}
+
                 {leadStatus && <Row label="Lead status"><strong>{leadStatus}</strong></Row>}
                 {life.label ? (
                   <p className="mb-1">
@@ -344,7 +367,6 @@ export default function AiLeadPanel({ leadId, leadStatus = null, className = "w_
               {EXTRA_SECTIONS.map(([key, title]) => (
                 <ExtraSection key={key} title={title} data={profile[key] || life[key]} />
               ))}
-              {/* PLAN_4 stream X2: confirm / close a recall for a delivered vehicle's VIN. */}
               {profile?.ownership?.vehicles?.some((v) => v?.vin) && <RecallsSection leadId={leadId} />}
 
               {history.length > 0 && (

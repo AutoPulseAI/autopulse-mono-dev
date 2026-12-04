@@ -42,6 +42,7 @@ from upsell_agent.events.models import (
     LeadCreatedEvent,
     LeadPausedEvent,
     LeadResumedEvent,
+    VisitRemovedEvent,
 )
 from upsell_agent.integrations.mongodb import (
     AI_LEAD_STATE_COLLECTION,
@@ -1278,6 +1279,9 @@ async def handle_lead_paused(event: LeadPausedEvent, deps: TurnDeps | None = Non
         lead = await find_lead(db, event.lead_id)
         customer_id = lead_customer_id(lead, db.dealer_id)
         prior = await db.collection(AI_LEAD_STATE_COLLECTION).find_one({"lead_id": event.lead_id}) or {}
+        if stage_event == "sales_visit" and prior.get("stage") != lifecycle.Stage.SALES_VISIT.value:
+            await db.collection(AI_LEAD_STATE_COLLECTION).update_one({"lead_id": event.lead_id}, {"$set": {
+                "pre_visit": {**{k: prior.get(k) for k in PRE_VISIT_FIELDS}, "at": clock.now()}}})
         detail: dict[str, Any] = {}
         if stage_event == "appointment_set":
             booking = (lead or {}).get("booking") or {}
@@ -1659,6 +1663,99 @@ async def _resolve_review(db: DealerScopedDatabase, customer_id: str | None, lea
     await db.collection(AI_LEAD_STATE_COLLECTION).update_one(
         {"lead_id": lead_id}, {"$set": {"compliance_review": None}})
     return True
+
+
+PRE_VISIT_FIELDS = ("stage", "status", "status_reason", "with_person", "cadence", "day91_anchor", "appointment",
+                    "next_action", "unsold_reason", "sold_pending", "sold_delivered_at", "delivery_date",
+                    "opportunity_status")
+VISIT_EVENTS = {"sales_visit", "sold_pending", "sold_delivered", "unsold"}
+VISIT_REASON = 'Staff moved the lead to "Visited"'
+OFF_STATUSES = {"paused", "handoff", "opted_out"}
+VISIT_MATCH_SECONDS = 900
+
+
+async def handle_visit_removed(event: VisitRemovedEvent) -> dict[str, Any]:
+    from upsell_agent.agent import ownership
+    from upsell_agent.integrations.mongodb import AI_VEHICLE_OWNERSHIP_COLLECTION
+
+    db = dealer_scoped_db(event.dealer_id)
+    states = db.collection(AI_LEAD_STATE_COLLECTION)
+    state = await states.find_one({"lead_id": event.lead_id}) or {}
+    history = state.get("stage_history") or []
+    at = next((i for i in range(len(history) - 1, -1, -1) if history[i].get("event") == "sales_visit"), None)
+    if at is None:
+        return {"status": "no_visit"}
+    visit = history[at]
+    visit_at = _aware(visit.get("at")) or clock.now()
+    told_at = _aware(event.checked_in_at)
+    if told_at and abs((visit_at - told_at).total_seconds()) > VISIT_MATCH_SECONDS:
+        return {"status": "no_visit", "reason": "the AI's last visit isn't this check-in"}
+    later = history[at + 1:]
+    snap = state.get("pre_visit") or {}
+    if _aware(snap.get("at")) and abs((_aware(snap.get("at")) - visit_at).total_seconds()) > 300:
+        snap = {}
+    now = clock.now()
+    current = lifecycle.stage_of(state.get("stage"))
+    prior = lifecycle.stage_of(snap.get("stage") or visit.get("from"))
+    restore = prior is not None and all(h.get("event") in VISIT_EVENTS for h in later)
+    fields: dict[str, Any] = {"appointment.showed": False} if state.get("appointment") else {}
+    unset: dict[str, str] = {"pre_visit": "", **({"appointment.showed_at": ""} if state.get("appointment") else {})}
+    push = None
+    if restore:
+        fields.update(stage=prior.value, stage_label=lifecycle.STAGE_LABELS[prior], stage_at=now,
+                      stage_reason="Check-in deleted on the Desk Log", stage_source="staff_status",
+                      workflow_entered_at=now, **({"previous_stage": current.value} if current else {}))
+        for key in ("cadence", "day91_anchor", "next_action", "unsold_reason", "sold_pending", "sold_delivered_at",
+                    "delivery_date", "with_person"):
+            if snap.get(key) is not None:
+                fields[key] = snap[key]
+            elif snap or key in ("unsold_reason", "sold_pending", "sold_delivered_at", "delivery_date"):
+                unset[key] = ""
+        if snap.get("appointment"):
+            fields.pop("appointment.showed", None)
+            unset.pop("appointment.showed_at", None)
+            fields["appointment"] = {k: v for k, v in snap["appointment"].items() if k not in ("showed", "showed_at")}
+        fields["opportunity_status"] = snap.get("opportunity_status") or ownership.opportunity_status(prior.value)
+        push = {"stage_history": {"$each": [{"at": now, "from": current.value if current else None, "to": prior.value,
+                                             "rule": "visit_removed", "reason": "Check-in deleted on the Desk Log",
+                                             "event": "visit_removed", "source": "staff_status"}],
+                                  "$slice": -lifecycle.HISTORY_LIMIT}}
+    status, reason = state.get("status"), str(state.get("status_reason") or "")
+    if not restore or (status in OFF_STATUSES and not reason.startswith(VISIT_REASON)):
+        keep = status
+    elif snap:
+        keep = snap.get("status") or "active"
+        fields["status_reason"] = snap.get("status_reason")
+    else:
+        keep = "paused" if prior == lifecycle.Stage.OPTED_OUT or prior in lifecycle.CLOSED_STAGES else "active"
+        fields["status_reason"] = None if keep == "active" else reason
+    if keep != status:
+        fields["status"] = keep
+        fields["status_at"] = now
+        if keep == "active":
+            fields["resumed_at"] = now
+    update: dict[str, Any] = {"$set": fields, "$unset": unset}
+    if push:
+        update["$push"] = push
+    await states.update_one({"lead_id": event.lead_id}, update)
+    cancelled = await db.collection(SCHEDULED_FOLLOWUPS_COLLECTION).update_many(
+        {"lead_id": event.lead_id, "status": {"$in": ["pending", "standby"]}, "created_at": {"$gte": visit_at}},
+        {"$set": {"status": "cancelled", "reason": "check-in deleted", "closed_at": now}})
+    await cancel_call_task(db, event.lead_id, reason="check-in deleted", include_open=True, keep_requested=True)
+    removed = await db.collection(AI_VEHICLE_OWNERSHIP_COLLECTION).update_many(
+        {"lead_id": event.lead_id, "vehicle_source": ownership.SOURCE_DEALER_SALE, "created_at": {"$gte": visit_at},
+         "ownership_status": ownership.VEHICLE_ACTIVE},
+        {"$set": {"ownership_status": ownership.VEHICLE_REMOVED, "removed_at": now, "updated_at": now}})
+    out: dict[str, Any] = {"status": keep, "restored_stage": prior.value if restore and prior else None,
+                           "followups_cancelled": cancelled.modified_count,
+                           "ownership_removed": removed.modified_count}
+    if restore and prior and current != prior:
+        await lifecycle.cancel_stale_work(db, event.lead_id, prior, reason="check-in deleted")
+    if keep == "active":
+        out["replanned"] = await replan_workflow(db, event.lead_id, reason="check-in deleted")
+    out["customer_status"] = await ownership.recalculate_customer_status(
+        db, state.get("customer_id"), reason=f"check-in deleted on lead {event.lead_id}")
+    return out
 
 
 async def handle_lead_resumed(event: LeadResumedEvent) -> dict[str, Any]:
