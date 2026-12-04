@@ -29,7 +29,7 @@ const detail = (t) => {
     fields: (v.fields || []).map((f, i) => ({ n: i + 1, id: f.id, label: f.label, page: f.page,
       x: f.x, y: f.y, w: f.w, h: f.h, source: f.source || null,
       fills_with: f.source && f.fill_policy !== 'person' ? sourceLabel(f.source) : f.field_type === 'replace' && f.text ? `"${f.text}"` : null,
-      text: f.text || null,
+      text: f.text || null, bold: Boolean(f.bold), font_size: f.font_size || null,
       field_type: f.field_type || 'text', context: f.context || 'buyer', fill_policy: f.fill_policy || (f.source ? 'automatic' : 'person'),
       confidence: f.confidence ?? null, corrected: Boolean(f.corrected), kind: KIND_NAME[f.kind] || 'Blank line',
       option: f.option || null, group: f.group || null, section: f.section || null })),
@@ -78,6 +78,12 @@ function correctFields(v, list) {
       if (f.field_type !== 'replace') f.text = undefined;
     }
     if (c.text !== undefined && f.field_type === 'replace') f.text = String(c.text || '').replace(/\s+/g, ' ').trim().slice(0, 200) || undefined;
+    if (c.bold !== undefined && f.field_type === 'replace') f.bold = Boolean(c.bold) || undefined;
+    if (c.font_size !== undefined && f.field_type === 'replace') {
+      const n = Number(c.font_size);
+      if (c.font_size !== null && (!Number.isFinite(n) || n < 6 || n > 72)) return { error: 'Text size must be between 6 and 72' };
+      f.font_size = c.font_size === null ? undefined : n;
+    }
     if (c.source !== undefined) { if (c.source && !isSource(c.source)) return { error: `Unknown data: ${c.source}` }; f.source = c.source || null; }
     if (c.fill_policy !== undefined) f.fill_policy = c.fill_policy === 'person' ? 'person' : 'automatic';
     for (const k of ['x', 'y', 'w', 'h']) {
