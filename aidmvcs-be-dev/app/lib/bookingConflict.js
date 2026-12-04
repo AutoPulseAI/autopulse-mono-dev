@@ -44,8 +44,13 @@ export function slotLabel(date, time) {
   const day = new Date(Date.UTC(y, m - 1, d));
   const weekday = day.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
   const month = day.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
-  const hour12 = ((hh + 11) % 12) + 1;
-  return `${weekday}, ${month} ${d} at ${hour12}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'AM' : 'PM'}`;
+  return `${weekday}, ${month} ${d} at ${time12(time)}`;
+}
+
+export function time12(time) {
+  const [hh, mm] = String(time || '').split(':').map(Number);
+  if (Number.isNaN(hh) || Number.isNaN(mm) || hh < 0 || hh > 23) return String(time || '');
+  return `${((hh + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'AM' : 'PM'}`;
 }
 
 // For a lead-status PUT: resolves on success; throws BookingConflictError for a full / unbookable slot (the

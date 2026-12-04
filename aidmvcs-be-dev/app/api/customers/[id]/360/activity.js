@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { time12 } from "../../../../lib/bookingConflict.js";
 
 const MAX = 200;
 const INBOUND = ["received", "incoming"];
@@ -89,14 +90,14 @@ export function staffEntry(a) {
 }
 
 const APPT_WHO = { ai: "ai", staff: "staff", customer: "customer", system: "system" };
-const slotText = (v) => (v && (v.date || v.time) ? `${v.date || ""} ${v.time || ""}`.trim() : "");
+const slotText = (v) => (v && (v.date || v.time) ? `${v.date || ""} ${v.time ? time12(v.time) : ""}`.trim() : "");
 export function bookingEntries(b) {
   const kind = b.appointment_type === "service" ? "service" : "sales";
   const base = { type: "activity", lead_id: b.lead_id };
   const history = Array.isArray(b.history) ? b.history : [];
   if (!history.length) {
     return [{ ...base, kind: "appointment_created", actor: APPT_WHO[b.created_by] || "system", at: b.createdAt,
-      text: `Appointment booked (${kind})${b.bookingTime ? ` for ${b.bookingTime}` : ""}` }];
+      text: `Appointment booked (${kind})${b.bookingTime ? ` for ${time12(b.bookingTime)}` : ""}` }];
   }
   return history.filter((h) => h?.at).map((h) => {
     const who = h.actor_name ? `${h.actor_name}: ` : "";

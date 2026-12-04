@@ -60,7 +60,7 @@ export default function PlTasks({ tasks = [], dealerId, onChanged, leads = [], s
             <div className="pl_task_body">
               <div className="pl_task_title">
                 <span>{k.title}</span>
-                {t.at && <span className="due">{t.kind === "call" && t.missed ? "Was due" : "Due"}: {due(t.at)}</span>}
+                {t.at && <span className="due">{t.kind === "call" && t.missed ? "Was due" : "Due"}: {t.at_label || due(t.at)}</span>}
               </div>
               <div><span className={`pl_task_state${t.missed ? "" : " ok"}`}>{t.missed ? "Missed" : "Open"}</span>
                 {" / "}{deptOf(t)} {t.kind === "appt" ? "Appointment" : "Follow-Up"}{t.who ? ` · ${t.kind === "call" || t.kind === "reminder" ? "Assigned to " : ""}${t.who}` : ""}</div>

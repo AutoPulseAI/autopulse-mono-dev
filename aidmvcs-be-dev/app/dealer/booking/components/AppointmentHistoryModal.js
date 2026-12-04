@@ -3,6 +3,7 @@
 // cancelled and by whom, showed / no-show. Read from /api/booking/history.
 import { useEffect, useState } from "react";
 import { Modal, Spinner, Table, Badge } from "react-bootstrap";
+import { time12 } from "@lib/bookingConflict";
 
 const ACTIONS = {
   created: "Booked", rescheduled: "Moved", status_changed: "Status changed", cancelled: "Cancelled",
@@ -54,7 +55,7 @@ export default function AppointmentHistoryModal({ lead, onHide }) {
         {data?.bookings.map((b) => (
           <div key={b._id} className="mb-3">
             <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
-              <strong>{day(b.bookingDate)} {b.bookingTime || ""}</strong>
+              <strong>{day(b.bookingDate)} {b.bookingTime ? time12(b.bookingTime) : ""}</strong>
               <Badge bg="light" text="dark">{b.appointment_type === "service" ? "Service" : "Sales"}</Badge>
               <Badge bg={b.booking_status === "cancelled" ? "danger" : b.booking_status === "confirmed" ? "success" : "secondary"}>
                 {b.booking_status}

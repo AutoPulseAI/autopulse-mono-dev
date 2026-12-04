@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Form, Table } from "react-bootstrap";
 import moment from "moment-timezone";
+import { time12 } from "../../../../lib/bookingConflict";
 import AppIcon, { IconLabel } from "../../../components/AppIcon";
 
 const vehicleLabel = (r) => [r.Year, r.Make, r.Model].filter(Boolean).join(" ") || r.vin || "Unknown vehicle";
@@ -16,7 +17,7 @@ export default function AppointmentsTab({ appointments = [], bookings = [] }) {
   const rows = useMemo(() => {
     const now = Date.now();
     return [
-      ...bookings.map((b) => ({ key: `b-${b._id}`, at: b.at, time: b.time, department: b.type === "service" ? "Service" : "Sales", work: b.vehicle || "No vehicle",
+      ...bookings.map((b) => ({ key: `b-${b._id}`, at: b.at, time: b.time ? time12(b.time) : "", department: b.type === "service" ? "Service" : "Sales", work: b.vehicle || "No vehicle",
         status: b.status, by: b.set_by, owner: b.owner })),
       ...appointments.map((a) => ({ key: `s-${a._id}`, id: a._id, at: a.computed_date, time: a.computed_date ? moment(a.computed_date).format("h:mm A") : "", department: "Service", work: vehicleLabel(a),
         status: a.computed_date && new Date(a.computed_date).getTime() > now ? "Upcoming" : "Past", by: "DMS", owner: a["Service Advisor Name"] || null })),

@@ -8,6 +8,7 @@ import {
 } from "./aiShared";
 import { vehicleTypeText } from "@lib/ai/aiInsights";
 import RecallsSection from "./RecallsSection";
+import { time12 } from "@lib/bookingConflict";
 
 const OPPORTUNITY_DAYS = 91;
 const HISTORY_SHOWN = 5;
@@ -322,7 +323,7 @@ export default function AiLeadPanel({ leadId, leadStatus = null, className = "w_
                   <Row label="When">
                     {appointment?.display
                       || (appointment?.planned_at && formatDateTime(appointment.planned_at))
-                      || (profile.booking && `${formatDate(profile.booking.date)}${profile.booking.time ? ` ${profile.booking.time}` : ""}`)}
+                      || (profile.booking && `${formatDate(profile.booking.date)}${profile.booking.time ? ` ${time12(profile.booking.time)}` : ""}`)}
                   </Row>
                   <Row label="Status">{profile.booking?.status || appointment?.status}</Row>
                   <Row label="Confirmed">
