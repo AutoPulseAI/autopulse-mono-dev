@@ -9,6 +9,8 @@ import { nanoid } from 'nanoid';
 import moment from 'moment';
 import { parseCSV, processCSVFiles, moveProcessedFile } from './csvParser.js';
 
+const DAY_MS = 24 * 3600 * 1000;
+
 async function ensureDb() {
   await dbConnect();
 }
@@ -20,6 +22,11 @@ export class VehicleImportService {
   // new cars and one will send us used cars"): a run that only brought the dealer's new-car file must not mark its
   // used cars gone (and the other way round) - only cars of the kind this run brought are checked.
   conditions = new Map();
+  feeds = new Map();
+
+  static feedName(filePath) {
+    return path.basename(String(filePath || '')).replace(/^\d+_/, '');
+  }
 
   static validDealerId(id) {
     return /^[a-f0-9]{24}$/i.test(String(id ?? '').trim());
@@ -50,12 +57,15 @@ export class VehicleImportService {
     const out = {};
     for (const [dealerId, rows] of this.seen) {
       // Its feeds over the last week (this run included): a file far smaller than that is partial - nothing is marked.
-      const scope = this.goneScope(dealerId);
+      const scope = { $or: [
+        { feedFile: { $in: [...(this.feeds.get(dealerId) || [])] } },
+        { feedFile: { $exists: false }, ...this.goneScope(dealerId), updatedAt: { $lt: new Date(runStart.getTime() - DAY_MS) } },
+      ] };
       const recent = await Vehicle.countDocuments({ ...scope,
         dealerId, removedAt: null, updatedAt: { $gte: new Date(runStart.getTime() - 7 * 24 * 3600 * 1000) } });
       if (rows < Math.max(5, recent * 0.2)) { out[dealerId] = `skipped: ${rows} rows vs ${recent} recent`; continue; }
       const res = await Vehicle.updateMany(
-        { ...scope, dealerId, removedAt: null, updatedAt: { $lt: runStart } },
+        { $and: [scope, { dealerId, removedAt: null, updatedAt: { $lt: runStart } }] },
         { $set: { removedAt: new Date() } });
       out[dealerId] = res.modifiedCount;
     }
@@ -122,6 +132,7 @@ export class VehicleImportService {
       existingMap.set(key, record);
     });
     
+    const feed = VehicleImportService.feedName(filePath);
     const bulkOps = rawRecords.map(raw => {
       const record = this.normalizeRecord(raw, dealerMap);
       const key = `${record.vin}_${record.dealerId}`;
@@ -135,6 +146,7 @@ export class VehicleImportService {
       
       // In this feed: in stock (a car the last feed missed and this one has is back - removedAt cleared).
       record.removedAt = null;
+      record.feedFile = feed;
       return {
         updateOne: {
           filter: { vin: record.vin, dealerId: record.dealerId },
@@ -149,6 +161,8 @@ export class VehicleImportService {
       this.seen.set(id, (this.seen.get(id) || 0) + 1);
       if (!this.conditions.has(id)) this.conditions.set(id, new Set());
       this.conditions.get(id).add(VehicleImportService.conditionOf(op.updateOne.update.$set));
+      if (!this.feeds.has(id)) this.feeds.set(id, new Set());
+      this.feeds.get(id).add(feed);
     }
     if (bulkOps.length) {
       const result = await Vehicle.bulkWrite(bulkOps);
@@ -285,6 +299,13 @@ export class VehicleImportService {
       } else {
         normalizedRaw[key] = value;
       }
+    }
+
+    if (!normalizedRaw.DealerID && VehicleImportService.validDealerId(normalizedRaw.AccountID)) {
+      normalizedRaw.DealerID = String(normalizedRaw.AccountID).trim();
+    }
+    if (!normalizedRaw.Condition && VehicleImportService.conditionOf({ condition: normalizedRaw.Type })) {
+      normalizedRaw.Condition = normalizedRaw.Type;
     }
 
     // Handle special vAuto field transformations
