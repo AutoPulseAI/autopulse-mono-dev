@@ -8,7 +8,7 @@ import { PAGE_PERMISSIONS as PG } from "../../lib/jobRoles";
 const LEADS = ["Manage Leads", "View Assigned Leads", "View All Leads (Read Only)"];
 const RULES = [
   ["/dealer/leads/assignment", ["Lead assignment rules"]],
-  ["/dealer/desk-log", [PG.desk_log]], ["/dealer/vehicle", [PG.inventory]], ["/dealer/sales", [PG.sold_customers]],
+  ["/dealer/vehicle", [PG.inventory]], ["/dealer/sales", [PG.sold_customers]],
   ["/dealer/service-appointments", [PG.service_appointments]], ["/dealer/service", [PG.service_customers]],
   ["/dealer/parts-inventory", [PG.parts_inventory]], ["/dealer/activity", [PG.activity]],
   ["/dealer/staff", ["Manage Employee", "Manage Employee's  Role"]], ["/dealer/roles", ["Manage Employee's  Role"]],
@@ -21,7 +21,6 @@ export default function PageGuard({ children }) {
   const rule = RULES.find(([p]) => pathname === p || pathname.startsWith(`${p}/`));
   if (!rule || !ctx || ctx.loading) return children;
   if (rule[1].some((n) => ctx.permissions.includes(n))) return children;
-  if (rule[0] === "/dealer/desk-log" && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("check_in")) return children;
   return (
     <div className="page_content">
       <div className="w_card text-center py-5 my-4">
