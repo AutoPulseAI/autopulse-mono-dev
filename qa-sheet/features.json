@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-04T14:14:27.959Z",
+ "generatedAt": "2026-12-04T15:00:44.488Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -55,12 +55,12 @@
    "title": "Sign-in & public pages"
   }
  ],
- "inventoryAt": "2026-12-04T14:14:27.865Z",
+ "inventoryAt": "2026-12-04T15:00:44.415Z",
  "totals": {
   "sections": 88,
-  "features": 301,
+  "features": 302,
   "buttons": 1111,
-  "fields": 310
+  "fields": 311
  },
  "sections": [
   {
@@ -337,10 +337,10 @@
      "code": "DMA-B01"
     },
     {
-     "id": "dealer/_menu.b.x.react-aria8806687288-r-2",
+     "id": "dealer/_menu.b.x.react-aria8641737168-r-2",
      "label": "Switch store",
      "kind": "button",
-     "el": "#react-aria8806687288-_r_2_",
+     "el": "#react-aria8641737168-_r_2_",
      "href": null,
      "panel": "",
      "about": "Switch store.",
@@ -350,10 +350,10 @@
      "code": "DMA-B02"
     },
     {
-     "id": "dealer/_menu.b.x.react-aria8806687288-r-0",
+     "id": "dealer/_menu.b.x.react-aria8641737168-r-0",
      "label": "Notifications",
      "kind": "button",
-     "el": "#react-aria8806687288-_r_0_",
+     "el": "#react-aria8641737168-_r_0_",
      "href": null,
      "panel": "",
      "about": "Opens the notifications list.",
@@ -5615,10 +5615,10 @@
      "code": "CUP-B25"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria4831294706-r-3",
+     "id": "dealer/customers/[id].b.x.react-aria8381265357-r-3",
      "label": "More actions",
      "kind": "button",
-     "el": "#react-aria4831294706-_r_3_",
+     "el": "#react-aria8381265357-_r_3_",
      "href": null,
      "panel": "PulseLoop360™ Customer Profile",
      "about": "More actions.",
@@ -5758,10 +5758,10 @@
      "code": "CUP-B36"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria4831294706-r-4",
+     "id": "dealer/customers/[id].b.x.react-aria8381265357-r-4",
      "label": "+ Tier",
      "kind": "button",
-     "el": "#react-aria4831294706-_r_4_",
+     "el": "#react-aria8381265357-_r_4_",
      "href": null,
      "panel": "PulseLoop360™ Customer Profile",
      "about": "+ Tier.",
@@ -5875,10 +5875,10 @@
      "code": "CUP-B45"
     },
     {
-     "id": "dealer/customers/[id].b.x.react-aria4831294706-r-5",
+     "id": "dealer/customers/[id].b.x.react-aria8381265357-r-5",
      "label": "All Activity",
      "kind": "button",
-     "el": "#react-aria4831294706-_r_5_",
+     "el": "#react-aria8381265357-_r_5_",
      "href": null,
      "panel": "PulseLoop360™ Activity Timeline",
      "about": "Filter: All Activity.",
@@ -16667,6 +16667,41 @@
    "skipped": null,
    "features": [
     {
+     "id": "dealer/leads/new.f.find-vehicle",
+     "title": "Find the vehicle in stock fills make, model, year and VIN",
+     "about": "Betsy, 4 Dec 2026: a quick lookup by year, make, model, stock # or VIN; typing by hand stays.",
+     "steps": [
+      "Open Add Lead.",
+      "In Find the vehicle in stock type a stock #, then a VIN, then a year and model.",
+      "Pick a car.",
+      "Change a field by hand."
+     ],
+     "expect": "Matching cars are listed (sold ones marked Not in stock); picking one fills Vehicle Make, Model, Year and VIN without saving the lead; the fields can still be typed in.",
+     "stepParts": [
+      [
+       "Open Add Lead"
+      ],
+      [
+       "In Find the vehicle in stock type a stock #, then a VIN, then a year and model"
+      ],
+      [
+       "Pick a car"
+      ],
+      [
+       "Change a field by hand"
+      ]
+     ],
+     "expectList": [
+      "Matching cars are listed (sold ones marked Not in stock)",
+      "picking one fills Vehicle Make, Model, Year and VIN without saving the lead",
+      "the fields can still be typed in"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "ADL-01"
+    },
+    {
      "id": "dealer/leads/new.f.add",
      "title": "New customer: profile created",
      "about": "Bibi, 2 Dec 2026: a lead added by hand made no customer profile.",
@@ -16686,7 +16721,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "ADL-01"
+     "code": "ADL-02"
     },
     {
      "id": "dealer/leads/new.f.add-suppress-ai",
@@ -16723,7 +16758,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "ADL-02"
+     "code": "ADL-03"
     },
     {
      "id": "dealer/leads/new.f.match",
@@ -16753,7 +16788,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "ADL-03"
+     "code": "ADL-04"
     },
     {
      "id": "dealer/leads/new.f.different",
@@ -16775,7 +16810,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "ADL-04"
+     "code": "ADL-05"
     },
     {
      "id": "dealer/leads/new.f.conflict",
@@ -16797,7 +16832,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "ADL-05"
+     "code": "ADL-06"
     },
     {
      "id": "dealer/leads/new.f.customer-page",
@@ -16819,7 +16854,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "ADL-06"
+     "code": "ADL-07"
     },
     {
      "id": "dealer/leads/new.t.G-005",
@@ -16833,7 +16868,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "ADL-07"
+     "code": "ADL-08"
     },
     {
      "id": "dealer/leads/new.t.G-008",
@@ -16847,7 +16882,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "ADL-08"
+     "code": "ADL-09"
     }
    ],
    "buttons": [
@@ -16951,6 +16986,12 @@
     {
      "label": "Lead Source",
      "kind": "select",
+     "panel": "Add New Lead",
+     "tip": ""
+    },
+    {
+     "label": "Find the vehicle in stock",
+     "kind": "input:text",
      "panel": "Add New Lead",
      "tip": ""
     },

@@ -6,6 +6,7 @@ import { useUser } from "../../context/UserContext";
 import { formatTimestamp } from "../../../utils/dateUtils";
 import ViewAdfModal, { isAdfLead } from "./ViewAdfModal";
 import AiLeadPanel from "../../ai/components/AiLeadPanel";
+import InventoryPicker from "../../components/InventoryPicker";
 
 export default function LeadDetailsSidebar({ show, onHide, lead, onLeadUpdated }) {
   const { dealerParent } = useUser();
@@ -220,6 +221,21 @@ export default function LeadDetailsSidebar({ show, onHide, lead, onLeadUpdated }
             {/* Vehicle Information */}
             <Col md={6}>
               <h6 className="mb-3">Vehicle Information</h6>
+              {['vin', 'vehicle_make', 'vehicle_model', 'vehicle_year'].some((k) => isFieldEditable(k, lead?.[k])) && (
+                <Form.Group className="mb-3">
+                  <Form.Label>Find the vehicle in stock</Form.Label>
+                  <InventoryPicker dealerId={dealerParent?.id} typingIn onTypeIn={() => {}} onPick={(car) => {
+                    const next = { vin: car.vin, vehicle_make: car.make, vehicle_model: car.model, vehicle_year: car.year };
+                    setFormData((prev) => {
+                      const out = { ...prev };
+                      for (const [k, v] of Object.entries(next)) if (v && isFieldEditable(k, lead?.[k])) out[k] = String(v);
+                      return out;
+                    });
+                    setErrors((prev) => ({ ...prev, vin: "", vehicle_year: "" }));
+                  }} />
+                  <Form.Text muted>Pick a car to fill the fields below, or type them in yourself.</Form.Text>
+                </Form.Group>
+              )}
               
               <Form.Group className="mb-3">
                 <Form.Label>VIN</Form.Label>
