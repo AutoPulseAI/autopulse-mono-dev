@@ -52,6 +52,8 @@ const formTemplateSchema = new mongoose.Schema({
   history: { type: [historySchema], default: [] },
   standard_key: { type: String, default: null },
   deleted_at: { type: Date, default: null },
+  ai_reread_at: { type: Date, default: null },
+  ai_reread_error: { type: String, default: null },
   deleted_by_name: { type: String, default: null },
 }, { timestamps: true, strict: false });
 formTemplateSchema.index({ 'versions.fingerprint.sha256': 1 });
