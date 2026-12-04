@@ -1,6 +1,6 @@
 {
- "crawledAt": "2026-12-04T14:14:27.865Z",
- "app": "http://127.0.0.1:3137",
+ "crawledAt": "2026-12-04T15:00:44.415Z",
+ "app": "http://127.0.0.1:3147",
  "screens": {
   "admin/_menu": {
    "route": "/admin",
@@ -2387,14 +2387,14 @@
     },
     {
      "label": "Switch store",
-     "id": "react-aria8806687288-_r_2_",
+     "id": "react-aria8641737168-_r_2_",
      "kind": "button",
      "panel": "",
      "href": null
     },
     {
      "label": "Notifications",
-     "id": "react-aria8806687288-_r_0_",
+     "id": "react-aria8641737168-_r_0_",
      "kind": "button",
      "panel": "",
      "href": null
@@ -11487,6 +11487,13 @@
      "panel": "Add New Lead"
     },
     {
+     "label": "Find the vehicle in stock",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Add New Lead"
+    },
+    {
      "label": "Vehicle Make",
      "id": null,
      "name": "vehicle_make",
@@ -11793,7 +11800,7 @@
     },
     {
      "label": "More actions",
-     "id": "react-aria4831294706-_r_3_",
+     "id": "react-aria8381265357-_r_3_",
      "kind": "button",
      "panel": "PulseLoop360™ Customer Profile",
      "href": null
@@ -11870,7 +11877,7 @@
     },
     {
      "label": "+ Tier",
-     "id": "react-aria4831294706-_r_4_",
+     "id": "react-aria8381265357-_r_4_",
      "kind": "button",
      "panel": "PulseLoop360™ Customer Profile",
      "href": null
@@ -11933,7 +11940,7 @@
     },
     {
      "label": "All Activity",
-     "id": "react-aria4831294706-_r_5_",
+     "id": "react-aria8381265357-_r_5_",
      "kind": "button",
      "panel": "PulseLoop360™ Activity Timeline",
      "href": null

@@ -4,6 +4,7 @@ import { Form, Button, Row, Col, Alert, Spinner } from "react-bootstrap";
 import { useUser } from "../../context/UserContext";
 import LeadSourcePicker from "./LeadSourcePicker";
 import MatchBox from "./MatchBox";
+import InventoryPicker from "../../components/InventoryPicker";
 
 export default function LeadForm({ setEditLead, editLead }) {
     const { user, dealerParent } = useUser();
@@ -103,6 +104,16 @@ export default function LeadForm({ setEditLead, editLead }) {
             default:
                 return "";
         }
+    };
+
+    const pickCar = (car) => {
+        const next = { vehicle_make: car.make, vehicle_model: car.model, vehicle_year: car.year, vin: car.vin };
+        setFormData((prev) => {
+            const out = { ...prev };
+            for (const [k, v] of Object.entries(next)) if (v && isFieldEditable(k, prev[k])) out[k] = String(v);
+            return out;
+        });
+        setErrors((prev) => ({ ...prev, vehicle_year: undefined, vin: undefined }));
     };
 
     const handleChange = (e) => {
@@ -313,6 +324,14 @@ export default function LeadForm({ setEditLead, editLead }) {
                             disabled={!isFieldEditable('lead_source', editLead?.lead_source)}
                             onChange={(v) => setFormData((prev) => ({ ...prev, lead_source: v }))} />
                     </Form.Group>
+
+                    {['vehicle_make', 'vehicle_model', 'vehicle_year', 'vin'].some((k) => isFieldEditable(k, formData[k])) && (
+                        <Form.Group as={Col} lg={12} className="mb-3">
+                            <Form.Label>Find the vehicle in stock</Form.Label>
+                            <InventoryPicker dealerId={dealerParent?.id} typingIn onTypeIn={() => {}} onPick={pickCar} />
+                            <Form.Text muted>Pick a car to fill make, model, year and VIN below, or type them in yourself.</Form.Text>
+                        </Form.Group>
+                    )}
 
                     <Form.Group as={Col} lg={4} md={6} className="mb-3">
                         <Form.Label>Vehicle Make</Form.Label>
