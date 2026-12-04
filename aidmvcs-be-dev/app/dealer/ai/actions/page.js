@@ -25,9 +25,11 @@ const TABS = [
   { key: "board", label: "Team board", sub: "Who is responsible for what", icon: "team" },
 ];
 const TASK_STATUS = [
-  ["open", "To call now", "phone", "primary"], ["overdue", "Overdue", "overdue", "danger"], ["waiting", "Waiting", "age", "info"],
+  ["due", "To call now + Overdue", "phone", "primary"], ["open", "To call now", "phone", "primary"], ["overdue", "Overdue", "overdue", "danger"], ["waiting", "Waiting", "age", "info"],
   ["done", "Done", "done", "success"], ["missed", "Missed", "missed", "danger"], ["cancelled", "No longer needed", "cancelled", "secondary"],
 ];
+const DUE = ["open", "overdue"];
+const taskIs = (t, k) => (k === "due" ? DUE.includes(t.status) : t.status === k);
 const STATUS_META = Object.fromEntries(TASK_STATUS.map(([k, label, icon, bg]) => [k, { label, icon, bg }]));
 const DEPT = { sales: "Sales", service: "Service", parts: "Parts" };
 const DEPT_BUTTONS = [["", "All", "fa-layer-group"], ["sales", "Sales", "fa-car"], ["service", "Service", "fa-screwdriver-wrench"], ["parts", "Parts", "fa-gears"]];
@@ -181,7 +183,7 @@ function FixModal({ item, staff, dealerId, onHide, onSaved }) {
       <Modal.Body className="small">
         {error && <Alert variant="danger" className="py-2">{error}</Alert>}
         {!assign && <><Form.Label>What needs doing</Form.Label><Form.Control size="sm" className="mb-2" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
-          <Form.Label>Due</Form.Label><Form.Control size="sm" type="datetime-local" className="mb-2" value={due} onChange={(e) => setDue(e.target.value)} /></>}
+          <Form.Label>Due</Form.Label><Form.Control size="sm" type="datetime-local" className="mb-2" min={moment().format("YYYY-MM-DDTHH:mm")} value={due} onChange={(e) => setDue(e.target.value)} /></>}
         <Form.Label>{assign ? "Owner" : "Assigned to"}</Form.Label>
         <Form.Select size="sm" value={owner} onChange={(e) => setOwner(e.target.value)}>
           <option value="">{assign ? "Pick a person" : "Lead owner"}</option>
@@ -224,7 +226,7 @@ function ActionsContent() {
   const [ownerF, setOwnerF] = useState("");
   const [query, setQuery] = useState("");
   const [range, setRange] = useState({ startDate: null, endDate: null, preset: "all_time" });
-  const [status, setStatus] = useState({ dar: "open", tasks: params.get("status") || "open", stuck: "open" });
+  const [status, setStatus] = useState({ dar: "open", tasks: params.get("status") || "due", stuck: "open" });
   const [f, setF] = useState({});
   const [dept, setDept] = useState(DEPT[params.get("dept")] ? params.get("dept") : "");
   const [sort, setSort] = useState("");
@@ -309,7 +311,7 @@ function ActionsContent() {
   const baseAlerts = preDept.dar.filter(inDept);
   const baseTasks = preDept.tasks.filter(inDept);
   const baseStuck = preDept.stuck.filter(inDept);
-  const inStatus = { dar: (a) => (status.dar === "handled" ? a.handled : !a.handled), tasks: (t) => t.status === status.tasks, stuck: () => true };
+  const inStatus = { dar: (a) => (status.dar === "handled" ? a.handled : !a.handled), tasks: (t) => taskIs(t, status.tasks), stuck: () => true };
   const deptCount = (d) => (preDept[tab] || []).filter(inStatus[tab] || (() => true)).filter((r) => !d || deptName(r) === DEPT[d]).length;
   const match = (r, keys) => keys.every(([k, get]) => !f[`${tab}.${k}`] || get(r) === f[`${tab}.${k}`]);
   const owned = (r) => !ownerF || (ownerF === "none" ? !r.owner_id : r.owner_id === ownerF);
@@ -321,7 +323,7 @@ function ActionsContent() {
     stuck: [["why", "All reasons", (r) => r.reason], ["src", "All lead sources", (r) => r.source], ["ls", "All lead statuses", lsOf], ["age", "Any age", (r) => AGE(r.since, now)]],
   };
   const keys = FILTERS[tab] || [];
-  const statusOK = { dar: (a) => (status.dar === "handled" ? a.handled : !a.handled), tasks: (t) => t.status === status.tasks, stuck: () => true };
+  const statusOK = { dar: (a) => (status.dar === "handled" ? a.handled : !a.handled), tasks: (t) => taskIs(t, status.tasks), stuck: () => true };
   const pool = tab === "dar" ? baseAlerts.filter(statusOK.dar) : tab === "tasks" ? baseTasks.filter(statusOK.tasks) : tab === "stuck" ? baseStuck : [];
   const rows = pool.filter(owned).filter((r) => match(r, keys));
   const sorted = [...rows].sort((a, b) => {
@@ -338,16 +340,16 @@ function ActionsContent() {
   const current = Math.min(page, pages);
   const shown = (tab === "board" ? boardRows : sorted).slice((current - 1) * perPage, current * perPage);
   const counts = { dar: alertRows.filter(inScope).filter((a) => !a.handled).length,
-    tasks: taskRows.filter(inScope).filter((t) => ["open", "overdue"].includes(t.status)).length,
+    tasks: taskRows.filter(inScope).filter((t) => taskIs(t, "due")).length,
     stuck: stuckRows.filter(inScope).length, board: board.length };
-  const taskCount = (k) => baseTasks.filter((t) => t.status === k).length;
+  const taskCount = (k) => baseTasks.filter((t) => taskIs(t, k)).length;
   const scopes = !me || me.role === "admin" ? [["mine", "Mine", "customer"], ["team", "Team", "team"], ["all", "Everyone", "customers"]]
     : me.role === "manager" ? [["mine", "Mine", "customer"], ["team", "My team", "team"], ["all", "All my department", "department"]]
       : [["mine", "Mine", "customer"]];
   useEffect(() => { if (me?.role === "staff") setScope("mine"); }, [me?.role]);
 
   const showTab = (key) => window.history.pushState(null, "", `/dealer/ai/actions?tab=${key}`);
-  const pickTab = (key) => { setSort(""); setOwnerF(""); showTab(key); };
+  const pickTab = (key) => { setSort(""); setOwnerF(""); if (key === "tasks") setStatus((s) => ({ ...s, tasks: "due" })); showTab(key); };
   const openFromBoard = (id, key, st) => {
     setScope("all"); setOwnerF(id); if (st) setStatus((s) => ({ ...s, tasks: st })); setSort("");
     showTab(key);

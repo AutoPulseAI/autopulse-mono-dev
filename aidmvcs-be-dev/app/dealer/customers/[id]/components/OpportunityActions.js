@@ -4,6 +4,7 @@ import { Alert, Badge, Button, Form, Modal, Spinner } from "react-bootstrap";
 import CallButton from "../../../components/CallButton";
 import { aiFetch } from "../../../ai/components/aiShared";
 import InventoryPicker, { BLANK_CAR } from "../../../components/InventoryPicker";
+import moment from "moment-timezone";
 import { formatTimestamp } from "../../../../utils/dateUtils";
 
 const carName = (c) => [c.year, c.make, c.model, c.trim].filter(Boolean).join(" ") || c.vin || "Vehicle";
@@ -162,14 +163,14 @@ export default function OpportunityActions({ lead, onChanged, part = null }) {
         <Modal.Header closeButton><Modal.Title as="h6">Reminder</Modal.Title></Modal.Header>
         <Modal.Body>
           <Form.Label className="small mb-0">When</Form.Label>
-          <Form.Control size="sm" type="datetime-local" className="mb-2" value={reminder?.due_at || ""}
+          <Form.Control size="sm" type="datetime-local" className="mb-2" min={moment().format("YYYY-MM-DDTHH:mm")} value={reminder?.due_at || ""}
             onChange={(e) => setReminder({ ...reminder, due_at: e.target.value })} />
           <Form.Label className="small mb-0">What for</Form.Label>
           <Form.Control size="sm" className="mb-2" maxLength={300} placeholder="e.g. Call back about the trade value" value={reminder?.note || ""}
             onChange={(e) => setReminder({ ...reminder, note: e.target.value })} />
           <Form.Label className="small mb-0">For</Form.Label>
           <Form.Select size="sm" value={reminder?.assigned_to || ""} onChange={(e) => setReminder({ ...reminder, assigned_to: e.target.value })}>
-            <option value="">Anyone</option>
+            <option value="">The lead&apos;s owner</option>
             {data.staff.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
           </Form.Select>
           <small className="text-muted d-block mt-2">Shows in Open tasks on the customer&apos;s profile until marked done. The customer gets nothing.</small>

@@ -9,15 +9,39 @@ import { clearFeed, feedCount, feedFrom, kindOf, whenText } from "./bellFeed";
 
 function dropKey(d, key) {
   const drop = (part) => (part?.items?.some((i) => i.key === key) ? { ...part, items: part.items.filter((i) => i.key !== key), count: Math.max(0, (part.count || 0) - 1) } : part);
-  return { ...d, alerts: drop(d.alerts), calls: drop(d.calls), taken: drop(d.taken), escalated: drop(d.escalated), new_leads: drop(d.new_leads), stored: drop(d.stored) };
+  return { ...d, alerts: drop(d.alerts), calls: drop(d.calls), taken: drop(d.taken), escalated: drop(d.escalated), due: drop(d.due), new_leads: drop(d.new_leads), stored: drop(d.stored) };
 }
 
 function dropAll(d) {
   const empty = (part) => part && { ...part, items: [], count: 0 };
-  return { ...d, alerts: empty(d.alerts), calls: empty(d.calls), taken: empty(d.taken), escalated: empty(d.escalated), new_leads: empty(d.new_leads), stored: empty(d.stored) };
+  return { ...d, alerts: empty(d.alerts), calls: empty(d.calls), taken: empty(d.taken), escalated: empty(d.escalated), due: empty(d.due), new_leads: empty(d.new_leads), stored: empty(d.stored) };
 }
 
 const REFRESH_MS = 60_000;
+const POPPED = "ap_due_popped";
+
+function poppedKeys() {
+  try { return new Set(JSON.parse(localStorage.getItem(POPPED) || "[]")); } catch { return new Set(); }
+}
+
+function DuePopup({ rows, onClose, onOpen }) {
+  if (!rows.length) return null;
+  return (
+    <div className="due_pop" role="alert" aria-live="assertive">
+      {rows.map((row) => (
+        <div key={row.key} className="due_pop_card">
+          <span className="nb_icon red"><i className="fa-solid fa-bell" /></span>
+          <span className="nb_body">
+            <span className="nb_line"><b>Task due</b><span className="nb_kind">{whenText(row.at)}</span></span>
+            <span className="nb_text"><b>{row.name || "A customer"}</b>{row.text ? ` – ${row.text}` : ""}</span>
+            <Link href={leadHref(row.lead_id)} className="btn btn-sm btn-custom mt-2" onClick={() => onOpen(row)}>Open lead</Link>
+          </span>
+          <button type="button" className="nb_x due_pop_x" title="Close" aria-label="Close" onClick={() => onClose(row)}><i className="fa-solid fa-xmark" /></button>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 const IconToggle = forwardRef(function IconToggle({ children, onClick, className, ...rest }, ref) {
   return (
@@ -90,6 +114,7 @@ export default function TopbarTools({ storeName }) {
   const canSeeLeads = canManageLeads || canViewAssigned || canViewAll;
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [popup, setPopup] = useState([]);
 
   const load = useCallback(async () => {
     if (!canSeeLeads) return;
@@ -119,10 +144,23 @@ export default function TopbarTools({ storeName }) {
     setData((d) => d && dropAll(d));
     clearFeed({ all: true, keys, items: feed }).catch(() => null).finally(load);
   }, [data, feed, load]);
+  useEffect(() => {
+    const items = data?.due?.items || [];
+    if (!items.length) return;
+    const seen = poppedKeys();
+    const fresh = items.filter((i) => !seen.has(i.key));
+    if (!fresh.length) return;
+    fresh.forEach((i) => seen.add(i.key));
+    try { localStorage.setItem(POPPED, JSON.stringify([...seen].slice(-500))); } catch { }
+    setPopup((p) => [...fresh.filter((i) => !p.some((x) => x.key === i.key)), ...p].slice(0, 3));
+  }, [data]);
+  const closePopup = useCallback((row) => setPopup((p) => p.filter((x) => x.key !== row.key)), []);
+  const openFromPopup = useCallback((row) => { closePopup(row); clearOne({ ...row, kind: "due" }); }, [closePopup, clearOne]);
   const unread = (data?.unread?.sms || 0) + (data?.unread?.email || 0);
 
   return (
     <div className="tb_tools">
+      <DuePopup rows={popup} onClose={closePopup} onOpen={openFromPopup} />
       <StoreMenu storeName={storeName} />
       {canSeeLeads && (
         <Dropdown align="start" onToggle={(open) => { if (open) load(); }}>

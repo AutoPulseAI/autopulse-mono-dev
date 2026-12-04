@@ -105,6 +105,20 @@ async function escalatedTasks(dealerId, scope, userId, cleared) {
   return { count: items.length, items: items.slice(0, LIST) };
 }
 
+async function dueTasks(dealerId, userId, cleared) {
+  if (!userId) return { count: 0, items: [] };
+  const now = new Date();
+  const since = later(new Date(now.getTime() - 7 * 24 * 3_600_000), cleared.allAt);
+  const rows = await LeadReminder.find({ dealer_id: dealerId, done_at: null, due_at: { $gte: since, $lte: now },
+    $or: [{ assigned_to: userId }, { assigned_to: null, created_by: userId }] })
+    .sort({ due_at: -1 }).limit(100).select("_id lead_id note due_at created_by_name").lean();
+  const names = await leadSummaries(dealerId, rows.map((r) => String(r.lead_id)));
+  const items = rows.filter((r) => names[String(r.lead_id)] && !cleared.keys.has(`due:${r._id}`))
+    .map((r) => ({ key: `due:${r._id}`, lead_id: String(r.lead_id), name: names[String(r.lead_id)].name, at: r.due_at,
+      by: r.created_by_name || null, text: r.note }));
+  return { count: items.length, items: items.slice(0, LIST) };
+}
+
 export async function GET(req) {
   const url = new URL(req.url);
   const session = await requireDealerSession(req, url.searchParams.get("dealer_id"));
@@ -126,6 +140,7 @@ export async function GET(req) {
   ]);
   const taken = await takenFromMe(dealerId, user?._id, cleared).catch(() => ({ count: 0, items: [] }));
   const escalated = await escalatedTasks(dealerId, scope, user?._id, cleared).catch(() => ({ count: 0, items: [] }));
+  const due = await dueTasks(dealerId, user?._id, cleared).catch(() => ({ count: 0, items: [] }));
   const [myAlerts, myCalls] = await Promise.all([keepResponsible(allAlerts, dealerId, scope), keepResponsible(allCalls, dealerId, scope)]);
   const alerts = myAlerts && myAlerts.filter((a) => !cleared.keys.has(`alert:${a.id}`));
   const calls = myCalls && myCalls.filter((t) => !cleared.keys.has(`call:${t.id}`));
@@ -161,7 +176,8 @@ export async function GET(req) {
     role: scope.role,
     taken,
     escalated,
-    clear_keys: [...(alerts || []).map((a) => `alert:${a.id}`), ...(calls || []).map((t) => `call:${t.id}`),
+    due,
+    clear_keys: [...(alerts || []).map((a) => `alert:${a.id}`), ...(calls || []).map((t) => `call:${t.id}`), ...due.items.map((t) => t.key),
       ...storedRows.map((n) => `n:${n._id}`)].slice(0, 1000),
     ai_unavailable: !alerts || !calls,
   });
