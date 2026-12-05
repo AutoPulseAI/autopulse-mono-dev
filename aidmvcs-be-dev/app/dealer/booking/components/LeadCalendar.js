@@ -7,6 +7,7 @@ import { formatTimestamp } from "../../../utils/dateUtils";
 import useFetch from "../../../hooks/useFetch";
 import { useUser } from "../../context/UserContext";
 import moment from "moment-timezone";
+import { useSearchParams } from "next/navigation";
 
 // Component that uses useSearchParams - needs to be wrapped in Suspense
 function LeadCalendarContent({ onLeadSelected }) {
@@ -14,7 +15,14 @@ function LeadCalendarContent({ onLeadSelected }) {
   const { fetchData, loading } = useFetch();
   
   const [leads, setLeads] = useState([]);
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const urlParams = useSearchParams();
+  const [currentDate, setCurrentDate] = useState(() => {
+    const start = urlParams.get("funnelStartDate") || urlParams.get("startDate");
+    const d = start ? new Date(start) : null;
+    return d && !Number.isNaN(d.getTime()) ? d : new Date();
+  });
+  const cardFilter = ["madeStartDate", "madeEndDate", "fe_lead_status", "funnel", "funnelStartDate", "funnelEndDate", "department"]
+    .filter((k) => urlParams.get(k)).map((k) => `&${k}=${encodeURIComponent(urlParams.get(k))}`).join("");
   const [view, setView] = useState('month'); // month, week, day
   const [selectedDate, setSelectedDate] = useState(null);
   const [showLeadModal, setShowLeadModal] = useState(false);
@@ -126,7 +134,7 @@ function LeadCalendarContent({ onLeadSelected }) {
       isFetchingRef.current = true;
       setIsFetching(true);
       // Only fetch leads that have booking status = 1 and booking dates
-      let url = `/api/leads?dealer_id=${activeEntity.id}&booking_status=1`;
+      let url = `/api/leads?dealer_id=${activeEntity.id}&booking_status=1&page=1&limit=1000${cardFilter}`;
       
       // Add booking date range for current month view
       // IMPORTANT: compute boundaries in dealer timezone, then send UTC ISO strings.
@@ -162,7 +170,7 @@ function LeadCalendarContent({ onLeadSelected }) {
       isFetchingRef.current = false;
       setIsFetching(false);
     }
-  }, [activeEntity?.id, currentDate, dealerTimezone, fetchData]);
+  }, [activeEntity?.id, currentDate, dealerTimezone, fetchData, cardFilter]);
 
   useEffect(() => {
     if (activeEntity?.id) {
@@ -286,8 +294,8 @@ function LeadCalendarContent({ onLeadSelected }) {
               <h5 className="mb-0">
                 {(() => {
                   if (view === "month") return `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
-                  if (view === "week") return `Week of ${currentDate.toLocaleDateString()}`;
-                  return currentDate.toLocaleDateString();
+                  if (view === "week") return `Week of ${currentDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
+                  return currentDate.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
                 })()}
               </h5>
             </Col>

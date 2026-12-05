@@ -195,7 +195,7 @@ export default function PhoneNumberSelector({
                             {number.locality && <span className="me-3">📍 {number.locality}</span>}
                             {number.region && <span className="me-3">🏛️ {number.region}</span>}
                             <span className="me-3">💰 ${number.monthly_cost}/month</span>
-                            <span className="me-3">📅 Purchased: {new Date(number.date_created).toLocaleDateString()}</span>
+                            <span className="me-3">📅 Purchased: {new Date(number.date_created).toLocaleDateString("en-US")}</span>
                           </div>
                           
                           <div className="text-info small">
