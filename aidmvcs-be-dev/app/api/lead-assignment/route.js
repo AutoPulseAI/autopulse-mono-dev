@@ -40,11 +40,12 @@ export async function GET(req) {
   const fromSources = await Lead.distinct('source', { dealer_id: dealerId, source: { $nin: [null, ''] } });
   const sources = [...new Set([...(sourceDoc?.sources || []), ...fromSources.slice(0, 200)].map((s) => String(s).trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const unassigned = await Lead.countDocuments({ dealer_id: dealerId, $or: [{ assigned_to: null }, { assigned_to: { $exists: false } }], is_deleted: { $ne: true } });
+  const known = new Set(staff.map((s) => String(s._id)));
   return Response.json({
     settings, methods: METHODS, sources,
     me: { top: caller.isTop, departments: depts },
-    rules: rules.map((r) => ({ ...r, can_edit: depts.includes(r.department) })),
-    groups: groups.map((g) => ({ _id: g._id, name: g.name, members: (g.members || []).map(String), used_by: rules.filter((r) => (r.groups || []).map(String).includes(String(g._id))).map((r) => r.name) })),
+    rules: rules.map((r) => ({ ...r, members: (r.members || []).filter((m) => known.has(String(m))), can_edit: depts.includes(r.department) })),
+    groups: groups.map((g) => ({ _id: g._id, name: g.name, members: (g.members || []).map(String).filter((m) => known.has(m)), used_by: rules.filter((r) => (r.groups || []).map(String).includes(String(g._id))).map((r) => r.name) })),
     staff: staff.filter((s) => !s.disabled || loadOf.get(s._id)).map((s) => ({ ...s, role_name: roleName.get(s._id), load: loadOf.get(s._id) || 0,
       away_label: awayOf.get(s._id) ? `${awayOf.get(s._id).kind}` : null, return_at: awayOf.get(s._id)?.return_at || null })),
     defaults: { sales: defaultMembers(staff, 'sales'), service: defaultMembers(staff, 'service') },

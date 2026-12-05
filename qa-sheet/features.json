@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T14:14:46.683Z",
+ "generatedAt": "2026-12-05T14:29:11.006Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-05T13:08:40.170Z",
  "totals": {
   "sections": 88,
-  "features": 325,
+  "features": 326,
   "buttons": 1308,
   "fields": 423
  },
@@ -20130,6 +20130,40 @@
      "code": "LAR-02"
     },
     {
+     "id": "dealer/leads/assignment.f.rr-only-available",
+     "title": "Round robin only gives leads to people who can take them",
+     "about": "User, 5 Dec 2026, after Betsy deleted Mary: deleted, removed or unavailable employees never get round robin leads or show as blanks.",
+     "steps": [
+      "Lead Assignment: a rule with 3 test employees, Skip employees who are Away ticked.",
+      "Delete one employee in Employees; set another Away; turn off a third login.",
+      "Reload Lead Assignment; add test leads."
+     ],
+     "expect": "The deleted employee is gone from the rule (no blank entry); leads go only to employees who are active and not Away; when nobody on the rule can take it, the lead follows the rule's fallback (BDC / manager) or waits in the Bucket.",
+     "stepParts": [
+      [
+       "Lead Assignment: a rule with 3 test employees, Skip employees who are Away ticked"
+      ],
+      [
+       "Delete one employee in Employees",
+       "set another Away",
+       "turn off a third login"
+      ],
+      [
+       "Reload Lead Assignment",
+       "add test leads"
+      ]
+     ],
+     "expectList": [
+      "The deleted employee is gone from the rule (no blank entry)",
+      "leads go only to employees who are active and not Away",
+      "when nobody on the rule can take it, the lead follows the rule's fallback (BDC / manager) or waits in the Bucket"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LAR-03"
+    },
+    {
      "id": "dealer/leads/assignment.f.rr-managers-when-no-bdc",
      "title": "Round robin uses the Sales Managers when there is no BDC Agent or Salesperson",
      "about": "User, 5 Dec 2026: at Pristine everyone is a Sales Manager; until staff are relabelled, round robin must share leads between the Sales Managers.",
@@ -20162,7 +20196,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LAR-03"
+     "code": "LAR-04"
     },
     {
      "id": "dealer/leads/assignment.f.off-default",
@@ -20188,7 +20222,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LAR-04"
+     "code": "LAR-05"
     },
     {
      "id": "dealer/leads/assignment.f.auto",
@@ -20219,7 +20253,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LAR-05"
+     "code": "LAR-06"
     },
     {
      "id": "dealer/leads/assignment.f.methods",
@@ -20246,7 +20280,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LAR-06"
+     "code": "LAR-07"
     },
     {
      "id": "dealer/leads/assignment.f.groups",
@@ -20273,7 +20307,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LAR-07"
+     "code": "LAR-08"
     },
     {
      "id": "dealer/leads/assignment.f.move",
@@ -20302,7 +20336,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LAR-08"
+     "code": "LAR-09"
     },
     {
      "id": "dealer/leads/assignment.f.coverage",
@@ -20323,7 +20357,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LAR-09"
+     "code": "LAR-10"
     }
    ],
    "buttons": [
