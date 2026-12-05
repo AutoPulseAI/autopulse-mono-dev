@@ -70,7 +70,7 @@ OUTCOMES = {"connected", "no_answer", "voicemail", "wrong_number", "other"}
 async def open_task(db: DealerScopedDatabase, *, lead_id: str, customer_id: str, phone: str, customer_name: str | None,
                     reason: str, source_turn_id: str | None, followup_id: str | None, created_at: Any,
                     requested: bool = False, notice: str | None = None,
-                    extra: dict[str, Any] | None = None) -> dict[str, Any]:
+                    extra: dict[str, Any] | None = None, assignee: str | None = None) -> dict[str, Any]:
     """Opens the task for staff and tells them on the lead. One open task per lead.
 
     `requested` (PLAN_4 stream H): the customer asked for this call ("Customer asked for a call"), so it opens
@@ -94,7 +94,7 @@ async def open_task(db: DealerScopedDatabase, *, lead_id: str, customer_id: str,
     now = clock.now()
     # Client, 7 Oct 2026: never give a call task to someone on their day off (agent/staff_schedule.py).
     from upsell_agent.agent.staff_schedule import agent_for
-    salesperson = await assigned_agent(db, lead_id)
+    salesperson = assignee or await assigned_agent(db, lead_id)
     agent, reassigned_why = await agent_for(db, salesperson, now)
     if reassigned_why:
         text = f"{text} ({reassigned_why}.)"

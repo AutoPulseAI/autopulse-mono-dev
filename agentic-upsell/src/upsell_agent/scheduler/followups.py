@@ -607,6 +607,15 @@ def touch_fits_lead(theme_id: str | None, service: bool) -> bool:
     return (theme_id in cadence.SERVICE_IDS) == service
 
 
+async def replied_since(db: DealerScopedDatabase, lead_id: str, since: Any) -> bool:
+    if not isinstance(since, datetime):
+        return False
+    rows = await db.collection(AI_MESSAGES_COLLECTION).find(
+        {"lead_id": lead_id, "direction": "inbound", "created_at": {"$gte": since}},
+        projection={"text": 1}).to_list(50)
+    return any(lifecycle.is_meaningful_reply(r.get("text"))[0] for r in rows)
+
+
 async def plan_cadence_touch(
     db: DealerScopedDatabase,
     *,
@@ -634,6 +643,16 @@ async def plan_cadence_touch(
     _, stage_ok, stage_detail = lifecycle.stage_check(state, KIND_CADENCE_TOUCH)
     if not stage_ok:
         return {"created": False, "reason": f"No cadence touch: {stage_detail}."}
+    if lead is None:
+        lead = await db.collection(PLATFORM_LEADS_COLLECTION).find_one({"_id": as_object_id(lead_id)})
+    since = max([d for d in (cadence_state.started_at, (state or {}).get("resumed_at")) if isinstance(d, datetime)],
+                key=lambda d: d.replace(tzinfo=None), default=None)
+    if not is_service_lead(lead) and await replied_since(db, lead_id, since):
+        await cancel_cadence_touch(db, lead_id, reason="the customer replied")
+        from upsell_agent.scheduler import daily_call_tasks
+        await daily_call_tasks.cancel_current(db, lead_id, reason="the customer replied")
+        return {"created": False, "reason": "No cadence touch: the customer replied, so the scheduled follow-up stops "
+                                            "(the AI keeps answering them)."}
     # PLAN_4 stream T: the Days 1-7 human call tasks start (and restart) with the cadence. Idempotent.
     from upsell_agent.scheduler import daily_call_tasks
     await daily_call_tasks.plan(db, lead_id=lead_id, customer_id=customer_id, lead_state=state)

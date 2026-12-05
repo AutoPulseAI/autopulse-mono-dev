@@ -1359,18 +1359,12 @@ async def handle_lead_paused(event: LeadPausedEvent, deps: TurnDeps | None = Non
                     channel=((lead or {}).get("data") or {}).get("channel") or "sms",
                     turn_id=f"unsold-{event.event_id}", lead=lead, first_contact_done=True)
                 if final_event == "unsold" and (extra["cadence_touch"] or {}).get("followup_id"):
-                    # Client, 21 Oct 2026: AI Studio -> Cadences -> "Unsold" sets this first message. G-017-023: with
-                    # the Desk Log's reason, that reason's own first message (decide.unsold_step_id); Future
-                    # Follow-Up waits for the date the manager set instead of going out today.
                     from upsell_agent.agent.nodes.decide import UNSOLD_THEME, unsold_instruction
                     reason = lifecycle.unsold_reason_from_reason(event.reason)
-                    follow_up_at = lifecycle.follow_up_at_from_reason(event.reason)
                     touch_set: dict[str, Any] = {"touch.theme": UNSOLD_THEME, "touch.unsold_reason": reason,
                                                  "touch.theme_label": f"After an Unsold visit ({reason})" if reason
                                                  else "After an Unsold visit",
                                                  "touch.instruction": unsold_instruction(reason)}
-                    if reason == "Future Follow-Up" and follow_up_at and follow_up_at > clock.now():
-                        touch_set["due_at"] = follow_up_at
                     await db.collection(SCHEDULED_FOLLOWUPS_COLLECTION).update_one(
                         {"_id": as_object_id(extra["cadence_touch"]["followup_id"])}, {"$set": touch_set})
                     if reason == "Hot":

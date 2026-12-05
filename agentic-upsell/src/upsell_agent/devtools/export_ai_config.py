@@ -115,27 +115,25 @@ def cadences() -> list[dict[str, Any]]:
              "mode": "fixed_opening_ai",
              "instruction": "Answer what the lead form asked (mileage, CARFAX, availability) between the opening and "
                             "the closing question."}},
-        {"id": cadence.NAME_NUDGE.id, "day": 1, "when": "3 hours after the first message", "label": "Name nudge",
-         "channels": ["sms", "email"], "wait": _wait(3, "hours"),
-         "message": fixed("{first_name}?", email="Hi {first_name},\n\nJust checking that you saw my last message about "
-                                                 "the {vehicle}. Is there anything I can help you with?\n\nThank you",
-                          subject="Just checking in")},
         *[_theme_step(i + 2, t, f"Day {i + 2}", _wait(i + 1, "days", "start", "10:00"))
           for i, t in enumerate(cadence.DAY_THEMES)],
     ]
     return [
         {"key": "sales_days_1_7", "name": "Sales follow-up: Days 1-7", "content": {"steps": sales_steps,
+         "calls": "A call task on each of Days 1-7 at store opening, for the lead's owner",
          "stops_when": ["customer replies", "appointment set", "opt-out", "sales visit"]}},
         # The client's grid (agent/cadence.py EXTENDED_GRID): days 14, 21, 28, then 58 and 88; closes after day 90.
-        {"key": "sales_days_8_30", "name": "Sales follow-up: Days 8-30 (weekly)", "content": {
-            "repeat": {"first": _wait(13, "days", "start", "10:00"), "every": _wait(7, "days", at="10:00"),
+        {"key": "sales_days_8_30", "name": "Sales follow-up: Days 8-30 (daily email, text on 14, 21, 28)", "content": {
+            "repeat": {"first": _wait(7, "days", "start", "10:00"), "every": _wait(1, "days", at="10:00"),
                        "until": _wait(29, "days", "start")},
-            "steps": [_theme_step("8-30", t, "Weekly") for t in cadence.NURTURE_THEMES]}},
-        {"key": "sales_days_31_90", "name": "Sales follow-up: Days 31-90 (monthly)", "content": {
-            "repeat": {"first": _wait(57, "days", "start", "10:00"), "every": _wait(30, "days", at="10:00"),
+            "texts_on_days": [14, 21, 28], "calls": "Call tasks on Days 13, 20, 27",
+            "steps": [_theme_step("8-30", t, "Daily email") for t in cadence.NURTURE_THEMES]}},
+        {"key": "sales_days_31_90", "name": "Sales follow-up: Days 31-90 (daily email, text on 60, 90)", "content": {
+            "repeat": {"first": _wait(30, "days", "start", "10:00"), "every": _wait(1, "days", at="10:00"),
                        "until": _wait(89, "days", "start")},
+            "texts_on_days": [60, 90], "calls": "Call tasks on Days 59, 89",
             "closes_after": _wait(90, "days", "start"),
-            "steps": [_theme_step("31-90", t, "Monthly") for t in cadence.DEEPER_THEMES],
+            "steps": [_theme_step("31-90", t, "Daily email") for t in cadence.DEEPER_THEMES],
             "day_91": "The opportunity closes (Closed - Lost); the customer stays in the CRM."}},
         # The user, 23 Nov 2026: a service lead's own follow-up (agent/cadence.py SERVICE_STEPS), never the sales one.
         {"key": "service_followup", "name": "Service follow-up (service leads)", "content": {
@@ -608,7 +606,7 @@ LOCKED = {"prompts": ["extract", "judge"]}
 
 
 # Bump when the shape of a built-in item changes: an item nobody has edited yet takes the new built-in version.
-DEFAULTS_REVISION = 45  # 45: close stuck leads with no phone or email (4 Dec 2026); 44: staff "Opted Out" -> the DND workflow (27 Nov 2026); 43: Service follow-up cadence for service leads (23 Nov 2026); 42: a customer reply restarts Day 91 (19 Nov 2026); 41: bought-elsewhere escalation
+DEFAULTS_REVISION = 46  # 46: Betsy's cadence - daily email to Day 90, 12 texts, call tasks on her days, no name nudge (5 Dec 2026); 45: close stuck leads with no phone or email (4 Dec 2026); 44: staff "Opted Out" -> the DND workflow (27 Nov 2026); 43: Service follow-up cadence for service leads (23 Nov 2026); 42: a customer reply restarts Day 91 (19 Nov 2026); 41: bought-elsewhere escalation
 
 
 def export() -> dict[str, Any]:

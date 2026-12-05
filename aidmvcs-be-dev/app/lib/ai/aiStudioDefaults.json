@@ -1,6 +1,6 @@
 {
- "exported_at": "2026-12-04T10:42:19.804437+00:00",
- "revision": 45,
+ "exported_at": "2026-12-05T17:49:53.811201+00:00",
+ "revision": 46,
  "placeholders": {
   "first_name": "Customer's first name",
   "dealership": "Dealership name",
@@ -184,29 +184,6 @@
       }
      },
      {
-      "id": "name_nudge",
-      "day": 1,
-      "when": "3 hours after the first message",
-      "label": "Name nudge",
-      "channels": [
-       "sms",
-       "email"
-      ],
-      "wait": {
-       "amount": 3,
-       "unit": "hours",
-       "after": "previous"
-      },
-      "message": {
-       "mode": "fixed",
-       "text": "{first_name}?",
-       "email_text": "Hi {first_name},\n\nJust checking that you saw my last message about the {vehicle}. Is there anything I can help you with?\n\nThank you",
-       "email_subject": "Just checking in",
-       "instruction": null,
-       "fallback": null
-      }
-     },
-     {
       "id": "vehicle_visual",
       "day": 2,
       "when": "Day 2",
@@ -351,6 +328,7 @@
       }
      }
     ],
+    "calls": "A call task on each of Days 1-7 at store opening, for the lead's owner",
     "stops_when": [
      "customer replies",
      "appointment set",
@@ -363,17 +341,17 @@
   {
    "type": "cadences",
    "key": "sales_days_8_30",
-   "name": "Sales follow-up: Days 8-30 (weekly)",
+   "name": "Sales follow-up: Days 8-30 (daily email, text on 14, 21, 28)",
    "content": {
     "repeat": {
      "first": {
-      "amount": 13,
+      "amount": 7,
       "unit": "days",
       "after": "start",
       "at": "10:00"
      },
      "every": {
-      "amount": 7,
+      "amount": 1,
       "unit": "days",
       "after": "previous",
       "at": "10:00"
@@ -384,11 +362,17 @@
       "after": "start"
      }
     },
+    "texts_on_days": [
+     14,
+     21,
+     28
+    ],
+    "calls": "Call tasks on Days 13, 20, 27",
     "steps": [
      {
       "id": "price_or_offer",
       "day": "8-30",
-      "when": "Weekly",
+      "when": "Daily email",
       "label": "Verified price change or offer",
       "channels": [
        "sms",
@@ -406,7 +390,7 @@
      {
       "id": "similar_arrivals",
       "day": "8-30",
-      "when": "Weekly",
+      "when": "Daily email",
       "label": "Similar new arrivals",
       "channels": [
        "sms",
@@ -424,7 +408,7 @@
      {
       "id": "objection_check",
       "day": "8-30",
-      "when": "Weekly",
+      "when": "Daily email",
       "label": "What's holding you back",
       "channels": [
        "sms",
@@ -442,7 +426,7 @@
      {
       "id": "appointment_value",
       "day": "8-30",
-      "when": "Weekly",
+      "when": "Daily email",
       "label": "Why a visit is worth it",
       "channels": [
        "sms",
@@ -460,7 +444,7 @@
      {
       "id": "vehicle_visual",
       "day": "8-30",
-      "when": "Weekly",
+      "when": "Daily email",
       "label": "Vehicle visual",
       "channels": [
        "sms",
@@ -482,17 +466,17 @@
   {
    "type": "cadences",
    "key": "sales_days_31_90",
-   "name": "Sales follow-up: Days 31-90 (monthly)",
+   "name": "Sales follow-up: Days 31-90 (daily email, text on 60, 90)",
    "content": {
     "repeat": {
      "first": {
-      "amount": 57,
+      "amount": 30,
       "unit": "days",
       "after": "start",
       "at": "10:00"
      },
      "every": {
-      "amount": 30,
+      "amount": 1,
       "unit": "days",
       "after": "previous",
       "at": "10:00"
@@ -503,6 +487,11 @@
       "after": "start"
      }
     },
+    "texts_on_days": [
+     60,
+     90
+    ],
+    "calls": "Call tasks on Days 59, 89",
     "closes_after": {
      "amount": 90,
      "unit": "days",
@@ -512,7 +501,7 @@
      {
       "id": "price_or_offer",
       "day": "31-90",
-      "when": "Monthly",
+      "when": "Daily email",
       "label": "Verified price change or offer",
       "channels": [
        "sms",
@@ -530,7 +519,7 @@
      {
       "id": "what_did_we_miss",
       "day": "31-90",
-      "when": "Monthly",
+      "when": "Daily email",
       "label": "What did we miss?",
       "channels": [
        "sms",
@@ -548,7 +537,7 @@
      {
       "id": "credit_tips",
       "day": "31-90",
-      "when": "Monthly",
+      "when": "Daily email",
       "label": "Credit tips",
       "channels": [
        "sms",
@@ -566,7 +555,7 @@
      {
       "id": "trade_market",
       "day": "31-90",
-      "when": "Monthly",
+      "when": "Daily email",
       "label": "Trade-in market",
       "channels": [
        "sms",
@@ -584,7 +573,7 @@
      {
       "id": "still_shopping",
       "day": "31-90",
-      "when": "Monthly",
+      "when": "Daily email",
       "label": "Still shopping?",
       "channels": [
        "sms",

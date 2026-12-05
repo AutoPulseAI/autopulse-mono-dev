@@ -155,7 +155,7 @@ class Settings(BaseSettings):
     # hundreds of alerts on Dealer Action Required). Betsy, 2 Nov 2026 meeting: "a call task is created when we don't
     # reach the customer at all ... there's 36 leads, seven replied, there should be 29 call tasks" - back on, on the
     # Call Tasks page only (never Dealer Action Required: api/staff_view.py ACTION_KINDS).
-    call_task_on_no_reply: bool = Field(default=True, alias="CALL_TASK_ON_NO_REPLY")
+    call_task_on_no_reply: bool = Field(default=False, alias="CALL_TASK_ON_NO_REPLY")
     # --- end D5/D6 ---------------------------------------------------------------------------------
 
     # Sending (architecture §9): provider attempts per message, with the delay
