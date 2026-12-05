@@ -45,6 +45,7 @@ class Resolution(BaseModel):
     outcome: Literal["connected", "no_answer", "voicemail", "wrong_number", "other"] | None = None
     note: str | None = None
     by: str | None = None
+    by_id: str | None = None
     # PLAN_4 stream H: what the call means for the lead (agent/call_outcomes.py).
     lead_outcome: call_outcomes.LeadOutcome | None = None
     follow_up: call_outcomes.FollowUp | None = None
@@ -106,11 +107,13 @@ async def _resolve(task_id: str, body: Resolution, status: str) -> dict[str, Any
     out = view(task)
     lead_outcome = default_lead_outcome(body.outcome, body.lead_outcome) if status == call_tasks.COMPLETED else None
     if status == call_tasks.COMPLETED:
+        from upsell_agent.api.staff_view import handle_open_notices
+        out["notices_handled"] = await handle_open_notices(db, task["lead_id"], body.by)
         out["other_tasks_closed"] = await _close_other_open(db, task["lead_id"], task["_id"], outcome=body.outcome,
                                                             by=body.by)
     if lead_outcome and not task.get("lead_outcome"):
         applied = await call_outcomes.apply(db, task, lead_outcome, follow_up=body.follow_up,
-                                            opt_out_scope=body.opt_out_scope, by=body.by)
+                                            opt_out_scope=body.opt_out_scope, by=body.by, by_id=body.by_id)
         await db.collection(AI_CALL_TASKS_COLLECTION).update_one(
             {"_id": task["_id"]}, {"$set": {"lead_outcome": lead_outcome}})
         out["lead_outcome"] = lead_outcome
@@ -135,8 +138,10 @@ async def log_call(body: LoggedCall) -> dict[str, Any]:
     pseudo = {"_id": f"logged-{int(clock.now().timestamp())}", "lead_id": body.lead_id,
               "customer_id": state.get("customer_id"), "phone": body.phone}
     lead_outcome = default_lead_outcome(body.outcome, body.lead_outcome)
+    from upsell_agent.api.staff_view import handle_open_notices
+    await handle_open_notices(db, body.lead_id, body.by)
     applied = await call_outcomes.apply(db, pseudo, lead_outcome, follow_up=body.follow_up,
-                                        opt_out_scope=body.opt_out_scope, by=body.by)
+                                        opt_out_scope=body.opt_out_scope, by=body.by, by_id=body.by_id)
     return {"task": False, "lead_outcome": lead_outcome, "applied": _plain(applied)}
 
 

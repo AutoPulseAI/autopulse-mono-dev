@@ -9,6 +9,7 @@ const leadReminderSchema = new mongoose.Schema({
   customer_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer', default: null },
   due_at: { type: Date, required: true },
   note: { type: String, required: true },
+  kind: { type: String, default: null },
   assigned_to: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   assigned_name: { type: String, default: null },
   created_by: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },

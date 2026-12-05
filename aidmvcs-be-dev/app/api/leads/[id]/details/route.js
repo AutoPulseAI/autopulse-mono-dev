@@ -16,6 +16,7 @@
 // Errors: 401 · 404 not found / not this dealership · 400 nothing to change / unknown field · 409 changed meanwhile ·
 // 422 bad value.
 import mongoose from 'mongoose';
+import { clearWrongNumberIfChanged } from '@lib/wrongNumber';
 import dbConnect from '@lib/mongodb';
 import Lead from '@models/Lead';
 import Customer from '@models/Customer';
@@ -127,6 +128,7 @@ export async function PATCH(req, { params }) {
   }
   const res = await Lead.updateOne({ _id: lead._id, ...guard }, { $set: { ...set, updatedAt: new Date() } });
   if (!res.matchedCount) return fail('This lead was changed by someone else just now - reload it and save again.', 409);
+  if (set.phone) await clearWrongNumberIfChanged(lead._id, user.name || null);
 
   // The customer record follows (see the header).
   const customer = lead.customer_id ? await Customer.findOne({ _id: lead.customer_id, dealer_id: String(lead.dealer_id) })

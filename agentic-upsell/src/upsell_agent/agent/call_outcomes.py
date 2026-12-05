@@ -38,7 +38,7 @@ from upsell_agent.integrations.mongodb import (
 )
 
 LeadOutcome = Literal["appointment", "specific_followup", "contact_no_action", "no_contact", "wrong_number",
-                      "opted_out"]
+                      "opted_out", "call_back"]
 SOURCE = "staff_call"
 
 
@@ -76,7 +76,7 @@ async def _back_to_ai(db: DealerScopedDatabase, lead_id: str, why: str) -> bool:
 
 async def apply(db: DealerScopedDatabase, task: dict[str, Any], outcome: LeadOutcome | None, *,
                 follow_up: FollowUp | None = None, opt_out_scope: Literal["all", "voice"] = "all",
-                by: str | None = None) -> dict[str, Any]:
+                by: str | None = None, by_id: str | None = None) -> dict[str, Any]:
     """Applies the lead outcome staff picked for a finished call task. Returns what happened (for the CRM)."""
     from upsell_agent.scheduler.followups import (
         KIND_CADENCE_TOUCH,
@@ -98,6 +98,13 @@ async def apply(db: DealerScopedDatabase, task: dict[str, Any], outcome: LeadOut
     who = by or "Staff"
     turn_id = f"call-outcome-{task['_id']}"
     out: dict[str, Any] = {"lead_outcome": outcome, "applied": True}
+
+    if outcome == "call_back":
+        if follow_up is None:
+            return {"lead_outcome": outcome, "applied": False, "reason": "no call-back date given"}
+        out["planned"] = await plan_call_back(db, lead_id=lead_id, customer_id=customer_id or "", follow=follow_up,
+                                              by_id=by_id)
+        return out
 
     if outcome == "specific_followup":
         if follow_up is None:
@@ -160,6 +167,31 @@ async def apply(db: DealerScopedDatabase, task: dict[str, Any], outcome: LeadOut
             "at": now, "kind": "do_not_call",
             "text": f"{who}: the customer asked not to be called. Texts and emails carry on; no call tasks."}}})
     return out
+
+
+async def plan_call_back(db: DealerScopedDatabase, *, lead_id: str, customer_id: str, follow: FollowUp,
+                         by_id: str | None) -> dict[str, Any]:
+    from datetime import date as date_cls
+    from datetime import datetime as datetime_cls
+
+    from upsell_agent.integrations.dealer_profile import dealer_profile
+    from upsell_agent.scheduler import cadence_tasks
+    profile = await dealer_profile(db.dealer_id)
+    day = cadence_tasks.business_day(profile, date_cls.fromisoformat(follow.date), move=False)
+    if day is None:
+        day = cadence_tasks.business_day(profile, date_cls.fromisoformat(follow.date))
+    if day is None:
+        return {"created": False, "reason": "the store has no open day"}
+    start, end = day
+    if follow.time:
+        at = datetime_cls.combine(start.date(), datetime_cls.strptime(follow.time, "%H:%M").time(), tzinfo=profile.tz)
+        start = min(max(at, start), end)
+    stages = [s.value for s in lifecycle.Stage if s not in (lifecycle.Stage.OPTED_OUT, lifecycle.Stage.CLOSED_LOST,
+                                                             lifecycle.Stage.CLOSED_NO_LONGER_OWNS)]
+    return await cadence_tasks.plan(db, lead_id=lead_id, customer_id=customer_id, task="call_back", window_start=start,
+                                    window_end=end, stages=stages, assign=f"user:{by_id}" if by_id else "owner",
+                                    dedupe_key=f"call_back:{start.date().isoformat()}",
+                                    fill={"notes": follow.notes or ""})
 
 
 def consent_channels() -> tuple[str, ...]:

@@ -198,7 +198,7 @@ export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, tim
             <ExportFormButton customerId={String(lead.customer_id)} dealerId={lead.dealer_id} leadId={lead._id}
               pill={{ label: "Forms", title: "Fill in one of the dealership's forms for this customer", className: "lp_btn" }} />
           )}
-          {lead?.phone && !viewOnly && <CallButton phone={lead.phone} leadId={lead._id} dealerId={lead.dealer_id} size="sm" variant="link" label="Call" className="lp_btn" />}
+          {lead?.phone && !viewOnly && <CallButton phone={lead.phone} leadId={lead._id} dealerId={lead.dealer_id} customerName={lead.name} size="sm" variant="link" label="Call" className="lp_btn" />}
           {!viewOnly && <OpportunityMenu lead={lead} timezone={timezone} onDepartment={onDepartment} hideAdf />}
         </div>
       </div>

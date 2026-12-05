@@ -41,6 +41,8 @@
       },
       bdc_agent: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: undefined },
       salesperson: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: undefined },
+      wrong_number: { type: Object, default: undefined },
+      closed_reason: { type: String, default: undefined },
       fi_manager: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: undefined },
       vehicle_status: { type: String, enum: ['available', 'in_transit', null], default: undefined },
       manager: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: undefined },

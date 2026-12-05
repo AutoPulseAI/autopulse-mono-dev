@@ -1254,6 +1254,9 @@ async def handle_lead_paused(event: LeadPausedEvent, deps: TurnDeps | None = Non
     one status that doesn't pause the AI: the appointment workflow (C5) is the
     AI's to run for staff bookings too (decided with the user, 1 Oct 2026)."""
     db = dealer_scoped_db(event.dealer_id)
+    if str(event.reason or "").startswith(STAFF_REPLY_REASON):
+        from upsell_agent.api.staff_view import handle_open_notices
+        await handle_open_notices(db, event.lead_id, str(event.reason)[len(STAFF_REPLY_REASON):].strip(" ()") or None)
     staff_status = lifecycle.staff_status_from_reason(event.reason)
     outcome_status = lifecycle.manager_outcome_from_reason(event.reason)
     if staff_status or outcome_status:

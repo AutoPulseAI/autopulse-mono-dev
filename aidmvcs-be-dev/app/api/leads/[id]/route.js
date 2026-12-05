@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clearWrongNumberIfChanged } from '@lib/wrongNumber';
 import Lead from "@models/Lead";
 import DeskLogEntry from "@models/DeskLogEntry";
 import { getServerSession } from "next-auth";
@@ -103,6 +104,7 @@ export async function PUT(request, { params }) {
         { status: 404 }
       );
     }
+    if (body.phone !== undefined) await clearWrongNumberIfChanged(updatedLead._id, currentUser.name || null);
     if (['assigned_to', 'bdc_agent', 'salesperson', 'manager'].some((f) => body[f] !== undefined)) await syncVisitPeople(updatedLead);
     for (const f of ['bdc_agent', 'salesperson']) {
       const was = target[f] ? String(target[f]) : null;

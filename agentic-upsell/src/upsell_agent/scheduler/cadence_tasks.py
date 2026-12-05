@@ -35,8 +35,9 @@ TASKS: dict[str, tuple[str, str]] = {
     "confirm_tomorrow": ("Confirm tomorrow", "Confirming your appointment tomorrow at {time}. Does that still work?"),
     "confirm_today": ("Confirm today", "We look forward to seeing you today at {time}. Are you all set?"),
     "missed_appointment": ("Missed appointment", "We missed you today! Would today or tomorrow work better?"),
+    "call_back": ("Call back as agreed", "Hi {name}, calling you back as we agreed. {notes}"),
 }
-CALL_TASKS = {"sp_call", "courtesy", "referral", "equity", "confirm_tomorrow", "confirm_today", "missed_appointment"}
+CALL_TASKS = {"call_back", "sp_call", "courtesy", "referral", "equity", "confirm_tomorrow", "confirm_today", "missed_appointment"}
 
 
 def _aware(value: Any) -> datetime | None:
@@ -101,6 +102,8 @@ async def cancel(db: DealerScopedDatabase, lead_id: str, *, reason: str, prefix:
 async def assignee(assign: str, lead: dict | None, lead_id: str) -> str | None:
     from upsell_agent.agent.call_tasks import responsible
     owner = await responsible(lead, lead_id)
+    if assign.startswith("user:") and len(assign) > 5:
+        return assign[5:]
     if assign == "fi":
         fi = (lead or {}).get("fi_manager")
         return str(fi) if fi else owner

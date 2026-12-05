@@ -224,6 +224,24 @@ class Handled(BaseModel):
     by: str | None = None
 
 
+async def handle_open_notices(db: Any, lead_id: str, by: str | None) -> int:
+    state = await db.collection(AI_LEAD_STATE_COLLECTION).find_one({"lead_id": lead_id})
+    if state is None:
+        return 0
+    now = clock.now()
+    marks: dict[str, Any] = {}
+    for notice in notices_for(state):
+        if notice["handled"] or not needs_action(notice):
+            continue
+        mark: dict[str, Any] = {"notice_at": notice["at"], "at": now, "by": by}
+        if notice["source"] == "not_interested":
+            mark["reason"] = notice.get("reason")
+        marks[f"handled_notices.{notice['source']}"] = mark
+    if marks:
+        await db.collection(AI_LEAD_STATE_COLLECTION).update_one({"lead_id": lead_id}, {"$set": marks})
+    return len(marks)
+
+
 async def mark_handled(lead_id: str, body: Handled) -> dict[str, Any] | None:
     db = dealer_scoped_db(body.dealer_id)
     states = db.collection(AI_LEAD_STATE_COLLECTION)

@@ -39,5 +39,6 @@ export function leadStatusLabel(lead) {
   }
   if (status === 'Unsold' && lead?.unsold_reason) return `Unsold - ${UNSOLD_LABELS[lead.unsold_reason] || lead.unsold_reason}`;
   if (status === 'DND' && lead?.unsold_reason === 'DND') return 'Unsold - Angry DND';
+  if (status === 'Closed - Lost' && lead?.closed_reason) return `Closed Lost (${lead.closed_reason})`;
   return statusLabel(status);
 }

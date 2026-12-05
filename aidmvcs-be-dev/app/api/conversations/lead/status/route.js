@@ -299,6 +299,7 @@ export async function PUT(request) {
       statusChangedAt: new Date(),
       // Who set the status now (the AI writes 'ai', app/lib/ai/aiDnd.js; Reports read it, kpis/common.js).
       status_source: 'staff',
+      closed_reason: null,
     };
     if (manager_outcome) {
       // The visit ends at its outcome: the lead shows "Sold Pending" / "Sold Delivered" / "Unsold" from now on.
@@ -531,6 +532,11 @@ export async function PUT(request) {
     // now, so the AI stops replying to it (MASTER_PLAN_1 Stage 11). Never throws.
     await notifyAiOfStaffStatus({ leadId: id, dealerId: updated.dealer_id, status, managerOutcome: manager_outcome,
       unsoldReason: unsold_reason, followUpAt: follow_up_at });
+    if (updated && ['Sold Pending', 'Sold Delivered'].includes(updated.fe_lead_status)
+      && !['Sold Pending', 'Sold Delivered'].includes(originalLead?.fe_lead_status)) {
+      const { closeOtherSalesLeads } = await import('@lib/soldOtherLeads');
+      await closeOtherSalesLeads({ lead: updated, actorName, actorId: messageBy }).catch(() => null);
+    }
 
     return NextResponse.json({ lead: updated }, { status: 200 });
   } catch (err) {
