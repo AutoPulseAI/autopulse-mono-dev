@@ -292,15 +292,18 @@ function UndoReassign({ lead, onSaved }) {
 
 const digits = (v) => { const d = String(v || "").replace(/\D/g, ""); return d.length === 11 && d[0] === "1" ? d.slice(1) : d; };
 const showPhone = (v) => (/^\d{10}$/.test(v) ? `(${v.slice(0, 3)}) ${v.slice(3, 6)}-${v.slice(6)}` : v || "");
-const ADDRESS_FIELDS = ["line1", "city", "state", "zip"];
+const ADDRESS_FIELDS = ["line1", "city", "state", "zip", "county"];
+const CO_BUYER = { cb_name: "co_buyer_name", cb_phone: "co_buyer_phone", cb_email: "co_buyer_email" };
+const labelledPhone = (cu, label) => showPhone((cu?.phones || []).find((p) => p.label === label)?.value || "");
 const mainAddress = (cu) => {
   const list = (cu?.addresses || []).filter((a) => !a.is_deleted);
   return list.find((a) => a.is_primary) || list[0] || null;
 };
 const contactValues = (cu) => {
   const a = mainAddress(cu);
-  return { work: showPhone((cu?.phones || []).find((p) => p.label === "work")?.value || ""),
-    ...Object.fromEntries(ADDRESS_FIELDS.map((k) => [k, str(a?.[k])])) };
+  return { work: labelledPhone(cu, "work"), home: labelledPhone(cu, "home"),
+    ...Object.fromEntries(ADDRESS_FIELDS.map((k) => [k, str(a?.[k])])),
+    ...Object.fromEntries(Object.entries(CO_BUYER).map(([k, f]) => [k, str(cu?.details?.[f])])) };
 };
 
 function useCustomerContact(lead) {
@@ -341,19 +344,34 @@ function useCustomerContact(lead) {
     return data.customer;
   };
 
-  const saveWork = async () => {
+  const savePhone = async (label) => {
     const cu = custRef.current; const v = valsRef.current;
     if (!cu || !v) return true;
-    const old = (cu.phones || []).find((p) => p.label === "work")?.value || "";
-    const next = digits(v.work);
+    const old = (cu.phones || []).find((p) => p.label === label)?.value || "";
+    const next = digits(v[label]);
     if (next === old) return true;
     let saved;
     if (!next) saved = await post({ kind: "phone", action: "remove", value: old, update_open_leads: false });
     else if (old) saved = await post({ kind: "phone", action: "replace", value: old, to: next, update_open_leads: false });
-    else if ((cu.phones || []).some((p) => p.value === next)) saved = await post({ kind: "phone", action: "label", value: next, label: "work" });
-    else saved = await post({ kind: "phone", action: "add", value: next, label: "work", update_open_leads: false });
-    if (saved) setVals((f) => ({ ...f, work: contactValues(saved).work }));
+    else if ((cu.phones || []).some((p) => p.value === next)) saved = await post({ kind: "phone", action: "label", value: next, label });
+    else saved = await post({ kind: "phone", action: "add", value: next, label, update_open_leads: false });
+    if (saved) setVals((f) => ({ ...f, [label]: contactValues(saved)[label] }));
     return Boolean(saved);
+  };
+
+  const saveCoBuyer = async () => {
+    const cu = custRef.current; const v = valsRef.current;
+    if (!cu || !v) return true;
+    const details = Object.fromEntries(Object.entries(CO_BUYER).filter(([k, f]) => v[k].trim() !== str(cu.details?.[f]).trim())
+      .map(([k, f]) => [f, v[k].trim()]));
+    if (!Object.keys(details).length) return true;
+    setMsg({ busy: true });
+    const res = await fetch(base, { method: "PUT", headers: auth(), body: JSON.stringify({ dealer_id: lead.dealer_id, details }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { setMsg({ error: data.message || `Could not save the co-buyer (${res.status})` }); return false; }
+    const next = { ...cu, details: { ...(cu.details || {}), ...details } };
+    setCust(next); setMsg(null);
+    return true;
   };
 
   const saveAddress = async () => {
@@ -380,7 +398,7 @@ function useCustomerContact(lead) {
   const set = (k) => (e) => setVals((f) => ({ ...f, [k]: e.target.value }));
   return { ready: Boolean(base && vals), vals, msg, load, reset, set,
     check: () => { const m = problem(); if (m) setMsg({ error: m }); return !m; },
-    saveAll: async () => (await saveWork()) && saveAddress() };
+    saveAll: async () => (await savePhone("work")) && (await savePhone("home")) && (await saveAddress()) && saveCoBuyer() };
 }
 
 export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onStatusClick, settingsOnly = false, variant = "card", editTick = 0 }) {
@@ -456,11 +474,16 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
           <Form.Group className="col-6"><Form.Label className="mb-0">Mobile phone</Form.Label>
             <Form.Control size="sm" type="tel" value={form.phone} maxLength={40} onChange={set("phone")} {...typed} /></Form.Group>
           {contact.ready && (
-            <Form.Group className="col-6"><Form.Label className="mb-0">Work phone</Form.Label>
-              <Form.Control size="sm" type="tel" value={contact.vals.work} maxLength={40} onChange={contact.set("work")}
-                {...typed} /></Form.Group>
+            <>
+              <Form.Group className="col-6"><Form.Label className="mb-0">Work phone</Form.Label>
+                <Form.Control size="sm" type="tel" value={contact.vals.work} maxLength={40} onChange={contact.set("work")}
+                  {...typed} /></Form.Group>
+              <Form.Group className="col-6"><Form.Label className="mb-0">Home phone</Form.Label>
+                <Form.Control size="sm" type="tel" value={contact.vals.home} maxLength={40} onChange={contact.set("home")}
+                  {...typed} /></Form.Group>
+            </>
           )}
-          <Form.Group className={contact.ready ? "col-12" : "col-6"}><Form.Label className="mb-0">Email</Form.Label>
+          <Form.Group className="col-6"><Form.Label className="mb-0">Email</Form.Label>
             <Form.Control size="sm" type="email" value={form.email} maxLength={200} onChange={set("email")} {...typed} /></Form.Group>
           {contact.ready && (
             <div className="col-12">
@@ -476,6 +499,19 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
                     {...typed} /></Form.Group>
                 <Form.Group className="col-4"><Form.Label className="mb-0">Zip</Form.Label>
                   <Form.Control size="sm" value={contact.vals.zip} maxLength={10} inputMode="numeric" onChange={contact.set("zip")}
+                    {...typed} /></Form.Group>
+                <Form.Group className="col-12"><Form.Label className="mb-0">County</Form.Label>
+                  <Form.Control size="sm" value={contact.vals.county} maxLength={60} onChange={contact.set("county")}
+                    {...typed} /></Form.Group>
+                <div className="col-12 fw-semibold mt-2">Co-buyer</div>
+                <Form.Group className="col-12"><Form.Label className="mb-0">Co-buyer name</Form.Label>
+                  <Form.Control size="sm" value={contact.vals.cb_name} maxLength={120} onChange={contact.set("cb_name")}
+                    {...typed} /></Form.Group>
+                <Form.Group className="col-6"><Form.Label className="mb-0">Co-buyer phone</Form.Label>
+                  <Form.Control size="sm" type="tel" value={contact.vals.cb_phone} maxLength={20} onChange={contact.set("cb_phone")}
+                    {...typed} /></Form.Group>
+                <Form.Group className="col-6"><Form.Label className="mb-0">Co-buyer email</Form.Label>
+                  <Form.Control size="sm" type="email" value={contact.vals.cb_email} maxLength={120} onChange={contact.set("cb_email")}
                     {...typed} /></Form.Group>
               </div>
             </div>

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T12:46:04.417Z",
+ "generatedAt": "2026-12-05T13:04:47.858Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -2601,7 +2601,7 @@
     },
     {
      "id": "dealer/leads.f.edit-contact-address",
-     "title": "Edit lead: mobile phone, work phone, email and street, city, state, zip; Done saves, Cancel saves nothing",
+     "title": "Edit lead: every customer field the forms fill (phones, email, address, county, co-buyer); Done saves, Cancel saves nothing",
      "about": "Betsy, 5 Dec 2026: the lead's Edit form had no address and only one phone. The user, 5 Dec 2026: every edit form has Cancel and Done.",
      "steps": [
       "Open a test lead and press Edit.",
@@ -2610,7 +2610,7 @@
       "Add the city and press Done.",
       "Open the customer's profile."
      ],
-     "expect": "Edit shows Mobile phone, Work phone, Email, Street address, City, State, Zip and the buttons Done and Cancel. After Cancel nothing changed. A street without a city says 'Street and city are needed to save the address' and saves nothing. Done saves everything and closes the form; the profile shows the work phone (labelled work) and the new address as the main one, the old address on file as removed. Texts still go to the mobile phone.",
+     "expect": "Edit shows Mobile phone, Work phone, Home phone, Email, Street address, City, State, Zip, County, Co-buyer name / phone / email and the buttons Done and Cancel. A form printed after Done fills these. After Cancel nothing changed. A street without a city says 'Street and city are needed to save the address' and saves nothing. Done saves everything and closes the form; the profile shows the work phone (labelled work) and the new address as the main one, the old address on file as removed. Texts still go to the mobile phone.",
      "stepParts": [
       [
        "Open a test lead and press Edit"
@@ -2631,7 +2631,7 @@
       ]
      ],
      "expectList": [
-      "Edit shows Mobile phone, Work phone, Email, Street address, City, State, Zip and the buttons Done and Cancel. After Cancel nothing changed. A street without a city says 'Street and city are needed to save the address' and saves nothing. Done saves everything and closes the form",
+      "Edit shows Mobile phone, Work phone, Home phone, Email, Street address, City, State, Zip, County, Co-buyer name / phone / email and the buttons Done and Cancel. A form printed after Done fills these. After Cancel nothing changed. A street without a city says 'Street and city are needed to save the address' and saves nothing. Done saves everything and closes the form",
       "the profile shows the work phone (labelled work) and the new address as the main one, the old address on file as removed. Texts still go to the mobile phone"
      ],
      "status": "live",
