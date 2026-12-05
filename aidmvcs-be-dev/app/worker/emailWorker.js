@@ -18,6 +18,7 @@ import { parseAdfLeadEmail, extractRawAdfText } from '../lib/adfLeadParser.js';
 import RawAdfPayload from '../models/RawAdfPayload.js';
 import { enqueueAdfTrades } from '../lib/adfTradeEnrichment.js';
 import { saveAdfTradeIns } from '../lib/adfTradeRecords.js';
+import { saveAdfContactExtras } from '../lib/adfContactExtras.js';
 import { getDealerAiMode } from '../lib/ai/aiMode.js';
 import { notifyAiOfInbound, notifyAiOfNewLead } from '../lib/ai/aiDispatch.js';
 import { handleInboundEmailLive } from '../lib/ai/aiInbound.js';
@@ -259,6 +260,8 @@ export async function processEmail(job) {
 
       const savedAdfLead = await adfLeadDocument.save();
       await linkCustomerToLead(savedAdfLead, { source: 'email' });
+      await saveAdfContactExtras({ customerId: savedAdfLead.customer_id, leadPhone: savedAdfLead.phone,
+        phones: adfLead.phones, address: adfLead.address }).catch((error) => console.error('ADF address / phones not saved:', error?.message));
       // The customer's own car (interest="trade-in") as their trade-in record, before the AI is told of the lead.
       await saveAdfTradeIns({ lead: savedAdfLead, tradeIns: adfLead.tradeIns, messageId: currentEmail.message_id });
 
