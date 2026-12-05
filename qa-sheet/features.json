@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T18:39:22.167Z",
+ "generatedAt": "2026-12-05T18:41:48.518Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -8744,6 +8744,41 @@
      "code": "DEL-07"
     },
     {
+     "id": "dealer/desk-log.f.people-match-lead",
+     "title": "Desk Log people are the lead's people (both ways)",
+     "about": "5 Dec 2026: people picked on the Desk Log showed Unassigned on the lead in the customer profile.",
+     "steps": [
+      "On the Desk Log set a test visit's Salesperson, Sales Manager and BDC Agent.",
+      "Click the customer name, open that lead in Leads & Communications and read Sales, BDC Agent, Manager in the top bar.",
+      "Change all three there, then go back to the Desk Log.",
+      "Check in the same customer again."
+     ],
+     "expect": "Desk Log Salesperson = the lead's Sales, Sales Manager = Manager, BDC Agent = BDC Agent, the same in both places after a change in either; a new check-in starts with the lead's three people; the Salesperson / Sales Manager / BDC Agent filters list by them.",
+     "stepParts": [
+      [
+       "On the Desk Log set a test visit's Salesperson, Sales Manager and BDC Agent"
+      ],
+      [
+       "Click the customer name, open that lead in Leads & Communications and read Sales, BDC Agent, Manager in the top bar"
+      ],
+      [
+       "Change all three there, then go back to the Desk Log"
+      ],
+      [
+       "Check in the same customer again"
+      ]
+     ],
+     "expectList": [
+      "Desk Log Salesperson = the lead's Sales, Sales Manager = Manager, BDC Agent = BDC Agent, the same in both places after a change in either",
+      "a new check-in starts with the lead's three people",
+      "the Salesperson / Sales Manager / BDC Agent filters list by them"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DEL-08"
+    },
+    {
      "id": "dealer/desk-log.f.short-row",
      "title": "Shorter row: Check out and Delete only, people as icons",
      "about": "Betsy, 5 Dec 2026: the row was too wide; keep only Check out and Delete in Actions and show people as icons so Notes fit on screen.",
@@ -8778,7 +8813,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-08"
+     "code": "DEL-09"
     },
     {
      "id": "dealer/desk-log.f.menu-last-row",
@@ -8804,7 +8839,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-09"
+     "code": "DEL-10"
     },
     {
      "id": "dealer/desk-log.f.trade-from-conversation",
@@ -8825,7 +8860,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-10"
+     "code": "DEL-11"
     },
     {
      "id": "dealer/desk-log.f.lead-type",
@@ -8847,7 +8882,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-11"
+     "code": "DEL-12"
     },
     {
      "id": "dealer/desk-log.f.filters-print",
@@ -8874,7 +8909,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-12"
+     "code": "DEL-13"
     },
     {
      "id": "dealer/desk-log.t.G-011",
@@ -8888,7 +8923,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-13"
+     "code": "DEL-14"
     },
     {
      "id": "dealer/desk-log.t.G-012",
@@ -8902,7 +8937,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-14"
+     "code": "DEL-15"
     },
     {
      "id": "dealer/desk-log.t.G-013",
@@ -8916,7 +8951,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-15"
+     "code": "DEL-16"
     },
     {
      "id": "dealer/desk-log.t.G-014",
@@ -8930,7 +8965,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-16"
+     "code": "DEL-17"
     },
     {
      "id": "dealer/desk-log.t.G-015",
@@ -8944,7 +8979,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-17"
+     "code": "DEL-18"
     },
     {
      "id": "dealer/desk-log.t.G-016",
@@ -8958,7 +8993,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-18"
+     "code": "DEL-19"
     },
     {
      "id": "dealer/desk-log.t.G-017",
@@ -8972,7 +9007,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-19"
+     "code": "DEL-20"
     },
     {
      "id": "dealer/desk-log.t.G-018",
@@ -8986,7 +9021,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-20"
+     "code": "DEL-21"
     },
     {
      "id": "dealer/desk-log.t.G-024",
@@ -9000,7 +9035,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-21"
+     "code": "DEL-22"
     },
     {
      "id": "dealer/desk-log.t.G-056",
@@ -9014,7 +9049,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-22"
+     "code": "DEL-23"
     },
     {
      "id": "dealer/desk-log.t.M25-13",
@@ -9028,7 +9063,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-23"
+     "code": "DEL-24"
     },
     {
      "id": "dealer/desk-log.t.M25-14",
@@ -9042,7 +9077,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-24"
+     "code": "DEL-25"
     }
    ],
    "buttons": [
@@ -9524,37 +9559,6 @@
      "code": "TAS-06"
     },
     {
-     "id": "dealer/ai/actions.f.desk-log-people-sync",
-     "title": "Desk Log people = the lead's people, both ways",
-     "about": "User, 5 Dec 2026: what is assigned on the Desk Log must be what the lead and customer profile show.",
-     "steps": [
-      "On the Desk Log change a test visit's Salesperson, Sales Manager and BDC Agent.",
-      "Open the lead (top bar: Sales, BDC Agent, Manager) and the customer profile's lead.",
-      "Change Sales / Manager / BDC Agent on the lead; reload the Desk Log."
-     ],
-     "expect": "Desk Log Salesperson = the lead's Sales (its owner, the reassignment is on the timeline), Sales Manager = Manager, BDC Agent = BDC Agent, in both directions; the Desk Log filters by these people match. The AI's unsold and sold call tasks go to that salesperson.",
-     "stepParts": [
-      [
-       "On the Desk Log change a test visit's Salesperson, Sales Manager and BDC Agent"
-      ],
-      [
-       "Open the lead (top bar: Sales, BDC Agent, Manager) and the customer profile's lead"
-      ],
-      [
-       "Change Sales / Manager / BDC Agent on the lead",
-       "reload the Desk Log"
-      ]
-     ],
-     "expectList": [
-      "Desk Log Salesperson = the lead's Sales (its owner, the reassignment is on the timeline), Sales Manager = Manager, BDC Agent = BDC Agent, in both directions",
-      "the Desk Log filters by these people match. The AI's unsold and sold call tasks go to that salesperson"
-     ],
-     "status": "live",
-     "auto": [],
-     "access": null,
-     "code": "TAS-07"
-    },
-    {
      "id": "dealer/ai/actions.f.tasks-today-no-stuck",
      "title": "Tasks: opens on Today, no Stuck leads tab",
      "about": "User, 5 Dec 2026.",
@@ -9580,7 +9584,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-08"
+     "code": "TAS-07"
     },
     {
      "id": "dealer/ai/actions.f.customer-leads-collapsed",
@@ -9606,7 +9610,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-09"
+     "code": "TAS-08"
     },
     {
      "id": "dealer/ai/actions.f.ai-and-team-next",
@@ -9631,7 +9635,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-10"
+     "code": "TAS-09"
     },
     {
      "id": "dealer/ai/actions.f.progress-unsold",
@@ -9657,7 +9661,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-11"
+     "code": "TAS-10"
     },
     {
      "id": "dealer/ai/actions.f.betsy-unsold-cadence",
@@ -9688,7 +9692,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-12"
+     "code": "TAS-11"
     },
     {
      "id": "dealer/ai/actions.f.tasks",
@@ -9717,7 +9721,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-13"
+     "code": "TAS-12"
     },
     {
      "id": "dealer/ai/actions.f.stuck",
@@ -9738,7 +9742,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-14"
+     "code": "TAS-13"
     },
     {
      "id": "dealer/ai/actions.f.stuck-no-contact",
@@ -9763,7 +9767,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-15"
+     "code": "TAS-14"
     },
     {
      "id": "dealer/ai/actions.f.tasks-match-tile",
@@ -9789,7 +9793,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-16"
+     "code": "TAS-15"
     },
     {
      "id": "dealer/ai/actions.f.task-past-time",
@@ -9813,7 +9817,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-17"
+     "code": "TAS-16"
     },
     {
      "id": "dealer/ai/actions.f.task-owner-default",
@@ -9838,7 +9842,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-18"
+     "code": "TAS-17"
     },
     {
      "id": "dealer/ai/actions.f.task-due-popup",
@@ -9863,7 +9867,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-19"
+     "code": "TAS-18"
     },
     {
      "id": "dealer/ai/actions.f.board",
@@ -9883,7 +9887,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-20"
+     "code": "TAS-19"
     },
     {
      "id": "dealer/ai/actions.t.G-025",
@@ -9897,7 +9901,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-21"
+     "code": "TAS-20"
     },
     {
      "id": "dealer/ai/actions.t.G-028",
@@ -9911,7 +9915,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-22"
+     "code": "TAS-21"
     },
     {
      "id": "dealer/ai/actions.t.M-5.1",
@@ -9925,7 +9929,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-23"
+     "code": "TAS-22"
     }
    ],
    "buttons": [

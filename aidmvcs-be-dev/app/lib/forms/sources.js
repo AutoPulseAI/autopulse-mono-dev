@@ -115,7 +115,7 @@ export async function collectValues({ dealerId, customerId, leadId, tradeInIds =
   const desk = lead ? await DeskLogEntry.findOne({ lead_id: lead._id }).sort({ checked_in_at: -1 }).lean() : null;
   const dealer = await User.findById(dealerId).select('name email dealer_account_information').lean();
   const info = dealer?.dealer_account_information || {};
-  const staffIds = [desk?.salesperson_id || lead?.assigned_to, desk?.sales_manager_id].map(oidOrNull).filter(Boolean);
+  const staffIds = [lead?.assigned_to || desk?.salesperson_id, lead?.manager || desk?.sales_manager_id].map(oidOrNull).filter(Boolean);
   const staff = new Map((await User.find({ _id: { $in: staffIds } }).select('name').lean()).map((u) => [String(u._id), u.name]));
   const day = (d) => (d ? moment(d).tz(tz).format('MM/DD/YYYY') : '');
 
@@ -173,8 +173,8 @@ export async function collectValues({ dealerId, customerId, leadId, tradeInIds =
     'date.today': day(new Date()),
     'date.appointment': day(lead?.booking?.booking_at || lead?.booking?.booking_date),
     'date.visit': day(desk?.checked_in_at), 'date.lead': day(lead?.createdAt),
-    'staff.salesperson': text(staff.get(String(desk?.salesperson_id || lead?.assigned_to || ''))),
-    'staff.sales_manager': text(staff.get(String(desk?.sales_manager_id || ''))),
+    'staff.salesperson': text(staff.get(String(lead?.assigned_to || desk?.salesperson_id || ''))),
+    'staff.sales_manager': text(staff.get(String(lead?.manager || desk?.sales_manager_id || ''))),
     'staff.prepared_by': text(user?.name),
     'dealer.name': text(info.store_name) || text(dealer?.name), 'dealer.address': text(info.store_address),
     'dealer.city': text(info.store_city), 'dealer.state': text(info.store_state), 'dealer.zip': text(info.store_postal),

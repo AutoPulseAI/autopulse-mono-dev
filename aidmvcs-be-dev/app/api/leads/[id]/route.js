@@ -8,6 +8,7 @@ import jwt from 'jsonwebtoken';
 import { validContactType } from '@lib/leadContactType';
 import mongoose from 'mongoose';
 import { requireDealerAccess } from '@lib/apiGuard';
+import { syncVisitPeople } from '@lib/deskLog/people';
 import { logActivity } from '@lib/activityLog';
 
 export async function GET(request, { params }) {
@@ -93,18 +94,7 @@ export async function PUT(request, { params }) {
         { status: 404 }
       );
     }
-    if (!body.from_desk_log) {
-      const deskSet = {};
-      if (body.assigned_to !== undefined) deskSet.salesperson_id = updatedLead.assigned_to || null;
-      if (body.manager !== undefined) deskSet.sales_manager_id = updatedLead.manager || null;
-      if (body.bdc_agent !== undefined) deskSet.bdc_agent_id = updatedLead.bdc_agent || null;
-      if (Object.keys(deskSet).length) {
-        const { default: DeskLogEntry } = await import('@models/DeskLogEntry');
-        const visit = await DeskLogEntry.findOne({ lead_id: updatedLead._id, is_deleted: { $ne: true } })
-          .sort({ checked_in_at: -1 }).select('_id').lean().catch(() => null);
-        if (visit) await DeskLogEntry.updateOne({ _id: visit._id }, { $set: deskSet }).catch(() => null);
-      }
-    }
+    if (['assigned_to', 'bdc_agent', 'manager'].some((f) => body[f] !== undefined)) await syncVisitPeople(updatedLead);
     const before = target.assigned_to ? String(target.assigned_to) : null;
     const after = updatedLead.assigned_to ? String(updatedLead.assigned_to) : null;
     if (body.assigned_to !== undefined && before !== after) {
