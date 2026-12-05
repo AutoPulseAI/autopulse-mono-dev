@@ -213,5 +213,11 @@ export async function leadCardFacts(dealerId, leadId) {
     else if (st?.stage) aiNote = 'The customer replied - the AI answers each message they send; no scheduled follow-up';
     else aiNote = 'The AI has not started on this lead yet';
   }
-  return { sales_type: salesType(lead), vehicle_wanted: wanted, next_step: next, next_ai: ai, next_team: team, ai_note: aiNote };
+  if (ai?.at && new Date(ai.at) < new Date()) ai.text = `${ai.text} (overdue - the AI is holding it)`;
+  let teamNote = null;
+  if (!team) {
+    const phone = String((await Lead.findById(leadId).select('phone').lean())?.phone || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+    teamNote = phone.length !== 10 || /^[01]/.test(phone) ? 'No valid phone number - no call tasks' : 'No task for the team right now';
+  }
+  return { sales_type: salesType(lead), vehicle_wanted: wanted, next_step: next, next_ai: ai, next_team: team, ai_note: aiNote, team_note: teamNote };
 }

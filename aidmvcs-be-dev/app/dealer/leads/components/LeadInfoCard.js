@@ -119,7 +119,7 @@ export function LeadNextStep({ lead, timezone, hideFacts = false, onPlan }) {
       </div>
       <div className={`lead_next${team ? "" : " none"}`}>
         <i className={`fa-solid ${team ? "fa-list-check" : "fa-road-barrier"}`} aria-hidden="true" />
-        <span><strong>Team next:</strong> {team ? `${team.missed ? "Missed: " : ""}${team.text}${when(team)}${team.who ? ` (${team.who})` : ""}` : "No task for the team"}</span>
+        <span><strong>Team next:</strong> {team ? `${team.missed ? "Missed: " : ""}${team.text}${when(team)}${team.who ? ` (${team.who})` : ""}` : (plan.team_note || "No task for the team")}</span>
       </div>
       {!hideFacts && <span className="lead_next_fact"><i className="fa-solid fa-robot" aria-hidden="true" /> AI type: <strong>{plan.sales_type || "-"}</strong></span>}
       {!hideFacts && <span className="lead_next_fact"><i className="fa-solid fa-car-side" aria-hidden="true" /> Vehicle wanted: <strong>{plan.vehicle_wanted || "Not known yet"}</strong></span>}
