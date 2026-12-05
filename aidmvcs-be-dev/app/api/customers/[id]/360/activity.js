@@ -73,6 +73,7 @@ export function staffEntry(a) {
       ? (a.to ? `reassigned the lead${a.from ? ` from ${a.from}` : ""} to ${a.to}` : `unassigned the lead${a.from ? ` from ${a.from}` : ""}`)
     : a.action === "desk_log_stage" ? `moved the showroom visit to ${a.to}${a.from ? ` (was ${a.from})` : ""} on the Desk Log`
     : a.action === "desk_log_person" ? `set the ${a.detail} to ${a.to} on the Desk Log`
+    : a.action === "desk_log_check_out" ? `checked the customer out on the Desk Log: ${a.detail === "left without buying" ? "left without buying" : "left the showroom"}`
     : a.action === "desk_log_note" ? `added a Desk Log note: "${a.detail}"`
     : a.action === "desk_log_check_in_deleted" ? `deleted the Desk Log check-in${a.detail ? ` (${a.detail})` : ""}`
     : a.action === "showroom_check_in" ? `checked the customer in on the Desk Log${a.detail?.includes("appointment") ? " - appointment showed" : ""}`

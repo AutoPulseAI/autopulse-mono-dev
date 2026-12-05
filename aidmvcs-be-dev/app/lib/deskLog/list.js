@@ -13,10 +13,12 @@ import { dealDate } from '../reporting/dealGross.js';
 import { leadStatusLabel } from '../statusLabels.js';
 import TradeIn from '../../models/TradeIn.js';
 import { latestLeadNotes, outcomeForLeadStatus } from './sync.js';
+import { isCheckedOut } from './constants.js';
 
 export const VIEWS = Object.freeze({
   all: 'All visits',
-  open: 'Still in the showroom (no outcome yet)',
+  open: 'Still in the showroom (not checked out)',
+  no_outcome: 'No outcome yet',
   stalled: `Stalled (same stage for ${STALLED_MINUTES} minutes or more)`,
   no_next_step: 'No next step set',
   unsold_follow_up: 'Unsold - to follow up',
@@ -41,7 +43,8 @@ function matchesSearch(row, q) {
 }
 
 function inView(row, view, now) {
-  if (view === 'open') return isOpen(row);
+  if (view === 'open') return !isCheckedOut(row);
+  if (view === 'no_outcome') return isOpen(row);
   if (view === 'stalled') return isOpen(row) && minutesInStage(row, now) >= STALLED_MINUTES;
   if (view === 'no_next_step') return (isOpen(row) || row.outcome === 'UNSOLD') && !row.next_step_at;
   if (view === 'unsold_follow_up') return row.outcome === 'UNSOLD' && row.unsold_reason !== UNSOLD_REASONS.DND;
@@ -136,6 +139,7 @@ export async function deskLogList({ dealerId, tz, from, to, view = 'all', q = ''
       stage: e.stage || null, stage_at: e.stage_at || null, outcome: e.outcome || fromLead?.outcome || null,
       unsold_reason: e.unsold_reason || fromLead?.unsold_reason || null, outcome_from_lead: Boolean(fromLead),
       next_step_at: e.next_step_at || null,
+      checkout_status: e.checkout_status || null, checked_out_at: e.checked_out_at || null,
       latest_note: latest ? { text: latest.text, at: latest.at, by: latest.by_name || name(latest.by),
         from_lead: Boolean(latest.from_lead) } : null,
       notes_count: (e.notes || []).length,

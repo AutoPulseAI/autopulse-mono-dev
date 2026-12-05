@@ -57,6 +57,8 @@ const deskLogEntrySchema = new mongoose.Schema(
     unsold_reason: { type: String, default: null }, // UNSOLD_REASONS, only with UNSOLD
     outcome_at: { type: Date, default: null },
     next_step_at: { type: Date, default: null }, // required for Future Follow-Up
+    checkout_status: { type: String, enum: ['in_showroom', 'checked_out', 'left_without_buying', null], default: null },
+    checked_out_at: { type: Date, default: null },
     // The Sold Pending delivery checklist (lib/deskLog/rules.js) and Car Finder matches found in new inventory
     // (lib/deskLog/carFinder.js).
     checklist: { type: [new mongoose.Schema({ item: String, done: { type: Boolean, default: false }, at: Date,

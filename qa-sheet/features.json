@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T13:15:16.987Z",
+ "generatedAt": "2026-12-05T13:18:21.246Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-04T23:30:27.220Z",
  "totals": {
   "sections": 88,
-  "features": 319,
+  "features": 320,
   "buttons": 1260,
   "fields": 418
  },
@@ -7710,6 +7710,54 @@
      "code": "DEL-04"
     },
     {
+     "id": "dealer/desk-log.f.check-out",
+     "title": "Check a customer out (Checked Out column)",
+     "about": "Pristine, 5 Dec 2026: the check-out date / time beside the check-in.",
+     "steps": [
+      "Check in a test customer.",
+      "Press the check-out icon (arrow out of a door) in the row's Actions; pick Checked out, keep the time, press Done.",
+      "Press it again: pick Left without buying, set a time 10 minutes later, Done; then try a time before the check-in, and press Cancel.",
+      "Press it again: pick In showroom, Done.",
+      "Open the view menu: Still in the showroom, then No outcome yet.",
+      "Open the visit (⋮) history and the customer's timeline."
+     ],
+     "expect": "The Checked Out column (after Date / Time) shows Checked out with the time and how long they stayed (e.g. 1:45 PM · 1h 18m), then Left without buying, then In showroom; old visits show -. A time before the check-in or in the future is refused; Cancel changes nothing. Outcome, lead status and the AI are not touched; no message is sent. Still in the showroom lists visits not checked out; No outcome yet lists visits with no outcome. The visit history keeps every change; the timeline says the customer was checked out on the Desk Log. Print shows the column.",
+     "stepParts": [
+      [
+       "Check in a test customer"
+      ],
+      [
+       "Press the check-out icon (arrow out of a door) in the row's Actions",
+       "pick Checked out, keep the time, press Done"
+      ],
+      [
+       "Press it again: pick Left without buying, set a time 10 minutes later, Done",
+       "then try a time before the check-in, and press Cancel"
+      ],
+      [
+       "Press it again: pick In showroom, Done"
+      ],
+      [
+       "Open the view menu: Still in the showroom, then No outcome yet"
+      ],
+      [
+       "Open the visit (⋮) history and the customer's timeline"
+      ]
+     ],
+     "expectList": [
+      "The Checked Out column (after Date / Time) shows Checked out with the time and how long they stayed (e.g. 1:45 PM · 1h 18m), then Left without buying, then In showroom",
+      "old visits show -. A time before the check-in or in the future is refused",
+      "Cancel changes nothing. Outcome, lead status and the AI are not touched",
+      "no message is sent. Still in the showroom lists visits not checked out",
+      "No outcome yet lists visits with no outcome. The visit history keeps every change",
+      "the timeline says the customer was checked out on the Desk Log. Print shows the column"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DEL-05"
+    },
+    {
      "id": "dealer/desk-log.f.delete-check-in",
      "title": "Delete a check-in made by mistake",
      "about": "3 Dec 2026: a customer checked in by accident can be taken off the Desk Log.",
@@ -7746,7 +7794,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-05"
+     "code": "DEL-06"
     },
     {
      "id": "dealer/desk-log.f.stage-outcome",
@@ -7772,7 +7820,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-06"
+     "code": "DEL-07"
     },
     {
      "id": "dealer/desk-log.f.menu-last-row",
@@ -7798,7 +7846,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-07"
+     "code": "DEL-08"
     },
     {
      "id": "dealer/desk-log.f.trade-from-conversation",
@@ -7819,7 +7867,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-08"
+     "code": "DEL-09"
     },
     {
      "id": "dealer/desk-log.f.lead-type",
@@ -7841,7 +7889,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-09"
+     "code": "DEL-10"
     },
     {
      "id": "dealer/desk-log.f.filters-print",
@@ -7868,7 +7916,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-10"
+     "code": "DEL-11"
     },
     {
      "id": "dealer/desk-log.t.G-011",
@@ -7882,7 +7930,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-11"
+     "code": "DEL-12"
     },
     {
      "id": "dealer/desk-log.t.G-012",
@@ -7896,7 +7944,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-12"
+     "code": "DEL-13"
     },
     {
      "id": "dealer/desk-log.t.G-013",
@@ -7910,7 +7958,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-13"
+     "code": "DEL-14"
     },
     {
      "id": "dealer/desk-log.t.G-014",
@@ -7924,7 +7972,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-14"
+     "code": "DEL-15"
     },
     {
      "id": "dealer/desk-log.t.G-015",
@@ -7938,7 +7986,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-15"
+     "code": "DEL-16"
     },
     {
      "id": "dealer/desk-log.t.G-016",
@@ -7952,7 +8000,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-16"
+     "code": "DEL-17"
     },
     {
      "id": "dealer/desk-log.t.G-017",
@@ -7966,7 +8014,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-17"
+     "code": "DEL-18"
     },
     {
      "id": "dealer/desk-log.t.G-018",
@@ -7980,7 +8028,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-18"
+     "code": "DEL-19"
     },
     {
      "id": "dealer/desk-log.t.G-024",
@@ -7994,7 +8042,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-19"
+     "code": "DEL-20"
     },
     {
      "id": "dealer/desk-log.t.G-056",
@@ -8008,7 +8056,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-20"
+     "code": "DEL-21"
     },
     {
      "id": "dealer/desk-log.t.M25-13",
@@ -8022,7 +8070,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-21"
+     "code": "DEL-22"
     },
     {
      "id": "dealer/desk-log.t.M25-14",
@@ -8036,7 +8084,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-22"
+     "code": "DEL-23"
     }
    ],
    "buttons": [

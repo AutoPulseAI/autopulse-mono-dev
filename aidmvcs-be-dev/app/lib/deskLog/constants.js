@@ -21,3 +21,6 @@ export const DEPARTMENTS = Object.freeze(['sales', 'service']);
 
 // Stalled: open and in the same stage (or without one) for this long. Shown on the manager view.
 export const STALLED_MINUTES = 60;
+
+export const CHECKOUT_LABELS = Object.freeze({ in_showroom: 'In showroom', checked_out: 'Checked out', left_without_buying: 'Left without buying' });
+export const isCheckedOut = (row) => row?.checkout_status === 'checked_out' || row?.checkout_status === 'left_without_buying';

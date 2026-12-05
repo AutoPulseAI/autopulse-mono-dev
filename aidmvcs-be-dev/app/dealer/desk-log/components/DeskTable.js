@@ -18,6 +18,7 @@ import { rememberBack } from "../../components/backLink";
 import { deskLogUpdate } from "../deskLogApi";
 import OutcomeModal from "./OutcomeModal";
 import DeleteCheckInModal from "./DeleteCheckInModal";
+import CheckOutModal from "./CheckOutModal";
 import ColorPick from "./ColorPick";
 import CallButton from "../../components/CallButton";
 import Customer360Panel from "../../components/Customer360Panel";
@@ -27,7 +28,7 @@ import { NO_OUTCOME_STYLE, NO_STAGE_STYLE, OUTCOME_CHOICES, STAGE_STYLE, TYPE_LA
 // Column widths (px), in the order of the columns. The table is laid out fixed, so a long value never pushes the
 // next column over: it is cut and shows in full on hover.
 // 24 Nov 2026: tightened to the design so the whole row fits a laptop screen; Actions and Outcome stay pinned right.
-const COLS = [4, 30, 60, 124, 68, 112, 108, 86, 116, 112, 114, 114, 114, 140, 152, 156];
+const COLS = [4, 30, 60, 110, 124, 68, 112, 108, 86, 116, 112, 114, 114, 114, 140, 182, 156];
 const TABLE_WIDTH = COLS.reduce((a, b) => a + b, 0);
 // 24 Nov 2026 (responsive): each column is its share of the table, so the table fills a big screen and shrinks with
 // zoom; below TABLE_WIDTH it scrolls sideways instead of crushing, with Actions and Outcome pinned.
@@ -41,6 +42,16 @@ const Clip = ({ text, className = "", children }) => (
 const leadLink = (id) => `/dealer/leads?selectedLead=true&leadId=${id}`;
 // The customer's name opens their profile (Bibi, 26 Nov 2026); a visit with no customer yet opens the lead.
 const personLink = (row) => (row.customer_id ? `/dealer/customers/${row.customer_id}` : leadLink(row.lead_id));
+
+function checkoutCell(row, tz) {
+  if (!row.checkout_status) return <span className="text-muted">-</span>;
+  if (row.checkout_status === "in_showroom" || !row.checked_out_at) return <span className="small">In showroom</span>;
+  const out = moment(row.checked_out_at).tz(tz);
+  const mins = Math.max(0, out.diff(moment(row.checked_in_at), "minutes"));
+  const stay = mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`;
+  const label = row.checkout_status === "left_without_buying" ? "Left without buying" : "Checked out";
+  return <span className="small" title={`${label} ${out.format("MMM D, h:mm A")} · ${stay}`}>{label}<small className="d-block text-muted">{out.format("h:mm A")} · {stay}</small></span>;
+}
 
 // What a saved outcome's rule did, in one line for the screen.
 function appliedText(a) {
@@ -58,6 +69,7 @@ export default function DeskTable({ rows, staff, tz, onChanged, onOpen, empty, d
   const [notice, setNotice] = useState(null);
   const [pending, setPending] = useState(null); // { row, choice }
   const [removing, setRemoving] = useState(null);
+  const [checkingOut, setCheckingOut] = useState(null);
   const [selected, setSelected] = useState(() => new Set());
   const [bulk, setBulk] = useState({ field: "salesperson_id", value: "" });
   const [sort, setSort] = useState({ key: null, dir: 1 });
@@ -173,7 +185,7 @@ export default function DeskTable({ rows, staff, tz, onChanged, onOpen, empty, d
               <th className="dl_strip" aria-hidden="true" />
               <th><Form.Check aria-label="Select all" checked={allOn}
                 onChange={() => setSelected(allOn ? new Set() : new Set(rows.map((r) => r.id)))} /></th>
-              {th("at", "Date / Time")}{th("customer", "Customer")}{th("stock", "Stock #")}{th("vehicle", "Year / Make / Model")}
+              {th("at", "Date / Time")}<th>Checked Out</th>{th("customer", "Customer")}{th("stock", "Stock #")}{th("vehicle", "Year / Make / Model")}
               <th>Trade<br />Year / Make / Model</th>
               <th>Lead Type</th><th>Lead Source</th>{th("stage", "Current Stage")}{th("salesperson", "Salesperson")}
               <th>Sales Manager</th>{th("bdc", "BDC Agent")}<th>Notes (Latest)</th><th className="dl_pin dl_pin_act">Actions</th><th className="dl_pin dl_pin_out">Outcome</th>
@@ -181,7 +193,7 @@ export default function DeskTable({ rows, staff, tz, onChanged, onOpen, empty, d
           </thead>
           <tbody>
             {/* 18 Nov 2026: the columns always show, also before anyone is checked in for these dates. */}
-            {!rows.length && <tr><td colSpan={16} className="p-4 text-center text-muted">{empty}</td></tr>}
+            {!rows.length && <tr><td colSpan={17} className="p-4 text-center text-muted">{empty}</td></tr>}
             {shown.map((row) => {
               const at = moment(row.checked_in_at).tz(tz);
               const choice = choiceOf(row);
@@ -197,6 +209,7 @@ export default function DeskTable({ rows, staff, tz, onChanged, onOpen, empty, d
                   <td><Form.Check aria-label={`Select ${row.customer || "visit"}`} checked={selected.has(row.id)}
                     onChange={() => toggle(row.id)} /></td>
                   <td className="text-nowrap">{at.format("MM/DD")}<small className="d-block text-muted">{at.format("h:mm A")}</small></td>
+                  <td>{checkoutCell(row, tz)}</td>
                   <td className="dl_customer">
                     {/* The design: the customer's name, blue and clickable. Everything else is one small icon with its
                         meaning on hover (24 Nov 2026), so every row stays one height. */}
@@ -278,6 +291,8 @@ export default function DeskTable({ rows, staff, tz, onChanged, onOpen, empty, d
                       ) : <span className="dl_act off" title="Do not contact (DND)"><i className="fa-regular fa-calendar-plus"></i></span>}
                       <button type="button" className="dl_act" title="Details, notes and history" aria-label="Details"
                         onClick={() => onOpen({ id: row.id, name: row.customer })}><i className="fa-solid fa-ellipsis-vertical"></i></button>
+                      <button type="button" className="dl_act" title="Check out" aria-label="Check out"
+                        onClick={() => setCheckingOut(row)}><i className="fa-solid fa-right-from-bracket"></i></button>
                       <button type="button" className="dl_act dl_act_del" title="Delete this check-in" aria-label="Delete check-in"
                         onClick={() => setRemoving(row)}><i className="fa-regular fa-trash-can"></i></button>
                     </div>
@@ -312,6 +327,13 @@ export default function DeskTable({ rows, staff, tz, onChanged, onOpen, empty, d
       {removing && (
         <DeleteCheckInModal row={removing} onHide={() => setRemoving(null)}
           onDeleted={async () => { setRemoving(null); setNotice(`${removing.customer || "Visit"}: check-in deleted.`); await onChanged(); }} />
+      )}
+      {checkingOut && (
+        <CheckOutModal row={checkingOut} tz={tz} onHide={() => setCheckingOut(null)}
+          onSave={async (body) => {
+            await deskLogUpdate(checkingOut.id, { ...body, if_updated_at: checkingOut.updated_at });
+            setCheckingOut(null); await onChanged();
+          }} />
       )}
       {pending && (
         <OutcomeModal row={pending.row} choice={pending.choice} tz={tz} rules={rules} onHide={() => setPending(null)}
