@@ -11,6 +11,7 @@
 // notice run as from the Leads page (Betsy: "no new workflow engine"). If that is refused, nothing is saved.
 import mongoose from 'mongoose';
 import DeskLogEntry from '@models/DeskLogEntry';
+import Lead from '@models/Lead';
 import { deskLogAccess, json } from '@lib/deskLog/access';
 import { leadStatusForOutcome, planChanges } from '@lib/deskLog/deskLog';
 import { deskLogDetail } from '@lib/deskLog/list';
@@ -79,11 +80,21 @@ async function setLeadStatus(req, leadId, change) {
  * The BDC agent is the lead's owner (18 Nov 2026: "the BDC agent is a one-time copy" - now one value): changing it
  * here reassigns the lead through the Leads page's own route (its timeline entry and undo), with this sign-in.
  */
+async function updateLeadPeople(req, leadId, people) {
+  const headers = new Headers({ 'content-type': 'application/json' });
+  for (const h of ['authorization', 'cookie']) if (req.headers.get(h)) headers.set(h, req.headers.get(h));
+  const res = await updateLead(new Request(new URL(`/api/leads/${leadId}`, req.url), {
+    method: 'PUT', headers, body: JSON.stringify({ ...people, from_desk_log: true }) }), { params: { id: String(leadId) } });
+  if (res.ok) return null;
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, message: data.error || data.message || 'The lead could not be updated' };
+}
+
 async function reassignLead(req, leadId, assignedTo) {
   const headers = new Headers({ 'content-type': 'application/json' });
   for (const h of ['authorization', 'cookie']) if (req.headers.get(h)) headers.set(h, req.headers.get(h));
   const res = await updateLead(new Request(new URL(`/api/leads/${leadId}`, req.url), {
-    method: 'PUT', headers, body: JSON.stringify({ assigned_to: assignedTo || null }) }), { params: { id: String(leadId) } });
+    method: 'PUT', headers, body: JSON.stringify({ assigned_to: assignedTo || null, from_desk_log: true }) }), { params: { id: String(leadId) } });
   if (res.ok) return null;
   const data = await res.json().catch(() => ({}));
   return { status: res.status, message: data.error || data.message || 'The lead could not be reassigned' };
@@ -132,12 +143,22 @@ export async function PATCH(req, { params }) {
     }
     return json({ entry: { id: String(entry._id) }, changed: true });
   }
-  const plan = planChanges(entry, body || {}, { now });
+  const onLead = await Lead.findById(entry.lead_id).select('assigned_to manager bdc_agent').lean().catch(() => null);
+  const current = onLead ? { ...entry, salesperson_id: onLead.assigned_to || entry.salesperson_id,
+    sales_manager_id: onLead.manager || entry.sales_manager_id, bdc_agent_id: onLead.bdc_agent || entry.bdc_agent_id } : entry;
+  const plan = planChanges(current, body || {}, { now });
   if (plan.errors) return json({ message: plan.errors.join('; '), errors: plan.errors }, 400);
   if (!Object.keys(plan.set).length && !plan.note) return json({ entry: { id: String(entry._id) }, changed: false });
 
-  if ('bdc_agent_id' in plan.set) {
-    const refused = await reassignLead(req, entry.lead_id, plan.set.bdc_agent_id ? String(plan.set.bdc_agent_id) : null);
+  if ('salesperson_id' in plan.set) {
+    const refused = await reassignLead(req, entry.lead_id, plan.set.salesperson_id ? String(plan.set.salesperson_id) : null);
+    if (refused) return json({ message: refused.message }, refused.status >= 500 ? 502 : 409);
+  }
+  const leadPeople = {};
+  if ('sales_manager_id' in plan.set) leadPeople.manager = plan.set.sales_manager_id || null;
+  if ('bdc_agent_id' in plan.set) leadPeople.bdc_agent = plan.set.bdc_agent_id || null;
+  if (Object.keys(leadPeople).length) {
+    const refused = await updateLeadPeople(req, entry.lead_id, leadPeople);
     if (refused) return json({ message: refused.message }, refused.status >= 500 ? 502 : 409);
   }
 
@@ -178,8 +199,7 @@ export async function PATCH(req, { params }) {
   const base = { dealer_id: entry.dealer_id, customer_id: entry.customer_id || null, lead_id: entry.lead_id,
     actor_type: 'staff', actor_id: by, actor_name: byName };
   for (const h of plan.history) {
-    // The BDC agent change is already on the timeline as the lead's reassignment.
-    if (h.field === 'bdc_agent_id') continue;
+    if (h.field === 'salesperson_id') continue;
     if (h.field === 'stage') {
       await logActivity({ ...base, action: 'desk_log_stage', from: h.from || null, to: h.to || 'No stage' });
     } else if (people[h.field]) {

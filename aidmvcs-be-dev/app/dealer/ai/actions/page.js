@@ -7,7 +7,7 @@ import { Alert, Badge, Button, ButtonGroup, Form, Modal, Spinner, Table } from "
 import { useUser } from "../../context/UserContext";
 import useLiveRefresh from "../../../hooks/useLiveRefresh";
 import AppIcon, { Avatar, IconLabel, iconColor, statusIconName } from "../../components/AppIcon";
-import DashboardDatePicker from "../../dashboard/components/DashboardDatePicker";
+import DashboardDatePicker, { presetRange } from "../../dashboard/components/DashboardDatePicker";
 import { ListPages } from "../../leads/components/BulkAssign";
 import { leadStatusLabelFrom } from "./labels";
 import CallOutcomeModal from "../components/CallOutcomeModal";
@@ -21,7 +21,6 @@ import { rememberBack } from "../../components/backLink";
 const TABS = [
   { key: "dar", label: "Dealer Action Required", sub: "A customer is waiting on us", icon: "action" },
   { key: "tasks", label: "Tasks", sub: "Work due at a set time", icon: "task" },
-  { key: "stuck", label: "Stuck leads", sub: "Nobody is moving these", icon: "stuck" },
   { key: "board", label: "Team board", sub: "Who is responsible for what", icon: "team" },
 ];
 const TASK_STATUS = [
@@ -203,7 +202,11 @@ function ActionsContent() {
   const { dealerParent } = useUser();
   const timezone = dealerParent?.dealer_account_information?.time_zone || "America/New_York";
   const tzOffset = moment.tz(timezone).utcOffset();
-  const tab = TABS.some((t) => t.key === params.get("tab")) ? params.get("tab") : "dar";
+  const tab = TABS.some((t) => t.key === params.get("tab")) ? params.get("tab") : params.get("tab") === "stuck" ? "tasks" : "dar";
+  const todayRange = () => {
+    const [a, b] = presetRange("today", timezone);
+    return { startDate: a.clone().startOf("day").toDate(), endDate: b.clone().endOf("day").toDate(), preset: "today" };
+  };
 
   const [alerts, setAlerts] = useState([]);
   const [calls, setCalls] = useState({});
@@ -225,7 +228,7 @@ function ActionsContent() {
   const [scope, setScope] = useState("all");
   const [ownerF, setOwnerF] = useState("");
   const [query, setQuery] = useState("");
-  const [range, setRange] = useState({ startDate: null, endDate: null, preset: "all_time" });
+  const [range, setRange] = useState(todayRange);
   const [status, setStatus] = useState({ dar: "open", tasks: params.get("status") || "due", stuck: "open" });
   const [f, setF] = useState({});
   const [dept, setDept] = useState(DEPT[params.get("dept")] ? params.get("dept") : "");
@@ -386,8 +389,8 @@ function ActionsContent() {
   };
   const startCall = (t) => { write(t.raw); setPending(t.raw); const h = telHref(t.phone); if (h) window.location.href = h; };
   const recordOutcome = (t) => { write(t.raw); setPending(t.raw); };
-  const clearFilters = () => { setF({}); setOwnerF(""); setQuery(""); setRange({ startDate: null, endDate: null, preset: "all_time" }); };
-  const filtered = Object.keys(f).some((k) => k.startsWith(`${tab}.`) && f[k]) || ownerF || query || range.startDate;
+  const clearFilters = () => { setF({}); setOwnerF(""); setQuery(""); setRange(todayRange()); };
+  const filtered = Object.keys(f).some((k) => k.startsWith(`${tab}.`) && f[k]) || ownerF || query || range.preset !== "today";
   const fixHref = (x) => (x.reason === "Possible duplicate" ? `/dealer/leads/duplicates?lead=${x.lead_id}` : leadHref(x.lead_id));
 
   return (

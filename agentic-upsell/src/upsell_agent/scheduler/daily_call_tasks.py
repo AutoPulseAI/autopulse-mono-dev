@@ -348,7 +348,8 @@ async def fire(db: DealerScopedDatabase, doc: dict, deps: Any) -> str:
         reason=f"{label}: {task_reason}", source_turn_id=None,
         followup_id=doc_id, created_at=doc["created_at"],
         notice=f"{label}: please call {name or 'the customer'} at {phone}.",
-        assignee=await visit_salesperson(db, lead_id) if visit else None,
+        assignee=(str(lead["assigned_to"]) if (lead or {}).get("assigned_to") else await visit_salesperson(db, lead_id))
+        if visit else None,
         extra={"source": "daily", "slot": doc.get("slot"), "day": day, "window_start": window_start,
                "due_by": window_end, "task_reason": task_reason, "word_track": track})
     return await done("activated", "call task opened for staff", task_id=str(task["_id"]), fired_at=now)

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T18:10:52.806Z",
+ "generatedAt": "2026-12-05T18:39:22.167Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-05T13:08:40.170Z",
  "totals": {
   "sections": 88,
-  "features": 335,
+  "features": 338,
   "buttons": 1308,
   "fields": 423
  },
@@ -9524,6 +9524,91 @@
      "code": "TAS-06"
     },
     {
+     "id": "dealer/ai/actions.f.desk-log-people-sync",
+     "title": "Desk Log people = the lead's people, both ways",
+     "about": "User, 5 Dec 2026: what is assigned on the Desk Log must be what the lead and customer profile show.",
+     "steps": [
+      "On the Desk Log change a test visit's Salesperson, Sales Manager and BDC Agent.",
+      "Open the lead (top bar: Sales, BDC Agent, Manager) and the customer profile's lead.",
+      "Change Sales / Manager / BDC Agent on the lead; reload the Desk Log."
+     ],
+     "expect": "Desk Log Salesperson = the lead's Sales (its owner, the reassignment is on the timeline), Sales Manager = Manager, BDC Agent = BDC Agent, in both directions; the Desk Log filters by these people match. The AI's unsold and sold call tasks go to that salesperson.",
+     "stepParts": [
+      [
+       "On the Desk Log change a test visit's Salesperson, Sales Manager and BDC Agent"
+      ],
+      [
+       "Open the lead (top bar: Sales, BDC Agent, Manager) and the customer profile's lead"
+      ],
+      [
+       "Change Sales / Manager / BDC Agent on the lead",
+       "reload the Desk Log"
+      ]
+     ],
+     "expectList": [
+      "Desk Log Salesperson = the lead's Sales (its owner, the reassignment is on the timeline), Sales Manager = Manager, BDC Agent = BDC Agent, in both directions",
+      "the Desk Log filters by these people match. The AI's unsold and sold call tasks go to that salesperson"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-07"
+    },
+    {
+     "id": "dealer/ai/actions.f.tasks-today-no-stuck",
+     "title": "Tasks: opens on Today, no Stuck leads tab",
+     "about": "User, 5 Dec 2026.",
+     "steps": [
+      "Open Tasks.",
+      "Open an old link /dealer/ai/actions?tab=stuck."
+     ],
+     "expect": "The date picker shows Today and the lists show today's work; other dates still pick from the calendar; Clear filters goes back to Today. There is no Stuck leads tab; the old link opens Tasks.",
+     "stepParts": [
+      [
+       "Open Tasks"
+      ],
+      [
+       "Open an old link /dealer/ai/actions?tab=stuck"
+      ]
+     ],
+     "expectList": [
+      "The date picker shows Today and the lists show today's work",
+      "other dates still pick from the calendar",
+      "Clear filters goes back to Today. There is no Stuck leads tab",
+      "the old link opens Tasks"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-08"
+    },
+    {
+     "id": "dealer/ai/actions.f.customer-leads-collapsed",
+     "title": "Customer profile leads: open leads first, all collapsed",
+     "about": "User, 5 Dec 2026.",
+     "steps": [
+      "Open a customer with several leads (one closed) from the Customers list.",
+      "Open the same customer from a lead (its profile link)."
+     ],
+     "expect": "From the list: every lead is collapsed, open leads above closed ones; the arrow opens one. From a lead: that lead opens.",
+     "stepParts": [
+      [
+       "Open a customer with several leads (one closed) from the Customers list"
+      ],
+      [
+       "Open the same customer from a lead (its profile link)"
+      ]
+     ],
+     "expectList": [
+      "From the list: every lead is collapsed, open leads above closed ones",
+      "the arrow opens one. From a lead: that lead opens"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-09"
+    },
+    {
      "id": "dealer/ai/actions.f.ai-and-team-next",
      "title": "Lead: AI next and Team next are always shown",
      "about": "User, 5 Dec 2026: staff must always see what the AI does next and what the team does next; no lead with no next step.",
@@ -9546,7 +9631,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-07"
+     "code": "TAS-10"
     },
     {
      "id": "dealer/ai/actions.f.progress-unsold",
@@ -9572,7 +9657,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-08"
+     "code": "TAS-11"
     },
     {
      "id": "dealer/ai/actions.f.betsy-unsold-cadence",
@@ -9603,7 +9688,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-09"
+     "code": "TAS-12"
     },
     {
      "id": "dealer/ai/actions.f.tasks",
@@ -9632,7 +9717,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-10"
+     "code": "TAS-13"
     },
     {
      "id": "dealer/ai/actions.f.stuck",
@@ -9653,7 +9738,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-11"
+     "code": "TAS-14"
     },
     {
      "id": "dealer/ai/actions.f.stuck-no-contact",
@@ -9678,7 +9763,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-12"
+     "code": "TAS-15"
     },
     {
      "id": "dealer/ai/actions.f.tasks-match-tile",
@@ -9704,7 +9789,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-13"
+     "code": "TAS-16"
     },
     {
      "id": "dealer/ai/actions.f.task-past-time",
@@ -9728,7 +9813,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-14"
+     "code": "TAS-17"
     },
     {
      "id": "dealer/ai/actions.f.task-owner-default",
@@ -9753,7 +9838,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-15"
+     "code": "TAS-18"
     },
     {
      "id": "dealer/ai/actions.f.task-due-popup",
@@ -9778,7 +9863,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-16"
+     "code": "TAS-19"
     },
     {
      "id": "dealer/ai/actions.f.board",
@@ -9798,7 +9883,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-17"
+     "code": "TAS-20"
     },
     {
      "id": "dealer/ai/actions.t.G-025",
@@ -9812,7 +9897,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-18"
+     "code": "TAS-21"
     },
     {
      "id": "dealer/ai/actions.t.G-028",
@@ -9826,7 +9911,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-19"
+     "code": "TAS-22"
     },
     {
      "id": "dealer/ai/actions.t.M-5.1",
@@ -9840,7 +9925,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-20"
+     "code": "TAS-23"
     }
    ],
    "buttons": [
