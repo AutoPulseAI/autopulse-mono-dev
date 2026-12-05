@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T20:51:40.667Z",
+ "generatedAt": "2026-12-05T23:12:21.838Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-05T13:08:40.170Z",
  "totals": {
   "sections": 88,
-  "features": 340,
+  "features": 341,
   "buttons": 1308,
   "fields": 423
  },
@@ -9673,6 +9673,38 @@
      "code": "TAS-10"
     },
     {
+     "id": "dealer/ai/actions.f.store-hours-only",
+     "title": "AI offers only times inside Dealer Setup hours",
+     "about": "Betsy, 6 Dec 2026: for all stores the AI reads the dealer set-up hours, never employee hours.",
+     "steps": [
+      "In Dealer Setup set a test store's Saturday to 10:00 AM - 6:00 PM and Sunday closed.",
+      "On a Friday afternoon, as a test customer, ask for a visit; ask for Saturday at 7 PM; ask for Sunday.",
+      "Clear a test store's hours (or time zone) and ask a test lead for a visit."
+     ],
+     "expect": "Offered times fall only inside the store's hours (never at closing time, never on a closed day); a closed time the customer asks for is not accepted. Employee schedules never change the offered times. With no hours or no time zone: the AI offers no times, asks which day and time suit them, passes it to the sales team as a Sales visit request, and the store's managers get one bell: Set your store hours in Dealer Setup.",
+     "stepParts": [
+      [
+       "In Dealer Setup set a test store's Saturday to 10:00 AM - 6:00 PM and Sunday closed"
+      ],
+      [
+       "On a Friday afternoon, as a test customer, ask for a visit",
+       "ask for Saturday at 7 PM",
+       "ask for Sunday"
+      ],
+      [
+       "Clear a test store's hours (or time zone) and ask a test lead for a visit"
+      ]
+     ],
+     "expectList": [
+      "Offered times fall only inside the store's hours (never at closing time, never on a closed day)",
+      "a closed time the customer asks for is not accepted. Employee schedules never change the offered times. With no hours or no time zone: the AI offers no times, asks which day and time suit them, passes it to the sales team as a Sales visit request, and the store's managers get one bell: Set your store hours in Dealer Setup"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-11"
+    },
+    {
      "id": "dealer/ai/actions.f.ai-and-team-next",
      "title": "Lead: AI next and Team next are always shown",
      "about": "User, 5 Dec 2026: staff must always see what the AI does next and what the team does next; no lead with no next step.",
@@ -9695,7 +9727,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-11"
+     "code": "TAS-12"
     },
     {
      "id": "dealer/ai/actions.f.progress-unsold",
@@ -9721,7 +9753,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-12"
+     "code": "TAS-13"
     },
     {
      "id": "dealer/ai/actions.f.betsy-unsold-cadence",
@@ -9752,7 +9784,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-13"
+     "code": "TAS-14"
     },
     {
      "id": "dealer/ai/actions.f.tasks",
@@ -9781,7 +9813,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-14"
+     "code": "TAS-15"
     },
     {
      "id": "dealer/ai/actions.f.stuck",
@@ -9802,7 +9834,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-15"
+     "code": "TAS-16"
     },
     {
      "id": "dealer/ai/actions.f.stuck-no-contact",
@@ -9827,7 +9859,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-16"
+     "code": "TAS-17"
     },
     {
      "id": "dealer/ai/actions.f.tasks-match-tile",
@@ -9853,7 +9885,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-17"
+     "code": "TAS-18"
     },
     {
      "id": "dealer/ai/actions.f.task-past-time",
@@ -9877,7 +9909,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-18"
+     "code": "TAS-19"
     },
     {
      "id": "dealer/ai/actions.f.task-owner-default",
@@ -9902,7 +9934,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-19"
+     "code": "TAS-20"
     },
     {
      "id": "dealer/ai/actions.f.task-due-popup",
@@ -9927,7 +9959,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-20"
+     "code": "TAS-21"
     },
     {
      "id": "dealer/ai/actions.f.board",
@@ -9947,7 +9979,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-21"
+     "code": "TAS-22"
     },
     {
      "id": "dealer/ai/actions.t.G-025",
@@ -9961,7 +9993,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-22"
+     "code": "TAS-23"
     },
     {
      "id": "dealer/ai/actions.t.G-028",
@@ -9975,7 +10007,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-23"
+     "code": "TAS-24"
     },
     {
      "id": "dealer/ai/actions.t.M-5.1",
@@ -9989,7 +10021,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-24"
+     "code": "TAS-25"
     }
    ],
    "buttons": [

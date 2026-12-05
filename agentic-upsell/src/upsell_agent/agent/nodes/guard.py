@@ -512,6 +512,18 @@ async def unknown_phone_numbers(state: AgentState, ctx: TurnContext) -> list[str
     return [n for n in found if re.sub(r"\D", "", n)[-10:] not in known]
 
 
+async def times_when_closed(state: AgentState, ctx: TurnContext, customer_texts: list[Any]) -> list[str]:
+    from upsell_agent import clock
+    from upsell_agent.agent import store_hours_check
+    from upsell_agent.integrations.dealer_profile import dealer_profile
+    try:
+        profile = await dealer_profile(state.dealer_id)
+    except Exception:  # noqa: BLE001
+        return []
+    said = " ".join(str(t) for t in customer_texts if t)
+    return store_hours_check.violations(state.draft or {}, profile, clock.now(), said)
+
+
 async def guard(state: AgentState, span: NodeSpan, ctx: TurnContext) -> dict[str, Any]:
     if state.fallback_reason:  # Compose failed: nothing to check
         result = {"passed": False, "checks": {}, "violations": [state.fallback_reason], "next": "fallback"}
@@ -656,6 +668,11 @@ async def guard(state: AgentState, span: NodeSpan, ctx: TurnContext) -> dict[str
     if made_up:
         result["passed"] = False
         result["violations"].append("a phone number we don't have: " + ", ".join(made_up))
+    closed = await times_when_closed(state, ctx, customer_texts)
+    result["checks"]["times_inside_store_hours"] = not closed
+    if closed:
+        result["passed"] = False
+        result["violations"] += closed
     too_many = too_many_questions(state.draft or {})
     result["checks"]["at_most_two_questions"] = not too_many
     if too_many:

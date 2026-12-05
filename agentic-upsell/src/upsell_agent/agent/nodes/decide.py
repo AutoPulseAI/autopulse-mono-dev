@@ -770,7 +770,7 @@ async def _visit_and_booking(
         return visit_ctx, plan
 
     # MASTER_PLAN_4 F2 (client, scope Q16): a service visit is requested with notes, never booked here.
-    if service_request.is_service_visit(profile):
+    if service_request.is_service_visit(profile) or not getattr(dealer, "hours_known", True):
         said = [text] + [m.get("text") or "" for m in (state.context_pack or {}).get("working_memory", [])
                          if m.get("direction") == "inbound"]
         return service_request.plan(profile=profile, extraction=extraction, conversation=conversation, text=text,

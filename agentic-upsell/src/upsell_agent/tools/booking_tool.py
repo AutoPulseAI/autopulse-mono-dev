@@ -59,6 +59,8 @@ def candidate_slots(dealer: DealerProfile, now: datetime, *, days_ahead: int = D
     hours over the next `days_ahead` days, dealer-local: at least
     EARLIEST_HOURS_OUT from now, and ending LAST_SLOT_BEFORE_CLOSE before
     closing (B0.10)."""
+    if not getattr(dealer, "hours_known", True):
+        return []
     local_now = now.astimezone(dealer.tz)
     earliest = local_now + timedelta(hours=EARLIEST_HOURS_OUT)
     slots: list[datetime] = []

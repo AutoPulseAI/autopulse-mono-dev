@@ -74,6 +74,7 @@ class DealerProfile:
     # Weekday (Monday = 0) to (open, close) in the dealer's timezone; None = closed.
     hours: dict[int, tuple[time, time] | None]
     hours_from_record: bool
+    timezone_from_record: bool = True
     # Customer-facing fields from the record (never staff contacts).
     address: str | None = None
     phone: str | None = None
@@ -140,6 +141,10 @@ class DealerProfile:
         return ", ".join(x for x in (self.city, self.state) if x) or None
 
     @property
+    def hours_known(self) -> bool:
+        return self.hours_from_record and self.timezone_from_record
+
+    @property
     def tz(self) -> ZoneInfo:
         return ZoneInfo(self.timezone)
 
@@ -183,6 +188,16 @@ def resolve_timezone(name: Any) -> str:
         except (ZoneInfoNotFoundError, ValueError):
             pass
     return DEFAULT_TIMEZONE
+
+
+def timezone_is_set(name: Any) -> bool:
+    if not isinstance(name, str) or not name.strip():
+        return False
+    try:
+        ZoneInfo(name.strip())
+        return True
+    except (ZoneInfoNotFoundError, ValueError):
+        return False
 
 
 def parse_time(value: Any) -> time | None:
@@ -243,6 +258,7 @@ def profile_from_record(dealer_id: str, record: dict | None) -> DealerProfile:
         timezone=resolve_timezone(info.get("time_zone")),
         hours=hours,
         hours_from_record=from_record,
+        timezone_from_record=timezone_is_set(info.get("time_zone")),
         address=_address(info),
         # The store's own number first; the texting number customers already have otherwise.
         phone=format_phone(info.get("store_contact_number") or info.get("alternative_contact_number")
