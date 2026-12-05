@@ -78,7 +78,7 @@ async function contactCandidates(dealerId, field, value) {
   return { usable: kept.find(autoLinkAllowed) || null, heldBack: kept.filter((c) => !autoLinkAllowed(c)) };
 }
 
-async function findContactMatches(dealerId, email, phone) {
+export async function findContactMatches(dealerId, email, phone) {
   const [byEmail, byPhone] = await Promise.all([
     contactCandidates(dealerId, "emails.value", email),
     contactCandidates(dealerId, "phones.value", phone),
@@ -92,16 +92,6 @@ function selectInboundCustomer(emailCustomer, phoneCustomer) {
     return { customer: null, conflict: true };
   }
   return { customer: emailCustomer || phoneCustomer || null, conflict: false };
-}
-
-function unresolvedResult() {
-  return {
-    customerId: null,
-    introducedEmails: [],
-    introducedPhones: [],
-    resolutionSucceeded: false,
-    created: false,
-  };
 }
 
 async function pushIfMissing(customerId, arrayField, matchValue, entry) {
@@ -249,13 +239,8 @@ export async function resolveCustomerForLead({
   const normalizedEmail = normalizeEmail(email);
   const normalizedPhone = normalizePhone(phone);
   if (!normalizedEmail && !normalizedPhone) {
-    return {
-      customerId: null,
-      introducedEmails: [],
-      introducedPhones: [],
-      resolutionSucceeded: true,
-      created: false,
-    };
+    const saved = await createCustomer({ dealerId, name, nameParts, normalizedEmail: null, normalizedPhone: null, source, smsOptIn });
+    return { customerId: saved._id, assignedTo: null, introducedEmails: [], introducedPhones: [], resolutionSucceeded: true, created: true };
   }
 
   const { emailCustomer, phoneCustomer, heldBack } = await findContactMatches(
@@ -266,13 +251,14 @@ export async function resolveCustomerForLead({
   const initialMatch = selectInboundCustomer(emailCustomer, phoneCustomer);
 
   if (initialMatch.conflict) {
-    console.warn("Customer identity conflict; leaving Lead unlinked", {
+    console.warn("Customer identity conflict; lead linked to the phone's customer", {
       dealer_id: String(dealerId),
       lead_id: String(leadId),
       email_customer_id: String(emailCustomer._id),
       phone_customer_id: String(phoneCustomer._id),
     });
-    return unresolvedResult();
+    await fillAdfParts(phoneCustomer._id, name, nameParts);
+    return enrichCustomer(phoneCustomer, { email: normalizedEmail, phone: normalizedPhone, source, smsOptIn });
   }
 
   const existingCustomer = initialMatch.customer;
@@ -288,8 +274,7 @@ export async function resolveCustomerForLead({
 
   const recheckedMatches = await findContactMatches(dealerId, normalizedEmail, normalizedPhone);
   const rechecked = selectInboundCustomer(recheckedMatches.emailCustomer, recheckedMatches.phoneCustomer);
-  if (rechecked.conflict) return unresolvedResult();
-  const recheckedCustomer = rechecked.customer;
+  const recheckedCustomer = rechecked.conflict ? recheckedMatches.phoneCustomer : rechecked.customer;
   if (recheckedCustomer) {
     await fillAdfParts(recheckedCustomer._id, name, nameParts);
     return enrichCustomer(recheckedCustomer, {

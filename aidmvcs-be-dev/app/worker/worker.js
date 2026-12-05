@@ -14,6 +14,7 @@ import { AI_OUTBOX_REPLAY_EVERY_MS, noteForStaff, replayAiOutbox } from '../lib/
 import { getDealerAiMode } from '../lib/ai/aiMode.js';
 import dbConnect from '../lib/mongodb.js';
 import { repairOrphanLeadsOnce } from '../lib/repairs/orphanLeads.js';
+import { setupCustomerLinkWorker } from './customerLinkWorker.js';
 import { repairImportedLeadRowsOnce } from '../lib/repairs/importedLeadRows.js';
 import { repairMisfiledFeedCarsOnce } from '../lib/repairs/misfiledFeedCars.js';
 import { CHECK_EVERY_MS as NO_CONTACT_EVERY_MS, hourlyNoContactCheck } from '../lib/stuckNoContact.js';
@@ -68,6 +69,7 @@ if (!onLiveDb) {
 setupAdfTradeWorker(redis);
 if (!onLiveDb) dbConnect().then(repairOrphanLeadsOnce).then(repairImportedLeadRowsOnce).then(repairMisfiledFeedCarsOnce).catch(() => null);
 if (!onLiveDb) setupDailyReportWorker(redis);
+if (!onLiveDb) setupCustomerLinkWorker(redis);
 if (!onLiveDb) {
   setInterval(async () => {
     try {
