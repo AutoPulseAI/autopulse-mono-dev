@@ -23,7 +23,7 @@ const RULES = [
   [/\bfirst name\b/, 'customer.first_name'], [/\b(last name|surname)\b/, 'customer.last_name'],
   [/\b(e ?mail)\b/, 'customer.email'],
   [/\b(phone|cell|mobile|telephone)\b/, 'customer.phone'],
-  [/^street( address)?$/, 'customer.address_line'], [/\b(street|address)\b/, 'customer.address_full'], [/^city\b/, 'customer.city'], [/^state\b/, 'customer.state'],
+  [/^street( address)?$/, 'customer.address_line'], [/\b(street|address)\b/, 'customer.address_full'], [/^city\W+(state|st)\W.*\bzip/, 'customer.city_state_zip'], [/^city\b/, 'customer.city'], [/^state\b/, 'customer.state'],
   [/\b(zip|postal)\b/, 'customer.zip'],
   [/\bmake ?model\b/, 'vehicle.make_model'], [/\bvin\b|\bserial\b/, 'vehicle.vin'], [/\bstock\b/, 'vehicle.stock_number'],
   [/^(vehicle )?year\b/, 'vehicle.year'], [/^(vehicle )?make\b/, 'vehicle.make'], [/^(vehicle )?model\b/, 'vehicle.model'],

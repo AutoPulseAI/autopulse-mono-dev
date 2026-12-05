@@ -140,6 +140,7 @@ function BlankEditor({ f, sources, canManage, busy, onSave, onRemove, checking, 
   return (
     <div className="fv-editor">
       <div className={`fv-tag ${tone(f)}`}>{toCheck(f) ? "To check" : f.fills_with ? "From the CRM" : "By hand"}</div>
+      {f.proof_issue && <div className="fv-proof"><i className="fa-solid fa-triangle-exclamation" /> Form checker: {f.proof_issue}</div>}
       <label className="fv-lbl">Blank</label>
       <input className="form-control form-control-sm" value={label} disabled={!canManage} maxLength={80} onChange={(e) => setLabel(e.target.value)} />
       <div className="fv-meta">{f.field_type === "radio" ? "one choice of a group" : f.field_type} · {f.kind}{f.page ? ` · page ${f.page}` : ""}</div>
@@ -169,6 +170,8 @@ export default function FormViewer({ form, dealerId, canManage, startChecking, o
   const [error, setError] = useState(null);
   const [draft, setDraft] = useState(null);
   const [tool, setTool] = useState("text");
+  const [sample, setSample] = useState(false);
+  const [layout, setLayout] = useState(null);
   const pageRefs = useRef([]);
 
   useEffect(() => {
@@ -177,6 +180,17 @@ export default function FormViewer({ form, dealerId, canManage, startChecking, o
   }, [form.id, form.current_version, dealerId]);
 
   const fields = useMemo(() => detail?.fields || [], [detail]);
+  useEffect(() => {
+    if (detail?.proof?.status !== "checking" || draft !== null) return undefined;
+    const timer = setTimeout(() => formsGet(`/api/forms/templates/${form.id}?dealer_id=${dealerId}`).then((d) => { setDetail(d); if (d.proof?.status !== "checking") onChanged?.(); }).catch(() => {}), 10000);
+    return () => clearTimeout(timer);
+  }, [detail, draft]); // eslint-disable-line react-hooks/exhaustive-deps
+  const stamp = useMemo(() => Date.now(), [detail]);
+  const toggleSample = (on) => {
+    setSample(on); setLayout(null);
+    if (on) formsGet(`/api/forms/templates/${form.id}/page?dealer_id=${dealerId}&meta=1&sample=1&s=${stamp}`).then(setLayout)
+      .catch((e) => setLayout({ error: e.message }));
+  };
   const editing = draft !== null;
   const shown = editing ? draft : fields;
   const pending = fields.filter(toCheck);
@@ -299,6 +313,8 @@ export default function FormViewer({ form, dealerId, canManage, startChecking, o
               <span className="check">{pending.length} to check</span>
             </div>
             <label className="fv-toggle"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />Show blanks</label>
+            <label className="fv-toggle next" title="Fill the form with example data of real lengths, exactly as it prints">
+              <input type="checkbox" checked={sample} onChange={(e) => toggleSample(e.target.checked)} />With sample data</label>
             {canManage && pending.length > 0 && !queue && (
               <button type="button" className="btn btn-warning btn-sm" onClick={startCheck}>Check {pending.length} item{pending.length > 1 ? "s" : ""}</button>
             )}
@@ -315,7 +331,7 @@ export default function FormViewer({ form, dealerId, canManage, startChecking, o
           {!meta && <div className="text-center p-5"><Spinner /></div>}
           {pages.map((pg, i) => (
             <div key={i} ref={(el) => { pageRefs.current[i] = el; }} className={`fv-page${editing ? " drawing" : ""}`} onPointerDown={(e) => beginDraw(e, i)}>
-              <img src={pageImg(dealerId, form, i + 1, 1400)} alt={`${form.name} page ${i + 1}`} draggable={false} />
+              <img src={sample && !editing ? `${pageImg(dealerId, form, i + 1, 1400)}&sample=1&s=${stamp}` : pageImg(dealerId, form, i + 1, 1400)} alt={`${form.name} page ${i + 1}`} draggable={false} />
               {shown.filter((f) => f.page === i + 1 && (show || editing || f.field_type === REPLACE)).map((f) => {
                 const h = boxH(f);
                 const fixed = f.kind === FIXED;
@@ -376,6 +392,7 @@ export default function FormViewer({ form, dealerId, canManage, startChecking, o
               {detail?.form_kind === "list" && (detail.tables || []).length > 0 && (
                 <div className="fv-list">A list form: {detail.tables.map((t) => `${t.label || "rows"} (${t.rows.length})`).join(", ")}.</div>
               )}
+              {sample && <SampleNotes layout={layout} onPick={(id) => { setShow(true); setSel(id); }} />}
               {detail && <ReadNote detail={detail} />}
               <div className="fv-legend"><span><i className="auto" />From the CRM</span><span><i className="hand" />By hand</span><span><i className="check" />To check</span></div>
             </div>
@@ -386,7 +403,38 @@ export default function FormViewer({ form, dealerId, canManage, startChecking, o
   );
 }
 
+function SampleNotes({ layout, onPick }) {
+  if (!layout) return <div className="fv-sample"><Spinner size="sm" /> Filling the form with sample data…</div>;
+  if (layout.error) return <div className="fv-sample text-danger">{layout.error}</div>;
+  const notes = layout.notes || [];
+  return (
+    <div className="fv-sample">
+      <b>Sample data</b> is printed on the form exactly as a real print places it (VIN 17 characters, long names and addresses).
+      {notes.length ? (
+        <ul>{notes.map((n, k) => (
+          <li key={k}><button type="button" className="btn btn-link btn-sm p-0" onClick={() => onPick(n.id)}>{n.label || "Blank"}</button>: {n.issue}</li>
+        ))}</ul>
+      ) : <div className="fv-sample-ok"><i className="fa-solid fa-check" /> Everything fits.</div>}
+    </div>
+  );
+}
+
+function ProofNote({ proof }) {
+  if (!proof) return null;
+  const day = (d) => (d ? new Date(d).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
+  if (proof.status === "checking") return <div className="fv-list"><Spinner size="sm" /> The form checker is printing a test copy and checking where every value lands…</div>;
+  if (proof.status === "error") return <div className="fv-list text-danger">The form checker could not check this form: {proof.error}</div>;
+  return (
+    <div className="fv-list">Checked by the form checker on {day(proof.at)}: {proof.status === "passed" ? "every value lands in its place."
+      : `${proof.fixed ? `${proof.fixed} value${proof.fixed > 1 ? "s" : ""} placed again` : "nothing placed again"}${proof.left ? `, ${proof.left} to check (marked To check)` : ", the rest lands in its place"}.`}</div>
+  );
+}
+
 function ReadNote({ detail }) {
+  return <><ReadOnly detail={detail} /><ProofNote proof={detail.proof} /></>;
+}
+
+function ReadOnly({ detail }) {
   const r = detail.read_by;
   const day = (d) => (d ? new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
   if (r?.how === "ai") return <div className="fv-list">Read by the form reader{r.retry ? " (more carefully)" : ""} on {day(r.at)}.</div>;

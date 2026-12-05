@@ -1,6 +1,7 @@
 import dbConnect from '@lib/mongodb';
 import FormTemplate from '@models/FormTemplate';
 import { rereadOldForms } from '@lib/forms/reread';
+import { proofOldForms, queueProof } from '@lib/forms/proofCheck';
 import { actorOf, canManageForms, canUseTemplate, fail, formsAccess, json, templateSummary } from '@lib/forms/access';
 import { redetectEmpty } from '@lib/forms/detect';
 import { readForm } from '@lib/forms/read';
@@ -18,6 +19,7 @@ export async function GET(req) {
   const all = await FormTemplate.find({ dealer_id: access.dealerId, deleted_at: null }).select('-history').sort({ name: 1 }).lean();
   await redetectEmpty(all, { readFile, Model: FormTemplate });
   rereadOldForms(access.dealerId, all);
+  proofOldForms(all);
   const list = params.get('usable') === '1'
     ? all.filter((t) => t.active !== false && canUseTemplate(access.user, t)).map(templateSummary).filter((t) => t.ready)
     : all.map(templateSummary);
@@ -54,5 +56,6 @@ export async function POST(req) {
       + `${saved ? ' (the same form was set up before: its blanks and corrections reused)' : ''}`
       + `${!saved && found.found_by ? { ocr: ' (a scan: read on our server)', ai: ' (read once by the AI)' }[found.found_by] || '' : ''}, `
       + `${fields.filter((f) => f.source && f.fill_policy !== 'person').length} filled from the customer's data` }] });
+  queueProof(t._id);
   return json({ template: templateSummary(t.toObject()) }, 201);
 }

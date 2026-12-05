@@ -4,6 +4,7 @@ import { detectFields } from './detect.js';
 import { understand } from './read.js';
 import { aiAvailable } from './aiRead.js';
 import { readFile } from './storage.js';
+import { queueProof } from './proofCheck.js';
 
 const overlaps = (a, b) => {
   if (a.page !== b.page) return false;
@@ -59,6 +60,7 @@ export function rereadOldForms(dealerId, templates) {
         if (r.error) t.ai_reread_error = String(r.error).slice(0, 300);
       } catch (e) { t.ai_reread_error = String(e?.message || e).slice(0, 300); }
       await t.save();
+      if (!t.ai_reread_error) queueProof(t._id);
     }
   })().catch((e) => console.error('[forms] re-read of old forms', e?.message)).finally(() => running.delete(key));
 }

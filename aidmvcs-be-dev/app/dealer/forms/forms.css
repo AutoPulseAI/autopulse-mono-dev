@@ -126,3 +126,10 @@
 .fv-style { display: flex; gap: 6px; align-items: center; }
 .fv-style select { width: auto; }
 .fv-typebar { min-width: 460px; }
+
+.fv-toggle.next { margin-left: 12px; }
+.fv-sample { margin-top: 12px; font-size: 13px; color: #475569; }
+.fv-sample ul { margin: 6px 0 0; padding-left: 18px; }
+.fv-sample li { margin-bottom: 4px; }
+.fv-sample-ok { margin-top: 6px; color: #16a34a; }
+.fv-proof { margin: 6px 0 8px; padding: 6px 8px; border-radius: 6px; background: #fff7ed; color: #9a3412; font-size: 12.5px; }

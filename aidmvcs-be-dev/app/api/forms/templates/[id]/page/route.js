@@ -9,6 +9,9 @@ import dbConnect from '@lib/mongodb';
 import FormTemplate from '@models/FormTemplate';
 import { fail, formsAccess, json } from '@lib/forms/access';
 import { readFile } from '@lib/forms/storage';
+import { fillForm } from '@lib/forms/fill';
+import { sampleValues } from '@lib/forms/sources';
+import { getDealerTimezone } from '@lib/reporting/time';
 
 export const runtime = 'nodejs';
 
@@ -39,7 +42,14 @@ export async function GET(req, { params }) {
   const t = mongoose.isValidObjectId(id) ? await FormTemplate.findOne({ _id: id, dealer_id: access.dealerId, deleted_at: null }).lean() : null;
   const v = t?.versions.find((x) => x.version === Number(q.get('version') || t.current_version));
   if (!v?.source_file_id) return fail('No uploaded PDF for this form', 404);
-  const key = `${v.source_file_id}`;
+  const sample = q.get('sample') === '1';
+  const key = sample ? `${v.source_file_id}:sample:${new Date(t.updatedAt || 0).getTime()}` : `${v.source_file_id}`;
+  const samplePdf = async () => cache.get(`${key}:pdf`) || remember(`${key}:pdf`,
+    await fillForm(await readFile(v.source_file_id), v.fields || [], sampleValues(await getDealerTimezone(access.dealerId))));
+  if (sample && q.get('meta') === '1') {
+    const { notes, empty } = await samplePdf();
+    return json({ notes, empty: [...new Set(empty)] });
+  }
   if (q.get('meta') === '1') {
     const sizes = cache.get(`${key}:meta`) || remember(`${key}:meta`, await (async () => {
       const doc = await PDFDocument.load(await readFile(v.source_file_id), { updateMetadata: false });
@@ -52,7 +62,7 @@ export async function GET(req, { params }) {
   const imgKey = `${key}:${page}:${width}`;
   let png = cache.get(imgKey);
   if (!png) {
-    try { png = remember(imgKey, await render(await readFile(v.source_file_id), page, width)); } catch (e) {
+    try { png = remember(imgKey, await render(sample ? (await samplePdf()).pdf : await readFile(v.source_file_id), page, width)); } catch (e) {
       return fail('The page picture could not be made', 500);
     }
   }
