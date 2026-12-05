@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T23:12:21.838Z",
+ "generatedAt": "2026-12-05T23:22:30.125Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-05T13:08:40.170Z",
  "totals": {
   "sections": 88,
-  "features": 341,
+  "features": 346,
   "buttons": 1308,
   "fields": 423
  },
@@ -9705,6 +9705,156 @@
      "code": "TAS-11"
     },
     {
+     "id": "dealer/ai/actions.f.desk-log-lead-status-sync",
+     "title": "Desk Log and lead show the same status, both ways",
+     "about": "User, 6 Dec 2026: one status path for the lead, customer profile, Desk Log and Tasks.",
+     "steps": [
+      "Check in a test customer on the Desk Log, set the outcome Unsold - Price/Payment.",
+      "Open the lead: read its status. Change it there to Sold Pending (pick the vehicle status).",
+      "Next day, change the same lead's status again from the customer profile.",
+      "Set a Sold Pending lead back to Contact Made - No Next Action."
+     ],
+     "expect": "The lead shows the Desk Log's exact words (Unsold - Price/Payment, Sold Pending), never just Sales Visit. A status changed on the lead updates the customer's latest Desk Log visit, whatever day it was (no second visit row). Going back to an earlier status clears the visit's outcome; both changes are in the visit history. Contacted / Appointment Set never change a Desk Log outcome.",
+     "stepParts": [
+      [
+       "Check in a test customer on the Desk Log, set the outcome Unsold - Price/Payment"
+      ],
+      [
+       "Open the lead: read its status. Change it there to Sold Pending (pick the vehicle status)"
+      ],
+      [
+       "Next day, change the same lead's status again from the customer profile"
+      ],
+      [
+       "Set a Sold Pending lead back to Contact Made - No Next Action"
+      ]
+     ],
+     "expectList": [
+      "The lead shows the Desk Log's exact words (Unsold - Price/Payment, Sold Pending), never just Sales Visit. A status changed on the lead updates the customer's latest Desk Log visit, whatever day it was (no second visit row). Going back to an earlier status clears the visit's outcome",
+      "both changes are in the visit history. Contacted / Appointment Set never change a Desk Log outcome"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-12"
+    },
+    {
+     "id": "dealer/ai/actions.f.unsold-names-6-dec",
+     "title": "Unsold - Angry DND and Unsold - Thinking Follow-Up",
+     "about": "Betsy, 6 Dec 2026: clearer names; behaviour unchanged.",
+     "steps": [
+      "Open the Desk Log outcome list, filters and settings.",
+      "Set a test visit to each and open its lead.",
+      "Run the Desk Log report by unsold reason."
+     ],
+     "expect": "The names read Unsold - Angry DND and Unsold - Thinking Follow-Up everywhere staff see them (outcome list, filters, history, lead status, reports). Angry DND: nothing is sent, not Closed Lost. Thinking Follow-Up: needs the date, messages carry on, one call task on the date. Customers never see these names.",
+     "stepParts": [
+      [
+       "Open the Desk Log outcome list, filters and settings"
+      ],
+      [
+       "Set a test visit to each and open its lead"
+      ],
+      [
+       "Run the Desk Log report by unsold reason"
+      ]
+     ],
+     "expectList": [
+      "The names read Unsold - Angry DND and Unsold - Thinking Follow-Up everywhere staff see them (outcome list, filters, history, lead status, reports). Angry DND: nothing is sent, not Closed Lost. Thinking Follow-Up: needs the date, messages carry on, one call task on the date. Customers never see these names"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-13"
+    },
+    {
+     "id": "dealer/ai/actions.f.rr-fills-bdc-agent",
+     "title": "Round robin fills BDC Agent; Sales is the salesperson",
+     "about": "User, 6 Dec 2026 (Patrick Bleau showed Sales: Christine, BDC Agent: Unassigned).",
+     "steps": [
+      "With round robin on, send a test sales lead.",
+      "Check the test customer in on the Desk Log with a salesperson.",
+      "On a lead, change the BDC Agent to someone else.",
+      "Leads list: filter Assigned To by the BDC Agent, by the salesperson, then Unassigned."
+     ],
+     "expect": "The new lead shows BDC Agent: the round-robin person, Sales: Unassigned; tasks and the bell go to the BDC Agent. After the visit the salesperson shows under Sales and the visit's tasks go to them. Changing the BDC Agent moves their open call tasks on that lead, with a reassignment note. Assigned To finds the lead under either person; Unassigned shows only leads with neither.",
+     "stepParts": [
+      [
+       "With round robin on, send a test sales lead"
+      ],
+      [
+       "Check the test customer in on the Desk Log with a salesperson"
+      ],
+      [
+       "On a lead, change the BDC Agent to someone else"
+      ],
+      [
+       "Leads list: filter Assigned To by the BDC Agent, by the salesperson, then Unassigned"
+      ]
+     ],
+     "expectList": [
+      "The new lead shows BDC Agent: the round-robin person, Sales: Unassigned",
+      "tasks and the bell go to the BDC Agent. After the visit the salesperson shows under Sales and the visit's tasks go to them. Changing the BDC Agent moves their open call tasks on that lead, with a reassignment note. Assigned To finds the lead under either person",
+      "Unassigned shows only leads with neither"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-14"
+    },
+    {
+     "id": "dealer/ai/actions.f.call-outcome-everywhere",
+     "title": "One call outcome box on the lead, the profile and the Tasks page",
+     "about": "User, 6 Dec 2026: one central place for what was done with a lead.",
+     "steps": [
+      "On a test lead press Call > Record an outcome; try each outcome on different test leads: Spoke with them, Couldn't reach them, Booked an appointment, Call them back on a date, They asked us to stop (just calls), Wrong number.",
+      "Open Tasks, the lead's Next Action and the Alerts page."
+     ],
+     "expect": "The same box as the Tasks page. Spoke: Contact Made - No Next Action (never moves a later status back), Contact Made ticked, every open call task on the lead done. Couldn't reach: today's task done, status unchanged. Booked: Appointment Set, the appointment on the lead and the Appointments page, confirm tasks planned. Call back: one call task for you on that day, status unchanged. Just calls: call tasks closed, texts and emails carry on. Wrong number: the lead shows Wrong number and the owner gets the reminder Get a working phone number for [name], which closes when a new phone is saved on the lead. Any recorded call, text or email by staff marks the lead's Dealer Action Required alert handled.",
+     "stepParts": [
+      [
+       "On a test lead press Call > Record an outcome",
+       "try each outcome on different test leads: Spoke with them, Couldn't reach them, Booked an appointment, Call them back on a date, They asked us to stop (just calls), Wrong number"
+      ],
+      [
+       "Open Tasks, the lead's Next Action and the Alerts page"
+      ]
+     ],
+     "expectList": [
+      "The same box as the Tasks page. Spoke: Contact Made - No Next Action (never moves a later status back), Contact Made ticked, every open call task on the lead done. Couldn't reach: today's task done, status unchanged. Booked: Appointment Set, the appointment on the lead and the Appointments page, confirm tasks planned. Call back: one call task for you on that day, status unchanged. Just calls: call tasks closed, texts and emails carry on. Wrong number: the lead shows Wrong number and the owner gets the reminder Get a working phone number for [name], which closes when a new phone is saved on the lead. Any recorded call, text or email by staff marks the lead's Dealer Action Required alert handled"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-15"
+    },
+    {
+     "id": "dealer/ai/actions.f.sold-closes-other-leads",
+     "title": "Sold on one lead closes the customer's other sales leads",
+     "about": "User, 6 Dec 2026.",
+     "steps": [
+      "Give a test customer two open sales leads and one service lead.",
+      "Set one sales lead to Sold Pending."
+     ],
+     "expect": "The other sales lead shows Closed Lost (Sold - other lead) and its AI messages and tasks stop; the service lead is unchanged.",
+     "stepParts": [
+      [
+       "Give a test customer two open sales leads and one service lead"
+      ],
+      [
+       "Set one sales lead to Sold Pending"
+      ]
+     ],
+     "expectList": [
+      "The other sales lead shows Closed Lost (Sold - other lead) and its AI messages and tasks stop",
+      "the service lead is unchanged"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-16"
+    },
+    {
      "id": "dealer/ai/actions.f.ai-and-team-next",
      "title": "Lead: AI next and Team next are always shown",
      "about": "User, 5 Dec 2026: staff must always see what the AI does next and what the team does next; no lead with no next step.",
@@ -9727,7 +9877,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-12"
+     "code": "TAS-17"
     },
     {
      "id": "dealer/ai/actions.f.progress-unsold",
@@ -9737,7 +9887,7 @@
       "Open a walk-in lead marked Unsold on the Desk Log (no appointment).",
       "Open a lead with an appointment that was later sold."
      ],
-     "expect": "Unsold walk-in: New Lead, Contact Made (if they wrote) and Appointment Shown ticked; Appointment Set and Sold not ticked. Unsold never counts as Sold anywhere (also department routing).",
+     "expect": "Each step up to where the lead stands is ticked (a later step ticks the earlier ones, with a date when we have one): Unsold walk-in ticks up to Appointment Shown, never Sold. An Appointment Set lead always shows Contact Made ticked. Unsold never counts as Sold anywhere (also department routing).",
      "stepParts": [
       [
        "Open a walk-in lead marked Unsold on the Desk Log (no appointment)"
@@ -9747,13 +9897,12 @@
       ]
      ],
      "expectList": [
-      "Unsold walk-in: New Lead, Contact Made (if they wrote) and Appointment Shown ticked",
-      "Appointment Set and Sold not ticked. Unsold never counts as Sold anywhere (also department routing)"
+      "Each step up to where the lead stands is ticked (a later step ticks the earlier ones, with a date when we have one): Unsold walk-in ticks up to Appointment Shown, never Sold. An Appointment Set lead always shows Contact Made ticked. Unsold never counts as Sold anywhere (also department routing)"
      ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-13"
+     "code": "TAS-18"
     },
     {
      "id": "dealer/ai/actions.f.betsy-unsold-cadence",
@@ -9761,30 +9910,30 @@
      "about": "Betsy's AI + Human Cadence PDF, 5 Dec 2026.",
      "steps": [
       "Check in a test customer, set outcome Unsold with reason Price/Payment and a salesperson.",
-      "Repeat with Car Finder, with no reason, and with Future Follow-Up and a date 10 days ahead.",
-      "Set Unsold with DND on another test visit."
+      "Repeat with Car Finder, with no reason, and with Unsold - Thinking Follow-Up and a date 10 days ahead.",
+      "Set Unsold - Angry DND on another test visit."
      ],
-     "expect": "No call on the visit day; Days 2-7 a call task each day for the Desk Log salesperson with the price, vehicle or general word track, and a text and email each day; then calls on Days 13, 20, 27, 59, 89 and the daily emails / Day 14-90 texts. Future Follow-Up: texts and emails run as normal, no call tasks except one on the date the manager picked. DND: the lead goes to DND and nothing is sent.",
+     "expect": "No call on the visit day; Days 2-7 a call task each day for the Desk Log salesperson with the price, vehicle or general word track, and a text and email each day; then calls on Days 13, 20, 27, 59, 89 and the daily emails / Day 14-90 texts. Thinking Follow-Up: texts and emails run as normal, no call tasks except one on the date the manager picked. Angry DND: the lead shows Unsold - Angry DND and nothing is sent.",
      "stepParts": [
       [
        "Check in a test customer, set outcome Unsold with reason Price/Payment and a salesperson"
       ],
       [
-       "Repeat with Car Finder, with no reason, and with Future Follow-Up and a date 10 days ahead"
+       "Repeat with Car Finder, with no reason, and with Unsold - Thinking Follow-Up and a date 10 days ahead"
       ],
       [
-       "Set Unsold with DND on another test visit"
+       "Set Unsold - Angry DND on another test visit"
       ]
      ],
      "expectList": [
       "No call on the visit day",
       "Days 2-7 a call task each day for the Desk Log salesperson with the price, vehicle or general word track, and a text and email each day",
-      "then calls on Days 13, 20, 27, 59, 89 and the daily emails / Day 14-90 texts. Future Follow-Up: texts and emails run as normal, no call tasks except one on the date the manager picked. DND: the lead goes to DND and nothing is sent"
+      "then calls on Days 13, 20, 27, 59, 89 and the daily emails / Day 14-90 texts. Thinking Follow-Up: texts and emails run as normal, no call tasks except one on the date the manager picked. Angry DND: the lead shows Unsold - Angry DND and nothing is sent"
      ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-14"
+     "code": "TAS-19"
     },
     {
      "id": "dealer/ai/actions.f.tasks",
@@ -9813,7 +9962,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-15"
+     "code": "TAS-20"
     },
     {
      "id": "dealer/ai/actions.f.stuck",
@@ -9834,7 +9983,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-16"
+     "code": "TAS-21"
     },
     {
      "id": "dealer/ai/actions.f.stuck-no-contact",
@@ -9859,7 +10008,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-17"
+     "code": "TAS-22"
     },
     {
      "id": "dealer/ai/actions.f.tasks-match-tile",
@@ -9885,7 +10034,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-18"
+     "code": "TAS-23"
     },
     {
      "id": "dealer/ai/actions.f.task-past-time",
@@ -9909,7 +10058,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-19"
+     "code": "TAS-24"
     },
     {
      "id": "dealer/ai/actions.f.task-owner-default",
@@ -9934,7 +10083,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-20"
+     "code": "TAS-25"
     },
     {
      "id": "dealer/ai/actions.f.task-due-popup",
@@ -9959,7 +10108,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-21"
+     "code": "TAS-26"
     },
     {
      "id": "dealer/ai/actions.f.board",
@@ -9979,7 +10128,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-22"
+     "code": "TAS-27"
     },
     {
      "id": "dealer/ai/actions.t.G-025",
@@ -9993,7 +10142,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-23"
+     "code": "TAS-28"
     },
     {
      "id": "dealer/ai/actions.t.G-028",
@@ -10007,7 +10156,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-24"
+     "code": "TAS-29"
     },
     {
      "id": "dealer/ai/actions.t.M-5.1",
@@ -10021,7 +10170,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-25"
+     "code": "TAS-30"
     }
    ],
    "buttons": [

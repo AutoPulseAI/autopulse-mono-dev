@@ -368,6 +368,7 @@ export function LeadRightColumn({ lead, c360, times, glance, inbound, staff, tim
         <span><i className="fa-solid fa-circle-check" />Consent: {consent}</span>
         <span className={lead?.fe_lead_status === "DND" || lead?.dnd ? "bad" : ""}><i className="fa-solid fa-ban" />DNC: {lead?.fe_lead_status === "DND" || lead?.dnd ? "Yes" : "No"}</span>
         <span title="How many times this lead moved to another person"><i className="fa-solid fa-rotate" />Reassigned: {reassigned ? `${reassigned}x` : "No"}</span>
+        {lead?.wrong_number && <span className="bad" title={`Marked by ${lead.wrong_number.by_name || "staff"} after a call`}><i className="fa-solid fa-phone-slash" />Wrong number{lead.wrong_number.phone ? `: ${lead.wrong_number.phone}` : ""}</span>}
       </div>
       <div className="lp_card">
         <div className="lp_card_title"><i className="fa-solid fa-bullseye" />Next Action<span className="ms-auto">{viewOnly ? null : aiPanel}</span></div>
