@@ -63,14 +63,11 @@ export async function deskLogList({ dealerId, tz, from, to, view = 'all', q = ''
   const match = { dealer_id: String(dealerId), checked_in_at: { $gte: start, $lte: end } };
   if (filters.department) match.department = filters.department;
   // The BDC agent is the lead's owner (filtered below, on the lead).
-  for (const k of ['salesperson_id', 'sales_manager_id']) {
-    if (filters[k] && mongoose.isValidObjectId(filters[k])) match[k] = new mongoose.Types.ObjectId(filters[k]);
-  }
   const entries = await DeskLogEntry.find(match).sort({ checked_in_at: -1, _id: -1 }).limit(MAX_ROWS).lean();
   const leads = new Map((await Lead.find({ _id: { $in: entries.map((e) => e.lead_id) },
     dealer_id: { $in: dealerForms(dealerId) } })
     .select('name email phone contact_type lead_source source sub_source fe_lead_status customer_id vin appointment_showed_at booking.booking_at '
-      + 'assigned_to vehicle_year vehicle_make vehicle_model statusChangedAt unsold_reason')
+      + 'assigned_to manager bdc_agent vehicle_year vehicle_make vehicle_model statusChangedAt unsold_reason')
     .lean()).map((l) => [String(l._id), l]));
   // 18 Nov 2026 - one value everywhere, read where it lives:
   //   trade: the lead's / customer's open trade-in now (unless it was changed on this visit);
@@ -95,7 +92,7 @@ export async function deskLogList({ dealerId, tz, from, to, view = 'all', q = ''
     { lead_id: { $in: entries.map((e) => String(e.lead_id)) }, status: 'handoff' },
     { projection: { lead_id: 1, status_reason: 1, status_at: 1 } }).toArray()).map((s) => [String(s.lead_id), s]));
   const names = await staffNames([...entries.flatMap((e) => [e.salesperson_id, e.sales_manager_id,
-    ...(e.notes || []).map((n) => n.by)]), ...[...leads.values()].map((l) => l.assigned_to)].filter(Boolean).map(String), {});
+    ...(e.notes || []).map((n) => n.by)]), ...[...leads.values()].flatMap((l) => [l.assigned_to, l.manager, l.bdc_agent])].filter(Boolean).map(String), {});
   const name = (id) => (id ? names.get(String(id)) || null : null);
 
   const rows = [];
@@ -133,9 +130,9 @@ export async function deskLogList({ dealerId, tz, from, to, view = 'all', q = ''
       lead_status_label: leadStatusLabel(lead) || null,
       department: e.department, checked_in_at: e.checked_in_at, stock_number: e.stock_number || null,
       vehicle, trade, created_via: e.created_via || 'desk_log',
-      salesperson_id: e.salesperson_id ? String(e.salesperson_id) : null, salesperson: name(e.salesperson_id),
-      sales_manager_id: e.sales_manager_id ? String(e.sales_manager_id) : null, sales_manager: name(e.sales_manager_id),
-      bdc_agent_id: lead.assigned_to ? String(lead.assigned_to) : null, bdc_agent: name(lead.assigned_to),
+      salesperson_id: lead.assigned_to ? String(lead.assigned_to) : null, salesperson: name(lead.assigned_to),
+      sales_manager_id: lead.manager ? String(lead.manager) : null, sales_manager: name(lead.manager),
+      bdc_agent_id: lead.bdc_agent ? String(lead.bdc_agent) : null, bdc_agent: name(lead.bdc_agent),
       stage: e.stage || null, stage_at: e.stage_at || null, outcome: e.outcome || fromLead?.outcome || null,
       unsold_reason: e.unsold_reason || fromLead?.unsold_reason || null, outcome_from_lead: Boolean(fromLead),
       next_step_at: e.next_step_at || null,
@@ -152,6 +149,8 @@ export async function deskLogList({ dealerId, tz, from, to, view = 'all', q = ''
     };
     row.minutes_in_stage = isOpen(row) ? minutesInStage(row, now) : null;
     if (filters.lead_type && row.lead_type !== filters.lead_type) continue;
+    if (filters.salesperson_id && row.salesperson_id !== String(filters.salesperson_id)) continue;
+    if (filters.sales_manager_id && row.sales_manager_id !== String(filters.sales_manager_id)) continue;
     if (filters.bdc_agent_id && row.bdc_agent_id !== String(filters.bdc_agent_id)) continue;
     if (filters.source && row.source !== filters.source) continue;
     // Stage and outcome filters (user, 13 Nov 2026). stage 'none' = no stage yet; outcome 'none' = still open.

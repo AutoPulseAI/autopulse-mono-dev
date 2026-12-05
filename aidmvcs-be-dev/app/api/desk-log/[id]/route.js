@@ -21,6 +21,8 @@ import { logActivity } from '@lib/activityLog';
 import { PUT as changeLeadStatus } from '../../conversations/lead/status/route.js';
 import { PUT as updateLead } from '../../leads/[id]/route.js';
 import { noteOnLead } from '@lib/deskLog/sync';
+import Lead from '@models/Lead';
+import { LEAD_FIELD, leadBodyFor, peopleFromLead } from '@lib/deskLog/people';
 import { describeRemoval, planRemoval, removeCheckIn } from '@lib/deskLog/remove';
 import { CHECKOUT_LABELS } from '@lib/deskLog/constants';
 
@@ -75,15 +77,11 @@ async function setLeadStatus(req, leadId, change) {
   return { status: res.status, message: data.error || data.message || 'The lead status could not be changed' };
 }
 
-/**
- * The BDC agent is the lead's owner (18 Nov 2026: "the BDC agent is a one-time copy" - now one value): changing it
- * here reassigns the lead through the Leads page's own route (its timeline entry and undo), with this sign-in.
- */
-async function reassignLead(req, leadId, assignedTo) {
+async function assignOnLead(req, leadId, body) {
   const headers = new Headers({ 'content-type': 'application/json' });
   for (const h of ['authorization', 'cookie']) if (req.headers.get(h)) headers.set(h, req.headers.get(h));
   const res = await updateLead(new Request(new URL(`/api/leads/${leadId}`, req.url), {
-    method: 'PUT', headers, body: JSON.stringify({ assigned_to: assignedTo || null }) }), { params: { id: String(leadId) } });
+    method: 'PUT', headers, body: JSON.stringify(body) }), { params: { id: String(leadId) } });
   if (res.ok) return null;
   const data = await res.json().catch(() => ({}));
   return { status: res.status, message: data.error || data.message || 'The lead could not be reassigned' };
@@ -132,12 +130,13 @@ export async function PATCH(req, { params }) {
     }
     return json({ entry: { id: String(entry._id) }, changed: true });
   }
-  const plan = planChanges(entry, body || {}, { now });
+  const lead = await Lead.findById(entry.lead_id).select('assigned_to manager bdc_agent').lean();
+  const plan = planChanges({ ...entry, ...peopleFromLead(lead) }, body || {}, { now });
   if (plan.errors) return json({ message: plan.errors.join('; '), errors: plan.errors }, 400);
   if (!Object.keys(plan.set).length && !plan.note) return json({ entry: { id: String(entry._id) }, changed: false });
 
-  if ('bdc_agent_id' in plan.set) {
-    const refused = await reassignLead(req, entry.lead_id, plan.set.bdc_agent_id ? String(plan.set.bdc_agent_id) : null);
+  if (Object.keys(LEAD_FIELD).some((k) => k in plan.set)) {
+    const refused = await assignOnLead(req, entry.lead_id, leadBodyFor(plan.set));
     if (refused) return json({ message: refused.message }, refused.status >= 500 ? 502 : 409);
   }
 
@@ -179,7 +178,7 @@ export async function PATCH(req, { params }) {
     actor_type: 'staff', actor_id: by, actor_name: byName };
   for (const h of plan.history) {
     // The BDC agent change is already on the timeline as the lead's reassignment.
-    if (h.field === 'bdc_agent_id') continue;
+    if (h.field === 'salesperson_id') continue;
     if (h.field === 'stage') {
       await logActivity({ ...base, action: 'desk_log_stage', from: h.from || null, to: h.to || 'No stage' });
     } else if (people[h.field]) {

@@ -14,7 +14,7 @@ import Customer360Panel from "../../components/Customer360Panel";
 import { NO_OUTCOME_STYLE, NO_STAGE_STYLE, OUTCOME_CHOICES, STAGE_STYLE, TYPE_LABEL, TYPE_STYLE, ageText,
   avatarColor, choiceOf, darkPill, initials, rowStripColor, sourceLogo, vehicleText, STAGE_ICON, OUTCOME_ICON } from "./deskLogUi";
 
-const COLS = [4, 30, 60, 110, 124, 68, 112, 108, 86, 116, 112, 64, 64, 64, 234, 76, 156];
+const COLS = [4, 26, 50, 72, 104, 48, 80, 70, 60, 70, 100, 46, 46, 46, 120, 60, 110];
 const TABLE_WIDTH = COLS.reduce((a, b) => a + b, 0);
 const SHARE = COLS.map((w) => `${((w / TABLE_WIDTH) * 100).toFixed(3)}%`);
 
@@ -32,7 +32,7 @@ function checkoutCell(row, tz) {
   const mins = Math.max(0, out.diff(moment(row.checked_in_at), "minutes"));
   const stay = mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`;
   const label = row.checkout_status === "left_without_buying" ? "Left without buying" : "Checked out";
-  return <span className="small" title={`${label} ${out.format("MMM D, h:mm A")} · ${stay}`}>{label}<small className="d-block text-muted">{out.format("h:mm A")} · {stay}</small></span>;
+  return <span className="dl_out" title={`${label} ${out.format("MMM D, h:mm A")} · ${stay}`}><span className="dl_clip">{label}</span><span className="d-block text-muted">{out.format("h:mm A")}</span><span className="d-block text-muted">{stay}</span></span>;
 }
 
 function appliedText(a) {

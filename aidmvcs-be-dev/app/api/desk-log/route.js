@@ -20,6 +20,8 @@ import { deskLogList, VIEWS } from '@lib/deskLog/list';
 import { planChanges } from '@lib/deskLog/deskLog';
 import { recordShowroomVisit } from '@lib/deskLog/checkIn';
 import { noteOnLead } from '@lib/deskLog/sync';
+import { LEAD_FIELD, leadBodyFor, peopleFromLead } from '@lib/deskLog/people';
+import { PUT as updateLead } from '../leads/[id]/route.js';
 import { checkNewCustomer, createLeadAtCheckIn } from '@lib/deskLog/newCustomer';
 import { dealerForms } from '@lib/reporting/kpis/common';
 import { getDealerTimezone, isValidLocalDate } from '@lib/reporting/time';
@@ -80,7 +82,7 @@ export async function POST(req) {
     } else {
       if (!mongoose.isValidObjectId(String(body.lead_id || ''))) return json({ message: 'Pick the customer' }, 400);
       lead = await Lead.findOne({ _id: body.lead_id, dealer_id: { $in: dealerForms(dealerId) } })
-        .select('dealer_id customer_id fe_lead_status assigned_to vehicle_year vehicle_make vehicle_model vin department').lean();
+        .select('dealer_id customer_id fe_lead_status assigned_to manager bdc_agent vehicle_year vehicle_make vehicle_model vin department').lean();
       if (!lead) return json({ message: 'Customer not found' }, 404);
     }
     // Filled from the lead (vehicle of interest, its BDC owner) and its latest open trade-in, unless sent.
@@ -95,7 +97,7 @@ export async function POST(req) {
         vin: lead.vin || null },
       trade: trade ? { year: trade.year ?? null, make: trade.make ?? null, model: trade.model ?? null,
         trim: trade.trim ?? null, vin: trade.vin ?? null } : undefined,
-      bdc_agent_id: lead.assigned_to ? String(lead.assigned_to) : undefined,
+      ...Object.fromEntries(Object.entries(peopleFromLead(lead)).filter(([, v]) => v).map(([k, v]) => [k, String(v)])),
       ...Object.fromEntries(['department', 'stock_number', 'vehicle', 'trade', 'salesperson_id', 'sales_manager_id',
         'bdc_agent_id', 'stage', 'note'].filter((k) => body[k] !== undefined).map((k) => [k, body[k]])),
     };
@@ -115,6 +117,14 @@ export async function POST(req) {
       ...plan.history.filter((h) => h.field === 'stage').map((h) => ({ ...h, at: now, by, by_name: actorName(access.user) }))];
     if (plan.note) doc.notes = [{ text: plan.note, at: now, by, by_name: actorName(access.user) }];
     const entry = await DeskLogEntry.create(doc);
+    const picked = Object.fromEntries(Object.keys(LEAD_FIELD).filter((k) => body[k] !== undefined
+      && String(body[k] || '') !== String(lead[LEAD_FIELD[k]] || '')).map((k) => [k, body[k]]));
+    if (Object.keys(picked).length) {
+      const headers = new Headers({ 'content-type': 'application/json' });
+      for (const h of ['authorization', 'cookie']) if (req.headers.get(h)) headers.set(h, req.headers.get(h));
+      await updateLead(new Request(new URL(`/api/leads/${lead._id}`, req.url), { method: 'PUT', headers,
+        body: JSON.stringify(leadBodyFor(picked)) }), { params: { id: String(lead._id) } }).catch(() => null);
+    }
     // A note written at check-in is on the lead's conversation too (18 Nov 2026, lib/deskLog/sync.js).
     if (plan.note) await noteOnLead({ entry, text: plan.note, at: now, by, byName: actorName(access.user) });
     // Checked in at the Service desk and staff ticked "move this lead to Service" (17 Nov 2026).

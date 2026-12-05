@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T18:10:52.806Z",
+ "generatedAt": "2026-12-05T18:25:10.563Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-05T13:08:40.170Z",
  "totals": {
   "sections": 88,
-  "features": 335,
+  "features": 336,
   "buttons": 1308,
   "fields": 423
  },
@@ -8744,6 +8744,41 @@
      "code": "DEL-07"
     },
     {
+     "id": "dealer/desk-log.f.people-match-lead",
+     "title": "Desk Log people are the lead's people (both ways)",
+     "about": "5 Dec 2026: people picked on the Desk Log showed Unassigned on the lead in the customer profile.",
+     "steps": [
+      "On the Desk Log set a test visit's Salesperson, Sales Manager and BDC Agent.",
+      "Click the customer name, open that lead in Leads & Communications and read Sales, BDC Agent, Manager in the top bar.",
+      "Change all three there, then go back to the Desk Log.",
+      "Check in the same customer again."
+     ],
+     "expect": "Desk Log Salesperson = the lead's Sales, Sales Manager = Manager, BDC Agent = BDC Agent, the same in both places after a change in either; a new check-in starts with the lead's three people; the Salesperson / Sales Manager / BDC Agent filters list by them.",
+     "stepParts": [
+      [
+       "On the Desk Log set a test visit's Salesperson, Sales Manager and BDC Agent"
+      ],
+      [
+       "Click the customer name, open that lead in Leads & Communications and read Sales, BDC Agent, Manager in the top bar"
+      ],
+      [
+       "Change all three there, then go back to the Desk Log"
+      ],
+      [
+       "Check in the same customer again"
+      ]
+     ],
+     "expectList": [
+      "Desk Log Salesperson = the lead's Sales, Sales Manager = Manager, BDC Agent = BDC Agent, the same in both places after a change in either",
+      "a new check-in starts with the lead's three people",
+      "the Salesperson / Sales Manager / BDC Agent filters list by them"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DEL-08"
+    },
+    {
      "id": "dealer/desk-log.f.short-row",
      "title": "Shorter row: Check out and Delete only, people as icons",
      "about": "Betsy, 5 Dec 2026: the row was too wide; keep only Check out and Delete in Actions and show people as icons so Notes fit on screen.",
@@ -8778,7 +8813,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-08"
+     "code": "DEL-09"
     },
     {
      "id": "dealer/desk-log.f.menu-last-row",
@@ -8804,7 +8839,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-09"
+     "code": "DEL-10"
     },
     {
      "id": "dealer/desk-log.f.trade-from-conversation",
@@ -8825,7 +8860,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-10"
+     "code": "DEL-11"
     },
     {
      "id": "dealer/desk-log.f.lead-type",
@@ -8847,7 +8882,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-11"
+     "code": "DEL-12"
     },
     {
      "id": "dealer/desk-log.f.filters-print",
@@ -8874,7 +8909,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-12"
+     "code": "DEL-13"
     },
     {
      "id": "dealer/desk-log.t.G-011",
@@ -8888,7 +8923,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-13"
+     "code": "DEL-14"
     },
     {
      "id": "dealer/desk-log.t.G-012",
@@ -8902,7 +8937,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-14"
+     "code": "DEL-15"
     },
     {
      "id": "dealer/desk-log.t.G-013",
@@ -8916,7 +8951,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-15"
+     "code": "DEL-16"
     },
     {
      "id": "dealer/desk-log.t.G-014",
@@ -8930,7 +8965,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-16"
+     "code": "DEL-17"
     },
     {
      "id": "dealer/desk-log.t.G-015",
@@ -8944,7 +8979,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-17"
+     "code": "DEL-18"
     },
     {
      "id": "dealer/desk-log.t.G-016",
@@ -8958,7 +8993,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-18"
+     "code": "DEL-19"
     },
     {
      "id": "dealer/desk-log.t.G-017",
@@ -8972,7 +9007,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-19"
+     "code": "DEL-20"
     },
     {
      "id": "dealer/desk-log.t.G-018",
@@ -8986,7 +9021,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-20"
+     "code": "DEL-21"
     },
     {
      "id": "dealer/desk-log.t.G-024",
@@ -9000,7 +9035,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-21"
+     "code": "DEL-22"
     },
     {
      "id": "dealer/desk-log.t.G-056",
@@ -9014,7 +9049,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-22"
+     "code": "DEL-23"
     },
     {
      "id": "dealer/desk-log.t.M25-13",
@@ -9028,7 +9063,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-23"
+     "code": "DEL-24"
     },
     {
      "id": "dealer/desk-log.t.M25-14",
@@ -9042,7 +9077,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-24"
+     "code": "DEL-25"
     }
    ],
    "buttons": [

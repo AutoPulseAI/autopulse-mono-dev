@@ -15,6 +15,7 @@ import Lead from '../../models/Lead.js';
 import Email from '../../models/Email.js';
 import { getDealerTimezone } from '../reporting/time.js';
 import { rulesFor } from './rules.js';
+import { peopleFromLead } from './people.js';
 
 const DAY = 864e5;
 const OPEN_VISIT_DAYS = 7;   // an open visit this recent is still "the" visit
@@ -37,7 +38,7 @@ async function newVisit({ lead, at, via, actorId, actorName, outcome = null }) {
   return DeskLogEntry.create({
     dealer_id: String(lead.dealer_id), lead_id: lead._id, customer_id: lead.customer_id || null,
     department: visitDepartment(lead), checked_in_at: at, created_by: by, created_via: via,
-    bdc_agent_id: lead.assigned_to || null,
+    ...peopleFromLead(lead),
     ...(outcome ? { outcome: outcome.outcome, unsold_reason: outcome.unsold_reason, outcome_at: at } : {}),
     history: [{ field: 'checked_in', from: null, to: at, at, by, by_name: actorName || null },
       ...(outcome ? [{ field: 'outcome', from: null, to: outcome.outcome, at, by, by_name: actorName || null }] : [])],
@@ -53,7 +54,7 @@ export async function syncDeskLogFromLead({ leadId, status, unsoldReason = null,
   actorName = null, at = new Date(), logger = console }) {
   try {
     if (!VISIT_STATUSES.includes(status) && via !== 'appointments') return null;
-    const lead = await Lead.findById(leadId).select('dealer_id customer_id department assigned_to').lean();
+    const lead = await Lead.findById(leadId).select('dealer_id customer_id department assigned_to manager bdc_agent').lean();
     if (!lead) return null;
     const tz = await getDealerTimezone(lead.dealer_id);
     const dayStart = moment(at).tz(tz).startOf('day').toDate();

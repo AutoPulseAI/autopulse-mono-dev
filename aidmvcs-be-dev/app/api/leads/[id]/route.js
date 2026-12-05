@@ -8,6 +8,7 @@ import jwt from 'jsonwebtoken';
 import { validContactType } from '@lib/leadContactType';
 import mongoose from 'mongoose';
 import { requireDealerAccess } from '@lib/apiGuard';
+import { syncVisitPeople } from '@lib/deskLog/people';
 import { logActivity } from '@lib/activityLog';
 
 export async function GET(request, { params }) {
@@ -93,6 +94,7 @@ export async function PUT(request, { params }) {
         { status: 404 }
       );
     }
+    if (['assigned_to', 'bdc_agent', 'manager'].some((f) => body[f] !== undefined)) await syncVisitPeople(updatedLead);
     const before = target.assigned_to ? String(target.assigned_to) : null;
     const after = updatedLead.assigned_to ? String(updatedLead.assigned_to) : null;
     if (body.assigned_to !== undefined && before !== after) {
