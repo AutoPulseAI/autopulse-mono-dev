@@ -2,7 +2,7 @@
 // "add a note to the conversation that the other agent has taken over"). internal_use: true, so the AI never reads it
 // (agentic-upsell history_sync.py) and the customer never sees it. Written for every lead_reassigned entry
 // (app/lib/activityLog.js): single, bulk and undo. Never throws.
-import Email from '@models/Email';
+import Email from '../models/Email.js';
 
 export function reassignmentNoteText({ from, to, actor_name: by, detail }) {
   const was = from || 'Unassigned';
