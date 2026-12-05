@@ -4,10 +4,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import FormTemplate from '../../models/FormTemplate.js';
-import { readPages } from './detect.js';
+import { readPagesWithScans } from './scanGeometry.js';
+import { findBoxes } from './layout.js';
 import { API_URL, MODELS, aiAvailable, frac, key, placeBox, placeText, viewBoxOf } from './aiRead.js';
 import { HAND_ONLY, fillForm } from './fill.js';
-import { SOURCES, sampleValues, sourceLabel } from './sources.js';
+import { SOURCES, sampleSets, sourceLabel } from './sources.js';
 import { readFile } from './storage.js';
 import { getDealerTimezone } from '../reporting/time.js';
 
@@ -16,8 +17,8 @@ const ROUNDS = 2;
 const MAX_PAGES = 8;
 const INK = [0, 0.3, 1];
 const SOURCE_KEYS = SOURCES.map((s) => s.key);
-const PROBLEMS = ['wrong_place', 'overlaps_print', 'outside_space', 'cut_or_cramped', 'should_be_one_per_box', 'wrong_data', 'not_a_blank', 'other'];
-const MOVABLE = ['wrong_place', 'overlaps_print', 'outside_space', 'cut_or_cramped', 'should_be_one_per_box'];
+const PROBLEMS = ['wrong_place', 'overlaps_print', 'outside_space', 'cut_or_cramped', 'needs_two_lines', 'should_be_one_per_box', 'wrong_data', 'not_a_blank', 'other'];
+const MOVABLE = ['wrong_place', 'overlaps_print', 'outside_space', 'cut_or_cramped', 'needs_two_lines', 'should_be_one_per_box'];
 
 const num = { type: 'number' };
 const obj = (properties) => ({ type: 'object', additionalProperties: false, required: Object.keys(properties), properties });
@@ -44,11 +45,12 @@ When the space is a row of small boxes (one character per box, like a VIN), each
 For each blank return:
 - verdict: ok, or problem.
 - problem (when verdict is problem): wrong_place (it belongs in another space), overlaps_print (covers printed words or
-  lines), outside_space (sticks out of its line, box or cell), cut_or_cramped (text cut off or tiny though there is room),
+  lines), outside_space (sticks out of its line, box or cell), cut_or_cramped (text cut off or tiny though there is room), needs_two_lines (a tall area or two lines where the value
+  should wrap),
   should_be_one_per_box (characters must go one per box), wrong_data (this space asks for other data), not_a_blank (not a
   place to write at all), other. Else "".
 - note: a few plain words a dealership manager understands ("the VIN runs over the box lines"); else "".
-- has_target, page, x0, y0, x1, y1: for wrong_place, overlaps_print, outside_space, cut_or_cramped and should_be_one_per_box,
+- has_target, page, x0, y0, x1, y1: for wrong_place, overlaps_print, outside_space, cut_or_cramped, needs_two_lines and should_be_one_per_box,
   the whole writing space where the value belongs (for boxes: from the first to the last box of the row), as fractions 0 to 1
   of the page width and height from the top left corner, with has_target true. Otherwise has_target false and zeros.
 - source: for wrong_data, the CRM data the space asks for from the list below; else "".
@@ -80,13 +82,13 @@ async function render(pdf, wanted) {
   } finally { await rm(dir, { recursive: true, force: true }); }
 }
 
-async function ask(images, text) {
+async function ask(images, text, model = MODELS.standard) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 300000);
   try {
     const res = await fetch(API_URL, { method: 'POST', signal: ctrl.signal,
       headers: { Authorization: `Bearer ${key()}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: MODELS.standard, reasoning: { effort: 'medium' },
+      body: JSON.stringify({ model, reasoning: { effort: 'medium' },
         text: { format: { type: 'json_schema', name: 'form_proof', strict: true, schema: SCHEMA } },
         input: [{ role: 'user', content: [
           ...images.flatMap((im) => [{ type: 'input_text', text: `Page ${im.page}:` },
@@ -95,7 +97,7 @@ async function ask(images, text) {
     if (!res.ok) throw new Error(`OpenAI ${res.status}: ${(await res.text()).slice(0, 300)}`);
     const data = await res.json();
     const out = (data.output || []).flatMap((o) => o.content || []).find((c) => c.type === 'output_text')?.text;
-    return { answer: JSON.parse(out || '{}'), usage: data.usage || null, model: data.model || MODELS.standard };
+    return { answer: JSON.parse(out || '{}'), usage: data.usage || null, model: data.model || model };
   } finally { clearTimeout(timer); }
 }
 
@@ -128,7 +130,7 @@ const judged = (f) => f.field_type !== 'replace' && !HAND_ONLY.includes(f.field_
 const round3 = (n) => Math.round(n * 1000) / 1000;
 
 function move(f, a, pages) {
-  if (f.kind === 'pdf_field' || !a.has_target) return null;
+  if (!a.has_target) return null;
   const p = pages[(Number(a.page) || f.page) - 1];
   if (!p || p.rotate) return null;
   const rect = { x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1 };
@@ -138,34 +140,63 @@ function move(f, a, pages) {
   }
   const place = placeText(p, rect);
   if (!place) return null;
-  const same = f.page === p.page && Math.abs(place.x - f.x) < 1.5 && Math.abs(place.y - f.y) < 1.5 && Math.abs(place.w - (f.w || 0)) < 2;
-  return same ? null : { page: p.page, ...place };
+  const two = a.problem === 'needs_two_lines';
+  const same = f.page === p.page && Math.abs(place.x - f.x) < 1.5 && Math.abs(place.y - f.y) < 1.5 && Math.abs(place.w - (f.w || 0)) < 2 && !two;
+  if (same) return null;
+  const out = { page: p.page, ...place, ...(two ? { multiline: true } : { h: Math.max(place.size + 2, Math.min(place.h, place.size * 1.4)) }) };
+  if (f.kind === 'pdf_field') return { ...out, kind: 'blank', cleared_field: f.pdf_field, pdf_field: undefined };
+  return out;
+}
+
+async function localNotes(buffer, fields, sets, pages) {
+  const notes = new Map();
+  for (const set of sets) {
+    const { notes: found } = await fillForm(buffer, fields, set.values, { pages });
+    for (const n of found) {
+      const list = notes.get(n.id) || [];
+      if (!list.some((x) => x.endsWith(n.issue))) list.push(`${set.name} values: ${n.issue}`);
+      notes.set(n.id, list);
+    }
+  }
+  return notes;
+}
+
+export function cellsFor(buffer, fields, pages) {
+  return findBoxes(buffer, fields.filter((f) => !HAND_ONLY.includes(f.field_type) && f.field_type !== 'replace'), pages);
 }
 
 export async function checkProof(buffer, start, { tz } = {}) {
-  const values = sampleValues(tz);
+  const sets = sampleSets(tz);
+  const values = sets[0].values;
   let fields = start.map((f) => ({ ...f }));
   const log = []; const usage = [];
-  const pages = await readPages(buffer);
+  const pages = await readPagesWithScans(buffer);
+  const withCells = async (list) => {
+    const found = await cellsFor(buffer, list.filter((f) => !f.cells), pages);
+    return list.map((f) => (found.has(f.id) ? { ...f, cells: found.get(f.id).map((c) => [Math.round(c.x0 * 10) / 10, Math.round(c.x1 * 10) / 10]) } : f));
+  };
+  fields = await withCells(fields);
   let left = [];
+  let model = MODELS.standard;
   for (let round = 0; round <= ROUNDS; round += 1) {
-    const filled = await fillForm(buffer, fields, values, { ink: INK });
-    const notes = new Map(filled.notes.map((n) => [n.id, n.issue]));
+    const filled = await fillForm(buffer, fields, values, { ink: INK, pages });
+    const notes = await localNotes(buffer, fields, sets, pages);
     const list = fields.filter(judged);
     const wanted = [...new Set([...list.map((f) => f.page), ...pages.map((p) => p.page)])].sort((a, b) => a - b).slice(0, MAX_PAGES);
     const images = await render(filled.pdf, wanted);
     const rows = list.filter((f) => wanted.includes(f.page)).map((f) => {
       const p = pages[f.page - 1];
       const box = p ? frac(p, viewBoxOf(p, f)).map(round3).join(',') : '?';
-      return `${f.id} | ${f.page} | ${box} | ${f.label || ''} | ${sourceLabel(f.source)} | ${values[f.source] ?? ''} | ${notes.get(f.id) || 'fits'}`;
+      return `${f.id} | ${f.page} | ${box} | ${f.label || ''} | ${sourceLabel(f.source)} | ${values[f.source] ?? ''} | ${(notes.get(f.id) || ['fits']).join('; ')}`;
     });
-    const asked = await ask(images, PROMPT(rows));
+    model = round === ROUNDS ? MODELS.retry : MODELS.standard;
+    const asked = await ask(images, PROMPT(rows), model);
     usage.push(asked.usage);
     const problems = (asked.answer.fields || []).filter((a) => a.verdict === 'problem' && list.some((f) => f.id === a.id));
     const before = log.length;
     if (round < ROUNDS) { fields = fields.map((f) => ({ ...f })); addMissing(fields, asked.answer.missing, pages, log); }
     const added = log.length - before;
-    if (!problems.length && !added) return { fields, status: log.length ? 'fixed' : 'passed', fixed: log, left: [], usage, model: asked.model };
+    if (!problems.length && !added) return { fields: await withCells(fields), status: log.length ? 'fixed' : 'passed', fixed: log, left: [], usage, model: asked.model };
     left = problems;
     if (round === ROUNDS) break;
     let changed = 0;
@@ -180,11 +211,14 @@ export async function checkProof(buffer, start, { tz } = {}) {
       const place = move(f, a, pages);
       if (!place) return f;
       changed += 1; log.push({ id: f.id, label: f.label, what: a.note || a.problem.replace(/_/g, ' ') });
-      return { ...f, ...place, proof_fixed: true };
+      const { cells: _old, ...rest } = f;
+      return { ...rest, ...place, proof_fixed: true };
     });
+    fields = await withCells(fields);
     if (!changed && !added) break;
   }
-  return { fields, status: 'needs_review', fixed: log, left: left.map((a) => ({ id: a.id, problem: a.problem, note: a.note })), usage };
+  fields = await withCells(fields);
+  return { fields, status: 'needs_review', fixed: log, left: left.map((a) => ({ id: a.id, problem: a.problem, note: a.note })), usage, model };
 }
 
 const waiting = new Map();

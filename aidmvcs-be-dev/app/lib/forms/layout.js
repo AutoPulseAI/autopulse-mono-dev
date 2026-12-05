@@ -3,12 +3,12 @@ export { readPages };
 
 const ONE_PER_BOX = /(^|\.)(vin|zip|state)$/;
 
-function dividers(p, vx, vy, w, h) {
-  const lo = vy - 6; const hi = vy + Math.max(h, 8) + 6;
-  const xs = p.v.filter((s) => s.x > vx - 6 && s.x < vx + w + 8 && s.y1 >= lo && s.y0 <= hi && s.y1 - s.y0 <= 60)
-    .map((s) => s.x).sort((a, b) => a - b);
+function dividers(p, vx, vy, w, size) {
+  const a = vy + size * 0.2; const b = vy + size * 0.5;
+  const xs = p.v.filter((s) => s.x > vx - 6 && s.x < vx + w + 8 && s.y1 - s.y0 >= 2 && s.y1 - s.y0 <= 60 && s.y0 <= b && s.y1 >= a)
+    .map((s) => s.x).sort((m, n) => m - n);
   const out = [];
-  for (const x of xs) if (!out.length || x - out[out.length - 1] > 1.5) out.push(x);
+  for (const x of xs) if (!out.length || x - out[out.length - 1] > 4) out.push(x);
   return out;
 }
 
@@ -38,12 +38,12 @@ export async function findBoxes(buffer, fields, pagesIn) {
     if (!p || p.rotate) continue;
     const [vx, vy] = p.toView(f.x, f.y);
     const h = f.h || f.size || 10;
-    const xs = dividers(p, vx, vy, f.w, h);
+    const xs = dividers(p, vx, vy, f.w, f.size || Math.min(10, h));
     if (xs.length < 4) continue;
     const cells = [];
     for (let i = 1; i < xs.length; i += 1) {
       const [a, b] = [xs[i - 1], xs[i]];
-      if (b - a < 3) continue;
+      if (b - a < 3 || (a + b) / 2 < vx - 2) continue;
       const printed = p.items.some((it) => clean(it.str) && it.x + it.w / 2 > a && it.x + it.w / 2 < b && it.y >= vy - 3 && it.y <= vy + h + 2);
       if (printed) continue;
       cells.push({ x0: a, x1: b });
@@ -68,6 +68,10 @@ export function placeInBoxes(font, f, value, cells) {
     return Math.min(s, room / wAt1);
   }, size0);
   const vin = /(^|\.)vin$/.test(f.source || '');
+  const widths = cells.map((c) => c.x1 - c.x0);
+  const mean = widths.reduce((x, y) => x + y, 0) / widths.length;
+  const regular = Math.sqrt(widths.reduce((x, w) => x + (w - mean) ** 2, 0) / widths.length) / (mean || 1) < 0.35;
+  if (!vin && !regular) return null;
   const narrow = cellW <= 3.2 * size0;
   if (chars.length <= cells.length && (vin || (narrow && ONE_PER_BOX.test(f.source || '')) || (narrow && chars.length >= cells.length - 1))) {
     const slots = cells.slice(0, chars.length);
@@ -78,7 +82,7 @@ export function placeInBoxes(font, f, value, cells) {
     const size = fitSize(parts, cells);
     if (size >= 5) return { size, draws: parts.map((t, i) => ({ text: t, x: cells[i].x0 + (cells[i].x1 - cells[i].x0 - font.widthOfTextAtSize(t, size)) / 2 })) };
   }
-  if (vin || (narrow && chars.length > cells.length)) {
+  if (vin) {
     const counts = share(chars.length, cells.map((c) => c.x1 - c.x0));
     const slots = []; let k = 0;
     cells.forEach((c, i) => {

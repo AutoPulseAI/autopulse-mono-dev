@@ -49,7 +49,7 @@ export const EXPORT_MARK = 'autopulse-filled-copy';
 
 export const HAND_ONLY = ['signature', 'initials', 'checkbox', 'radio'];
 
-export async function fillForm(buffer, fields, values, { preview = false, describe = (k) => k, overrides = {}, ink = null } = {}) {
+export async function fillForm(buffer, fields, values, { preview = false, describe = (k) => k, overrides = {}, ink = null, pages: knownPages = null } = {}) {
   const navy = ink ? rgb(...ink) : rgb(0.05, 0.05, 0.3);
   const doc = await PDFDocument.load(buffer, { updateMetadata: false });
   const font = await doc.embedFont(StandardFonts.Helvetica);
@@ -60,8 +60,10 @@ export async function fillForm(buffer, fields, values, { preview = false, descri
   let filled = 0; const empty = []; const unprintable = []; const notes = [];
   const note = (f, issue) => notes.push({ id: f.id, label: f.label, issue });
   let geo = null;
-  if (!preview && fields.some((f) => f.kind !== 'pdf_field' && f.field_type !== 'replace')) { try { geo = await readPages(buffer); } catch { geo = null; } }
-  const boxes = preview || !geo ? new Map() : await findBoxes(buffer, fields, geo);
+  if (knownPages) geo = knownPages;
+  else if (!preview && fields.some((f) => f.kind !== 'pdf_field' && f.field_type !== 'replace' && !f.cells)) { try { geo = await readPages(buffer); } catch { geo = null; } }
+  const boxes = preview || !geo ? new Map() : await findBoxes(buffer, fields.filter((f) => !f.cells), geo);
+  for (const f of fields) if (Array.isArray(f.cells) && f.cells.length >= 3) boxes.set(f.id, f.cells.map(([x0, x1]) => ({ x0, x1 })));
   const covers = (f, x, y, width, size) => {
     const words = f.kind === 'pdf_field' ? null : coveredWords(geo?.[f.page - 1], f, x, y, width, size);
     if (words) note(f, `prints over the form's words "${words}"`);
@@ -117,7 +119,8 @@ export async function fillForm(buffer, fields, values, { preview = false, descri
     const raw = String(typed ? overrides[f.id] : values[f.source] ?? '').trim();
     if (!raw) { if (!typed) empty.push(f.label); continue; }
     let value = printable(font, raw);
-    if (!value) { unprintable.push(f.label); continue; }
+    if (!value) { unprintable.push(f.label); note(f, 'has letters the form font cannot print'); continue; }
+    if (f.cleared_field) { try { form.getTextField(f.cleared_field).setText(''); } catch { } }
     const cells = boxes.get(f.id);
     const placed = cells && page ? placeInBoxes(font, f, value, cells) : null;
     if (placed) {

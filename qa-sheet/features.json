@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-04T23:30:27.318Z",
+ "generatedAt": "2026-12-05T01:10:22.745Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -16016,7 +16016,7 @@
       "Print a form with phone blanks.",
       "Print a form with Vehicle Color and Vehicle Trim blanks for a lead whose car is in inventory, or whose vehicle of interest has a trim."
      ],
-     "expect": "Each VIN character sits in its own box, also when the boxes are uneven or drawn as small tick marks; a phone row split in three boxes gets area code, prefix and number; US phones print as (201) 334-8039; color comes from the inventory car (by VIN or stock number); trim comes from the Desk Log car, the inventory car or the lead's vehicle of interest.",
+     "expect": "Each VIN character sits in its own box, also when the boxes are uneven, drawn as small tick marks, or the form is a scanned picture (boxes found in the image); a phone row split in three boxes gets area code, prefix and number; US phones print as (201) 334-8039; color comes from the inventory car (by VIN or stock number); trim comes from the Desk Log car, the inventory car or the lead's vehicle of interest.",
      "stepParts": [
       [
        "Print a form with a boxed VIN row (one box per character) for a customer whose lead has a VIN"
@@ -16029,7 +16029,7 @@
       ]
      ],
      "expectList": [
-      "Each VIN character sits in its own box, also when the boxes are uneven or drawn as small tick marks",
+      "Each VIN character sits in its own box, also when the boxes are uneven, drawn as small tick marks, or the form is a scanned picture (boxes found in the image)",
       "a phone row split in three boxes gets area code, prefix and number",
       "US phones print as (201) 334-8039",
       "color comes from the inventory car (by VIN or stock number)",
@@ -16083,7 +16083,7 @@
       "Read the side panel; open a blank marked To check.",
       "Print the form for a customer."
      ],
-     "expect": "The side panel says Checked by the form checker on <date>: every value lands in its place, or how many values were placed again and how many are To check; a To check blank shows the checker's words in an orange box (e.g. the VIN runs over the box lines); values it placed again sit on their line or in their boxes; the form history lists 'proof checked'; printing for a customer never waits for the checker and sends no customer data to the AI.",
+     "expect": "The side panel says Checked by the form checker on <date>: every value lands in its place, or how many values were placed again and how many are To check; a To check blank shows the checker's words in an orange box (e.g. the VIN runs over the box lines); values it placed again sit on their line or in their boxes; the form history lists 'proof checked'; printing for a customer never waits for the checker and sends no customer data to the AI; a misplaced fillable box is left empty and the value is drawn in the right place; the last check round uses the stronger model.",
      "stepParts": [
       [
        "Upload a new form (or Edit and save one)"
@@ -16105,7 +16105,9 @@
       "a To check blank shows the checker's words in an orange box (e.g. the VIN runs over the box lines)",
       "values it placed again sit on their line or in their boxes",
       "the form history lists 'proof checked'",
-      "printing for a customer never waits for the checker and sends no customer data to the AI"
+      "printing for a customer never waits for the checker and sends no customer data to the AI",
+      "a misplaced fillable box is left empty and the value is drawn in the right place",
+      "the last check round uses the stronger model"
      ],
      "status": "live",
      "auto": [],

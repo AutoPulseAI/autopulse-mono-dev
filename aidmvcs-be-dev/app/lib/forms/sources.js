@@ -176,6 +176,24 @@ const SAMPLE = {
   'dealer.zip': '17109', 'dealer.phone': '(717) 555-0100', 'dealer.email': 'sales@example.com', 'dealer.website': 'www.example.com',
 };
 
+const SHORT = { 'customer.full_name': 'Al Ng', 'customer.first_name': 'Al', 'customer.last_name': 'Ng', 'customer.address_line': '1 A St',
+  'customer.city': 'Ely', 'vehicle.make': 'Kia', 'vehicle.model': 'K5', 'vehicle.trim': 'LX', 'vehicle.color': 'Red', 'trade.make': 'VW', 'trade.model': 'Up' };
+const ACCENTED = { 'customer.full_name': 'José Peña-Núñez Müller', 'customer.first_name': 'José', 'customer.last_name': 'Peña-Núñez Müller',
+  'customer.address_line': '1200 Calle Señora Lucía, Apt 3B', 'customer.city': 'San José', 'co_buyer.name': 'Zoë Nguyễn Peña',
+  'customer.email': 'jose.pena@example.com', 'staff.salesperson': 'Renée Dubé' };
+const EMPTY = ['customer.middle_name', 'customer.home_phone', 'customer.work_phone', 'co_buyer.name', 'co_buyer.phone', 'co_buyer.email',
+  'vehicle.stock_number', 'trade.payoff', 'trade.lienholder', 'customer.county'];
+
+export function sampleSets(tz) {
+  const long = sampleValues(tz);
+  return [
+    { name: 'long', values: long },
+    { name: 'short', values: { ...long, ...SHORT } },
+    { name: 'accented', values: { ...long, ...ACCENTED } },
+    { name: 'empty', values: { ...long, ...Object.fromEntries(EMPTY.map((k) => [k, ''])) } },
+  ];
+}
+
 export function sampleValues(tz = 'America/New_York') {
   const day = moment().tz(tz).format('MM/DD/YYYY');
   const out = { ...SAMPLE };

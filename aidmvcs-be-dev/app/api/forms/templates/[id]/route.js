@@ -95,6 +95,7 @@ function correctFields(v, list) {
       const n = Number(c[k]);
       if (!Number.isFinite(n) || n < 0 || n > 5000 || (['w', 'h'].includes(k) && n < 4)) return { error: `Bad ${k} for blank ${id}` };
       f[k] = Math.round(n * 10) / 10;
+      f.cells = undefined;
     }
     if (f.kind !== 'pdf_field' && (c.h !== undefined || c.add)) f.size = Math.round(Math.max(6, Math.min(12, (f.h || 10) - 2)) * 10) / 10;
     for (const k of ['x', 'y', 'w', 'h']) if (Number.isFinite(f[k])) f[k] = Math.round(f[k] * 10) / 10;
@@ -103,7 +104,7 @@ function correctFields(v, list) {
       || (f.context === 'co_buyer' && !f.source?.startsWith('co_buyer.'))) f.source = null;
     if (!f.source) f.fill_policy = 'person';
     f.bbox = [f.x, f.y, f.x + (f.w || 0), f.y + (f.h || f.size || 0)].map((n) => Math.round(n * 10) / 10);
-    f.corrected = true; f.confidence = 1;
+    f.corrected = true; f.confidence = 1; f.proof_issue = undefined;
     changes.push({ id, action: c.add ? 'added' : 'changed', before, after: { ...f } });
   }
   v.fields = fields;

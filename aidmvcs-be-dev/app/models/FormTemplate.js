@@ -22,6 +22,9 @@ const fieldSchema = new mongoose.Schema({
   font_size: { type: Number, default: undefined },
   proof_fixed: { type: Boolean, default: undefined },
   proof_issue: { type: String, default: undefined },
+  cells: { type: [[Number]], default: undefined },
+  cleared_field: { type: String, default: undefined },
+  multiline: { type: Boolean, default: undefined },
 }, { _id: false });
 
 const versionSchema = new mongoose.Schema({
