@@ -168,7 +168,7 @@ export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, tim
           </a>
         )}
         <div className="lp_people">
-          <PersonPick label="Sales" icon="fa-solid fa-user" value={lead?.assigned_to} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ assigned_to: id })} />
+          <PersonPick label="Sales" icon="fa-solid fa-user" value={lead?.salesperson} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ salesperson: id })} />
           <PersonPick label="BDC Agent" icon="fa-solid fa-headset" value={lead?.bdc_agent} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ bdc_agent: id })} />
           <PersonPick label="Manager" icon="fa-solid fa-user-tie" value={lead?.manager} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ manager: id })} />
           {!inProfile && !noList && <span className="lp_nav">

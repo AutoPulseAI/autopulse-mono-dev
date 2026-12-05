@@ -130,7 +130,7 @@ export async function PATCH(req, { params }) {
     }
     return json({ entry: { id: String(entry._id) }, changed: true });
   }
-  const lead = await Lead.findById(entry.lead_id).select('assigned_to manager bdc_agent').lean();
+  const lead = await Lead.findById(entry.lead_id).select('assigned_to salesperson manager bdc_agent').lean();
   const plan = planChanges({ ...entry, ...peopleFromLead(lead) }, body || {}, { now });
   if (plan.errors) return json({ message: plan.errors.join('; '), errors: plan.errors }, 400);
   if (!Object.keys(plan.set).length && !plan.note) return json({ entry: { id: String(entry._id) }, changed: false });

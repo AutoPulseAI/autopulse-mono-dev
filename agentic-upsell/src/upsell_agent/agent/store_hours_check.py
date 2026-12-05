@@ -2,7 +2,12 @@ import re
 from datetime import datetime, timedelta
 from typing import Any
 
-from upsell_agent.integrations.dealer_profile import WEEKDAYS, DealerProfile, format_time, parse_time
+from upsell_agent.integrations.dealer_profile import (
+    WEEKDAYS,
+    DealerProfile,
+    format_time,
+    parse_time,
+)
 
 _DAY = r"(today|tonight|this\s+(?:morning|afternoon|evening)|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|hoy|ma[ñn]ana|lunes|martes|mi[ée]rcoles|jueves|viernes|s[áa]bado|domingo)"
 _CLOCK = r"(\d{1,2}(?::\d{2})?\s*(?:[ap]\.?\s?m\.?))"

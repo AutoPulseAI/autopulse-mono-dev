@@ -56,7 +56,7 @@ export async function syncDeskLogFromLead({ leadId, status, unsoldReason = null,
   try {
     const undo = UNDO_TO.includes(status) && SALE_STATUSES.includes(previousStatus);
     if (!VISIT_STATUSES.includes(status) && via !== 'appointments' && !undo) return null;
-    const lead = await Lead.findById(leadId).select('dealer_id customer_id department assigned_to manager bdc_agent').lean();
+    const lead = await Lead.findById(leadId).select('dealer_id customer_id department assigned_to salesperson manager bdc_agent').lean();
     if (!lead) return null;
     const latest = await DeskLogEntry.findOne({ lead_id: lead._id, is_deleted: { $ne: true } })
       .sort({ checked_in_at: -1, _id: -1 }).lean();

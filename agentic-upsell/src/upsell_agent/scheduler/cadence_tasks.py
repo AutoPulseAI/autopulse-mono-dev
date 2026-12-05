@@ -14,7 +14,6 @@ from upsell_agent.integrations.mongodb import (
     SCHEDULED_FOLLOWUPS_COLLECTION,
     DealerScopedDatabase,
     as_object_id,
-    get_db,
 )
 
 logger = logging.getLogger(__name__)
@@ -99,20 +98,12 @@ async def cancel(db: DealerScopedDatabase, lead_id: str, *, reason: str, prefix:
     return result.modified_count
 
 
-async def visit_salesperson(lead_id: str) -> str | None:
-    row = await get_db()["desklogentries"].find_one(
-        {"lead_id": as_object_id(lead_id), "salesperson_id": {"$ne": None}, "is_deleted": {"$ne": True}},
-        sort=[("checked_in_at", -1)], projection={"salesperson_id": 1})
-    return str(row["salesperson_id"]) if row and row.get("salesperson_id") else None
-
-
 async def assignee(assign: str, lead: dict | None, lead_id: str) -> str | None:
-    owner = str(lead["assigned_to"]) if lead and lead.get("assigned_to") else None
+    from upsell_agent.agent.call_tasks import responsible
+    owner = await responsible(lead, lead_id)
     if assign == "fi":
         fi = (lead or {}).get("fi_manager")
         return str(fi) if fi else owner
-    if assign == "salesperson":
-        return owner or await visit_salesperson(lead_id)
     return owner
 
 
@@ -122,8 +113,8 @@ def vehicle_text(lead: dict | None) -> str:
 
 
 async def fire(db: DealerScopedDatabase, doc: dict, deps: Any) -> str:
-    from upsell_agent.scheduler.followups import _close, _log
     from upsell_agent.observability.trace import TurnTracer
+    from upsell_agent.scheduler.followups import _close, _log
 
     lead_id, task = doc["lead_id"], doc.get("task")
     now = clock.now()

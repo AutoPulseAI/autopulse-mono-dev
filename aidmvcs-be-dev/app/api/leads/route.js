@@ -210,6 +210,11 @@ export async function GET(req) {
     } else if (ownerParam && !query.assigned_to && !unassignedFilter && mongoose.isValidObjectId(ownerParam)) {
       query.assigned_to = new mongoose.Types.ObjectId(ownerParam);
     }
+    if (query.assigned_to && mongoose.isValidObjectId(String(query.assigned_to))) {
+      const person = new mongoose.Types.ObjectId(String(query.assigned_to));
+      delete query.assigned_to;
+      orConditions.push([{ assigned_to: person }, { bdc_agent: person }, { salesperson: person }]);
+    }
 
     if (name) query.name = { $regex: name, $options: "i" };
     if (email) query.email = { $regex: email, $options: "i" };

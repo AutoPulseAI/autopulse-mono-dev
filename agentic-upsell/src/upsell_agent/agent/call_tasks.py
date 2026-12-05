@@ -193,11 +193,20 @@ async def reopen(db: DealerScopedDatabase, task_id: str, *, by: str | None = Non
 # --- PLAN_4 stream T: who calls, and missed tasks ---------------------------------------------
 
 async def assigned_agent(db: DealerScopedDatabase, lead_id: str) -> str | None:
-    """The lead's `assigned_to` (a CRM User id), or None."""
-    lead = await db.collection(PLATFORM_LEADS_COLLECTION).find_one({"_id": as_object_id(lead_id)},
-                                                                    projection={"assigned_to": 1})
-    value = (lead or {}).get("assigned_to")
-    return str(value) if value else None
+    lead = await db.collection(PLATFORM_LEADS_COLLECTION).find_one(
+        {"_id": as_object_id(lead_id)}, projection={"assigned_to": 1, "bdc_agent": 1, "salesperson": 1})
+    return await responsible(lead, lead_id)
+
+
+async def responsible(lead: dict | None, lead_id: str) -> str | None:
+    from upsell_agent.integrations.mongodb import get_db
+    lead = lead or {}
+    visit = await get_db()["desklogentries"].find_one(
+        {"lead_id": as_object_id(lead_id), "is_deleted": {"$ne": True}}, sort=[("checked_in_at", -1)],
+        projection={"salesperson_id": 1})
+    order = ((visit or {}).get("salesperson_id"), lead.get("salesperson"), lead.get("bdc_agent"), lead.get("assigned_to")) \
+        if visit else (lead.get("bdc_agent"), lead.get("assigned_to"), lead.get("salesperson"))
+    return next((str(v) for v in order if v), None)
 
 
 async def end_of_agent_day(dealer_id: str, at: datetime) -> datetime:

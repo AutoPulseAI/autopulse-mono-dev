@@ -80,7 +80,7 @@ export async function keepAssignedRows(dealerId, userId, rows) {
   if (!userId) return rows;
   const ids = [...new Set(rows.map((r) => r.lead_id).filter((id) => mongoose.isValidObjectId(id)))];
   const leads = ids.length
-    ? await Lead.find({ _id: { $in: ids }, dealer_id: String(dealerId) }).select("assigned_to").lean() : [];
+    ? await Lead.find({ _id: { $in: ids }, dealer_id: String(dealerId) }).select("assigned_to bdc_agent salesperson").lean() : [];
   return filterRowsToAssigned(rows, leads, userId);
 }
 

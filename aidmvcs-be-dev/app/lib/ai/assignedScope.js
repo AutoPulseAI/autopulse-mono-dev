@@ -20,7 +20,7 @@ export function assignedOnlyScope(user) {
 // The rows ({lead_id, ...}) whose lead (from `leads`: [{_id, assigned_to}]) is assigned to `userId`.
 export function filterRowsToAssigned(rows, leads, userId) {
   if (!userId) return rows;
-  const mine = new Set(leads.filter((l) => l.assigned_to && String(l.assigned_to) === String(userId))
+  const mine = new Set(leads.filter((l) => [l.assigned_to, l.bdc_agent, l.salesperson].some((p) => p && String(p) === String(userId)))
     .map((l) => String(l._id)));
   return rows.filter((row) => row && mine.has(String(row.lead_id)));
 }
