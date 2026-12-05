@@ -109,7 +109,7 @@ export default function ImportLeadsModal({ show, onHide, onSuccess }) {
               <Form.Label>Assign to</Form.Label>
               <Form.Select value={assign} onChange={(e) => setAssign(e.target.value)} disabled={busy}>
                 <option value="">Nobody (leave unassigned)</option>
-                <option value="rr_bdc">Round robin between all BDC agents</option>
+                <option value="rr_bdc">Round robin between all BDC agents (Sales Managers when there are none)</option>
                 {staff.map((s) => <option key={s._id} value={s._id}>{s.name}{s.role?.name ? ` - ${s.role.name}` : ""}</option>)}
               </Form.Select>
               <Form.Text className="text-muted">The person becomes the owner and the BDC Agent of every lead in the file.</Form.Text>
