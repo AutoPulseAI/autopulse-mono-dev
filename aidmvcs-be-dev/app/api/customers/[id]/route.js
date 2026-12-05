@@ -109,7 +109,7 @@ export async function PUT(req, { params }) {
     }
 
     const DETAIL_FIELDS = { title: 20, nickname: 60, gender: 20, marital_status: 20, birthday: 10, anniversary: 10,
-      spouse_name: 120, note: 1000, ...Object.fromEntries(CO_BUYER_FIELDS.map(([k, , max]) => [k, max])) };
+      spouse_name: 120, note: 1000, dl_number: 30, dl_state: 20, ...Object.fromEntries(CO_BUYER_FIELDS.map(([k, , max]) => [k, max])) };
     const detailChanges = [];
     if (body.details && typeof body.details === "object") {
       for (const [f, raw] of Object.entries(body.details)) {

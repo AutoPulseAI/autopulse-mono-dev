@@ -86,8 +86,9 @@ function CoBuyer({ customer, dms, putCustomer }) {
       <div className="pl_facts" style={{ borderTop: 0 }}>
         {CO_BUYER_FIELDS.map(([key, label]) => (
           <Fact key={key} label={label}>
-            <InlineField label="" value={d[key] || ""} allowEmpty
-              display={d[key] ? show(key, d[key]) : fromDms[key] ? `${show(key, fromDms[key])} (from the DMS)` : "Not set"}
+            <InlineField label="" value={key === "co_buyer_birthday" ? "" : d[key] || ""} allowEmpty
+              inputType={key === "co_buyer_birthday" ? "date" : undefined}
+              display={d[key] ? (key === "co_buyer_birthday" ? shortDate(d[key]).replace(/\d{4}$/, "****") : show(key, d[key])) : fromDms[key] ? `${show(key, fromDms[key])} (from the DMS)` : "Not set"}
               onSave={(v) => putCustomer({ details: { [key]: v } })} />
           </Fact>
         ))}

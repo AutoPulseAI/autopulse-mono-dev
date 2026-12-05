@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { PDFCheckBox, PDFDocument, PDFName, PDFRadioGroup, PDFTextField } from 'pdf-lib';
 import { getDocumentProxy, getResolvedPDFJS } from 'unpdf';
 import { guessName } from './naming.js';
-import { CHECKABLE } from './sources.js';
+import { CHECKABLE, DL_NUMBER, DL_STATE } from './sources.js';
 
 export const MAX_BYTES = 15 * 1024 * 1024;
 const BLANK_RUN = /_{3,}/g;
@@ -10,11 +10,21 @@ const BLANK_RUN = /_{3,}/g;
 const RULES = [
   [/\bmiddle (name|initial)\b|^mi$/, 'customer.middle_name'],
   [/\b(sign|signature|initial|initials)\b/, null],
-  [/\bco ?(buyer|purchaser|applicant|signer)\b.*\b(dob|birth|ssn|social security)\b/, null],
-  [/\b(dob|date of birth|birth ?date)\b/, 'customer.dob'], [/\b(ssn|social security)\b/, 'customer.ssn'],
+  [/\bco ?(buyer|purchaser|applicant|signer)\b.*\b(d ?o ?b|date of birth|birth ?date)\b/, 'co_buyer.dob'],
+  [/\bco ?(buyer|purchaser|applicant|signer)\b.*\b(ssn|social security)\b/, 'co_buyer.ssn'],
+  [/\bco ?(buyer|purchaser|applicant|signer)\b.*(\b(driver'?s?|dl|licen[cs]e)\b.*\b(state|st)\b|\bstate of (issue|licen[cs]e)\b|\bissuing state\b)/, 'co_buyer.dl_state'],
+  [/\bco ?(buyer|purchaser|applicant|signer)\b.*\b(driver'?s?|dl|licen[cs]e)\b/, 'co_buyer.dl_number'],
+  [DL_STATE, 'customer.dl_state'], [DL_NUMBER, 'customer.dl_number'],
+  [/\b(d ?o ?b|date of birth|birth ?date)\b/, 'customer.dob'], [/\b(ssn|social security)\b/, 'customer.ssn'],
   [/\b(license|licence|credit|bank|routing|account)\b/, null],
   [/\bco ?(buyer|purchaser|applicant)\b.*\b(phone|cell|mobile)\b/, 'co_buyer.phone'],
   [/\bco ?(buyer|purchaser|applicant)\b.*\be ?mail\b/, 'co_buyer.email'],
+  [/\bco ?(buyer|purchaser|applicant)\b.*\bcounty\b/, 'co_buyer.county'],
+  [/\bco ?(buyer|purchaser|applicant)\b.*\bcity\W+(state|st)\W.*\bzip\b/, 'co_buyer.city_state_zip'],
+  [/\bco ?(buyer|purchaser|applicant)\b.*\b(street|address)\b/, 'co_buyer.address_full'],
+  [/\bco ?(buyer|purchaser|applicant)\b.*\bcity\b/, 'co_buyer.city'],
+  [/\bco ?(buyer|purchaser|applicant)\b.*\bstate\b/, 'co_buyer.state'],
+  [/\bco ?(buyer|purchaser|applicant)\b.*\b(zip|postal)\b/, 'co_buyer.zip'],
   [/\bco ?(buyer|purchaser|applicant)\b.*\bname\b|^co ?(buyer|purchaser)$/, 'co_buyer.name'],
   [/\bco ?buyer\b|\bco ?purchaser\b|\bco ?applicant\b|\bco ?signer\b/, null],
   [/^deal( #| no| number)?$|\bdeal (#|no|number)\b/, 'deal.number'],
@@ -470,7 +480,8 @@ export function describe(f) {
             : f._trade ? 'trade_in' : 'buyer';
   const tradeMoney = /\b(payoff|acv|lien ?holder|trade (offer|value))\b/.test(l);
   const datedSigning = fieldType === 'date' && f.source?.startsWith('date.') && !/\b(birth|dob)\b/.test(l);
-  const never = (NEVER.test(l) && !tradeMoney && !datedSigning) || ['signature', 'initials'].includes(fieldType)
+  const license = /\.dl_(number|state)$/.test(f.source || '');
+  const never = (NEVER.test(l) && !tradeMoney && !datedSigning && !license) || ['signature', 'initials'].includes(fieldType)
     || (choice && !(CHECKABLE[f.source] && f.option))
     || (context === 'co_buyer' && !f.source?.startsWith('co_buyer.'));
   const source = never ? null : f.source;
