@@ -15,6 +15,7 @@ import { getDealerTimezone } from '../reporting/time.js';
 const run = promisify(execFile);
 const ROUNDS = 2;
 const MAX_PAGES = 8;
+const CHECK_LIMIT_MS = 20 * 60 * 1000;
 const INK = [0, 0.3, 1];
 const SOURCE_KEYS = SOURCES.map((s) => s.key);
 const PROBLEMS = ['wrong_place', 'overlaps_print', 'outside_space', 'cut_or_cramped', 'needs_two_lines', 'should_be_one_per_box', 'wrong_data', 'not_a_blank', 'other'];
@@ -258,14 +259,22 @@ async function proofOne(id) {
   const stamp = sig(v.fields);
   await FormTemplate.updateOne({ _id: id, 'versions.version': v.version }, { $set: { 'versions.$.proof': { status: 'checking', at: new Date() } } });
   let res;
-  try { res = await checkProof(await readFile(v.source_file_id), v.fields, { tz: await getDealerTimezone(t.dealer_id).catch(() => undefined) }); } catch (e) {
+  let timer;
+  try {
+    const tz = await getDealerTimezone(t.dealer_id).catch(() => undefined);
+    res = await Promise.race([checkProof(await readFile(v.source_file_id), v.fields, { tz }),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('form check took longer than 20 minutes')), CHECK_LIMIT_MS); })]);
+  } catch (e) {
     await FormTemplate.updateOne({ _id: id, 'versions.version': v.version },
       { $set: { 'versions.$.proof': { status: 'error', at: new Date(), error: String(e?.message || e).slice(0, 300) } } });
     return;
-  }
+  } finally { clearTimeout(timer); }
   const now = await FormTemplate.findOne({ _id: id, deleted_at: null });
   const cur = now?.versions.find((x) => x.version === v.version);
-  if (!now || now.current_version !== v.version || sig(cur.fields) !== stamp) return;
+  if (!now || now.current_version !== v.version || sig(cur.fields) !== stamp) {
+    await FormTemplate.updateOne({ _id: id, 'versions.version': v.version, 'versions.proof.status': 'checking' }, { $unset: { 'versions.$.proof': '' } });
+    return;
+  }
   const left = new Map(res.left.map((a) => [a.id, a]));
   cur.fields = res.fields.map((f) => {
     const a = left.get(f.id);
@@ -283,7 +292,8 @@ async function proofOne(id) {
 
 const unproofed = (t) => {
   const v = (t.versions || []).find((x) => x.version === t.current_version);
-  return v?.source_file_id && v.read_by?.how === 'ai' && !v.proof;
+  const stale = v?.proof?.status === 'checking' && Date.now() - new Date(v.proof.at).getTime() > CHECK_LIMIT_MS + 10 * 60 * 1000;
+  return v?.source_file_id && v.read_by?.how === 'ai' && (!v.proof || stale);
 };
 
 export function proofOldForms(templates) {

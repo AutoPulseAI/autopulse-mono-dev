@@ -13,12 +13,12 @@ let cvReady = null;
 
 async function opencv() {
   if (!cvReady) {
-    cvReady = (async () => {
+    cvReady = within((async () => {
       const mod = require('@techstark/opencv-js');
       const cv = typeof mod.then === 'function' ? await mod : mod;
       if (!cv.Mat) await new Promise((resolve) => { cv.onRuntimeInitialized = resolve; });
       return cv;
-    })();
+    })(), 60000, 'OpenCV start').catch((e) => { cvReady = null; throw e; });
   }
   return cvReady;
 }
@@ -82,6 +82,11 @@ async function ocrWords(file) {
   return words;
 }
 
+const within = (promise, ms, what) => {
+  let timer;
+  return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${what} timed out`)), ms); })]).finally(() => clearTimeout(timer));
+};
+
 async function jsOcrWords(file) {
   const { createWorker } = require('tesseract.js');
   const langPath = path.join(path.dirname(require.resolve('@tesseract.js-data/eng/package.json')), '4.0.0');
@@ -117,11 +122,12 @@ export async function readPagesWithScans(buffer, { words = true } = {}) {
       if (!file) continue;
       const img = parsePgm(await readFile(path.join(dir, file)));
       const sx = p.width / img.width; const sy = p.height / img.height;
-      const geo = await imageGeometry(img);
+      const geo = await imageGeometry(img).catch((e) => { console.error('[forms] scan lines', e?.message); return null; });
+      if (!geo) continue;
       p.h = geo.h.map((s) => ({ x0: s.x0 * sx, x1: s.x1 * sx, y: p.height - s.y * sy }));
       p.v = geo.v.map((s) => ({ x: s.x * sx, y0: p.height - s.y1 * sy, y1: p.height - s.y0 * sy }));
       if (words) {
-        const list = binary ? await ocrWords(path.join(dir, file)).catch(() => []) : await jsOcrWords(await toPng(path.join(dir, file), dir, p.page)).catch(() => []);
+        const list = binary ? await ocrWords(path.join(dir, file)).catch(() => []) : await within(jsOcrWords(await toPng(path.join(dir, file), dir, p.page)), 180000, 'reading words').catch(() => []);
         p.items = list.map((w) => ({ str: w.text, x: w.x * sx, y: p.height - (w.y + w.h) * sy, w: w.w * sx, size: Math.max(6, w.h * sy * 1.25), ocr: true }));
       }
       p.scan = true;
