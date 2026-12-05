@@ -205,7 +205,9 @@ export async function GET(req) {
     }
 
     const ownerParam = url.searchParams.get("owner");
-    if (ownerParam && !query.assigned_to && !unassignedFilter && mongoose.isValidObjectId(ownerParam)) {
+    if (ownerParam === "unassigned" && !query.assigned_to && !unassignedFilter) {
+      unassignedFilter = [{ assigned_to: null }, { assigned_to: { $exists: false } }];
+    } else if (ownerParam && !query.assigned_to && !unassignedFilter && mongoose.isValidObjectId(ownerParam)) {
       query.assigned_to = new mongoose.Types.ObjectId(ownerParam);
     }
 
