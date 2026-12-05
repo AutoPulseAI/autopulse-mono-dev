@@ -65,7 +65,7 @@ export default function AiSettingsPage() {
         setSettings(data);
         setMode(data.ai_mode);
         setMms(data.mms_enabled);
-        setDaily(data.ai_daily_call_tasks || "on");
+        setDaily(data.ai_daily_call_tasks || "off");
         setTradeValues(data.trade_values || "dealer_link");
         if (data.departments) setDepts(data.departments);
         setCapacity(capacityForm(data.booking_capacity));
@@ -106,7 +106,7 @@ export default function AiSettingsPage() {
       setSettings(data);
       setMode(data.ai_mode);
       setMms(data.mms_enabled);
-      setDaily(data.ai_daily_call_tasks || "on");
+      setDaily(data.ai_daily_call_tasks || "off");
       setTradeValues(data.trade_values || "dealer_link");
       if (data.departments) setDepts(data.departments);
       setCapacity(capacityForm(data.booking_capacity));

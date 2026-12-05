@@ -1,6 +1,6 @@
 // The Days 1-7 call tasks setting and the missed call task counts (agentic-upsell PLAN_4 stream T).
 //
-// ai_daily_call_tasks ("on" | "off", unset = on) lives on dealer_account_information and is read by the AI service
+// ai_daily_call_tasks ("on" | "off", unset = off) lives on dealer_account_information and is read by the AI service
 // (integrations/dealer_profile.py): on, the AI opens a morning (opening-noon) and an afternoon (noon-closing)
 // call task per working day for Days 1-7 of a lead's Short-Term follow-up, besides the 60-minute task after each
 // touch; off, only the 60-minute one. A call task not completed by the end of its window (or of the agent's day)
@@ -10,8 +10,8 @@
 export const DAILY_CALL_TASK_VALUES = ['on', 'off'];
 
 export function dailyCallTasksView(dealer) {
-  const raw = String(dealer?.dealer_account_information?.ai_daily_call_tasks || 'on').trim().toLowerCase();
-  return raw === 'off' ? 'off' : 'on';
+  const raw = String(dealer?.dealer_account_information?.ai_daily_call_tasks || 'off').trim().toLowerCase();
+  return raw === 'on' ? 'on' : 'off';
 }
 
 // { set } for a PUT body's ai_daily_call_tasks, or { error }.
