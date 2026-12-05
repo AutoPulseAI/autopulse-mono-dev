@@ -18,6 +18,8 @@ export default function ExportFormButton({ customerId, dealerId, asTool = false,
   const [busy, setBusy] = useState(false);
   const [checkError, setCheckError] = useState(null);
   const [ownMessage, setOwnMessage] = useState(null);
+  const [remember, setRemember] = useState(true);
+  const [details, setDetails] = useState(null);
 
   const message = onMessage ? null : ownMessage;
   const setMessage = (m) => (onMessage ? onMessage(m) : setOwnMessage(m));
@@ -86,7 +88,7 @@ export default function ExportFormButton({ customerId, dealerId, asTool = false,
     setBusy(true); setCheckError(null);
     try {
       const overrides = Object.fromEntries(changed.map((b) => [b.id, typed[b.id]]));
-      const res = await post(form, leadId, { overrides });
+      const res = await post(form, leadId, { overrides, remember });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Could not export (${res.status})`);
       const name = decodeURIComponent((res.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/)?.[1] || `${form.name}.pdf`);
       const url = URL.createObjectURL(await res.blob());
@@ -109,6 +111,34 @@ export default function ExportFormButton({ customerId, dealerId, asTool = false,
     } catch (e) { setCheckError(e.message); } finally { setBusy(false); }
   };
 
+  const openDetails = async () => {
+    setDetails({ lead_id: dealId || leads[0]?._id || null, fields: null, edits: {} });
+    try {
+      const q = new URLSearchParams({ dealer_id: dealerId, customer_id: customerId, ...(dealId || leads[0]?._id ? { lead_id: dealId || leads[0]._id } : {}) });
+      const res = await fetch(`/api/forms/details?${q}`, { headers: auth() });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || `Could not load the details (${res.status})`);
+      setDetails((x) => x && { ...x, fields: d.fields });
+    } catch (e) { setDetails((x) => x && { ...x, error: e.message, fields: [] }); }
+  };
+  const detailValue = (f) => (Object.hasOwn(details.edits, f.key) ? details.edits[f.key] : f.saved || f.crm);
+  const saveDetails = async () => {
+    const values = Object.fromEntries(Object.entries(details.edits).map(([k, val]) => {
+      const f = details.fields.find((x) => x.key === k);
+      return [k, String(val).trim() === f.crm ? "" : val];
+    }));
+    setBusy(true);
+    try {
+      const res = await fetch("/api/forms/details", { method: "PUT", headers: { ...auth(), "Content-Type": "application/json" },
+        body: JSON.stringify({ dealer_id: dealerId, customer_id: customerId, lead_id: details.lead_id, values }) });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || `Could not save (${res.status})`);
+      setDetails(null);
+      setMessage({ variant: "success", text: "Details saved. Every form for this customer now prints them." });
+    } catch (e) { setDetails((x) => ({ ...x, error: e.message })); } finally { setBusy(false); }
+  };
+  const groups = details?.fields ? [...new Set(details.fields.map((f) => f.group))] : [];
+
   const choose = (form) => { setPicking(false); setChecking({ form, lead_id: dealId || leads[0]?._id || null }); };
   const open = () => { setPicking(true); setPicked([]); loadLists(); };
   const fillable = (blanks || []).filter((b) => !b.hand);
@@ -127,7 +157,7 @@ export default function ExportFormButton({ customerId, dealerId, asTool = false,
           {busy ? <Spinner size="sm" /> : <><i className={`${asTool ? "fa-duotone" : "fa-regular"} fa-file-pdf${asTool ? "" : " me-2"}`} />{asTool ? "Forms" : "Export to form"}</>}
         </Button>
       )}
-      <Modal show={picking} onHide={() => !busy && setPicking(false)} size="lg" centered scrollable>
+      <Modal show={picking && !details} onHide={() => !busy && setPicking(false)} size="lg" centered scrollable>
         <Modal.Header closeButton><Modal.Title as="h5">Please Select a Form</Modal.Title></Modal.Header>
         <Modal.Body className="p-0">
           {leads.length > 1 && (
@@ -142,7 +172,10 @@ export default function ExportFormButton({ customerId, dealerId, asTool = false,
             <Form.Check id="forms-all" label={<strong>Select All</strong>} disabled={!shown?.length}
               checked={!!shown?.length && picked.length === shown.length}
               onChange={(e) => setPicked(e.target.checked ? (shown || []).map((f) => f.id) : [])} />
-            <Button variant="custom" size="sm" className="ms-auto" disabled={busy || !picked.length} onClick={printPicked}>
+            <Button variant="outline-custom" size="sm" className="ms-auto me-2" disabled={busy} onClick={openDetails}
+              title="Type the customer and vehicle details once; every form uses them">
+              <i className="fa-solid fa-id-card me-1" />Customer &amp; vehicle details</Button>
+            <Button variant="custom" size="sm" disabled={busy || !picked.length} onClick={printPicked}>
               {busy ? <Spinner size="sm" /> : <><i className="fa-solid fa-print me-1" />Print{picked.length ? ` (${picked.length})` : ""}</>}
             </Button>
           </div>
@@ -163,6 +196,39 @@ export default function ExportFormButton({ customerId, dealerId, asTool = false,
           {message.text}
         </Alert>
       )}
+      <Modal show={!!details} onHide={() => !busy && setDetails(null)} size="lg" centered scrollable>
+        <Modal.Header closeButton><Modal.Title as="h6">Customer &amp; vehicle details for forms</Modal.Title></Modal.Header>
+        <Modal.Body className="small">
+          {details?.error && <Alert variant="danger" className="py-2">{details.error}</Alert>}
+          {details && !details.fields && <div className="text-center p-4"><Spinner animation="border" /></div>}
+          {details?.fields && (
+            <>
+              <p className="text-muted mb-2">Type each detail once. Every form printed for this customer{leads.length > 1 ? " and this deal" : ""} uses it.
+                Grey text is what the CRM already has.</p>
+              {groups.map((g) => (
+                <div key={g} className="mb-3">
+                  <div className="fw-semibold mb-1">{g}</div>
+                  <div className="row g-2">
+                    {details.fields.filter((f) => f.group === g).map((f) => (
+                      <div key={f.key} className="col-md-4 col-sm-6">
+                        <Form.Label htmlFor={`fd-${f.key}`} className="mb-0 text-muted">{f.label}</Form.Label>
+                        <Form.Control id={`fd-${f.key}`} size="sm" maxLength={200} value={detailValue(f)} placeholder={f.crm || "Not on file"}
+                          className={f.saved || Object.hasOwn(details.edits, f.key) ? "border-primary" : undefined}
+                          onChange={(e) => setDetails((x) => ({ ...x, edits: { ...x.edits, [f.key]: e.target.value } }))} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button size="sm" variant="outline-secondary" disabled={busy} onClick={() => setDetails(null)}>Cancel</Button>
+          <Button size="sm" variant="custom" disabled={busy || !details?.fields || !Object.keys(details?.edits || {}).length} onClick={saveDetails}>
+            {busy ? <Spinner size="sm" /> : "Save"}</Button>
+        </Modal.Footer>
+      </Modal>
       <Modal show={!!checking} onHide={() => !busy && setChecking(null)} size="lg" centered scrollable>
         <Modal.Header closeButton>
           <Modal.Title as="h6">{checking?.form.name}: check before printing</Modal.Title>
@@ -182,7 +248,7 @@ export default function ExportFormButton({ customerId, dealerId, asTool = false,
           {blanks && (
             <>
               <p className="text-muted mb-2">Each blank shows what will be printed in it. Change any value, or type into an empty
-                one; leave it empty to leave the blank empty. Nothing here changes the customer&apos;s record.</p>
+                one; leave it empty to leave the blank empty.</p>
               <Table size="sm" className="align-middle mb-2">
                 <thead><tr><th style={{ width: 36 }}>#</th><th>Blank on the form</th><th style={{ width: "50%" }}>Will print</th></tr></thead>
                 <tbody>
@@ -190,7 +256,7 @@ export default function ExportFormButton({ customerId, dealerId, asTool = false,
                     <tr key={b.id}>
                       <td className="text-muted">{b.n}</td>
                       <td>{b.label}{b.page > 1 ? <span className="text-muted"> · p.{b.page}</span> : null}
-                        {b.auto ? <div className="text-muted">{b.fills_with}</div> : <div className="text-muted">not on file - type it if needed</div>}</td>
+                        {b.auto ? <div className="text-muted">{b.fills_with}</div> : <div className="text-muted">{b.remembered ? "typed before for this customer" : "not on file - type it if needed"}</div>}</td>
                       <td>
                         <Form.Control size="sm" value={valueOf(b)} maxLength={300} placeholder={b.auto ? "No data on file" : "Leave empty"}
                           onChange={(e) => setTyped((t) => ({ ...t, [b.id]: e.target.value }))}
@@ -208,7 +274,8 @@ export default function ExportFormButton({ customerId, dealerId, asTool = false,
           )}
         </Modal.Body>
         <Modal.Footer>
-          {changed.length > 0 && <span className="small text-muted me-auto">{changed.length} value(s) typed by you</span>}
+          <Form.Check id="forms-remember" className="small me-auto" checked={remember} onChange={(e) => setRemember(e.target.checked)}
+            label={`Use what I type on this customer's other forms${changed.length ? ` (${changed.length} typed)` : ""}`} />
           <Button size="sm" variant="outline-secondary" disabled={busy} onClick={() => setChecking(null)}>Cancel</Button>
           <Button size="sm" variant="outline-custom" disabled={busy || !blanks} onClick={() => exportForm(false)}>
             <i className="fa-solid fa-download me-1" />Download</Button>

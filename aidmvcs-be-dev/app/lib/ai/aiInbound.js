@@ -20,6 +20,7 @@ import Lead from '../../models/Lead.js';
 import Email from '../../models/Email.js';
 import { linkCustomerToLead } from '../customerResolver.js';
 import { parseAdfLeadEmail } from '../adfLeadParser.js';
+import { saveAdfContactExtras } from '../adfContactExtras.js';
 import { saveAdfTradeIns } from '../adfTradeRecords.js';
 import { notifyAiOfInbound, notifyAiOfNewLead } from './aiDispatch.js';
 import { isPlaceholderName } from '../placeholderName.js';
@@ -117,7 +118,7 @@ export function customerFromLeadEmail(text, senderEmail) {
         return { kind: 'adf', name: realName(adf.name), email: adf.email ? adf.email.toLowerCase() : undefined,
           phone: adf.phone ? String(adf.phone).replace(/\D/g, '').slice(-10) || undefined : undefined,
           comments: adf.comments || '', source: adf.source || 'ADF/XML', sub_source: adf.subSource || null,
-          vehicle: adfVehicle(adf.vehicle), tradeIns: adf.tradeIns || [] };
+          vehicle: adfVehicle(adf.vehicle), tradeIns: adf.tradeIns || [], phones: adf.phones || [], address: adf.address || null };
       }
     } catch {
       // an ADF the parser can't read falls through to the plain-email reading
@@ -315,6 +316,10 @@ export async function handleInboundEmailLive({ currentEmail, dealer, notifyNewLe
       ...(returning ? { previous_lead_id: returning._id } : {}),
     }).save();
     await linkCustomerToLead(lead, { source: leadEmail ? leadEmail.kind : 'email' });
+    if (leadEmail?.kind === 'adf') {
+      await saveAdfContactExtras({ customerId: lead.customer_id, leadPhone: lead.phone, phones: leadEmail.phones, address: leadEmail.address })
+        .catch((error) => logger.error?.('[ai] ADF address / phones not saved', error?.message));
+    }
     // An ADF lead's trade-in vehicle (interest="trade-in") as the customer's trade-in record (app/lib/adfTradeRecords.js).
     if (leadEmail?.tradeIns?.length) {
       await saveAdfTradeIns({ lead, tradeIns: leadEmail.tradeIns, messageId: currentEmail.message_id, logger });

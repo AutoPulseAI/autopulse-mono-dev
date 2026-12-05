@@ -901,8 +901,12 @@ export async function POST(req) {
 
       const leadQueue = new Queue('leadProcessingQueue', { connection: redis });
 
+      const contactExtra = Object.fromEntries(['work_phone', 'street', 'city', 'state', 'zip']
+        .map((f) => [f, String(data[f] ?? '').replace(/\s+/g, ' ').trim()]).filter(([, v]) => v));
+
       await leadQueue.add('processLead', {
         leadData,
+        ...(Object.keys(contactExtra).length ? { contactExtra, contactBy: currentUser ? { id: String(currentUser._id), name: currentUser.name || null } : null } : {}),
         action: 'create',
         dealer: dealer,
         jobData,

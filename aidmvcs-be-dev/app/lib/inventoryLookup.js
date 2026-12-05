@@ -1,8 +1,9 @@
 import Vehicle from '../models/Vehicle.js';
 import { STOCK_FIELDS, stockOf } from './stockNumber.js';
+import { vehicleSpec } from './vehicleSpec.js';
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const FIELDS = `${STOCK_FIELDS.join(' ')} vin year make model trim condition exteriorColor mileage internetSpecial internetReduced removedAt`;
+const FIELDS = '-imagesSecure -imageurls -imageUrls -photourls -photoUrls -options -comments -description -accessories';
 const GONE_LIMIT = 4;
 
 function matchFor(text) {
@@ -19,11 +20,11 @@ function matchFor(text) {
 }
 
 function shape(c) {
-  return { stock_number: stockOf(c),
-    vin: c.vin ? String(c.vin).toUpperCase() : null, year: Number(c.year) || null, make: c.make || null,
-    model: c.model || null, trim: c.trim || null, condition: c.condition || null, color: c.exteriorColor || null,
-    mileage: Number(c.mileage) || null, price: Number(c.internetReduced || c.internetSpecial) || null,
-    in_stock: !c.removedAt };
+  const spec = vehicleSpec(c);
+  return { stock_number: stockOf(c), vin: spec.vin || null, year: Number(c.year) || null, make: c.make || null,
+    model: c.model || null, trim: c.trim || null, condition: spec.condition || c.condition || null, color: spec.color || null,
+    mileage: Number(spec.miles) || null, price: Number(c.internetReduced || c.internetSpecial) || Number(spec.price) || null,
+    in_stock: !c.removedAt, spec };
 }
 
 export async function lookupInventory(dealerId, text, { limit = 8 } = {}) {

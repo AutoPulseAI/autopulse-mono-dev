@@ -4,7 +4,7 @@
 //   POST { action: 'reminder', due_at, note, assigned_to? }     a reminder for staff (Open tasks on the profile)
 //   POST { action: 'reminder_done', reminder_id }               marks it done
 //   POST { action: 'in_market', value: true | false }           Active / Not in Market (a flag; the AI is unchanged)
-//   POST { action: 'vehicle_add', vehicle: { year, make, model, trim?, vin?, stock? } }
+//   POST { action: 'vehicle_add', vehicle: { year, make, model, series?, trim?, miles?, color?, condition?, vin?, stock?, ... } }
 //   POST { action: 'vehicle_remove', vehicle_id }
 // Every change goes on the customer timeline (ActivityLog). None of these messages the customer.
 // Errors: 401 · 404 lead not found / not this dealership · 400 bad input.
@@ -16,6 +16,8 @@ import LeadReminder from '@models/LeadReminder';
 import { requireDealerAccess } from '@lib/apiGuard';
 import { logActivity } from '@lib/activityLog';
 import { canDismissTasks, DISMISS_TASKS } from '@lib/taskPermission';
+import Vehicle from '@models/Vehicle';
+import { cleanSpec, specTitle, vehicleSpec, CONDITIONS } from '@lib/vehicleSpec';
 
 export const runtime = 'nodejs';
 const PAST_GRACE_MS = 60_000;
@@ -40,12 +42,20 @@ async function view(lead) {
     mongoose.isValidObjectId(dealerId) ? User.find({ $or: [{ _id: dealerId }, { parent_id: dealerId }] }).select('name').lean() : [],
   ]);
   const fresh = await Lead.findById(lead._id).select('in_market vehicles_of_interest').lean();
+  const vins = [...new Set((fresh?.vehicles_of_interest || []).map((v) => v.vin).filter(Boolean))];
+  const stockByVin = new Map((vins.length ? await Vehicle.find({ dealerId, vin: { $in: vins } })
+    .select('-imagesSecure -imageurls -imageUrls -photourls -photoUrls -options -comments -description -accessories').lean() : [])
+    .map((c) => [String(c.vin).toUpperCase(), vehicleSpec(c)]));
   return {
     reminders: reminders.map((r) => ({ id: String(r._id), due_at: r.due_at, note: r.note, assigned_name: r.assigned_name,
       created_by_name: r.created_by_name, done_at: r.done_at, done_by_name: r.done_by_name })),
     in_market: fresh?.in_market !== false,
-    vehicles_of_interest: (fresh?.vehicles_of_interest || []).map((v) => ({ id: String(v._id), year: v.year, make: v.make,
-      model: v.model, trim: v.trim, vin: v.vin, stock: v.stock, added_by_name: v.added_by_name, at: v.at })),
+    vehicles_of_interest: (fresh?.vehicles_of_interest || []).map((v) => {
+      const saved = cleanSpec(v);
+      const inStock = stockByVin.get(String(v.vin || '').toUpperCase());
+      return { id: String(v._id), ...(inStock || {}), ...saved, from_inventory: Boolean(v.from_inventory || inStock), in_inventory: Boolean(inStock),
+        added_by_name: v.added_by_name, at: v.at };
+    }),
     staff: staff.map((u) => ({ id: String(u._id), name: u.name || 'Unnamed' })).sort((a, b) => a.name.localeCompare(b.name)),
   };
 }
@@ -165,13 +175,16 @@ export async function POST(req, { params }) {
     }
     case 'vehicle_add': {
       const v = body.vehicle || {};
-      const car = { year: clean(v.year, 4), make: clean(v.make, 60), model: clean(v.model, 60), trim: clean(v.trim, 60),
-        vin: clean(v.vin, 17).toUpperCase(), stock: clean(v.stock, 30), added_by_name: who, at: new Date() };
+      const spec = cleanSpec(v);
+      if (spec.year && !/^\d{4}$/.test(spec.year)) return fail('The year must be 4 digits', 400);
+      if (spec.vin && spec.vin.length > 17) return fail('A VIN has at most 17 characters', 400);
+      if (!v.from_inventory && spec.condition && !CONDITIONS.includes(spec.condition)) return fail('Condition must be New, Used or Demonstrator', 400);
+      const car = { ...spec, from_inventory: Boolean(v.from_inventory), added_by_name: who, at: new Date() };
       if (!car.make && !car.model && !car.vin) return fail('Give at least the make and model, or a VIN', 400);
       if (car.vin && (lead.vehicles_of_interest || []).some((x) => x.vin && x.vin === car.vin)) return fail('That vehicle is already on the list', 400);
       if ((lead.vehicles_of_interest || []).length >= 50) return fail('This opportunity already has 50 vehicles of interest', 400);
       await Lead.updateOne({ _id: lead._id }, { $push: { vehicles_of_interest: car } });
-      await logActivity({ ...base, action: 'vehicle_of_interest_added', to: [car.year, car.make, car.model, car.trim].filter(Boolean).join(' ') || car.vin });
+      await logActivity({ ...base, action: 'vehicle_of_interest_added', to: specTitle(car) });
       break;
     }
     case 'vehicle_remove': {

@@ -95,6 +95,8 @@ const customerSchema = new mongoose.Schema(
     },
     merge_history: { type: [mergeHistorySchema], default: [] },
 
+    ssn_enc: { type: String, select: false, default: undefined },
+    ssn_last4: { type: String, default: undefined },
     addresses: {
       type: [new mongoose.Schema({
         label: { type: String, enum: ["home", "work", "billing", "other"], default: "home" },
@@ -132,7 +134,9 @@ const customerSchema = new mongoose.Schema(
       birthday: { type: String, default: undefined }, anniversary: { type: String, default: undefined },
       spouse_name: { type: String, default: undefined }, note: { type: String, default: undefined },
       co_buyer_name: { type: String, default: undefined }, co_buyer_phone: { type: String, default: undefined },
-      co_buyer_email: { type: String, default: undefined },
+      co_buyer_email: { type: String, default: undefined }, co_buyer_address: { type: String, default: undefined },
+      co_buyer_city: { type: String, default: undefined }, co_buyer_state: { type: String, default: undefined },
+      co_buyer_zip: { type: String, default: undefined }, co_buyer_other_phone: { type: String, default: undefined },
     },
   },
   { timestamps: true }

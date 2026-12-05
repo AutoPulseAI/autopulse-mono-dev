@@ -12,7 +12,10 @@
       sub_source: { type: String, default: null },
       in_market: { type: Boolean, default: undefined },
       in_market_at: { type: Date, default: undefined },
-      vehicles_of_interest: { type: [new mongoose.Schema({ year: String, make: String, model: String, trim: String,
+      vehicles_of_interest: { type: [new mongoose.Schema({ year: String, make: String, model: String, series: String, trim: String,
+        body: String, condition: String, certified: String, miles: String, color: String, interior_color: String, engine: String,
+        drivetrain: String, transmission: String, fuel: String, mpg_city: String, mpg_highway: String, seats: String,
+        model_code: String, price: String, age: String, location: String, from_inventory: Boolean,
         vin: String, stock: String, added_by_name: String, at: { type: Date, default: Date.now } })], default: undefined },
       campaign: { type: String, default: null },
       campaign_set_by: { type: String, default: undefined }, // 'code' (on arrival) | 'staff'

@@ -5,7 +5,7 @@ import { aiFetch } from "../ai/components/aiShared";
 
 const carName = (c) => [c.year, c.make, c.model, c.trim].filter(Boolean).join(" ") || c.vin || "Vehicle";
 const looksLikeVin = (t) => /^[A-HJ-NPR-Z0-9]{11,17}$/i.test(t) && /[A-Z]/i.test(t) && /\d/.test(t);
-export const BLANK_CAR = { year: "", make: "", model: "", stock: "", vin: "" };
+export const BLANK_CAR = { year: "", make: "", model: "", series: "", trim: "", miles: "", color: "", condition: "", stock: "", vin: "" };
 
 export default function InventoryPicker({ dealerId, onPick, onTypeIn, typingIn }) {
   const [q, setQ] = useState("");
@@ -27,8 +27,8 @@ export default function InventoryPicker({ dealerId, onPick, onTypeIn, typingIn }
     return () => { live = false; clearTimeout(t); };
   }, [q, dealerId]);
   const pick = (c) => {
-    onPick({ year: c.year ? String(c.year) : "", make: c.make || "", model: c.model || "", trim: c.trim || "",
-      vin: c.vin || "", stock: c.stock_number || "" });
+    onPick({ ...(c.spec || {}), year: c.year ? String(c.year) : "", make: c.make || "", model: c.model || "", trim: c.trim || "",
+      vin: c.vin || "", stock: c.stock_number || "", from_inventory: true });
     setQ(""); setCars([]); setSearched("");
   };
   const term = q.trim();

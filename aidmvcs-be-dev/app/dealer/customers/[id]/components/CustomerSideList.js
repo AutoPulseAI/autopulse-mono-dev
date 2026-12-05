@@ -1,10 +1,5 @@
 "use client";
 
-// The customer list beside a customer's 360 profile, like the list beside a lead on the Leads page (Betsy, 25 Nov
-// 2026): click a name to open that customer without going back to the list. It shows the same list the user opened
-// the customer from (the Customers page's search, source and dates, kept per browser tab), page by page, with the
-// open customer highlighted. Each row says who it is (name), how to reach them (phone, else email) and how many
-// leads they have.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -16,9 +11,8 @@ import "./customerSideList.css";
 const KEY = "customerListQuery";
 const LIMIT = 15;
 
-// The Customers page calls this when a customer is opened, so the side list shows that same list.
 export function rememberCustomerList(query, page) {
-  try { sessionStorage.setItem(KEY, JSON.stringify({ query, page })); } catch { /* the side list starts at page 1 */ }
+  try { sessionStorage.setItem(KEY, JSON.stringify({ query, page })); } catch { }
 }
 
 function keptList() {
@@ -29,8 +23,6 @@ function primaryValue(items) {
   return items?.find((item) => item.is_primary)?.value || items?.[0]?.value || "";
 }
 
-// onNeighbours({ previous, next }): the customers above and below the open one in this list (null when it is not on
-// the page shown), so the page's Previous / Next buttons follow the list the user is looking at.
 export default function CustomerSideList({ dealerId, currentId, onNeighbours }) {
   const router = useRouter();
   const [kept] = useState(keptList);
@@ -55,9 +47,8 @@ export default function CustomerSideList({ dealerId, currentId, onNeighbours }) 
       params.set("dealer_id", dealerId);
       params.set("page", String(page));
       params.set("limit", String(LIMIT));
+      params.set("replied_first", "1");
       if (search) {
-        // One box for name, phone or email (user, 25 Nov 2026): an @ means email, only digits and phone signs mean
-        // a phone number (any part of it), anything else is a name. It replaces the Customers page's own search.
         ["name", "last_name", "email", "phone"].forEach((k) => params.delete(k));
         const digits = search.replace(/\D/g, "");
         if (search.includes("@")) params.set("email", search);
@@ -110,7 +101,7 @@ export default function CustomerSideList({ dealerId, currentId, onNeighbours }) 
           const reach = primaryValue(c.phones) || primaryValue(c.emails);
           return (
             <button key={c._id} type="button" ref={active ? activeRef : null}
-              className={`cust_side_row${active ? " active" : ""}`} onClick={() => !active && open(c._id)}
+              className={`cust_side_row${active ? " active" : ""}${c.unread_replies > 0 ? " replied" : ""}`} onClick={() => !active && open(c._id)}
               aria-current={active ? "page" : undefined}>
               <Avatar name={lastFirst(c)} small />
               <span className="cust_side_text">
@@ -119,9 +110,11 @@ export default function CustomerSideList({ dealerId, currentId, onNeighbours }) 
                   <AppIcon name={primaryValue(c.phones) ? "phone" : "email"} />{reach || "No contact"}
                 </span>
               </span>
-              <span className="cust_side_leads" title={`${c.lead_count ?? 0} leads`}>
-                <AppIcon name="lead" />{c.lead_count ?? 0}
-              </span>
+              {c.unread_replies > 0 && (
+                <span className="cust_side_reply" role="img"
+                  aria-label={`${c.unread_replies} new ${c.unread_replies === 1 ? "reply" : "replies"}`}
+                  title={`${c.unread_replies} new ${c.unread_replies === 1 ? "reply" : "replies"}`} />
+              )}
             </button>
           );
         })}

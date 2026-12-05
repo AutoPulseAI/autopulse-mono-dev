@@ -3,32 +3,61 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert, Badge, Button, Form, Modal, Spinner } from "react-bootstrap";
 import CallButton from "../../../components/CallButton";
 import { aiFetch } from "../../../ai/components/aiShared";
-import InventoryPicker, { BLANK_CAR } from "../../../components/InventoryPicker";
+import InventoryPicker from "../../../components/InventoryPicker";
+import VehicleSpec from "../../../components/VehicleSpec";
+import { CONDITIONS, specTitle } from "@lib/vehicleSpec";
 import moment from "moment-timezone";
 import { formatTimestamp } from "../../../../utils/dateUtils";
 
-const carName = (c) => [c.year, c.make, c.model, c.trim].filter(Boolean).join(" ") || c.vin || "Vehicle";
+const MANUAL_FIELDS = [["year", "Year", 70], ["make", "Make", 120], ["model", "Model", 120], ["series", "Series", 110],
+  ["trim", "Trim", 110], ["miles", "Miles", 90], ["color", "Color", 110]];
 
 function VehicleAdder({ lead, busy, act }) {
   const [manual, setManual] = useState(null);
   const canAdd = manual && ((manual.make.trim() && manual.model.trim()) || manual.vin.trim());
+  const set = (k, v) => setManual({ ...manual, [k]: v });
   return (
     <>
       <InventoryPicker dealerId={lead.dealer_id} onTypeIn={setManual} typingIn={!!manual}
         onPick={(vehicle) => act({ action: "vehicle_add", vehicle })} />
       {manual && (
-        <div className="d-flex flex-wrap gap-1 mt-1">
-          {["year", "make", "model", "stock", "vin"].map((k) => (
-            <Form.Control key={k} size="sm" style={{ maxWidth: k === "year" ? 80 : 160 }}
-              placeholder={{ year: "Year", make: "Make", model: "Model", stock: "Stock # (optional)", vin: "VIN (optional)" }[k]}
-              value={manual[k]} onChange={(e) => setManual({ ...manual, [k]: e.target.value })} />
-          ))}
-          <Button size="sm" variant="custom" disabled={busy || !canAdd} title={canAdd ? "" : "Give the make and model, or a VIN"}
-            onClick={async () => { if (await act({ action: "vehicle_add", vehicle: manual })) setManual(null); }}>Add</Button>
-          <Button size="sm" variant="link" onClick={() => setManual(null)}>Cancel</Button>
+        <div className="border rounded p-2 mt-1">
+          <div className="d-flex flex-wrap gap-1">
+            {MANUAL_FIELDS.map(([k, label, w]) => (
+              <Form.Control key={k} size="sm" style={{ width: w, flex: "1 1 auto" }} placeholder={label} aria-label={label}
+                inputMode={k === "year" || k === "miles" ? "numeric" : undefined} maxLength={k === "year" ? 4 : 60}
+                value={manual[k]} onChange={(e) => set(k, e.target.value)} />
+            ))}
+            <Form.Select size="sm" style={{ width: 150, flex: "1 1 auto" }} aria-label="Condition" value={manual.condition}
+              onChange={(e) => set("condition", e.target.value)}>
+              <option value="">Condition</option>
+              {CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}
+            </Form.Select>
+            <Form.Control size="sm" style={{ width: 120, flex: "1 1 auto" }} placeholder="Stock # (optional)" aria-label="Stock #"
+              value={manual.stock} onChange={(e) => set("stock", e.target.value)} />
+            <Form.Control size="sm" style={{ width: 190, flex: "1 1 auto" }} placeholder="VIN (optional)" aria-label="VIN" maxLength={17}
+              value={manual.vin} onChange={(e) => set("vin", e.target.value)} />
+          </div>
+          <div className="d-flex gap-1 mt-1">
+            <Button size="sm" variant="custom" disabled={busy || !canAdd} title={canAdd ? "" : "Give the make and model, or a VIN"}
+              onClick={async () => { if (await act({ action: "vehicle_add", vehicle: manual })) setManual(null); }}>Add</Button>
+            <Button size="sm" variant="link" onClick={() => setManual(null)}>Cancel</Button>
+          </div>
         </div>
       )}
     </>
+  );
+}
+
+function VehicleList({ vehicles, busy, act, dealerId }) {
+  return (
+    <div className="mb-1">
+      {vehicles.map((v) => (
+        <VehicleSpec key={v.id} spec={v} note={v.from_inventory ? null : "Typed in"} dealerId={dealerId} inInventory={v.in_inventory}
+          actions={<Button size="sm" variant="link" className="p-0 text-danger" disabled={busy}
+            onClick={() => window.confirm(`Remove ${specTitle(v)}?`) && act({ action: "vehicle_remove", vehicle_id: v.id })}>Remove</Button>} />
+      ))}
+    </div>
   );
 }
 
@@ -66,16 +95,7 @@ export default function OpportunityActions({ lead, onChanged, part = null }) {
       <div className="small">
         {error && <Alert variant="danger" className="py-1 px-2 mb-2">{error}</Alert>}
       {data.vehicles_of_interest.length === 0 && <div className="text-muted mb-1">None added (the lead&apos;s own vehicle is shown above).</div>}
-      <ul className="list-unstyled mb-1">
-        {data.vehicles_of_interest.map((v) => (
-          <li key={v.id} className="d-flex flex-wrap align-items-center gap-2">
-            <span>{carName(v)}</span>
-            <span className="text-muted">{v.stock ? `#${v.stock}` : ""}{v.vin ? ` ${v.vin}` : ""}</span>
-            <Button size="sm" variant="link" className="p-0 text-danger" disabled={busy}
-              onClick={() => window.confirm(`Remove ${carName(v)}?`) && act({ action: "vehicle_remove", vehicle_id: v.id })}>Remove</Button>
-          </li>
-        ))}
-      </ul>
+      <VehicleList vehicles={data.vehicles_of_interest} busy={busy} act={act} dealerId={lead.dealer_id} />
       <VehicleAdder lead={lead} busy={busy} act={act} />
 
       </div>
@@ -147,16 +167,7 @@ export default function OpportunityActions({ lead, onChanged, part = null }) {
       <div className="fw-semibold mb-1"><i className="fa-solid fa-car me-1" />Vehicles of interest
         <Badge bg="light" text="dark" className="ms-1">{data.vehicles_of_interest.length}</Badge></div>
       {data.vehicles_of_interest.length === 0 && <div className="text-muted mb-1">None added (the lead&apos;s own vehicle is shown above).</div>}
-      <ul className="list-unstyled mb-1">
-        {data.vehicles_of_interest.map((v) => (
-          <li key={v.id} className="d-flex flex-wrap align-items-center gap-2">
-            <span>{carName(v)}</span>
-            <span className="text-muted">{v.stock ? `#${v.stock}` : ""}{v.vin ? ` ${v.vin}` : ""}</span>
-            <Button size="sm" variant="link" className="p-0 text-danger" disabled={busy}
-              onClick={() => window.confirm(`Remove ${carName(v)}?`) && act({ action: "vehicle_remove", vehicle_id: v.id })}>Remove</Button>
-          </li>
-        ))}
-      </ul>
+      <VehicleList vehicles={data.vehicles_of_interest} busy={busy} act={act} dealerId={lead.dealer_id} />
       <VehicleAdder lead={lead} busy={busy} act={act} />
 
       <Modal show={!!reminder} onHide={() => setReminder(null)} centered>

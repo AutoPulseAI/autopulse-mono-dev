@@ -54,7 +54,6 @@ export async function POST(req, { params }) {
   const { kind, action } = body;
   if (!["phone", "email", "address"].includes(kind)) return fail("kind must be phone, email or address", 400);
   if (!["add", "remove", "set_primary", "label", "replace", "restore"].includes(action)) return fail("action must be add, remove, set_primary, label, replace or restore", 400);
-  if (action === "replace" && kind === "address") return fail("replace is for a phone or an email", 400);
 
   const customer = await Customer.findOne({ _id: id, dealer_id: dealerId }).lean();
   if (!customer) return fail("Customer not found", 404);
@@ -64,16 +63,24 @@ export async function POST(req, { params }) {
   // ---- postal addresses ----
   if (kind === "address") {
     const list = liveAddresses(customer);
-    if (action === "add") {
+    if (action === "add" || action === "replace") {
       const a = body.address || {};
       const clean = Object.fromEntries(["line1", "line2", "city", "state", "zip", "county"].map((k) => [k, String(a[k] || "").trim()]));
       if (!clean.county) delete clean.county;
       if (!clean.line1 || !clean.city) return fail("An address needs at least a street and a city", 422);
       if (clean.zip && !/^\d{5}(-\d{4})?$/.test(clean.zip)) return fail("ZIP must be 5 digits (or 5+4)", 422);
-      const label = LABELS.address.includes(a.label) ? a.label : "home";
-      const entry = { ...clean, label, is_primary: !list.length, added_at: now };
+      const old = action === "replace" ? list.find((x) => String(x._id) === String(body.address_id)) : null;
+      if (action === "replace" && !old) return fail("Address not found", 404);
+      const label = LABELS.address.includes(a.label) ? a.label : old?.label || "home";
+      const entry = { ...clean, label, is_primary: old ? Boolean(old.is_primary) : !list.length, added_at: now };
+      if (old) {
+        const res = await Customer.updateOne({ _id: id, addresses: { $elemMatch: { _id: old._id, is_deleted: { $ne: true } } } }, {
+          $set: { "addresses.$.is_deleted": true, "addresses.$.deleted_at": now, "addresses.$.deleted_by": user._id, "addresses.$.is_primary": false } });
+        if (!res.modifiedCount) return fail("Changed by someone else meanwhile - reload and try again", 409);
+      }
       await Customer.updateOne({ _id: id }, { $push: { addresses: entry,
-        contact_history: history({ field: "address", action: "added", to: [clean.line1, clean.city].join(", ") }) } });
+        contact_history: history({ field: "address", action: old ? "replaced" : "added",
+          ...(old ? { from: [old.line1, old.city].join(", ") } : {}), to: [clean.line1, clean.city].join(", ") }) } });
     } else {
       const pool = action === "restore" ? (customer.addresses || []).filter((a) => a.is_deleted) : list;
       const target = pool.find((a) => String(a._id) === String(body.address_id));

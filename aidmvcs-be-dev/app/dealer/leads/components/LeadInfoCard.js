@@ -10,6 +10,7 @@ import { DEPARTMENT_NAMES, leadDepartment } from "@lib/departmentNames";
 import LeadJourney from "../../components/LeadJourney";
 import OpportunityMenu from "../../components/OpportunityMenu";
 import CallButton from "../../components/CallButton";
+import { US_STATE_CODES } from "@lib/usStates";
 
 const TYPE_NAMES = { internet: "Internet", phone: "Phone Up", walk_in: "Walk-In" };
 const TYPE_COLOR = { Internet: "#1d6fe0", "Phone Up": "#7c3aed", "Walk-In": "#2fb344", Campaign: "#f7931e" };
@@ -290,11 +291,144 @@ function UndoReassign({ lead, onSaved }) {
   );
 }
 
+const digits = (v) => { const d = String(v || "").replace(/\D/g, ""); return d.length === 11 && d[0] === "1" ? d.slice(1) : d; };
+const showPhone = (v) => (/^\d{10}$/.test(v) ? `(${v.slice(0, 3)}) ${v.slice(3, 6)}-${v.slice(6)}` : v || "");
+const ADDRESS_FIELDS = ["line1", "city", "state", "zip", "county"];
+const CO_BUYER = { cb_name: "co_buyer_name", cb_phone: "co_buyer_phone", cb_email: "co_buyer_email" };
+const maskedDob = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? `${v.slice(5, 7)}/${v.slice(8, 10)}/****` : "");
+const labelledPhone = (cu, label) => showPhone((cu?.phones || []).find((p) => p.label === label)?.value || "");
+const mainAddress = (cu) => {
+  const list = (cu?.addresses || []).filter((a) => !a.is_deleted);
+  return list.find((a) => a.is_primary) || list[0] || null;
+};
+const contactValues = (cu) => {
+  const a = mainAddress(cu);
+  return { work: labelledPhone(cu, "work"), home: labelledPhone(cu, "home"),
+    ...Object.fromEntries(ADDRESS_FIELDS.map((k) => [k, str(a?.[k])])),
+    ...Object.fromEntries(Object.entries(CO_BUYER).map(([k, f]) => [k, str(cu?.details?.[f])])),
+    dob: "", dobOpen: !cu?.details?.birthday, ssn: "", ssnOpen: !cu?.ssn_last4 };
+};
+
+function useCustomerContact(lead) {
+  const [cust, setCust] = useState(null);
+  const [vals, setVals] = useState(null);
+  const [msg, setMsg] = useState(null);
+  const custRef = useRef(null);
+  custRef.current = cust;
+  const valsRef = useRef(null);
+  valsRef.current = vals;
+  const [customerId, setCustomerId] = useState(lead?.customer_id || null);
+  const base = customerId ? `/api/customers/${customerId}` : null;
+
+  const load = async () => {
+    setMsg(null);
+    if (!lead?._id) return;
+    let id = lead.customer_id || customerId;
+    if (!id) {
+      const made = await fetch(`/api/leads/${lead._id}/customer`, { method: "POST", headers: auth() });
+      const out = await made.json().catch(() => ({}));
+      if (!made.ok || !out.customer_id) { setMsg({ error: out.error || "Could not create the customer profile" }); return; }
+      id = out.customer_id;
+    }
+    setCustomerId(id);
+    const res = await fetch(`/api/customers/${id}?dealer_id=${encodeURIComponent(lead.dealer_id)}`, { headers: auth() });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.data) { setMsg({ error: data.message || "Could not load the customer's contact details" }); return; }
+    setCust(data.data); setVals(contactValues(data.data));
+  };
+  const reset = () => { if (custRef.current) setVals(contactValues(custRef.current)); setMsg(null); };
+  const post = async (body) => {
+    setMsg({ busy: true });
+    const res = await fetch(`${base}/contacts`, { method: "POST", headers: auth(),
+      body: JSON.stringify({ dealer_id: lead.dealer_id, ...body }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { setMsg({ error: data.message || `Could not save (${res.status})` }); return null; }
+    setCust(data.customer); setMsg(null);
+    return data.customer;
+  };
+
+  const savePhone = async (label) => {
+    const cu = custRef.current; const v = valsRef.current;
+    if (!cu || !v) return true;
+    const old = (cu.phones || []).find((p) => p.label === label)?.value || "";
+    const next = digits(v[label]);
+    if (next === old) return true;
+    let saved;
+    if (!next) saved = await post({ kind: "phone", action: "remove", value: old, update_open_leads: false });
+    else if (old) saved = await post({ kind: "phone", action: "replace", value: old, to: next, update_open_leads: false });
+    else if ((cu.phones || []).some((p) => p.value === next)) saved = await post({ kind: "phone", action: "label", value: next, label });
+    else saved = await post({ kind: "phone", action: "add", value: next, label, update_open_leads: false });
+    if (saved) setVals((f) => ({ ...f, [label]: contactValues(saved)[label] }));
+    return Boolean(saved);
+  };
+
+  const saveCoBuyer = async () => {
+    const cu = custRef.current; const v = valsRef.current;
+    if (!cu || !v) return true;
+    const details = Object.fromEntries(Object.entries(CO_BUYER).filter(([k, f]) => v[k].trim() !== str(cu.details?.[f]).trim())
+      .map(([k, f]) => [f, v[k].trim()]));
+    if (v.dobOpen && v.dob && v.dob !== cu.details?.birthday) details.birthday = v.dob;
+    if (!Object.keys(details).length) return true;
+    setMsg({ busy: true });
+    const res = await fetch(base, { method: "PUT", headers: auth(), body: JSON.stringify({ dealer_id: lead.dealer_id, details }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { setMsg({ error: data.message || `Could not save the co-buyer (${res.status})` }); return false; }
+    const next = { ...cu, details: { ...(cu.details || {}), ...details } };
+    setCust(next); setMsg(null);
+    setVals((f) => ({ ...f, dob: "", dobOpen: !next.details.birthday }));
+    return true;
+  };
+
+  const saveSsn = async () => {
+    const v = valsRef.current;
+    if (!v?.ssnOpen || !v.ssn.trim()) return true;
+    setMsg({ busy: true });
+    const res = await fetch(`${base}/ssn`, { method: "PUT", headers: auth(), body: JSON.stringify({ dealer_id: lead.dealer_id, ssn: v.ssn }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { setMsg({ error: data.message || `Could not save the SSN (${res.status})` }); return false; }
+    setCust((c) => ({ ...c, ssn_last4: data.ssn_last4 })); setMsg(null);
+    setVals((f) => ({ ...f, ssn: "", ssnOpen: !data.ssn_last4 }));
+    return true;
+  };
+
+  const saveAddress = async () => {
+    const cu = custRef.current; const v = valsRef.current;
+    if (!cu || !v) return true;
+    const old = mainAddress(cu);
+    const next = Object.fromEntries(ADDRESS_FIELDS.map((k) => [k, v[k].trim()]));
+    if (ADDRESS_FIELDS.every((k) => next[k] === str(old?.[k]).trim())) return true;
+    let saved;
+    if (ADDRESS_FIELDS.every((k) => !next[k])) saved = old ? await post({ kind: "address", action: "remove", address_id: old._id }) : true;
+    else if (old) saved = await post({ kind: "address", action: "replace", address_id: old._id, address: { ...old, ...next } });
+    else saved = await post({ kind: "address", action: "add", address: { label: "home", ...next } });
+    if (saved && saved !== true) setVals((f) => ({ ...f, ...Object.fromEntries(ADDRESS_FIELDS.map((k) => [k, contactValues(saved)[k]])) }));
+    return Boolean(saved);
+  };
+
+  const problem = () => {
+    const v = valsRef.current;
+    if (!v) return null;
+    const filled = ADDRESS_FIELDS.some((k) => v[k].trim());
+    if (filled && (!v.line1.trim() || !v.city.trim())) return "Street and city are needed to save the address";
+    if (v.ssnOpen && v.ssn.trim() && v.ssn.replace(/\D/g, "").length !== 9) return "The SSN needs 9 digits";
+    if (v.dobOpen && v.dob && (!/^\d{4}-\d{2}-\d{2}$/.test(v.dob) || v.dob > new Date().toISOString().slice(0, 10))) return "The date of birth is not a past date";
+    return null;
+  };
+
+  const set = (k) => (e) => setVals((f) => ({ ...f, [k]: e.target.value }));
+  return { ready: Boolean(base && vals), vals, msg, load, reset, set,
+    check: () => { const m = problem(); if (m) setMsg({ error: m }); return !m; },
+    open: (k) => setVals((f) => ({ ...f, [k]: true })),
+    masked: { dob: maskedDob(cust?.details?.birthday), ssn: cust?.ssn_last4 ? `***-**-${cust.ssn_last4}` : "" },
+    saveAll: async () => (await savePhone("work")) && (await savePhone("home")) && (await saveAddress()) && (await saveCoBuyer()) && saveSsn() };
+}
+
 export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onStatusClick, settingsOnly = false, variant = "card", editTick = 0 }) {
   const [lead, setLead] = useState(given);
   const [form, setForm] = useState(null);
   const leadRef = useRef(given);
   leadRef.current = lead;
+  const contact = useCustomerContact(lead);
   useEffect(() => { setLead(given); setForm(null); }, [given?._id, given?.updatedAt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const current = (l, f) => (f === "department" ? leadDepartment(l) : str(l?.[f]).trim());
@@ -311,22 +445,32 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
     onSaved?.(next);
   }, { delayMs: null });
 
-  const startEdit = () => { setForm({ ...Object.fromEntries(FIELDS.map((f) => [f, str(lead?.[f])])), department: leadDepartment(lead) }); };
+  const startEdit = () => { setForm({ ...Object.fromEntries(FIELDS.map((f) => [f, str(lead?.[f])])), department: leadDepartment(lead) }); contact.load(); };
   useEffect(() => { if (editTick) startEdit(); }, [editTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const put = (patch, now = false) => setForm((f) => {
+  const [busy, setBusy] = useState(false);
+  const put = (patch) => setForm((f) => {
     const next = { ...f, ...patch };
     auto.change(next);
-    if (now) setTimeout(() => auto.flush(), 0);
     return next;
   });
   const set = (k) => (e) => put({ [k]: e.target.value });
-  const pick = (k) => (e) => put({ [k]: e.target.value }, true);
-  const typed = { onBlur: () => auto.flush(), onKeyDown: (e) => {
-    if (e.key === "Enter") { e.preventDefault(); auto.flush(); }
-    if (e.key === "Escape") { auto.discard(); setForm({ ...Object.fromEntries(FIELDS.map((f) => [f, str(leadRef.current?.[f])])), department: leadDepartment(leadRef.current) }); }
+  const pick = set;
+  const cancel = () => { auto.discard(); contact.reset(); setForm(null); };
+  const done = async () => {
+    if (busy || !contact.check()) return;
+    setBusy(true);
+    try {
+      await auto.flush();
+      if (auto.unsaved()) return;
+      if (!(await contact.saveAll())) return;
+      setForm(null);
+    } finally { setBusy(false); }
+  };
+  const typed = { onKeyDown: (e) => {
+    if (e.key === "Enter") { e.preventDefault(); done(); }
+    if (e.key === "Escape") { e.preventDefault(); cancel(); }
   } };
-  const done = async () => { await auto.flush(); if (!auto.unsaved()) setForm(null); };
 
   const changeDepartment = async (dept) => {
     const saved = leadRef.current;
@@ -349,10 +493,71 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
         <div className="row g-2 small">
           <Form.Group className="col-12"><Form.Label className="mb-0">Name</Form.Label>
             <Form.Control size="sm" autoFocus value={form.name} maxLength={120} onChange={set("name")} {...typed} /></Form.Group>
-          <Form.Group className="col-6"><Form.Label className="mb-0">Phone</Form.Label>
+          <Form.Group className="col-6"><Form.Label className="mb-0">Mobile phone</Form.Label>
             <Form.Control size="sm" type="tel" value={form.phone} maxLength={40} onChange={set("phone")} {...typed} /></Form.Group>
+          {contact.ready && (
+            <>
+              <Form.Group className="col-6"><Form.Label className="mb-0">Work phone</Form.Label>
+                <Form.Control size="sm" type="tel" value={contact.vals.work} maxLength={40} onChange={contact.set("work")}
+                  {...typed} /></Form.Group>
+              <Form.Group className="col-6"><Form.Label className="mb-0">Home phone</Form.Label>
+                <Form.Control size="sm" type="tel" value={contact.vals.home} maxLength={40} onChange={contact.set("home")}
+                  {...typed} /></Form.Group>
+            </>
+          )}
           <Form.Group className="col-6"><Form.Label className="mb-0">Email</Form.Label>
             <Form.Control size="sm" type="email" value={form.email} maxLength={200} onChange={set("email")} {...typed} /></Form.Group>
+          {contact.ready && (
+            <div className="col-12">
+              <div className="row g-2">
+                <Form.Group className="col-12"><Form.Label className="mb-0">Street address</Form.Label>
+                  <Form.Control size="sm" value={contact.vals.line1} maxLength={120} onChange={contact.set("line1")}
+                    {...typed} /></Form.Group>
+                <Form.Group className="col-5"><Form.Label className="mb-0">City</Form.Label>
+                  <Form.Control size="sm" value={contact.vals.city} maxLength={60} onChange={contact.set("city")}
+                    {...typed} /></Form.Group>
+                <Form.Group className="col-3"><Form.Label className="mb-0">State</Form.Label>
+                  <Form.Select size="sm" value={contact.vals.state} onChange={contact.set("state")}>
+                    <option value="">-</option>
+                    {contact.vals.state && !US_STATE_CODES.includes(contact.vals.state) && <option value={contact.vals.state}>{contact.vals.state}</option>}
+                    {US_STATE_CODES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </Form.Select></Form.Group>
+                <Form.Group className="col-4"><Form.Label className="mb-0">Zip</Form.Label>
+                  <Form.Control size="sm" value={contact.vals.zip} maxLength={10} inputMode="numeric" onChange={contact.set("zip")}
+                    {...typed} /></Form.Group>
+                <Form.Group className="col-12"><Form.Label className="mb-0">County</Form.Label>
+                  <Form.Control size="sm" value={contact.vals.county} maxLength={60} onChange={contact.set("county")}
+                    {...typed} /></Form.Group>
+                <Form.Group className="col-6"><Form.Label className="mb-0">Date of birth</Form.Label>
+                  {contact.vals.dobOpen ? (
+                    <Form.Control size="sm" type="date" value={contact.vals.dob} max={new Date().toISOString().slice(0, 10)}
+                      onChange={contact.set("dob")} {...typed} />
+                  ) : (
+                    <div className="d-flex align-items-center gap-2"><span className="form-control form-control-sm bg-light">{contact.masked.dob}</span>
+                      <Button size="sm" variant="link" className="p-0 text-nowrap" onClick={() => contact.open("dobOpen")}>Change</Button></div>
+                  )}</Form.Group>
+                <Form.Group className="col-6"><Form.Label className="mb-0">SSN</Form.Label>
+                  {contact.vals.ssnOpen ? (
+                    <Form.Control size="sm" type="password" autoComplete="off" inputMode="numeric" value={contact.vals.ssn} maxLength={11}
+                      placeholder="9 digits" onChange={contact.set("ssn")} {...typed} />
+                  ) : (
+                    <div className="d-flex align-items-center gap-2"><span className="form-control form-control-sm bg-light">{contact.masked.ssn}</span>
+                      <Button size="sm" variant="link" className="p-0 text-nowrap" onClick={() => contact.open("ssnOpen")}>Change</Button></div>
+                  )}</Form.Group>
+                <div className="col-12 fw-semibold mt-2">Co-buyer</div>
+                <Form.Group className="col-12"><Form.Label className="mb-0">Co-buyer name</Form.Label>
+                  <Form.Control size="sm" value={contact.vals.cb_name} maxLength={120} onChange={contact.set("cb_name")}
+                    {...typed} /></Form.Group>
+                <Form.Group className="col-6"><Form.Label className="mb-0">Co-buyer phone</Form.Label>
+                  <Form.Control size="sm" type="tel" value={contact.vals.cb_phone} maxLength={20} onChange={contact.set("cb_phone")}
+                    {...typed} /></Form.Group>
+                <Form.Group className="col-6"><Form.Label className="mb-0">Co-buyer email</Form.Label>
+                  <Form.Control size="sm" type="email" value={contact.vals.cb_email} maxLength={120} onChange={contact.set("cb_email")}
+                    {...typed} /></Form.Group>
+              </div>
+            </div>
+          )}
+          {contact.msg?.error && <div className="col-12 text-danger">{contact.msg.error}</div>}
           <Form.Group className="col-12"><Form.Label className="mb-0">Lead type</Form.Label>
             <Form.Select size="sm" value={form.contact_type} onChange={pick("contact_type")}>
               {!lead?.contact_type && <option value="">{type} (as it came in)</option>}
@@ -365,11 +570,11 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
             <Form.Text>Changing it emails that department&apos;s staff that this lead is theirs.</Form.Text></Form.Group>
           <Form.Group className="col-12"><Form.Label className="mb-0">Lead source</Form.Label>
             <LeadSourcePicker dealerId={lead?.dealer_id} value={form.lead_source}
-              onChange={(v) => put({ lead_source: v }, true)} /></Form.Group>
+              onChange={(v) => put({ lead_source: v })} /></Form.Group>
           <Form.Group className="col-12"><Form.Label className="mb-0">Sub-source</Form.Label>
             <Form.Control size="sm" value={form.sub_source} maxLength={80} placeholder="e.g. Chat, Text Lead"
               onChange={set("sub_source")} {...typed} /></Form.Group>
-          <CampaignPicker dealerId={lead?.dealer_id} value={form.campaign} onChange={(v) => put({ campaign: v }, true)} />
+          <CampaignPicker dealerId={lead?.dealer_id} value={form.campaign} onChange={(v) => put({ campaign: v })} />
           <Form.Group className="col-12"><Form.Label className="mb-0">Vehicle (year / make / model)</Form.Label>
             <div className="d-flex gap-1">
               <Form.Control size="sm" style={{ maxWidth: 70 }} placeholder="Year" value={form.vehicle_year} maxLength={4} onChange={set("vehicle_year")} {...typed} />
@@ -377,15 +582,16 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
               <Form.Control size="sm" placeholder="Model" value={form.vehicle_model} maxLength={60} onChange={set("vehicle_model")} {...typed} />
             </div></Form.Group>
           <Form.Group className="col-12"><Form.Label className="mb-0">VIN</Form.Label>
-            <VinLookup dealerId={lead?.dealer_id} value={form.vin} onChange={(v) => put({ vin: v })} onCommit={() => auto.flush()}
+            <VinLookup dealerId={lead?.dealer_id} value={form.vin} onChange={(v) => put({ vin: v })}
               onPick={(c) => put({ vin: c.vin || form.vin, vehicle_year: c.year ? String(c.year) : form.vehicle_year,
-                vehicle_make: c.make || form.vehicle_make, vehicle_model: c.model || form.vehicle_model }, true)} /></Form.Group>
+                vehicle_make: c.make || form.vehicle_make, vehicle_model: c.model || form.vehicle_model })} /></Form.Group>
           <div className="col-12 text-muted"><i className="fa-solid fa-lock me-1" />Lead date {formatTimestamp(lead.createdAt, dealerTimezone)} - can&apos;t be changed.
             {lead?.customer_id && " The customer's profile is updated too; an old phone or email stays on file."}</div>
         </div>
         <div className="d-flex align-items-center gap-2 mt-2">
-          <Button size="sm" variant="custom" onClick={done} disabled={auto.status === "saving"}>Done</Button>
-          <SaveStatus status={auto.status} error={auto.error} onRetry={() => auto.flush()} />
+          <Button size="sm" variant="custom" onClick={done} disabled={busy}>{busy ? "Saving…" : "Done"}</Button>
+          <Button size="sm" variant="outline-secondary" onClick={cancel} disabled={busy}>Cancel</Button>
+          {auto.status === "error" && <SaveStatus status={auto.status} error={auto.error} />}
         </div>
       </div>
     );

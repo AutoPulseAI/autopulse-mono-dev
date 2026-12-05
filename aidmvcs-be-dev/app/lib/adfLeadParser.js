@@ -212,6 +212,23 @@ export function adfProvider(parsed) {
  * throws AdfParseError even after sanitization is applied; callers should catch that
  * and fall back to the n8n pipeline rather than dropping the lead.
  */
+function contactPhones(contact) {
+  return asArray(child(contact, "phone")).map((entry) => ({ value: text(entry),
+    type: String(attribute(entry, "type") || "").toLowerCase() || null,
+    time: String(attribute(entry, "time") || "").toLowerCase() || null })).filter((p) => p.value);
+}
+
+function contactAddress(contact) {
+  const address = asArray(child(contact, "address"))[0];
+  if (!address) return null;
+  const streets = asArray(child(address, "street")).map((entry) => ({ line: Number(attribute(entry, "line")) || 1, value: text(entry) }))
+    .filter((x) => x.value).sort((a, b) => a.line - b.line).map((x) => x.value);
+  const out = { line1: streets[0] || "", line2: streets.slice(1).join(", "), city: firstText(child(address, "city")) || "",
+    state: firstText(child(address, "regioncode")) || "", zip: firstText(child(address, "postalcode")) || "",
+    type: String(attribute(address, "type") || "").toLowerCase() || null };
+  return out.line1 || out.city || out.zip ? out : null;
+}
+
 export function parseAdfLeadEmail(content) {
   const result = parseAdfTree(content);
   if (!result) return null;
@@ -246,6 +263,8 @@ export function parseAdfLeadEmail(content) {
     nameParts: contactNameParts(contact),
     email,
     phone,
+    phones: contactPhones(contact),
+    address: contactAddress(contact),
     source:
       firstText(child(provider, "name")) ||
       firstText(child(vendor, "vendorname")) ||

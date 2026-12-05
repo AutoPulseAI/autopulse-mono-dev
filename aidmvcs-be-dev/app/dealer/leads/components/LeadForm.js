@@ -5,6 +5,7 @@ import { useUser } from "../../context/UserContext";
 import LeadSourcePicker from "./LeadSourcePicker";
 import MatchBox from "./MatchBox";
 import InventoryPicker from "../../components/InventoryPicker";
+import { US_STATE_CODES, zipOk } from "@lib/usStates";
 
 export default function LeadForm({ setEditLead, editLead }) {
     const { user, dealerParent } = useUser();
@@ -14,6 +15,11 @@ export default function LeadForm({ setEditLead, editLead }) {
         name: "",
         email: "",
         phone: "",
+        work_phone: "",
+        street: "",
+        city: "",
+        state: "",
+        zip: "",
         followup_preference: "email",
         contact_type: "",
         lead_source: "",
@@ -34,6 +40,7 @@ export default function LeadForm({ setEditLead, editLead }) {
     const [checkedKey, setCheckedKey] = useState("");
     const [saved, setSaved] = useState(null);
     const [suppressAi, setSuppressAi] = useState(false);
+    const [zipNote, setZipNote] = useState("");
     const fixedCustomer = !isEditMode && Boolean(editLead?.customer_id);
 
     const contactKey = (data) => {
@@ -130,6 +137,7 @@ export default function LeadForm({ setEditLead, editLead }) {
             name: validateField("name", formData.name),
             email: validateField("email", formData.email),
             phone: validateField("phone", formData.phone),
+            work_phone: formData.work_phone?.trim() && formData.work_phone.replace(/\D/g, "").length < 10 ? "Work phone must have at least 10 digits" : "",
             vehicle_year: validateField("vehicle_year", formData.vehicle_year),
             vin: validateField("vin", formData.vin),
             contact_type: !isEditMode && !formData.contact_type ? "Choose how the lead came in" : ""
@@ -195,7 +203,8 @@ export default function LeadForm({ setEditLead, editLead }) {
     };
 
     const resetForm = () => {
-        setFormData((prev) => ({ ...prev, name: "", email: "", phone: "", contact_type: "", lead_source: "", vehicle_make: "", vehicle_model: "", vehicle_year: "", vin: "", comments: "" }));
+        setZipNote("");
+        setFormData((prev) => ({ ...prev, name: "", email: "", phone: "", work_phone: "", street: "", city: "", state: "", zip: "", contact_type: "", lead_source: "", vehicle_make: "", vehicle_model: "", vehicle_year: "", vin: "", comments: "" }));
         setMatch(null);
         setChoice("");
         setCheckedKey("");
@@ -253,6 +262,34 @@ export default function LeadForm({ setEditLead, editLead }) {
                     </Form.Group>
 
                     <Form.Group as={Col} lg={4} md={6} className="mb-3">
+                        <Form.Label>Mobile Phone</Form.Label>
+                        <Form.Control
+                            type="tel"
+                            name="phone"
+                            value={formData.phone || ""}
+                            onChange={handleChange}
+                            onBlur={checkContacts}
+                            isInvalid={!!errors.phone}
+                            placeholder="1234567890"
+                            maxLength="10"
+                            disabled={!isFieldEditable('phone', formData.phone)}
+                            readOnly={!isFieldEditable('phone', formData.phone)}
+                        />
+                        <Form.Control.Feedback type="invalid">
+                            {errors.phone}
+                        </Form.Control.Feedback>
+                    </Form.Group>
+
+                    {!isEditMode && (
+                        <Form.Group as={Col} lg={4} md={6} className="mb-3">
+                            <Form.Label>Work Phone</Form.Label>
+                            <Form.Control type="tel" name="work_phone" value={formData.work_phone || ""} onChange={handleChange}
+                                isInvalid={!!errors.work_phone} placeholder="1234567890" maxLength="14" />
+                            <Form.Control.Feedback type="invalid">{errors.work_phone}</Form.Control.Feedback>
+                        </Form.Group>
+                    )}
+
+                    <Form.Group as={Col} lg={4} md={6} className="mb-3">
                         <Form.Label>Email</Form.Label>
                         <Form.Control
                             type="email"
@@ -270,24 +307,31 @@ export default function LeadForm({ setEditLead, editLead }) {
                         </Form.Control.Feedback>
                     </Form.Group>
 
-                    <Form.Group as={Col} lg={4} md={6} className="mb-3">
-                        <Form.Label>Phone</Form.Label>
-                        <Form.Control
-                            type="tel"
-                            name="phone"
-                            value={formData.phone || ""}
-                            onChange={handleChange}
-                            onBlur={checkContacts}
-                            isInvalid={!!errors.phone}
-                            placeholder="1234567890"
-                            maxLength="10"
-                            disabled={!isFieldEditable('phone', formData.phone)}
-                            readOnly={!isFieldEditable('phone', formData.phone)}
-                        />
-                        <Form.Control.Feedback type="invalid">
-                            {errors.phone}
-                        </Form.Control.Feedback>
-                    </Form.Group>
+                    {!isEditMode && (
+                        <>
+                            <Form.Group as={Col} lg={4} md={6} className="mb-3">
+                                <Form.Label>Street Address</Form.Label>
+                                <Form.Control name="street" value={formData.street || ""} onChange={handleChange} maxLength={120} placeholder="123 Main St" />
+                            </Form.Group>
+                            <Form.Group as={Col} lg={4} md={6} className="mb-3">
+                                <Form.Label>City</Form.Label>
+                                <Form.Control name="city" value={formData.city || ""} onChange={handleChange} maxLength={60} />
+                            </Form.Group>
+                            <Form.Group as={Col} lg={2} md={3} xs={6} className="mb-3">
+                                <Form.Label>State</Form.Label>
+                                <Form.Select name="state" value={formData.state || ""} onChange={handleChange}>
+                                    <option value="">Choose...</option>
+                                    {US_STATE_CODES.map((c) => <option key={c} value={c}>{c}</option>)}
+                                </Form.Select>
+                            </Form.Group>
+                            <Form.Group as={Col} lg={2} md={3} xs={6} className="mb-3">
+                                <Form.Label>ZIP</Form.Label>
+                                <Form.Control name="zip" value={formData.zip || ""} onChange={handleChange} maxLength={10}
+                                    onBlur={() => setZipNote(zipOk(formData.zip) ? "" : "The ZIP looks wrong (5 digits or ZIP+4)")} />
+                                {zipNote && <Form.Text className="text-warning">{zipNote}</Form.Text>}
+                            </Form.Group>
+                        </>
+                    )}
 
                     <Form.Group as={Col} lg={4} md={6} className="mb-3">
                         <Form.Label>Follow-up Preference</Form.Label>

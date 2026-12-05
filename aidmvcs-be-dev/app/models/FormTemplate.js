@@ -20,6 +20,11 @@ const fieldSchema = new mongoose.Schema({
   text: { type: String, default: undefined },
   bold: { type: Boolean, default: undefined },
   font_size: { type: Number, default: undefined },
+  proof_fixed: { type: Boolean, default: undefined },
+  proof_issue: { type: String, default: undefined },
+  cells: { type: [[Number]], default: undefined },
+  cleared_field: { type: String, default: undefined },
+  multiline: { type: Boolean, default: undefined },
 }, { _id: false });
 
 const versionSchema = new mongoose.Schema({
@@ -32,6 +37,7 @@ const versionSchema = new mongoose.Schema({
   fingerprint: { sha256: String, text_hash: String, page_sizes: String, field_names: String },
   reused_from: { template_id: mongoose.Schema.Types.ObjectId, version: Number, dealer_id: String },
   corrected_at: { type: Date, default: null },
+  proof: { type: mongoose.Schema.Types.Mixed, default: undefined },
   created_by: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   created_by_name: { type: String, default: null },
   created_at: { type: Date, default: Date.now },

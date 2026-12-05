@@ -22,6 +22,7 @@ import { PUT as changeLeadStatus } from '../../conversations/lead/status/route.j
 import { PUT as updateLead } from '../../leads/[id]/route.js';
 import { noteOnLead } from '@lib/deskLog/sync';
 import { describeRemoval, planRemoval, removeCheckIn } from '@lib/deskLog/remove';
+import { CHECKOUT_LABELS } from '@lib/deskLog/constants';
 
 async function staffName(id) {
   if (!id || !mongoose.isValidObjectId(String(id))) return null;
@@ -110,6 +111,25 @@ export async function PATCH(req, { params }) {
     await DeskLogEntry.updateOne({ _id: entry._id }, { $set: { [`checklist.${i}.done`]: done,
       [`checklist.${i}.at`]: now, [`checklist.${i}.by_name`]: byName },
     $push: { history: { field: `checklist: ${entry.checklist[i].item}`, from: !done, to: done, at: now, by, by_name: byName } } });
+    return json({ entry: { id: String(entry._id) }, changed: true });
+  }
+  if (body?.checkout) {
+    const status = body.checkout.status;
+    if (!CHECKOUT_LABELS[status]) return json({ message: 'Pick In showroom, Checked out or Left without buying' }, 400);
+    const at = status === 'in_showroom' ? null : new Date(body.checkout.at || now);
+    if (at && Number.isNaN(at.getTime())) return json({ message: 'The check-out time is not a time' }, 400);
+    if (at && at < new Date(entry.checked_in_at)) return json({ message: 'The check-out time is before the check-in' }, 400);
+    if (at && at.getTime() > now.getTime() + 60000) return json({ message: 'The check-out time is in the future' }, 400);
+    const from = entry.checkout_status ? `${CHECKOUT_LABELS[entry.checkout_status]}${entry.checked_out_at ? ` ${new Date(entry.checked_out_at).toISOString()}` : ''}` : null;
+    const to = `${CHECKOUT_LABELS[status]}${at ? ` ${at.toISOString()}` : ''}`;
+    if (from === to) return json({ entry: { id: String(entry._id) }, changed: false });
+    await DeskLogEntry.updateOne({ _id: entry._id }, { $set: { checkout_status: status, checked_out_at: at },
+      $push: { history: { field: 'check_out', from, to, at: now, by, by_name: byName } } });
+    if (status !== 'in_showroom' && (!entry.checkout_status || entry.checkout_status === 'in_showroom')) {
+      await logActivity({ dealer_id: entry.dealer_id, customer_id: entry.customer_id || null, lead_id: entry.lead_id,
+        actor_type: 'staff', actor_id: by, actor_name: byName, action: 'desk_log_check_out', to: at.toISOString(),
+        detail: status === 'left_without_buying' ? 'left without buying' : null });
+    }
     return json({ entry: { id: String(entry._id) }, changed: true });
   }
   const plan = planChanges(entry, body || {}, { now });

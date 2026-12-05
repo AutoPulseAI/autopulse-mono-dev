@@ -4,6 +4,7 @@ import FormTemplate from '@models/FormTemplate';
 import { actorOf, canManageForms, fail, formsAccess, json, templateSummary } from '@lib/forms/access';
 import { readForm } from '@lib/forms/read';
 import { readAgain } from '@lib/forms/reread';
+import { queueProof } from '@lib/forms/proofCheck';
 import FormCorrection from '@models/FormCorrection';
 import { reuseFor } from '@lib/forms/reuse';
 import { CHECKABLE, SOURCES, isSource, sourceLabel } from '@lib/forms/sources';
@@ -32,7 +33,9 @@ const detail = (t) => {
       text: f.text || null, bold: Boolean(f.bold), font_size: f.font_size || null,
       field_type: f.field_type || 'text', context: f.context || 'buyer', fill_policy: f.fill_policy || (f.source ? 'automatic' : 'person'),
       confidence: f.confidence ?? null, corrected: Boolean(f.corrected), kind: KIND_NAME[f.kind] || 'Blank line',
-      option: f.option || null, group: f.group || null, section: f.section || null })),
+      option: f.option || null, group: f.group || null, section: f.section || null,
+      proof_issue: f.proof_issue || null, proof_fixed: Boolean(f.proof_fixed) })),
+    proof: v.proof ? { status: v.proof.status, at: v.proof.at || null, fixed: (v.proof.fixed || []).length, left: (v.proof.left || []).length, error: v.proof.error || null } : null,
     tables: v.tables || [], form_kind: v.form_kind || 'customer', read_by: v.read_by ? { how: v.read_by.how, model: v.read_by.model || null, at: v.read_by.at || null, retry: Boolean(v.read_by.retry), ai_error: v.read_by.ai_error || null } : null,
     reread: { at: t.ai_reread_at || null, error: t.ai_reread_error || null },
     sources: SOURCES.map((x) => ({ key: x.key, label: `${x.group}: ${x.label}`, sensitive: x.sensitive })),
@@ -92,6 +95,7 @@ function correctFields(v, list) {
       const n = Number(c[k]);
       if (!Number.isFinite(n) || n < 0 || n > 5000 || (['w', 'h'].includes(k) && n < 4)) return { error: `Bad ${k} for blank ${id}` };
       f[k] = Math.round(n * 10) / 10;
+      f.cells = undefined;
     }
     if (f.kind !== 'pdf_field' && (c.h !== undefined || c.add)) f.size = Math.round(Math.max(6, Math.min(12, (f.h || 10) - 2)) * 10) / 10;
     for (const k of ['x', 'y', 'w', 'h']) if (Number.isFinite(f[k])) f[k] = Math.round(f[k] * 10) / 10;
@@ -100,7 +104,7 @@ function correctFields(v, list) {
       || (f.context === 'co_buyer' && !f.source?.startsWith('co_buyer.'))) f.source = null;
     if (!f.source) f.fill_policy = 'person';
     f.bbox = [f.x, f.y, f.x + (f.w || 0), f.y + (f.h || f.size || 0)].map((n) => Math.round(n * 10) / 10);
-    f.corrected = true; f.confidence = 1;
+    f.corrected = true; f.confidence = 1; f.proof_issue = undefined;
     changes.push({ id, action: c.add ? 'added' : 'changed', before, after: { ...f } });
   }
   v.fields = fields;
@@ -127,6 +131,7 @@ export async function PATCH(req, { params }) {
     const done = await readAgain(t, found.dealerId, actor);
     if (done.error) return fail(done.error, done.status || 409);
     await t.save();
+    queueProof(t._id);
     return json(detail(t));
   }
   if (body.name !== undefined) {
@@ -137,12 +142,14 @@ export async function PATCH(req, { params }) {
     }
     if (name !== t.name) { t.history.push({ ...actor, action: 'renamed', detail: `"${t.name}" -> "${name}"` }); t.name = name; }
   }
+  let recheck = false;
   if (body.fields !== undefined) {
     const v = t.versions.find((x) => x.version === t.current_version);
     if (!v) return fail('This form needs to be uploaded again', 409);
     const done = correctFields(v, body.fields);
     if (done.error) return fail(done.error, 422);
     if (done.changes.length) {
+      recheck = true;
       v.corrected_at = new Date();
       t.markModified('versions');
       t.history.push({ ...actor, action: 'blanks corrected', detail: `${done.changes.length} blank(s): `
@@ -160,6 +167,7 @@ export async function PATCH(req, { params }) {
     t.history.push({ ...actor, action: t.active ? 'switched on' : 'switched off' });
   }
   await t.save();
+  if (recheck) queueProof(t._id);
   return json(detail(t));
 }
 
@@ -190,6 +198,7 @@ export async function POST(req, { params }) {
   t.history.push({ ...actor, action: 'new version', detail: `v${version}: ${found2.filename || 'PDF'}, ${fields.length} blanks`
     + `${saved ? ' (same form as before: saved blanks reused)' : ''}` });
   await t.save();
+  queueProof(t._id);
   return json(detail(t));
 }
 

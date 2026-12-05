@@ -8,6 +8,7 @@ import User from "@models/User";
 import { isAuthorizedForDealer } from "@lib/customerListing";
 import { logActivity } from "@lib/activityLog";
 import { NAME_PART_FIELDS, cleanPart, joinName, splitFullName } from "@lib/personName";
+import { CO_BUYER_FIELDS, CO_BUYER_LABELS, coBuyerProblem } from "@lib/coBuyer";
 
 function jsonError(message, status) {
   return NextResponse.json({ message }, { status });
@@ -108,7 +109,7 @@ export async function PUT(req, { params }) {
     }
 
     const DETAIL_FIELDS = { title: 20, nickname: 60, gender: 20, marital_status: 20, birthday: 10, anniversary: 10,
-      spouse_name: 120, note: 1000, co_buyer_name: 120, co_buyer_phone: 20, co_buyer_email: 120 };
+      spouse_name: 120, note: 1000, ...Object.fromEntries(CO_BUYER_FIELDS.map(([k, , max]) => [k, max])) };
     const detailChanges = [];
     if (body.details && typeof body.details === "object") {
       for (const [f, raw] of Object.entries(body.details)) {
@@ -118,6 +119,8 @@ export async function PUT(req, { params }) {
         if (v) updates[`details.${f}`] = v; else unsets[`details.${f}`] = "";
         detailChanges.push({ f, from: existingCustomer.details?.[f] ?? null, to: v || null });
       }
+      const problem = coBuyerProblem(Object.fromEntries(detailChanges.map((c) => [c.f, c.to])));
+      if (problem) return jsonError(problem, 422);
     }
 
     let assignedTo;
@@ -169,7 +172,7 @@ export async function PUT(req, { params }) {
       }
     }
     const DETAIL_LABELS = { title: "title", nickname: "nickname", gender: "gender", marital_status: "marital status",
-      birthday: "birthday", anniversary: "anniversary", spouse_name: "spouse", note: "customer note" };
+      birthday: "birthday", anniversary: "anniversary", spouse_name: "spouse", note: "customer note", ...CO_BUYER_LABELS };
     for (const c of detailChanges) {
       if (String(c.from ?? "") === String(c.to ?? "")) continue;
       await logActivity({ dealer_id: dealerId, customer_id: id, actor_type: "staff", actor_id: currentUser._id,

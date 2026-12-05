@@ -5,10 +5,11 @@ import FormExport from '@models/FormExport';
 import Lead from '@models/Lead';
 import TradeIn from '@models/TradeIn';
 import { actorOf, canSeeFinance, canUseTemplate, fail, formsAccess } from '@lib/forms/access';
-import { collectValues } from '@lib/forms/sources';
+import { collectValues, withPersonalSources } from '@lib/forms/sources';
 import { HAND_ONLY, fillForm } from '@lib/forms/fill';
 import { sourceLabel, ticks } from '@lib/forms/sources';
 import { readFile } from '@lib/forms/storage';
+import { labelKey, saveDetails, savedDetails, typedByLabel, withSaved } from '@lib/forms/details';
 import { customerFamily } from '@lib/customerFamily';
 import { getDealerTimezone } from '@lib/reporting/time';
 
@@ -27,6 +28,7 @@ export async function POST(req) {
   if (!canUseTemplate(user, t)) return fail('Your role cannot use this form', 403);
   const v = (t.versions || []).find((x) => x.version === t.current_version);
   if (!v?.source_file_id || !Array.isArray(v.fields)) return fail('This form needs to be uploaded again in the Forms Library', 409);
+  const fields = withPersonalSources(v.fields);
 
   const customerId = oid(body.customer_id);
   if (!customerId) return fail('customer_id is required', 400);
@@ -36,27 +38,38 @@ export async function POST(req) {
   const trades = await TradeIn.find({ dealer_id: dealerId, customer_id: { $in: family },
     ...(lead ? { lead_id: lead._id } : {}) }).sort({ createdAt: -1 }).limit(5).select('_id').lean();
   let values;
+  const finance = await canSeeFinance(user);
   try {
     ({ values } = await collectValues({ dealerId, customerId, leadId: lead?._id || null, tradeInIds: trades.map((x) => x._id),
-      user, canSeeFinance: await canSeeFinance(user), tz: await getDealerTimezone(dealerId) }));
+      user, canSeeFinance: finance, tz: await getDealerTimezone(dealerId) }));
   } catch (e) { return fail(e.message, e.status || 500); }
+  const saved = await savedDetails(dealerId, customerId, lead?._id);
+  values = withSaved(values, saved, finance);
+  const remembered = typedByLabel(fields, saved, HAND_ONLY);
 
   if (body.check) {
-    return Response.json({ fields: v.fields.map((f, i) => [f, i]).filter(([f]) => f.field_type !== 'replace').map(([f, i]) => {
+    return Response.json({ fields: fields.map((f, i) => [f, i]).filter(([f]) => f.field_type !== 'replace').map(([f, i]) => {
       const auto = Boolean(f.source) && f.fill_policy !== 'person';
       return { id: f.id, n: i + 1, label: f.label || `Blank ${i + 1}`, page: f.page, field_type: f.field_type || 'text',
         hand: HAND_ONLY.includes(f.field_type) && !(auto && f.option), auto, fills_with: auto ? sourceLabel(f.source) : null,
         option: f.option || null, ticked: auto && f.option ? ticks(f, values) : null,
-        value: auto ? (f.option ? (ticks(f, values) ? 'X' : '') : String(values[f.source] ?? '')) : '' };
+        value: auto ? (f.option ? (ticks(f, values) ? 'X' : '') : String(values[f.source] ?? '')) : (remembered[f.id] || ''),
+        remembered: Boolean(!auto && remembered[f.id]) };
     }) });
   }
-  const overrides = body.overrides && typeof body.overrides === 'object' && !Array.isArray(body.overrides)
-    ? Object.fromEntries(Object.entries(body.overrides).filter(([k]) => v.fields.some((f) => f.id === k))
+  const typed = body.overrides && typeof body.overrides === 'object' && !Array.isArray(body.overrides)
+    ? Object.fromEntries(Object.entries(body.overrides).filter(([k]) => fields.some((f) => f.id === k))
       .map(([k, val]) => [k, String(val ?? '').slice(0, 300)])) : {};
-  const { pdf, filled, empty, unprintable } = await fillForm(await readFile(v.source_file_id), v.fields, values, { overrides });
+  const overrides = { ...remembered, ...typed };
+  if (body.remember) {
+    const keep = Object.fromEntries(fields.filter((f) => Object.hasOwn(typed, f.id) && !HAND_ONLY.includes(f.field_type) && f.field_type !== 'replace')
+      .map((f) => [f.source && f.fill_policy !== 'person' ? f.source : labelKey(f.label), typed[f.id]]).filter(([k]) => k));
+    if (Object.keys(keep).length) await saveDetails({ dealerId, customerId, leadId: lead?._id, values: keep, finance, actor: actorOf(user) });
+  }
+  const { pdf, filled, empty, unprintable } = await fillForm(await readFile(v.source_file_id), fields, values, { overrides });
   const actor = actorOf(user);
   await FormExport.create({ dealer_id: dealerId, template_id: t._id, template_name: t.name, template_version: v.version,
-    customer_id: customerId, lead_id: lead?._id || null, filled, typed: Object.keys(overrides).length, by: actor.by, by_name: actor.by_name });
+    customer_id: customerId, lead_id: lead?._id || null, filled, typed: Object.keys(typed).length, by: actor.by, by_name: actor.by_name });
   const name = `${t.name} - ${String(values['customer.full_name'] || 'customer').replace(/[^\w .-]+/g, '')}.pdf`;
   return new Response(pdf, { headers: { 'Content-Type': 'application/pdf', 'Cache-Control': 'no-store',
     'Content-Disposition': `attachment; filename="${encodeURIComponent(name)}"`, 'X-Filled': String(filled),

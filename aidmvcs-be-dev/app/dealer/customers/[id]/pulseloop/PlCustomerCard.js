@@ -9,6 +9,7 @@ import {
   NameEditor, PHONE_LABELS, shortDate, primaryContact,
 } from "../components/CustomerHeader";
 import { liveAddresses } from "../../../../lib/customerAddresses";
+import { CO_BUYER_FIELDS, coBuyerShow, coBuyerFromDms } from "@lib/coBuyer";
 import { customerSince, dateOnly, dateTime, initialsOf, money2, timeWithUs, TIERS } from "./pulseAccess";
 
 const ORIGIN_COLOR = { DealerVault: "#cb5c63", "Inbound Lead": "#476c02", "Inbound & DealerVault": "#a16f3c", Manual: "#5a67d8", Unknown: "#fc9009" };
@@ -77,24 +78,19 @@ function PhoneLine({ phone, onText, leadId, dealerId }) {
 
 function CoBuyer({ customer, dms, putCustomer }) {
   const d = customer.details || {};
-  const fromDms = dms?.co_buyer || null;
-  const dmsName = fromDms ? (fromDms.full_name || [fromDms.first_name, fromDms.last_name].filter(Boolean).join(" ")) : "";
-  const dmsPhone = fromDms?.phones?.[0]?.value || "";
-  const dmsEmail = fromDms?.emails?.[0] || "";
-  const row = (key, label, value, dmsValue, show) => (
-    <Fact label={label}>
-      <InlineField label="" value={value || ""} allowEmpty
-        display={value ? show(value) : dmsValue ? `${show(dmsValue)} (from the DMS)` : "Not set"}
-        onSave={(v) => putCustomer({ details: { [key]: v } })} />
-    </Fact>
-  );
+  const fromDms = coBuyerFromDms(dms);
+  const show = (key, v) => coBuyerShow(key, v, fmtPhone);
   return (
     <div className="pl_section">
       <span className="pl_label"><i className="fa-solid fa-user-group me-1" />Co-buyer</span>
       <div className="pl_facts" style={{ borderTop: 0 }}>
-        {row("co_buyer_name", "Name", d.co_buyer_name, dmsName, (v) => v)}
-        {row("co_buyer_phone", "Phone", d.co_buyer_phone, dmsPhone, (v) => fmtPhone(v))}
-        {row("co_buyer_email", "Email", d.co_buyer_email, dmsEmail, (v) => v)}
+        {CO_BUYER_FIELDS.map(([key, label]) => (
+          <Fact key={key} label={label}>
+            <InlineField label="" value={d[key] || ""} allowEmpty
+              display={d[key] ? show(key, d[key]) : fromDms[key] ? `${show(key, fromDms[key])} (from the DMS)` : "Not set"}
+              onSave={(v) => putCustomer({ details: { [key]: v } })} />
+          </Fact>
+        ))}
       </div>
     </div>
   );
@@ -169,8 +165,8 @@ function CustomerView({ customer, valueSnapshot, dms, deals, repairOrders, leads
             const v = customer.details?.[key] || "";
             return (
               <Fact key={key} label={label}>
-                <InlineField label="" value={v} options={opts.options} inputType={opts.inputType} allowEmpty
-                  display={v ? (opts.options ? nameOf(opts.options, v) : opts.inputType === "date" ? shortDate(v) : v) : "Not set"}
+                <InlineField label="" value={key === "birthday" ? "" : v} options={opts.options} inputType={opts.inputType} allowEmpty
+                  display={v ? (opts.options ? nameOf(opts.options, v) : key === "birthday" ? shortDate(v).replace(/\d{4}$/, "****") : opts.inputType === "date" ? shortDate(v) : v) : "Not set"}
                   onSave={(nv) => putCustomer({ details: { [key]: nv } })} />
               </Fact>
             );
