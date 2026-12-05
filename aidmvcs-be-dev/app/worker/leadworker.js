@@ -14,13 +14,14 @@ import { onLeadStatusChange ,onFollowUpEvent} from '../lib/followupService.js';
 import { checkLeadByIdentifiers } from '../lib/dealersocket-worknote.js';
 import { cancelAllRemindersForLead } from '../lib/appointmentReminderService.js';
 import { linkCustomerToLead } from '../lib/customerResolver.js';
+import { CONTACT_FIELDS, parseContactField, saveContactFields } from '../lib/customerContactFields.js';
 import { aiRouting, getDealerAiMode } from '../lib/ai/aiMode.js';
 import { leadChannel, notifyAiOfNewLead } from '../lib/ai/aiDispatch.js';
 import { releaseAiHold, scheduleAiRelease } from '../lib/ai/aiHoldRelease.js';
 import { holdActive } from '../lib/aiHold.js';
 
 export const processLead = async (job) => {
-  const { leadData, action, dealer, jobData, customerChoice, note } = job.data;
+  const { leadData, action, dealer, jobData, customerChoice, note, contactExtra, contactBy } = job.data;
   await dbConnect();
   if (action === 'ai_release') return releaseAiHold({ leadId: job.data.leadId, until: job.data.until, reason: 'time' });
   
@@ -75,6 +76,18 @@ export const processLead = async (job) => {
       leadId = savedLead._id;
 
       await linkCustomerToLead(savedLead, customerChoice ? { choice: customerChoice } : {});
+      if (contactExtra) {
+        const linked = await Lead.findById(savedLead._id).select('customer_id').lean();
+        const values = {};
+        for (const f of CONTACT_FIELDS) {
+          const parsed = contactExtra[f] ? parseContactField(f, contactExtra[f]) : null;
+          if (parsed && !parsed.error && parsed.value) values[f] = parsed.value;
+        }
+        if (linked?.customer_id && Object.keys(values).length) {
+          await saveContactFields(linked.customer_id, values, { by: contactBy?.id || null, byName: contactBy?.name || null })
+            .catch((e) => console.error('[lead] contact fields not saved', e?.message));
+        }
+      }
       if (note?.text) {
         await Email.create({ sender: note.by || 'Staff', recipient: 'staff', subject: 'Lead Note', mail_content: note.text, dealer_id: String(dealer._id),
           lead_id: savedLead._id, status: 'sent', communication_type: 'note', timestamp: new Date(), is_note: true, internal_use: true,

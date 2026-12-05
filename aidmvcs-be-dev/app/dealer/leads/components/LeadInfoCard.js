@@ -10,6 +10,7 @@ import { DEPARTMENT_NAMES, leadDepartment } from "@lib/departmentNames";
 import LeadJourney from "../../components/LeadJourney";
 import OpportunityMenu from "../../components/OpportunityMenu";
 import CallButton from "../../components/CallButton";
+import { US_STATE_CODES } from "@lib/usStates";
 
 const TYPE_NAMES = { internet: "Internet", phone: "Phone Up", walk_in: "Walk-In" };
 const TYPE_COLOR = { Internet: "#1d6fe0", "Phone Up": "#7c3aed", "Walk-In": "#2fb344", Campaign: "#f7931e" };
@@ -495,8 +496,11 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
                   <Form.Control size="sm" value={contact.vals.city} maxLength={60} onChange={contact.set("city")}
                     {...typed} /></Form.Group>
                 <Form.Group className="col-3"><Form.Label className="mb-0">State</Form.Label>
-                  <Form.Control size="sm" value={contact.vals.state} maxLength={20} onChange={contact.set("state")}
-                    {...typed} /></Form.Group>
+                  <Form.Select size="sm" value={contact.vals.state} onChange={contact.set("state")}>
+                    <option value="">-</option>
+                    {contact.vals.state && !US_STATE_CODES.includes(contact.vals.state) && <option value={contact.vals.state}>{contact.vals.state}</option>}
+                    {US_STATE_CODES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </Form.Select></Form.Group>
                 <Form.Group className="col-4"><Form.Label className="mb-0">Zip</Form.Label>
                   <Form.Control size="sm" value={contact.vals.zip} maxLength={10} inputMode="numeric" onChange={contact.set("zip")}
                     {...typed} /></Form.Group>
