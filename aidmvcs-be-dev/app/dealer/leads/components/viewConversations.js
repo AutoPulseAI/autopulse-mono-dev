@@ -995,7 +995,7 @@ export default function ViewConversations({
 
             <Col xxl={tabbed ? 12 : 8} lg={tabbed ? 12 : 7} md={tabbed ? 12 : 7}
               className={tabbed ? "inbox_chat lp_center" : ""}>
-              {tabbed && <EngagementProgress times={lp.times} timezone={dealerTimezone} />}
+              {tabbed && <EngagementProgress times={lp.times} status={leadData?.fe_lead_status || lead?.fe_lead_status} showed={Boolean(leadData?.appointment_showed_at || lead?.appointment_showed_at)} timezone={dealerTimezone} />}
               <div className="position-relative mb-2">
                 {isNavigating && (
                   <div

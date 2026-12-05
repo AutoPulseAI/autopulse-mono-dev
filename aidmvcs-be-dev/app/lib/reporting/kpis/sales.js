@@ -4,6 +4,7 @@
 // the Desk Log is in daily use.
 import { statusRegexFor } from '../normalize.js';
 import { minutesInStage } from '../../deskLog/deskLog.js';
+import { reasonLabel } from '../../deskLog/constants.js';
 import { KIND, LEAD_COLUMNS, LEAD_FILTERS, STATE, collection, dealerForms, firstStatusChangeLeads, leadRows,
   leadsByIds, localDateTime, localDay, memo, notYet, passingLeads, windowFor } from './common.js';
 import { shared } from './executive.js';
@@ -42,11 +43,11 @@ export async function deskVisits(args, ctx) {
     return rows.map((r, i) => {
       const v = withLead[i];
       return { ...r, id: String(v._id), checked_in: localDateTime(v.checked_in_at, w.tz), stage: v.stage || '',
-        outcome: v.outcome || '', unsold_reason: v.unsold_reason || '', _open_minutes: v.outcome ? null
+        outcome: v.outcome || '', unsold_reason: reasonLabel(v.unsold_reason) || '', _open_minutes: v.outcome ? null
           : minutesInStage(v, ctx.now || new Date()),
         _reached: Object.fromEntries([...stageTimes(v)].map(([stage, d]) => [stage, d.getTime()])),
         _appraisal: appraisalVisits(v, w.tz),
-        _g: { ...r._g, outcome: v.outcome || 'Open', reason: v.unsold_reason || 'None', stage: v.stage || 'No stage' } };
+        _g: { ...r._g, outcome: v.outcome || 'Open', reason: reasonLabel(v.unsold_reason) || 'None', stage: v.stage || 'No stage' } };
     });
   });
 }

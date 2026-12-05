@@ -3,11 +3,11 @@
 // Studio (Cadences > Unsold has the message per reason) - never here, so a dealership can't steer the AI.
 //   alert_managers  per outcome / unsold reason: the dealership's managers get an email / text when a visit gets it
 //   checklist       the Sold Pending delivery checklist (SOW Deliverable J), copied to the visit and ticked off there
-import { UNSOLD_REASONS } from './constants.js';
+import { UNSOLD_REASONS, reasonLabel } from './constants.js';
 
 export const OUTCOME_KEYS = Object.freeze([
   ['SOLD PENDING', 'Sold Pending'], ['SOLD DELIVERED', 'Sold Delivered'],
-  ...Object.values(UNSOLD_REASONS).map((r) => [`UNSOLD|${r}`, `Unsold - ${r}`]),
+  ...Object.values(UNSOLD_REASONS).map((r) => [`UNSOLD|${r}`, `Unsold - ${reasonLabel(r)}`]),
 ]);
 export const outcomeKey = (outcome, reason) => (outcome === 'UNSOLD' ? `UNSOLD|${reason}` : outcome);
 

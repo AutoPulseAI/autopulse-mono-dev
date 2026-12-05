@@ -311,6 +311,8 @@ export async function PUT(request) {
       // G-017-023: the Desk Log's unsold reason, kept on the lead (null when there is none or it isn't Unsold).
       updateDoc.unsold_reason = manager_outcome === 'Unsold' && UNSOLD_REASONS_FOR_AI.includes(unsold_reason)
         ? unsold_reason : null;
+    } else {
+      updateDoc.unsold_reason = status === 'DND' && unsold_reason === 'DND' ? 'DND' : null;
     }
 
     if ((manager_outcome || status) === 'Sold Pending') {
@@ -472,7 +474,7 @@ export async function PUT(request) {
     if (updated && !from_desk_log && String(originalLead?.fe_lead_status || '') !== String(updated.fe_lead_status || '')) {
       const { syncDeskLogFromLead } = await import('@lib/deskLog/sync');
       await syncDeskLogFromLead({ leadId: updated._id, status: updated.fe_lead_status, unsoldReason: updateDoc.unsold_reason,
-        via: 'leads_page', actorId: messageBy, actorName });
+        previousStatus: originalLead?.fe_lead_status || null, via: 'leads_page', actorId: messageBy, actorName });
     }
 
     // Create appointment reminders if booking was created/updated
