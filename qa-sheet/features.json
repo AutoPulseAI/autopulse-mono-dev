@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T19:53:57.149Z",
+ "generatedAt": "2026-12-05T20:51:40.667Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-05T13:08:40.170Z",
  "totals": {
   "sections": 88,
-  "features": 339,
+  "features": 340,
   "buttons": 1308,
   "fields": 423
  },
@@ -9639,6 +9639,40 @@
      "code": "TAS-09"
     },
     {
+     "id": "dealer/ai/actions.f.call-dropdown-outcome",
+     "title": "Call button: Call or Record an outcome; the outcome completes the lead's call task",
+     "about": "User, 6 Dec 2026: one central place for what was done with a lead.",
+     "steps": [
+      "On a test lead with an open call task press Call: the menu shows Call [number] and Record an outcome.",
+      "Pick Record an outcome, choose Spoke with the customer, Save.",
+      "On another test lead with a task, record No answer.",
+      "Open Tasks and the lead's Next Action."
+     ],
+     "expect": "Call [number] dials as before and asks for the outcome afterwards; Record an outcome opens the same box without dialing. Spoke with the customer: a note on the lead, the lead's open call task(s) marked done, the status becomes Contacted - No Next Action and the cadence carries on. No answer / voicemail / other: note saved, task done, status unchanged. Wrong number: the number is marked invalid. The same rules apply when the outcome is recorded on the Tasks page without picking a lead outcome.",
+     "stepParts": [
+      [
+       "On a test lead with an open call task press Call: the menu shows Call [number] and Record an outcome"
+      ],
+      [
+       "Pick Record an outcome, choose Spoke with the customer, Save"
+      ],
+      [
+       "On another test lead with a task, record No answer"
+      ],
+      [
+       "Open Tasks and the lead's Next Action"
+      ]
+     ],
+     "expectList": [
+      "Call [number] dials as before and asks for the outcome afterwards",
+      "Record an outcome opens the same box without dialing. Spoke with the customer: a note on the lead, the lead's open call task(s) marked done, the status becomes Contacted - No Next Action and the cadence carries on. No answer / voicemail / other: note saved, task done, status unchanged. Wrong number: the number is marked invalid. The same rules apply when the outcome is recorded on the Tasks page without picking a lead outcome"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-10"
+    },
+    {
      "id": "dealer/ai/actions.f.ai-and-team-next",
      "title": "Lead: AI next and Team next are always shown",
      "about": "User, 5 Dec 2026: staff must always see what the AI does next and what the team does next; no lead with no next step.",
@@ -9661,7 +9695,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-10"
+     "code": "TAS-11"
     },
     {
      "id": "dealer/ai/actions.f.progress-unsold",
@@ -9687,7 +9721,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-11"
+     "code": "TAS-12"
     },
     {
      "id": "dealer/ai/actions.f.betsy-unsold-cadence",
@@ -9718,7 +9752,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-12"
+     "code": "TAS-13"
     },
     {
      "id": "dealer/ai/actions.f.tasks",
@@ -9747,7 +9781,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-13"
+     "code": "TAS-14"
     },
     {
      "id": "dealer/ai/actions.f.stuck",
@@ -9768,7 +9802,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-14"
+     "code": "TAS-15"
     },
     {
      "id": "dealer/ai/actions.f.stuck-no-contact",
@@ -9793,7 +9827,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-15"
+     "code": "TAS-16"
     },
     {
      "id": "dealer/ai/actions.f.tasks-match-tile",
@@ -9819,7 +9853,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-16"
+     "code": "TAS-17"
     },
     {
      "id": "dealer/ai/actions.f.task-past-time",
@@ -9843,7 +9877,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-17"
+     "code": "TAS-18"
     },
     {
      "id": "dealer/ai/actions.f.task-owner-default",
@@ -9868,7 +9902,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-18"
+     "code": "TAS-19"
     },
     {
      "id": "dealer/ai/actions.f.task-due-popup",
@@ -9893,7 +9927,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-19"
+     "code": "TAS-20"
     },
     {
      "id": "dealer/ai/actions.f.board",
@@ -9913,7 +9947,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-20"
+     "code": "TAS-21"
     },
     {
      "id": "dealer/ai/actions.t.G-025",
@@ -9927,7 +9961,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-21"
+     "code": "TAS-22"
     },
     {
      "id": "dealer/ai/actions.t.G-028",
@@ -9941,7 +9975,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-22"
+     "code": "TAS-23"
     },
     {
      "id": "dealer/ai/actions.t.M-5.1",
@@ -9955,7 +9989,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-23"
+     "code": "TAS-24"
     }
    ],
    "buttons": [

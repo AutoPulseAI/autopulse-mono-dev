@@ -83,20 +83,61 @@ async def check_before_dialling(task_id: str, dealer_id: str = Query(...)) -> di
     return {k: _iso(v) for k, v in {**window, "log_id": decision.log_id}.items()}
 
 
+def default_lead_outcome(outcome: str | None, lead_outcome: str | None) -> str | None:
+    if lead_outcome:
+        return lead_outcome
+    return {"connected": "contact_no_action", "wrong_number": "wrong_number"}.get(outcome or "", "no_contact")
+
+
+async def _close_other_open(db: Any, lead_id: str, keep_id: Any, *, outcome: str | None, by: str | None) -> int:
+    from upsell_agent import clock
+    result = await db.collection(AI_CALL_TASKS_COLLECTION).update_many(
+        {"lead_id": lead_id, "status": call_tasks.OPEN, "_id": {"$ne": keep_id}},
+        {"$set": {"status": call_tasks.COMPLETED, "outcome": outcome, "closed_reason": "the customer was called",
+                  "closed_by": by, "closed_at": clock.now()}})
+    return result.modified_count
+
+
 async def _resolve(task_id: str, body: Resolution, status: str) -> dict[str, Any]:
     db = dealer_scoped_db(body.dealer_id)
     task = await call_tasks.resolve(db, task_id, status=status, outcome=body.outcome, note=body.note, by=body.by)
     if task is None:
         raise HTTPException(status_code=404, detail="no call task with that id")
     out = view(task)
-    if status == call_tasks.COMPLETED and body.lead_outcome and not task.get("lead_outcome"):
-        applied = await call_outcomes.apply(db, task, body.lead_outcome, follow_up=body.follow_up,
+    lead_outcome = default_lead_outcome(body.outcome, body.lead_outcome) if status == call_tasks.COMPLETED else None
+    if status == call_tasks.COMPLETED:
+        out["other_tasks_closed"] = await _close_other_open(db, task["lead_id"], task["_id"], outcome=body.outcome,
+                                                            by=body.by)
+    if lead_outcome and not task.get("lead_outcome"):
+        applied = await call_outcomes.apply(db, task, lead_outcome, follow_up=body.follow_up,
                                             opt_out_scope=body.opt_out_scope, by=body.by)
         await db.collection(AI_CALL_TASKS_COLLECTION).update_one(
-            {"_id": task["_id"]}, {"$set": {"lead_outcome": body.lead_outcome}})
-        out["lead_outcome"] = body.lead_outcome
+            {"_id": task["_id"]}, {"$set": {"lead_outcome": lead_outcome}})
+        out["lead_outcome"] = lead_outcome
         out["applied"] = _plain(applied)
     return out
+
+
+class LoggedCall(Resolution):
+    lead_id: str
+    phone: str | None = None
+
+
+@router.post("/log-call")
+async def log_call(body: LoggedCall) -> dict[str, Any]:
+    db = dealer_scoped_db(body.dealer_id)
+    open_task = await db.collection(AI_CALL_TASKS_COLLECTION).find_one(
+        {"lead_id": body.lead_id, "status": call_tasks.OPEN}, sort=[("opened_at", 1)])
+    if open_task is not None:
+        return {"task": True, **await _resolve(str(open_task["_id"]), body, call_tasks.COMPLETED)}
+    from upsell_agent import clock
+    state = await db.collection("ai_lead_state").find_one({"lead_id": body.lead_id}) or {}
+    pseudo = {"_id": f"logged-{int(clock.now().timestamp())}", "lead_id": body.lead_id,
+              "customer_id": state.get("customer_id"), "phone": body.phone}
+    lead_outcome = default_lead_outcome(body.outcome, body.lead_outcome)
+    applied = await call_outcomes.apply(db, pseudo, lead_outcome, follow_up=body.follow_up,
+                                        opt_out_scope=body.opt_out_scope, by=body.by)
+    return {"task": False, "lead_outcome": lead_outcome, "applied": _plain(applied)}
 
 
 def _plain(value: Any) -> Any:
