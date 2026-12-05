@@ -1354,7 +1354,8 @@ _PRICE_OFFER = re.compile(
 async def _alert_price_offer(db: DealerScopedDatabase, platform: Any, lead_id: str | None, customer_id: str | None,
                              text: str | None, turn_id: str) -> None:
     """The customer names a price they'd pay: staff are told at once, with their words."""
-    if not lead_id or not text or not (m := _PRICE_OFFER.search(text)):
+    from upsell_agent.agent.lifecycle import is_lead_document
+    if not lead_id or not text or is_lead_document(text) or not (m := _PRICE_OFFER.search(text)):
         return
     from upsell_agent.agent import crm_notes
     await crm_notes.write(db, lead_id=lead_id, kind="price_offer", key=f"price_offer:{turn_id}", platform=platform,

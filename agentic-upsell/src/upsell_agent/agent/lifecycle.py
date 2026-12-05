@@ -247,12 +247,21 @@ def label(stage: Stage | str | None) -> str | None:
     return STAGE_LABELS[found] if found else None
 
 
+_LEAD_DOCUMENT = re.compile(r"<\?xml|<\?adf|<adf[\s>]|<prospect[\s>]", re.IGNORECASE)
+
+
+def is_lead_document(text: str | None) -> bool:
+    return bool(_LEAD_DOCUMENT.search(text or ""))
+
+
 def is_meaningful_reply(text: str | None) -> tuple[bool, str]:
     """(meaningful, why). The client's definition (scope Q10): a verified
     two-way interaction where the customer gave info, intent, a question, an
     objection, availability or another relevant response. An auto-reply isn't
     one; neither is a message with no words (an emoji, a blank)."""
     body = (text or "").strip()
+    if is_lead_document(body):
+        return False, "it is a lead form (ADF), not a reply"
     # Any language's letters (Junling Fan, 2 Nov 2026: "是的" and "车的资料发给我看下" counted as "no words", and her lead
     # moved to Contacted only at "9点左右" - for the 9).
     if not re.search(r"[^\W_]", body):
