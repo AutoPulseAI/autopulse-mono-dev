@@ -294,7 +294,16 @@ function UndoReassign({ lead, onSaved }) {
 const digits = (v) => { const d = String(v || "").replace(/\D/g, ""); return d.length === 11 && d[0] === "1" ? d.slice(1) : d; };
 const showPhone = (v) => (/^\d{10}$/.test(v) ? `(${v.slice(0, 3)}) ${v.slice(3, 6)}-${v.slice(6)}` : v || "");
 const ADDRESS_FIELDS = ["line1", "city", "state", "zip", "county"];
-const CO_BUYER = { cb_name: "co_buyer_name", cb_phone: "co_buyer_phone", cb_email: "co_buyer_email" };
+const CO_BUYER = { cb_name: "co_buyer_name", cb_phone: "co_buyer_phone", cb_email: "co_buyer_email", cb_line1: "co_buyer_address",
+  cb_city: "co_buyer_city", cb_state: "co_buyer_state", cb_zip: "co_buyer_zip", cb_county: "co_buyer_county",
+  dl_number: "dl_number", dl_state: "dl_state", cb_dl_number: "co_buyer_dl_number", cb_dl_state: "co_buyer_dl_state" };
+const StateSelect = ({ value, onChange }) => (
+  <Form.Select size="sm" value={value} onChange={onChange}>
+    <option value="">-</option>
+    {value && !US_STATE_CODES.includes(value) && <option value={value}>{value}</option>}
+    {US_STATE_CODES.map((c) => <option key={c} value={c}>{c}</option>)}
+  </Form.Select>
+);
 const maskedDob = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? `${v.slice(5, 7)}/${v.slice(8, 10)}/****` : "");
 const labelledPhone = (cu, label) => showPhone((cu?.phones || []).find((p) => p.label === label)?.value || "");
 const mainAddress = (cu) => {
@@ -306,7 +315,8 @@ const contactValues = (cu) => {
   return { work: labelledPhone(cu, "work"), home: labelledPhone(cu, "home"),
     ...Object.fromEntries(ADDRESS_FIELDS.map((k) => [k, str(a?.[k])])),
     ...Object.fromEntries(Object.entries(CO_BUYER).map(([k, f]) => [k, str(cu?.details?.[f])])),
-    dob: "", dobOpen: !cu?.details?.birthday, ssn: "", ssnOpen: !cu?.ssn_last4 };
+    dob: "", dobOpen: !cu?.details?.birthday, ssn: "", ssnOpen: !cu?.ssn_last4,
+    cb_dob: "", cb_dobOpen: !cu?.details?.co_buyer_birthday, cb_ssn: "", cb_ssnOpen: !cu?.co_buyer_ssn_last4 };
 };
 
 function useCustomerContact(lead) {
@@ -368,6 +378,7 @@ function useCustomerContact(lead) {
     const details = Object.fromEntries(Object.entries(CO_BUYER).filter(([k, f]) => v[k].trim() !== str(cu.details?.[f]).trim())
       .map(([k, f]) => [f, v[k].trim()]));
     if (v.dobOpen && v.dob && v.dob !== cu.details?.birthday) details.birthday = v.dob;
+    if (v.cb_dobOpen && v.cb_dob && v.cb_dob !== cu.details?.co_buyer_birthday) details.co_buyer_birthday = v.cb_dob;
     if (!Object.keys(details).length) return true;
     setMsg({ busy: true });
     const res = await fetch(base, { method: "PUT", headers: auth(), body: JSON.stringify({ dealer_id: lead.dealer_id, details }) });
@@ -375,19 +386,21 @@ function useCustomerContact(lead) {
     if (!res.ok) { setMsg({ error: data.message || `Could not save the co-buyer (${res.status})` }); return false; }
     const next = { ...cu, details: { ...(cu.details || {}), ...details } };
     setCust(next); setMsg(null);
-    setVals((f) => ({ ...f, dob: "", dobOpen: !next.details.birthday }));
+    setVals((f) => ({ ...f, dob: "", dobOpen: !next.details.birthday, cb_dob: "", cb_dobOpen: !next.details.co_buyer_birthday }));
     return true;
   };
 
-  const saveSsn = async () => {
+  const saveSsn = async (co = false) => {
     const v = valsRef.current;
-    if (!v?.ssnOpen || !v.ssn.trim()) return true;
+    const [k, open, last4] = co ? ["cb_ssn", "cb_ssnOpen", "co_buyer_ssn_last4"] : ["ssn", "ssnOpen", "ssn_last4"];
+    if (!v?.[open] || !v[k].trim()) return true;
     setMsg({ busy: true });
-    const res = await fetch(`${base}/ssn`, { method: "PUT", headers: auth(), body: JSON.stringify({ dealer_id: lead.dealer_id, ssn: v.ssn }) });
+    const res = await fetch(`${base}/ssn`, { method: "PUT", headers: auth(),
+      body: JSON.stringify({ dealer_id: lead.dealer_id, ssn: v[k], ...(co ? { who: "co_buyer" } : {}) }) });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) { setMsg({ error: data.message || `Could not save the SSN (${res.status})` }); return false; }
-    setCust((c) => ({ ...c, ssn_last4: data.ssn_last4 })); setMsg(null);
-    setVals((f) => ({ ...f, ssn: "", ssnOpen: !data.ssn_last4 }));
+    if (!res.ok) { setMsg({ error: data.message || `Could not save the ${co ? "co-buyer " : ""}SSN (${res.status})` }); return false; }
+    setCust((c) => ({ ...c, [last4]: data[last4] })); setMsg(null);
+    setVals((f) => ({ ...f, [k]: "", [open]: !data[last4] }));
     return true;
   };
 
@@ -412,6 +425,9 @@ function useCustomerContact(lead) {
     if (filled && (!v.line1.trim() || !v.city.trim())) return "Street and city are needed to save the address";
     if (v.ssnOpen && v.ssn.trim() && v.ssn.replace(/\D/g, "").length !== 9) return "The SSN needs 9 digits";
     if (v.dobOpen && v.dob && (!/^\d{4}-\d{2}-\d{2}$/.test(v.dob) || v.dob > new Date().toISOString().slice(0, 10))) return "The date of birth is not a past date";
+    if (v.cb_zip.trim() && !/^\d{5}(-\d{4})?$/.test(v.cb_zip.trim())) return "The co-buyer ZIP must be 5 digits";
+    if (v.cb_ssnOpen && v.cb_ssn.trim() && v.cb_ssn.replace(/\D/g, "").length !== 9) return "The co-buyer SSN needs 9 digits";
+    if (v.cb_dobOpen && v.cb_dob && (!/^\d{4}-\d{2}-\d{2}$/.test(v.cb_dob) || v.cb_dob > new Date().toISOString().slice(0, 10))) return "The co-buyer date of birth is not a past date";
     return null;
   };
 
@@ -419,8 +435,9 @@ function useCustomerContact(lead) {
   return { ready: Boolean(base && vals), vals, msg, load, reset, set,
     check: () => { const m = problem(); if (m) setMsg({ error: m }); return !m; },
     open: (k) => setVals((f) => ({ ...f, [k]: true })),
-    masked: { dob: maskedDob(cust?.details?.birthday), ssn: cust?.ssn_last4 ? `***-**-${cust.ssn_last4}` : "" },
-    saveAll: async () => (await savePhone("work")) && (await savePhone("home")) && (await saveAddress()) && (await saveCoBuyer()) && saveSsn() };
+    masked: { dob: maskedDob(cust?.details?.birthday), ssn: cust?.ssn_last4 ? `***-**-${cust.ssn_last4}` : "",
+      cb_dob: maskedDob(cust?.details?.co_buyer_birthday), cb_ssn: cust?.co_buyer_ssn_last4 ? `***-**-${cust.co_buyer_ssn_last4}` : "" },
+    saveAll: async () => (await savePhone("work")) && (await savePhone("home")) && (await saveAddress()) && (await saveCoBuyer()) && (await saveSsn()) && saveSsn(true) };
 }
 
 export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onStatusClick, settingsOnly = false, variant = "card", editTick = 0 }) {
@@ -533,7 +550,7 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
                     <Form.Control size="sm" type="date" value={contact.vals.dob} max={new Date().toISOString().slice(0, 10)}
                       onChange={contact.set("dob")} {...typed} />
                   ) : (
-                    <div className="d-flex align-items-center gap-2"><span className="form-control form-control-sm bg-light">{contact.masked.dob}</span>
+                    <div className="d-flex align-items-center gap-2" style={{ minHeight: 31 }}><span className="text-nowrap">{contact.masked.dob}</span>
                       <Button size="sm" variant="link" className="p-0 text-nowrap" onClick={() => contact.open("dobOpen")}>Change</Button></div>
                   )}</Form.Group>
                 <Form.Group className="col-6"><Form.Label className="mb-0">SSN</Form.Label>
@@ -541,9 +558,14 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
                     <Form.Control size="sm" type="password" autoComplete="off" inputMode="numeric" value={contact.vals.ssn} maxLength={11}
                       placeholder="9 digits" onChange={contact.set("ssn")} {...typed} />
                   ) : (
-                    <div className="d-flex align-items-center gap-2"><span className="form-control form-control-sm bg-light">{contact.masked.ssn}</span>
+                    <div className="d-flex align-items-center gap-2" style={{ minHeight: 31 }}><span className="text-nowrap">{contact.masked.ssn}</span>
                       <Button size="sm" variant="link" className="p-0 text-nowrap" onClick={() => contact.open("ssnOpen")}>Change</Button></div>
                   )}</Form.Group>
+                <Form.Group className="col-8"><Form.Label className="mb-0">Driver&apos;s license #</Form.Label>
+                  <Form.Control size="sm" value={contact.vals.dl_number} maxLength={30} autoComplete="off" onChange={contact.set("dl_number")}
+                    {...typed} /></Form.Group>
+                <Form.Group className="col-4"><Form.Label className="mb-0">License state</Form.Label>
+                  <StateSelect value={contact.vals.dl_state} onChange={contact.set("dl_state")} /></Form.Group>
                 <div className="col-12 fw-semibold mt-2">Co-buyer</div>
                 <Form.Group className="col-12"><Form.Label className="mb-0">Co-buyer name</Form.Label>
                   <Form.Control size="sm" value={contact.vals.cb_name} maxLength={120} onChange={contact.set("cb_name")}
@@ -554,6 +576,45 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
                 <Form.Group className="col-6"><Form.Label className="mb-0">Co-buyer email</Form.Label>
                   <Form.Control size="sm" type="email" value={contact.vals.cb_email} maxLength={120} onChange={contact.set("cb_email")}
                     {...typed} /></Form.Group>
+                <Form.Group className="col-12"><Form.Label className="mb-0">Co-buyer street address</Form.Label>
+                  <Form.Control size="sm" value={contact.vals.cb_line1} maxLength={160} onChange={contact.set("cb_line1")}
+                    {...typed} /></Form.Group>
+                <Form.Group className="col-5"><Form.Label className="mb-0">Co-buyer city</Form.Label>
+                  <Form.Control size="sm" value={contact.vals.cb_city} maxLength={60} onChange={contact.set("cb_city")}
+                    {...typed} /></Form.Group>
+                <Form.Group className="col-3"><Form.Label className="mb-0">State</Form.Label>
+                  <Form.Select size="sm" value={contact.vals.cb_state} onChange={contact.set("cb_state")}>
+                    <option value="">-</option>
+                    {contact.vals.cb_state && !US_STATE_CODES.includes(contact.vals.cb_state) && <option value={contact.vals.cb_state}>{contact.vals.cb_state}</option>}
+                    {US_STATE_CODES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </Form.Select></Form.Group>
+                <Form.Group className="col-4"><Form.Label className="mb-0">Zip</Form.Label>
+                  <Form.Control size="sm" value={contact.vals.cb_zip} maxLength={10} inputMode="numeric" onChange={contact.set("cb_zip")}
+                    {...typed} /></Form.Group>
+                <Form.Group className="col-12"><Form.Label className="mb-0">Co-buyer county</Form.Label>
+                  <Form.Control size="sm" value={contact.vals.cb_county} maxLength={60} onChange={contact.set("cb_county")}
+                    {...typed} /></Form.Group>
+                <Form.Group className="col-6"><Form.Label className="mb-0">Co-buyer date of birth</Form.Label>
+                  {contact.vals.cb_dobOpen ? (
+                    <Form.Control size="sm" type="date" value={contact.vals.cb_dob} max={new Date().toISOString().slice(0, 10)}
+                      onChange={contact.set("cb_dob")} {...typed} />
+                  ) : (
+                    <div className="d-flex align-items-center gap-2" style={{ minHeight: 31 }}><span className="text-nowrap">{contact.masked.cb_dob}</span>
+                      <Button size="sm" variant="link" className="p-0 text-nowrap" onClick={() => contact.open("cb_dobOpen")}>Change</Button></div>
+                  )}</Form.Group>
+                <Form.Group className="col-6"><Form.Label className="mb-0">Co-buyer SSN</Form.Label>
+                  {contact.vals.cb_ssnOpen ? (
+                    <Form.Control size="sm" type="password" autoComplete="off" inputMode="numeric" value={contact.vals.cb_ssn} maxLength={11}
+                      placeholder="9 digits" onChange={contact.set("cb_ssn")} {...typed} />
+                  ) : (
+                    <div className="d-flex align-items-center gap-2" style={{ minHeight: 31 }}><span className="text-nowrap">{contact.masked.cb_ssn}</span>
+                      <Button size="sm" variant="link" className="p-0 text-nowrap" onClick={() => contact.open("cb_ssnOpen")}>Change</Button></div>
+                  )}</Form.Group>
+                <Form.Group className="col-8"><Form.Label className="mb-0">Co-buyer driver&apos;s license #</Form.Label>
+                  <Form.Control size="sm" value={contact.vals.cb_dl_number} maxLength={30} autoComplete="off" onChange={contact.set("cb_dl_number")}
+                    {...typed} /></Form.Group>
+                <Form.Group className="col-4"><Form.Label className="mb-0">License state</Form.Label>
+                  <StateSelect value={contact.vals.cb_dl_state} onChange={contact.set("cb_dl_state")} /></Form.Group>
               </div>
             </div>
           )}

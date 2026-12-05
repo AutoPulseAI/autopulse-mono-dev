@@ -24,7 +24,13 @@ export const SOURCES = Object.freeze([
   ['customer.address_full', 'Customer', 'Full address (one line)'], ['customer.city_state_zip', 'Customer', 'City, state ZIP'], ['customer.county', 'Customer', 'County'],
   ['customer.home_phone', 'Customer', 'Home phone'], ['customer.work_phone', 'Customer', 'Work phone'],
   ['customer.dob', 'Customer', 'Date of birth'], ['customer.ssn', 'Customer', 'Social Security number', true],
+  ['customer.dl_number', 'Customer', "Driver's license #"], ['customer.dl_state', 'Customer', 'License state'],
   ['co_buyer.name', 'Co-buyer', 'Name'], ['co_buyer.phone', 'Co-buyer', 'Phone'], ['co_buyer.email', 'Co-buyer', 'Email'],
+  ['co_buyer.address_line', 'Co-buyer', 'Street address'], ['co_buyer.city', 'Co-buyer', 'City'], ['co_buyer.state', 'Co-buyer', 'State'],
+  ['co_buyer.zip', 'Co-buyer', 'ZIP'], ['co_buyer.city_state_zip', 'Co-buyer', 'City, state ZIP'],
+  ['co_buyer.address_full', 'Co-buyer', 'Full address (one line)'], ['co_buyer.county', 'Co-buyer', 'County'],
+  ['co_buyer.dob', 'Co-buyer', 'Date of birth'], ['co_buyer.ssn', 'Co-buyer', 'Social Security number', true],
+  ['co_buyer.dl_number', 'Co-buyer', "Driver's license #"], ['co_buyer.dl_state', 'Co-buyer', 'License state'],
   ['vehicle.year', 'Vehicle', 'Year'], ['vehicle.make', 'Vehicle', 'Make'], ['vehicle.model', 'Vehicle', 'Model'],
   ['vehicle.trim', 'Vehicle', 'Trim'], ['vehicle.vin', 'Vehicle', 'VIN'], ['vehicle.stock_number', 'Vehicle', 'Stock #'],
   ['vehicle.description', 'Vehicle', 'Year make model trim'], ['vehicle.color', 'Vehicle', 'Color'], ['vehicle.make_model', 'Vehicle', 'Make / model'],
@@ -78,20 +84,27 @@ function primary(list) {
 }
 
 
+const dobText = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? `${v.slice(5, 7)}/${v.slice(8, 10)}/${v.slice(0, 4)}` : '');
 const ssnText = (v) => (/^\d{9}$/.test(String(v || '')) ? `${v.slice(0, 3)}-${v.slice(3, 5)}-${v.slice(5)}` : '');
 
-const PERSONAL = [[/\bco ?(buyer|purchaser|applicant|signer)\b/, null], [/\b(dob|date of birth|birth ?date)\b/, 'customer.dob'], [/\b(ssn|social security)\b/, 'customer.ssn']];
+const CO = /\bco ?(buyer|purchaser|applicant|signer)\b/;
+export const DL_STATE = /\b(driver'?s?|dl|licen[cs]e)\b.*\b(state|st)\b|\bstate of (issue|licen[cs]e)\b|\bissuing state\b/;
+export const DL_NUMBER = /\bdriver'?s?( licen[cs]e)?\b|\bdl\b|^licen[cs]e( (no|number|#))?$/;
+const CO_PERSONAL = [[DL_STATE, 'co_buyer.dl_state'], [DL_NUMBER, 'co_buyer.dl_number'], [/\b(d ?o ?b|date of birth|birth ?date)\b/, 'co_buyer.dob'], [/\b(ssn|social security)\b/, 'co_buyer.ssn'],
+  [/\bcounty\b/, 'co_buyer.county'], [/\bcity\W+(state|st)\W.*\bzip\b/, 'co_buyer.city_state_zip'], [/\b(street|address)\b/, 'co_buyer.address_full'],
+  [/\bcity\b/, 'co_buyer.city'], [/\bstate\b/, 'co_buyer.state'], [/\b(zip|postal)\b/, 'co_buyer.zip']];
+const PERSONAL = [[DL_STATE, 'customer.dl_state'], [DL_NUMBER, 'customer.dl_number'], [/\b(d ?o ?b|date of birth|birth ?date)\b/, 'customer.dob'], [/\b(ssn|social security)\b/, 'customer.ssn']];
 export function withPersonalSources(fields) {
   return (fields || []).map((f) => {
     if (f.source || ['signature', 'initials', 'checkbox', 'radio', 'replace'].includes(f.field_type)) return f;
     const l = String(f.label || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ');
-    const hit = PERSONAL.find(([re]) => re.test(l));
+    const hit = (CO.test(l) ? CO_PERSONAL : PERSONAL).find(([re]) => re.test(l));
     return hit?.[1] ? { ...f, source: hit[1], fill_policy: 'automatic' } : f;
   });
 }
 
 export async function collectValues({ dealerId, customerId, leadId, tradeInIds = [], user, canSeeFinance, tz }) {
-  const customer = await Customer.findOne({ _id: customerId, dealer_id: dealerId }).select('+ssn_enc').lean();
+  const customer = await Customer.findOne({ _id: customerId, dealer_id: dealerId }).select('+ssn_enc +co_buyer_ssn_enc').lean();
   if (!customer) throw Object.assign(new Error('Customer not found'), { status: 404 });
   const lead = leadId ? await Lead.findOne({ _id: oidOrNull(leadId), dealer_id: dealerId }).lean() : null;
   if (leadId && !lead) throw Object.assign(new Error('That lead is not one of this dealership\'s'), { status: 404 });
@@ -138,10 +151,18 @@ export async function collectValues({ dealerId, customerId, leadId, tradeInIds =
     'customer.address_full': [street, cityStateZip(address.city, address.state, address.zip)].filter(Boolean).join(', '),
     'customer.city_state_zip': cityStateZip(address.city, address.state, address.zip),
     'customer.county': text(address.county), 'customer.home_phone': phoneText(labelled('home')), 'customer.work_phone': phoneText(labelled('work')),
-    'customer.dob': /^\d{4}-\d{2}-\d{2}$/.test(text(details.birthday)) ? `${details.birthday.slice(5, 7)}/${details.birthday.slice(8, 10)}/${details.birthday.slice(0, 4)}` : '',
+    'customer.dob': dobText(details.birthday),
     'customer.ssn': canSeeFinance ? ssnText(decryptField(customer.ssn_enc)) : '',
     'co_buyer.name': text(details.co_buyer_name), 'co_buyer.phone': phoneText(details.co_buyer_phone),
     'co_buyer.email': text(details.co_buyer_email),
+    'co_buyer.address_line': text(details.co_buyer_address), 'co_buyer.city': text(details.co_buyer_city),
+    'co_buyer.state': text(details.co_buyer_state), 'co_buyer.zip': text(details.co_buyer_zip),
+    'co_buyer.city_state_zip': cityStateZip(details.co_buyer_city, details.co_buyer_state, details.co_buyer_zip),
+    'co_buyer.address_full': [text(details.co_buyer_address), cityStateZip(details.co_buyer_city, details.co_buyer_state, details.co_buyer_zip)].filter(Boolean).join(', '),
+    'co_buyer.dl_number': text(details.co_buyer_dl_number), 'co_buyer.dl_state': text(details.co_buyer_dl_state),
+    'customer.dl_number': text(details.dl_number), 'customer.dl_state': text(details.dl_state),
+    'co_buyer.county': text(details.co_buyer_county), 'co_buyer.dob': dobText(details.co_buyer_birthday),
+    'co_buyer.ssn': canSeeFinance ? ssnText(decryptField(customer.co_buyer_ssn_enc)) : '',
     'vehicle.color': text(v.color || v.exterior_color || car?.exteriorColor || car?.exterior_color || car?.color),
     'vehicle.mileage': Number.isFinite(Number(car?.mileage)) && text(car?.mileage) ? Number(car.mileage).toLocaleString('en-US') : text(car?.mileage),
     'vehicle.condition': /^new$/i.test(text(car?.condition || car?.type)) ? 'New' : /used|pre/i.test(text(car?.condition || car?.type)) ? 'Used' : '',
@@ -184,6 +205,10 @@ const SAMPLE = {
   'customer.county': 'Dauphin', 'customer.home_phone': '(717) 555-0187', 'customer.work_phone': '(717) 555-0123',
   'customer.dob': '01/31/1980', 'customer.ssn': '123-45-6789',
   'co_buyer.name': 'Alexandra Montgomery-Wells', 'co_buyer.phone': '(201) 555-0199', 'co_buyer.email': 'alexandra.mw@example.com',
+  'co_buyer.address_line': '88 Maple Avenue', 'co_buyer.city': 'Camp Hill', 'co_buyer.state': 'PA', 'co_buyer.zip': '17011',
+  'co_buyer.city_state_zip': 'Camp Hill, PA 17011', 'co_buyer.address_full': '88 Maple Avenue, Camp Hill, PA 17011', 'co_buyer.county': 'Cumberland',
+  'co_buyer.dob': '06/15/1982', 'co_buyer.ssn': '987-65-4321', 'co_buyer.dl_number': 'D1234-56789-01234', 'co_buyer.dl_state': 'PA',
+  'customer.dl_number': '99 123 456', 'customer.dl_state': 'PA',
   'vehicle.year': '2021', 'vehicle.make': 'Mercedes-Benz', 'vehicle.model': 'GLE', 'vehicle.trim': 'GLE 350 4MATIC SUV',
   'vehicle.vin': '4JGFB4JB0MA526112', 'vehicle.stock_number': 'P12345A', 'vehicle.description': '2021 Mercedes-Benz GLE GLE 350 4MATIC SUV',
   'vehicle.color': 'Polar White', 'vehicle.make_model': 'Mercedes-Benz GLE', 'vehicle.mileage': '34,512', 'vehicle.condition': 'Used',
@@ -202,6 +227,7 @@ const ACCENTED = { 'customer.full_name': 'José Peña-Núñez Müller', 'custome
   'customer.address_line': '1200 Calle Señora Lucía, Apt 3B', 'customer.city': 'San José', 'customer.city_state_zip': 'San José, CA 95112', 'co_buyer.name': 'Zoë Nguyễn Peña',
   'customer.email': 'jose.pena@example.com', 'staff.salesperson': 'Renée Dubé' };
 const EMPTY = ['customer.middle_name', 'customer.home_phone', 'customer.work_phone', 'co_buyer.name', 'co_buyer.phone', 'co_buyer.email',
+  'co_buyer.address_line', 'co_buyer.city', 'co_buyer.state', 'co_buyer.zip', 'co_buyer.city_state_zip', 'co_buyer.address_full', 'co_buyer.county', 'co_buyer.dob', 'co_buyer.ssn', 'co_buyer.dl_number', 'co_buyer.dl_state', 'customer.dl_number', 'customer.dl_state',
   'vehicle.stock_number', 'trade.payoff', 'trade.lienholder', 'customer.county'];
 
 export function sampleSets(tz) {

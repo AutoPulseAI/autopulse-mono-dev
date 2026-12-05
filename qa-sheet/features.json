@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T13:22:43.851Z",
+ "generatedAt": "2026-12-05T13:46:39.926Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-05T13:08:40.170Z",
  "totals": {
   "sections": 88,
-  "features": 320,
+  "features": 321,
   "buttons": 1308,
   "fields": 423
  },
@@ -3469,6 +3469,41 @@
      "code": "LEA-12"
     },
     {
+     "id": "dealer/leads.f.co-buyer-full",
+     "title": "Lead Edit: co-buyer address, county, date of birth, SSN and driver's license; buyer's driver's license, filled on forms",
+     "about": "Betsy, 5 Dec 2026: the co-buyer needs street address, county, date of birth and SSN like the buyer, and driver's license number and state for both.",
+     "steps": [
+      "Open a test lead, press Edit, fill Driver's license # and License state, then Co-buyer street address, city, state, zip, county, date of birth, a 9-digit SSN, driver's license # and license state, press Done.",
+      "Press Edit again.",
+      "Open the customer profile > Co-buyer.",
+      "Print a Credit Application with co-applicant fields for this customer as a manager, then as a salesperson without finance access."
+     ],
+     "expect": "After Done the co-buyer DOB shows as MM/DD/**** and SSN as ***-**-1234, each with Change; the address and county stay filled. The profile Co-buyer section shows the address, county and the birthday with the year as ****. The profile shows Driver's license # and License state under Show Details. The manager's print fills both people's driver's license number and state, the co-applicant address, county, date of birth and full SSN; the salesperson's print leaves the co-applicant SSN blank. A co-buyer ZIP that is not 5 digits or an SSN that is not 9 digits is refused and nothing is saved.",
+     "stepParts": [
+      [
+       "Open a test lead, press Edit, fill Driver's license # and License state, then Co-buyer street address, city, state, zip, county, date of birth, a 9-digit SSN, driver's license # and license state, press Done"
+      ],
+      [
+       "Press Edit again"
+      ],
+      [
+       "Open the customer profile > Co-buyer"
+      ],
+      [
+       "Print a Credit Application with co-applicant fields for this customer as a manager, then as a salesperson without finance access"
+      ]
+     ],
+     "expectList": [
+      "After Done the co-buyer DOB shows as MM/DD/**** and SSN as ***-**-1234, each with Change",
+      "the address and county stay filled. The profile Co-buyer section shows the address, county and the birthday with the year as ****. The profile shows Driver's license # and License state under Show Details. The manager's print fills both people's driver's license number and state, the co-applicant address, county, date of birth and full SSN",
+      "the salesperson's print leaves the co-applicant SSN blank. A co-buyer ZIP that is not 5 digits or an SSN that is not 9 digits is refused and nothing is saved"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LEA-13"
+    },
+    {
      "id": "dealer/leads.f.dob-ssn",
      "title": "Lead Edit: date of birth (year hidden) and SSN (last 4 shown), filled on forms",
      "about": "Betsy, 5 Dec 2026: DOB with the year blacked out after it is entered, SSN with only the last 4 shown, for security.",
@@ -3478,7 +3513,7 @@
       "Open the customer profile > More details.",
       "Print the Credit Application for this customer as a manager, then as a salesperson without finance access."
      ],
-     "expect": "After Done the form shows DOB as MM/DD/**** and SSN as ***-**-1234, each with Change. The profile shows the birthday with the year as ****. The manager's print has the full date of birth and SSN; the salesperson's print has the date of birth and a blank SSN. Co-applicant DOB / SSN blanks stay blank. An SSN that is not 9 digits is refused.",
+     "expect": "After Done the form shows DOB as MM/DD/**** and SSN as ***-**-1234, each with Change. The profile shows the birthday with the year as ****. The manager's print has the full date of birth and SSN; the salesperson's print has the date of birth and a blank SSN. An SSN that is not 9 digits is refused.",
      "stepParts": [
       [
        "Open a test lead, press Edit, enter a date of birth and a 9-digit SSN, press Done"
@@ -3495,12 +3530,12 @@
      ],
      "expectList": [
       "After Done the form shows DOB as MM/DD/**** and SSN as ***-**-1234, each with Change. The profile shows the birthday with the year as ****. The manager's print has the full date of birth and SSN",
-      "the salesperson's print has the date of birth and a blank SSN. Co-applicant DOB / SSN blanks stay blank. An SSN that is not 9 digits is refused"
+      "the salesperson's print has the date of birth and a blank SSN. An SSN that is not 9 digits is refused"
      ],
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-13"
+     "code": "LEA-14"
     },
     {
      "id": "dealer/leads.f.adf-trade-in-lead",
@@ -3534,7 +3569,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-14"
+     "code": "LEA-15"
     },
     {
      "id": "dealer/leads.f.view-adf-row",
@@ -3560,7 +3595,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-15"
+     "code": "LEA-16"
     },
     {
      "id": "dealer/leads.f.lead-tabs",
@@ -3621,7 +3656,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-16"
+     "code": "LEA-17"
     },
     {
      "id": "dealer/leads.f.chat-reply",
@@ -3652,7 +3687,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-17"
+     "code": "LEA-18"
     },
     {
      "id": "dealer/leads.f.inbox-list",
@@ -3688,7 +3723,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-18"
+     "code": "LEA-19"
     },
     {
      "id": "dealer/leads.f.inbox-bulk",
@@ -3730,7 +3765,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-19"
+     "code": "LEA-20"
     },
     {
      "id": "dealer/leads.f.what-we-know",
@@ -3766,7 +3801,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-20"
+     "code": "LEA-21"
     },
     {
      "id": "dealer/leads.f.ai-working",
@@ -3791,7 +3826,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-21"
+     "code": "LEA-22"
     },
     {
      "id": "dealer/leads.f.grouped-bubbles",
@@ -3812,7 +3847,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-22"
+     "code": "LEA-23"
     },
     {
      "id": "dealer/leads.f.responsive",
@@ -3834,7 +3869,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-23"
+     "code": "LEA-24"
     },
     {
      "id": "dealer/leads.f.translation-send-as-typed",
@@ -3860,7 +3895,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-24"
+     "code": "LEA-25"
     },
     {
      "id": "dealer/leads.f.message-box-layout",
@@ -3890,7 +3925,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-25"
+     "code": "LEA-26"
     },
     {
      "id": "dealer/leads.f.lead-opens-customer-profile",
@@ -3934,7 +3969,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-26"
+     "code": "LEA-27"
     },
     {
      "id": "dealer/leads.f.lead-panel",
@@ -3971,7 +4006,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-27"
+     "code": "LEA-28"
     },
     {
      "id": "dealer/leads.f.draft-translation",
@@ -4010,7 +4045,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-28"
+     "code": "LEA-29"
     },
     {
      "id": "dealer/leads.f.chat-plus",
@@ -4041,7 +4076,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-29"
+     "code": "LEA-30"
     },
     {
      "id": "dealer/leads.f.vehicle-photos",
@@ -4073,7 +4108,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-30"
+     "code": "LEA-31"
     },
     {
      "id": "dealer/leads.f.dealer-links",
@@ -4095,7 +4130,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-31"
+     "code": "LEA-32"
     },
     {
      "id": "dealer/leads.f.open-lead",
@@ -4125,7 +4160,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-32"
+     "code": "LEA-33"
     },
     {
      "id": "dealer/leads.f.reply",
@@ -4147,7 +4182,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-33"
+     "code": "LEA-34"
     },
     {
      "id": "dealer/leads.f.edit-lead",
@@ -4172,7 +4207,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-34"
+     "code": "LEA-35"
     },
     {
      "id": "dealer/leads.f.actions-menu",
@@ -4206,7 +4241,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-35"
+     "code": "LEA-36"
     },
     {
      "id": "dealer/leads.f.staff-opted-out",
@@ -4237,7 +4272,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-36"
+     "code": "LEA-37"
     },
     {
      "id": "dealer/leads.f.stopped",
@@ -4257,7 +4292,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LEA-37"
+     "code": "LEA-38"
     },
     {
      "id": "dealer/leads.t.G-006",
@@ -4271,7 +4306,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-38"
+     "code": "LEA-39"
     },
     {
      "id": "dealer/leads.t.G-009",
@@ -4285,7 +4320,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-39"
+     "code": "LEA-40"
     },
     {
      "id": "dealer/leads.t.G-010",
@@ -4299,7 +4334,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-40"
+     "code": "LEA-41"
     },
     {
      "id": "dealer/leads.t.G-027",
@@ -4313,7 +4348,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-41"
+     "code": "LEA-42"
     },
     {
      "id": "dealer/leads.t.G-082",
@@ -4327,7 +4362,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-42"
+     "code": "LEA-43"
     },
     {
      "id": "dealer/leads.t.G-083",
@@ -4341,7 +4376,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-43"
+     "code": "LEA-44"
     },
     {
      "id": "dealer/leads.t.M25-03",
@@ -4355,7 +4390,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-44"
+     "code": "LEA-45"
     },
     {
      "id": "dealer/leads.t.M25-07",
@@ -4369,7 +4404,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-45"
+     "code": "LEA-46"
     },
     {
      "id": "dealer/leads.t.M25-10",
@@ -4383,7 +4418,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-46"
+     "code": "LEA-47"
     },
     {
      "id": "dealer/leads.t.M25-11",
@@ -4397,7 +4432,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-47"
+     "code": "LEA-48"
     },
     {
      "id": "dealer/leads.t.M25-12",
@@ -4411,7 +4446,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-48"
+     "code": "LEA-49"
     },
     {
      "id": "dealer/leads.t.M25-16",
@@ -4425,7 +4460,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-49"
+     "code": "LEA-50"
     },
     {
      "id": "dealer/leads.t.M25-17",
@@ -4439,7 +4474,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-50"
+     "code": "LEA-51"
     },
     {
      "id": "dealer/leads.t.M25-18",
@@ -4453,7 +4488,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-51"
+     "code": "LEA-52"
     },
     {
      "id": "dealer/leads.t.M25-31",
@@ -4467,7 +4502,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-52"
+     "code": "LEA-53"
     },
     {
      "id": "dealer/leads.t.M25-32",
@@ -4481,7 +4516,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-53"
+     "code": "LEA-54"
     },
     {
      "id": "dealer/leads.t.M25-33",
@@ -4495,7 +4530,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-54"
+     "code": "LEA-55"
     },
     {
      "id": "dealer/leads.t.M25-34",
@@ -4509,7 +4544,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "LEA-55"
+     "code": "LEA-56"
     }
    ],
    "buttons": [

@@ -97,6 +97,8 @@ const customerSchema = new mongoose.Schema(
 
     ssn_enc: { type: String, select: false, default: undefined },
     ssn_last4: { type: String, default: undefined },
+    co_buyer_ssn_enc: { type: String, select: false, default: undefined },
+    co_buyer_ssn_last4: { type: String, default: undefined },
     addresses: {
       type: [new mongoose.Schema({
         label: { type: String, enum: ["home", "work", "billing", "other"], default: "home" },
@@ -137,6 +139,9 @@ const customerSchema = new mongoose.Schema(
       co_buyer_email: { type: String, default: undefined }, co_buyer_address: { type: String, default: undefined },
       co_buyer_city: { type: String, default: undefined }, co_buyer_state: { type: String, default: undefined },
       co_buyer_zip: { type: String, default: undefined }, co_buyer_other_phone: { type: String, default: undefined },
+      co_buyer_county: { type: String, default: undefined }, co_buyer_birthday: { type: String, default: undefined },
+      dl_number: { type: String, default: undefined }, dl_state: { type: String, default: undefined },
+      co_buyer_dl_number: { type: String, default: undefined }, co_buyer_dl_state: { type: String, default: undefined },
     },
   },
   { timestamps: true }
