@@ -112,7 +112,7 @@ export async function GET(req, { params }) {
     const inFamily = { $in: family };
 
     const [leads, deals, repairOrdersRaw, appointmentsRaw, tradeIns] = await Promise.all([
-      Lead.find({ customer_id: inFamily, dealer_id: dealerId })
+      Lead.find({ customer_id: inFamily, dealer_id: dealerId, merged_into: { $in: [null] } })
         .sort({ createdAt: -1 })
         .limit(RECORD_LIMIT)
         .lean(),
