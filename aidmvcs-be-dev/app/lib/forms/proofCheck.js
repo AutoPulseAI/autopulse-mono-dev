@@ -33,7 +33,7 @@ const SCHEMA = obj({
 
 const keyList = SOURCES.map((s) => `- ${s.key}: ${s.group}, ${s.label}`).join('\n');
 
-const PROMPT = (rows) => `These pictures are a car dealership's paper form, printed by our CRM as a test with made-up customer data.
+const RULES = `These pictures are a car dealership's paper form, printed by our CRM as a test with made-up customer data.
 Everything our CRM printed is in BRIGHT BLUE (fillable boxes of the PDF may show it in black inside the box). The rest is the
 dealership's own printed form. You are the proof reader: for every blank below, look at where its value landed and judge it
 like a person checking the printout before it goes to a customer.
@@ -63,9 +63,9 @@ salesperson, today's date beside "Date"). Give its page, a short name, the CRM d
 payments, SSN, date of birth, licence, insurance, bank or credit spaces, or spaces the customer or staff must decide.
 
 CRM data:
-${keyList}
+${keyList}`;
 
-Blanks (id | page | place now as x0,y0,x1,y1 fractions from the top left | name | fills with | printed | our printer says):
+const ROWS = (rows) => `Blanks (id | page | place now as x0,y0,x1,y1 fractions from the top left | name | fills with | printed | our printer says):
 ${rows.join('\n')}`;
 
 async function render(pdf, wanted) {
@@ -82,18 +82,19 @@ async function render(pdf, wanted) {
   } finally { await rm(dir, { recursive: true, force: true }); }
 }
 
-async function ask(images, text, model = MODELS.standard) {
+async function ask(images, rows, model = MODELS.standard) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 300000);
   try {
     const res = await fetch(API_URL, { method: 'POST', signal: ctrl.signal,
       headers: { Authorization: `Bearer ${key()}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, reasoning: { effort: 'medium' },
+      body: JSON.stringify({ model, reasoning: { effort: 'medium' }, prompt_cache_key: 'form-proof',
         text: { format: { type: 'json_schema', name: 'form_proof', strict: true, schema: SCHEMA } },
         input: [{ role: 'user', content: [
+          { type: 'input_text', text: RULES },
           ...images.flatMap((im) => [{ type: 'input_text', text: `Page ${im.page}:` },
             { type: 'input_image', image_url: `data:image/png;base64,${im.png.toString('base64')}`, detail: 'high' }]),
-          { type: 'input_text', text }] }] }) });
+          { type: 'input_text', text: ROWS(rows) }] }] }) });
     if (!res.ok) throw new Error(`OpenAI ${res.status}: ${(await res.text()).slice(0, 300)}`);
     const data = await res.json();
     const out = (data.output || []).flatMap((o) => o.content || []).find((c) => c.type === 'output_text')?.text;
@@ -108,11 +109,16 @@ function addMissing(fields, missing, pages, log) {
   let n = 0;
   for (const m of missing || []) {
     const p = pages[(Number(m.page) || 1) - 1];
-    if (!p || p.rotate || !SOURCE_KEYS.includes(m.source)) continue;
+    if (!p || p.rotate || !SOURCE_KEYS.includes(m.source)) { m.skipped = 'no page or unknown data'; continue; }
     const place = placeText(p, m);
-    if (!place) continue;
-    const hit = overlapsAny(fields, p.page, place);
-    if (hit && (hit.corrected || (hit.source && hit.fill_policy !== 'person') || HAND_ONLY.includes(hit.field_type) || hit.field_type !== 'text')) continue;
+    if (!place) { m.skipped = 'no writing line found there'; continue; }
+    let hit = overlapsAny(fields, p.page, place);
+    if (hit && !hit.corrected && hit.kind !== 'pdf_field' && hit.source !== m.source && place.x - hit.x >= 30 && hit.x + (hit.w || 0) > place.x) {
+      log.push({ id: hit.id, label: hit.label, what: `shortened to make room for ${sourceLabel(m.source)}` });
+      Object.assign(hit, { w: place.x - hit.x - 4, proof_fixed: true }); delete hit.cells;
+      hit = null;
+    }
+    if (hit && (hit.corrected || (hit.source && hit.fill_policy !== 'person') || HAND_ONLY.includes(hit.field_type) || hit.field_type !== 'text')) { m.skipped = `taken by ${hit.id}`; continue; }
     if (hit) {
       Object.assign(hit, { source: m.source, ai_source: m.source, fill_policy: 'automatic', proof_fixed: true });
       log.push({ id: hit.id, label: hit.label, what: `now fills with ${sourceLabel(m.source)}` });
@@ -169,7 +175,7 @@ export async function checkProof(buffer, start, { tz } = {}) {
   const sets = sampleSets(tz);
   const values = sets[0].values;
   let fields = start.map((f) => ({ ...f }));
-  const log = []; const usage = [];
+  const log = []; const usage = []; const answers = [];
   const pages = await readPagesWithScans(buffer);
   const withCells = async (list) => {
     const found = await cellsFor(buffer, list.filter((f) => !f.cells), pages);
@@ -190,13 +196,14 @@ export async function checkProof(buffer, start, { tz } = {}) {
       return `${f.id} | ${f.page} | ${box} | ${f.label || ''} | ${sourceLabel(f.source)} | ${values[f.source] ?? ''} | ${(notes.get(f.id) || ['fits']).join('; ')}`;
     });
     model = round === ROUNDS ? MODELS.retry : MODELS.standard;
-    const asked = await ask(images, PROMPT(rows), model);
+    const asked = await ask(images, rows, model);
+    answers.push({ round, model: asked.model, missing: asked.answer.missing || [] });
     usage.push(asked.usage);
     const problems = (asked.answer.fields || []).filter((a) => a.verdict === 'problem' && list.some((f) => f.id === a.id));
     const before = log.length;
     if (round < ROUNDS) { fields = fields.map((f) => ({ ...f })); addMissing(fields, asked.answer.missing, pages, log); }
     const added = log.length - before;
-    if (!problems.length && !added) return { fields: await withCells(fields), status: log.length ? 'fixed' : 'passed', fixed: log, left: [], usage, model: asked.model };
+    if (!problems.length && !added) return { fields: await withCells(fields), status: log.length ? 'fixed' : 'passed', fixed: log, left: [], usage, answers, model: asked.model };
     left = problems;
     if (round === ROUNDS) break;
     let changed = 0;
@@ -206,6 +213,10 @@ export async function checkProof(buffer, start, { tz } = {}) {
       if (a.problem === 'wrong_data' && SOURCE_KEYS.includes(a.source) && a.source !== f.source) {
         changed += 1; log.push({ id: f.id, label: f.label, what: `now fills with ${sourceLabel(a.source)}` });
         return { ...f, source: a.source, ai_source: a.source, fill_policy: 'automatic', proof_fixed: true };
+      }
+      if (a.problem === 'not_a_blank' && f.source && fields.some((o) => o.id !== f.id && o.page === f.page && o.source === f.source && Math.abs(o.y - f.y) < 8)) {
+        changed += 1; log.push({ id: f.id, label: f.label, what: `no longer filled, ${sourceLabel(f.source)} already prints beside it` });
+        return { ...f, source: null, ai_source: null, fill_policy: 'person', proof_fixed: true };
       }
       if (!MOVABLE.includes(a.problem)) return f;
       const place = move(f, a, pages);
@@ -218,7 +229,7 @@ export async function checkProof(buffer, start, { tz } = {}) {
     if (!changed && !added) break;
   }
   fields = await withCells(fields);
-  return { fields, status: 'needs_review', fixed: log, left: left.map((a) => ({ id: a.id, problem: a.problem, note: a.note })), usage, model };
+  return { fields, status: 'needs_review', fixed: log, left: left.map((a) => ({ id: a.id, problem: a.problem, note: a.note })), usage, answers, model };
 }
 
 const waiting = new Map();

@@ -20,7 +20,7 @@ export const SOURCES = Object.freeze([
   ['customer.phone', 'Customer', 'Phone'],
   ['customer.email', 'Customer', 'Email'], ['customer.address_line', 'Customer', 'Street address'],
   ['customer.city', 'Customer', 'City'], ['customer.state', 'Customer', 'State'], ['customer.zip', 'Customer', 'ZIP'],
-  ['customer.address_full', 'Customer', 'Full address (one line)'], ['customer.county', 'Customer', 'County'],
+  ['customer.address_full', 'Customer', 'Full address (one line)'], ['customer.city_state_zip', 'Customer', 'City, state ZIP'], ['customer.county', 'Customer', 'County'],
   ['customer.home_phone', 'Customer', 'Home phone'], ['customer.work_phone', 'Customer', 'Work phone'],
   ['co_buyer.name', 'Co-buyer', 'Name'], ['co_buyer.phone', 'Co-buyer', 'Phone'], ['co_buyer.email', 'Co-buyer', 'Email'],
   ['vehicle.year', 'Vehicle', 'Year'], ['vehicle.make', 'Vehicle', 'Make'], ['vehicle.model', 'Vehicle', 'Model'],
@@ -121,8 +121,8 @@ export async function collectValues({ dealerId, customerId, leadId, tradeInIds =
     'customer.phone': phoneText(primary(customer.phones) || lead?.phone), 'customer.email': primary(customer.emails) || text(lead?.email),
     'customer.address_line': street, 'customer.city': text(address.city), 'customer.state': text(address.state),
     'customer.zip': text(address.zip),
-    'customer.address_full': [street, text(address.city), [text(address.state), text(address.zip)].filter(Boolean).join(' ')]
-      .filter(Boolean).join(', '),
+    'customer.address_full': [street, cityStateZip(address.city, address.state, address.zip)].filter(Boolean).join(', '),
+    'customer.city_state_zip': cityStateZip(address.city, address.state, address.zip),
     'customer.county': text(address.county), 'customer.home_phone': phoneText(labelled('home')), 'customer.work_phone': phoneText(labelled('work')),
     'co_buyer.name': text(details.co_buyer_name), 'co_buyer.phone': phoneText(details.co_buyer_phone),
     'co_buyer.email': text(details.co_buyer_email),
@@ -157,11 +157,14 @@ export async function collectValues({ dealerId, customerId, leadId, tradeInIds =
   return { values, lead, trades: tradeMaps };
 }
 
+export const cityStateZip = (city, state, zip) => [text(city), [text(state), text(zip)].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+
 const SAMPLE = {
   'customer.full_name': 'Christopher A. Montgomery-Wells', 'customer.first_name': 'Christopher', 'customer.middle_name': 'Alexander',
   'customer.last_name': 'Montgomery-Wells', 'customer.phone': '(201) 555-0142', 'customer.email': 'christopher.montgomery@example.com',
   'customer.address_line': '12345 Northwest Riverside Blvd, Apt 210', 'customer.city': 'Harrisburg', 'customer.state': 'PA',
   'customer.zip': '17101', 'customer.address_full': '12345 Northwest Riverside Blvd, Apt 210, Harrisburg, PA 17101',
+  'customer.city_state_zip': 'Harrisburg, PA 17101',
   'customer.county': 'Dauphin', 'customer.home_phone': '(717) 555-0187', 'customer.work_phone': '(717) 555-0123',
   'co_buyer.name': 'Alexandra Montgomery-Wells', 'co_buyer.phone': '(201) 555-0199', 'co_buyer.email': 'alexandra.mw@example.com',
   'vehicle.year': '2021', 'vehicle.make': 'Mercedes-Benz', 'vehicle.model': 'GLE', 'vehicle.trim': 'GLE 350 4MATIC SUV',
@@ -177,9 +180,9 @@ const SAMPLE = {
 };
 
 const SHORT = { 'customer.full_name': 'Al Ng', 'customer.first_name': 'Al', 'customer.last_name': 'Ng', 'customer.address_line': '1 A St',
-  'customer.city': 'Ely', 'vehicle.make': 'Kia', 'vehicle.model': 'K5', 'vehicle.trim': 'LX', 'vehicle.color': 'Red', 'trade.make': 'VW', 'trade.model': 'Up' };
+  'customer.city': 'Ely', 'customer.city_state_zip': 'Ely, NV 89301', 'vehicle.make': 'Kia', 'vehicle.model': 'K5', 'vehicle.trim': 'LX', 'vehicle.color': 'Red', 'trade.make': 'VW', 'trade.model': 'Up' };
 const ACCENTED = { 'customer.full_name': 'José Peña-Núñez Müller', 'customer.first_name': 'José', 'customer.last_name': 'Peña-Núñez Müller',
-  'customer.address_line': '1200 Calle Señora Lucía, Apt 3B', 'customer.city': 'San José', 'co_buyer.name': 'Zoë Nguyễn Peña',
+  'customer.address_line': '1200 Calle Señora Lucía, Apt 3B', 'customer.city': 'San José', 'customer.city_state_zip': 'San José, CA 95112', 'co_buyer.name': 'Zoë Nguyễn Peña',
   'customer.email': 'jose.pena@example.com', 'staff.salesperson': 'Renée Dubé' };
 const EMPTY = ['customer.middle_name', 'customer.home_phone', 'customer.work_phone', 'co_buyer.name', 'co_buyer.phone', 'co_buyer.email',
   'vehicle.stock_number', 'trade.payoff', 'trade.lienholder', 'customer.county'];

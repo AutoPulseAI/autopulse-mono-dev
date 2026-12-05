@@ -129,7 +129,7 @@ export async function fillForm(buffer, fields, values, { preview = false, descri
         : (f.h || 0) > placed.size * 1.6 ? f.y - 2 + ((f.h || 0) - placed.size * 0.72) / 2 : f.y;
       for (const d of placed.draws) page.drawText(d.text, { x: d.x, y, size: placed.size, font, color: navy });
       if (!placed.crowded) covers(f, placed.draws[0].x, y, placed.draws.at(-1).x + font.widthOfTextAtSize(placed.draws.at(-1).text, placed.size) - placed.draws[0].x, placed.size);
-      if (placed.crowded) note(f, `${value.replace(/\s+/g, '').length} characters but only ${cells.length} boxes`);
+      if (placed.crowded) note(f, `${value.replace(/\s+/g, '').length} characters but only ${placed.boxes} boxes`);
       else if (placed.size < 6.5) note(f, 'small print to fit the boxes');
       filled += 1;
       continue;

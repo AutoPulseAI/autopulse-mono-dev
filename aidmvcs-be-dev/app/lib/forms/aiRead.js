@@ -119,6 +119,14 @@ export function placeText(p, b) {
   }
   if (w < 8) return null;
   const size = Math.max(6, Math.min(10, height * 0.7));
+  const end = x + w;
+  for (const it of [...p.items].sort((m, n) => m.x - n.x)) {
+    if (!clean(it.str) || it.x + it.w <= x || it.x >= x + (end - x) * 0.5) continue;
+    if (Math.min(bottom + size * 1.2, it.y + it.size * 0.7) - Math.max(bottom + 1, it.y) <= Math.min(size, it.size) * 0.3) continue;
+    x = it.x + it.w + 3;
+  }
+  w = end - x;
+  if (w < 8) return null;
   const [ux, uy] = p.toUser(x + 2, bottom + 2);
   return { x: ux, y: uy, w: Math.max(10, w - 4), h: height, size };
 }

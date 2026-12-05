@@ -82,6 +82,25 @@ async function ocrWords(file) {
   return words;
 }
 
+async function jsOcrWords(file) {
+  const { createWorker } = require('tesseract.js');
+  const langPath = path.join(path.dirname(require.resolve('@tesseract.js-data/eng/package.json')), '4.0.0');
+  const worker = await createWorker('eng', 1, { langPath, cacheMethod: 'none', gzip: true });
+  try {
+    await worker.setParameters({ tessedit_pageseg_mode: '11' });
+    const { data } = await worker.recognize(file, {}, { blocks: true });
+    return (data.blocks || []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)))
+      .map((w) => ({ text: String(w.text || '').trim(), conf: w.confidence, x: w.bbox.x0, y: w.bbox.y0, w: w.bbox.x1 - w.bbox.x0, h: w.bbox.y1 - w.bbox.y0 }))
+      .filter((w) => w.text && w.conf >= 30 && !/^[_\-.|]+$/.test(w.text));
+  } finally { await worker.terminate().catch(() => null); }
+}
+
+async function toPng(pgm, dir, page) {
+  const out = path.join(dir, `png${page}`);
+  await run('pdftoppm', ['-r', String(DPI), '-gray', '-png', '-singlefile', '-f', String(page), '-l', String(page), path.join(dir, 'in.pdf'), out], { timeout: 120000 });
+  return `${out}.png`;
+}
+
 const isScanPage = (p) => !p.items.length && p.h.length < 3;
 
 export async function readPagesWithScans(buffer, { words = true } = {}) {
@@ -91,7 +110,7 @@ export async function readPagesWithScans(buffer, { words = true } = {}) {
   const dir = await mkdtemp(path.join(tmpdir(), 'form-geo-'));
   try {
     await writeFile(path.join(dir, 'in.pdf'), buffer);
-    const ocr = words && await has('tesseract');
+    const binary = words && await has('tesseract');
     for (const p of scans) {
       await run('pdftoppm', ['-r', String(DPI), '-gray', '-f', String(p.page), '-l', String(p.page), path.join(dir, 'in.pdf'), path.join(dir, `p${p.page}`)], { timeout: 120000 });
       const file = (await readdir(dir)).find((f) => f.startsWith(`p${p.page}-`) || f === `p${p.page}.pgm`);
@@ -101,8 +120,8 @@ export async function readPagesWithScans(buffer, { words = true } = {}) {
       const geo = await imageGeometry(img);
       p.h = geo.h.map((s) => ({ x0: s.x0 * sx, x1: s.x1 * sx, y: p.height - s.y * sy }));
       p.v = geo.v.map((s) => ({ x: s.x * sx, y0: p.height - s.y1 * sy, y1: p.height - s.y0 * sy }));
-      if (ocr) {
-        const list = await ocrWords(path.join(dir, file)).catch(() => []);
+      if (words) {
+        const list = binary ? await ocrWords(path.join(dir, file)).catch(() => []) : await jsOcrWords(await toPng(path.join(dir, file), dir, p.page)).catch(() => []);
         p.items = list.map((w) => ({ str: w.text, x: w.x * sx, y: p.height - (w.y + w.h) * sy, w: w.w * sx, size: Math.max(6, w.h * sy * 1.25), ocr: true }));
       }
       p.scan = true;

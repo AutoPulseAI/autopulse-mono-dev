@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import FormDetails from '../../models/FormDetails.js';
-import { SOURCES, phoneText } from './sources.js';
+import { SOURCES, cityStateZip, phoneText } from './sources.js';
 
 const PERSON = /^(customer|co_buyer)\./;
 const EDITABLE = /^(customer|co_buyer|vehicle|deal|trade)\./;
@@ -14,7 +14,7 @@ export const labelKey = (label) => {
 };
 const isLabel = (k) => /^label:[a-z0-9#$ ]{1,80}$/.test(k);
 
-export const editableSources = (finance) => SOURCES.filter((s) => EDITABLE.test(s.key) && (finance || !s.sensitive));
+export const editableSources = (finance) => SOURCES.filter((s) => EDITABLE.test(s.key) && s.key !== 'customer.city_state_zip' && (finance || !s.sensitive));
 
 export async function savedDetails(dealerId, customerId, leadId) {
   const docs = await FormDetails.find({ dealer_id: dealerId, customer_id: id(customerId), lead_id: { $in: [null, ...(id(leadId) ? [id(leadId)] : [])] } }).lean();
@@ -38,6 +38,10 @@ export function withSaved(values, saved, finance) {
   const out = { ...values };
   const allowed = new Set(editableSources(finance).map((s) => s.key));
   for (const [k, v] of Object.entries(saved || {})) if (allowed.has(k) && String(v ?? '').trim()) out[k] = /phone$/.test(k) ? phoneText(v) : String(v).trim();
+  if (['customer.address_line', 'customer.city', 'customer.state', 'customer.zip'].some((k) => String(saved?.[k] ?? '').trim())) {
+    out['customer.city_state_zip'] = cityStateZip(out['customer.city'], out['customer.state'], out['customer.zip']);
+    if (!String(saved?.['customer.address_full'] ?? '').trim()) out['customer.address_full'] = [out['customer.address_line'], out['customer.city_state_zip']].filter(Boolean).join(', ');
+  }
   if (saved?.['vehicle.year'] || saved?.['vehicle.make'] || saved?.['vehicle.model'] || saved?.['vehicle.trim']) {
     out['vehicle.make_model'] = saved['vehicle.make_model'] || [out['vehicle.make'], out['vehicle.model']].filter(Boolean).join(' ');
     out['vehicle.description'] = saved['vehicle.description'] || [out['vehicle.year'], out['vehicle.make'], out['vehicle.model'], out['vehicle.trim']].filter(Boolean).join(' ');
