@@ -11,6 +11,8 @@ import PlTasks from "../../customers/[id]/pulseloop/PlTasks";
 import OpportunityActions from "../../customers/[id]/components/OpportunityActions";
 import OpportunityMenu from "../../components/OpportunityMenu";
 import { vehicleFacts } from "../../../lib/vehicleFacts";
+import { vehicleSpec } from "@lib/vehicleSpec";
+import VehicleSpec, { DetailsButton } from "../../components/VehicleSpec";
 import { formatTimestamp } from "../../../utils/dateUtils";
 import { time12 } from "@lib/bookingConflict";
 import { leadTypeName, LeadNextStep, OwnerLine } from "./LeadInfoCard";
@@ -225,6 +227,9 @@ export function LeadLeftColumn({ lead, c360, car, plan, details, timezone, onTex
   const price = facts?.facts.find((f) => f.key === "price")?.value;
   const title = leadVehicle(lead) || lead?.data?.vehicle?.model || "";
   const condition = lead?.data?.vehicle?.condition || lead?.condition || car?.condition || "";
+  const leadSpec = { ...vehicleSpec(lead?.data?.vehicle), ...vehicleSpec({ year: lead?.vehicle_year, make: lead?.vehicle_make,
+    model: lead?.vehicle_model, vin: lead?.vin, condition }), ...vehicleSpec(car) };
+  if (!leadSpec.year && !leadSpec.make && !leadSpec.model && title) leadSpec.model = title;
   const tradeValue = tradeIns.reduce((sum, t) => sum + (Number(t.trade_acv_amount) || Number(t.trade_offer_amount) || 0), 0);
   return (
     <div className="lp_col">
@@ -262,6 +267,7 @@ export function LeadLeftColumn({ lead, c360, car, plan, details, timezone, onTex
             {(lead?.data?.vehicle?.stock || car?.stock_number) && <small>Stock: {lead?.data?.vehicle?.stock || car?.stock_number}</small>}
             {lead?.vin && <small>VIN: {lead.vin}</small>}
             {price && <span className="lp_price">{price}</span>}
+            {car && leadSpec.vin && <span><DetailsButton dealerId={lead?.dealer_id} vin={leadSpec.vin} /></span>}
           </div>
         </div>
       )}
@@ -277,7 +283,7 @@ export function LeadLeftColumn({ lead, c360, car, plan, details, timezone, onTex
         {lead?.customer_id && <a className="lp_link" href={`/dealer/customers/${lead.customer_id}?tab=tradeins`}>Open trade-ins</a>}
       </Fold>
       <Fold title="Vehicles of Interest" icon="fa-solid fa-car-side" count={vois.length + (title ? 1 : 0)}>
-        {title && <div className="lp_row"><b>{title}</b><small>{[lead?.vin, condition].filter(Boolean).join(" · ") || "From the lead"}</small></div>}
+        {title && <VehicleSpec spec={leadSpec} note={car ? "From the lead, details from inventory" : "From the lead"} dealerId={lead?.dealer_id} inInventory={!!car} />}
         {lead?._id && <OpportunityActions part="vehicles" lead={lead} onChanged={onChanged} />}
       </Fold>
       <div className="lp_card">

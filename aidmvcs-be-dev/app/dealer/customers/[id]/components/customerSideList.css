@@ -15,8 +15,9 @@
 .cust_side_name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cust_side_sub { font-size: 12px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cust_side_sub i { margin-right: 4px; font-size: 11px; }
-.cust_side_leads { font-size: 12px; color: #374151; white-space: nowrap; }
-.cust_side_leads i { margin-right: 3px; }
+.cust_side_reply { flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%; background: #16a34a;
+  box-shadow: 0 0 0 3px #dcfce7; margin-right: 4px; }
+.cust_side_row.replied .cust_side_name { font-weight: 700; color: #111827; }
 .cust_side_pager { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; }
 .cust_nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 

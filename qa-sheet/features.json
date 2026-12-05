@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T13:04:47.858Z",
+ "generatedAt": "2026-12-05T13:09:15.186Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-04T21:30:52.657Z",
  "totals": {
   "sections": 88,
-  "features": 312,
+  "features": 313,
   "buttons": 1261,
   "fields": 418
  },
@@ -2773,7 +2773,7 @@
       "Middle: read Engagement Progress; click All / SMS / Email / Call / Internal; send a test text from the box.",
       "Right: the Consent / DNC / Reassigned bar at the top, then Next Action with the AI Active switch (Set Appointment, Manager override), Upcoming Appointment, Lead Insights, Open Tasks (Add Task), Recent Activity (View All)."
      ],
-     "expect": "Top bar: Lead number, status, PulseLoop360 profile button, Sales / BDC Agent / Manager (a role without Assign Leads only reads them), previous / next. Second row: back, name with pencil (opens Edit), status, Mark hot, Change Status, Add Note, View ADF, Check in customer, Forms, Call and the ... menu (Print a document, Print work notes, Change lead type, View audit log, Add customer to campaign) - no Desk My Deal. Left: avatar, name, tier, phone with one text button (calling is the Call button at the top), email, city; Source, Sub-source, Department, Up type, AI type and Vehicle wanted (the AI's reading, shown only here); the car with photo / stock / VIN / price when in inventory; Trade-In with Est. Value (ACV or offer); Vehicles of Interest; Lead Details (lead date, owner, lead age, language, In market switch, showroom visits with Desk Log links) with a pencil (Edit); Mark hot beside the status; Vehicles of Interest with inventory search and Type one in; the customer profile's Leads tab opens this same layout (no lead list, arrows, back or profile button there) (print, lead type, audit log, campaign, undo reassign). Middle: Engagement Progress New Lead > Contact Made > Appointment Set > Appointment Shown > Sold with each step's date under it; the conversation filtered All / SMS / Email / Call / Internal with counts; date range and translation; the message box. Right: Consent / DNC (red when on the do-not-contact list) / Reassigned at the top, next step with the AI Active switch in its header (off asks first), Set Appointment, owner and Manager override, the next appointment, High / Medium / Low intent with its reasons, this lead's tasks, its last 5 activities. More has no View ADF (it is in the top row). The lead list hides and stays hidden after a reload.",
+     "expect": "Top bar: Lead number, status, PulseLoop360 profile button, Sales / BDC Agent / Manager (a role without Assign Leads only reads them), previous / next. Second row: back, name with pencil (opens Edit), status, Mark hot, Change Status, Add Note, View ADF, Check in customer, Forms, Call and the ... menu (Print a document, Print work notes, Change lead type, View audit log, Add customer to campaign) - no Desk My Deal. Left: avatar, name, tier, phone with one text button (calling is the Call button at the top), email, city; Source, Sub-source, Department, Up type, AI type and Vehicle wanted (the AI's reading, shown only here); the car with photo / stock / VIN / price when in inventory; Trade-In with Est. Value (ACV or offer); Vehicles of Interest with View details; Lead Details (lead date, owner, lead age, language, In market switch, showroom visits with Desk Log links) with a pencil (Edit); Mark hot beside the status; Vehicles of Interest with inventory search and Type one in; the customer profile's Leads tab opens this same layout (no lead list, arrows, back or profile button there) (print, lead type, audit log, campaign, undo reassign). Middle: Engagement Progress New Lead > Contact Made > Appointment Set > Appointment Shown > Sold with each step's date under it; the conversation filtered All / SMS / Email / Call / Internal with counts; date range and translation; the message box. Right: Consent / DNC (red when on the do-not-contact list) / Reassigned at the top, next step with the AI Active switch in its header (off asks first), Set Appointment, owner and Manager override, the next appointment, High / Medium / Low intent with its reasons, this lead's tasks, its last 5 activities. More has no View ADF (it is in the top row). The lead list hides and stays hidden after a reload.",
      "stepParts": [
       [
        "Open Leads and click a lead"
@@ -2807,7 +2807,7 @@
       "Source, Sub-source, Department, Up type, AI type and Vehicle wanted (the AI's reading, shown only here)",
       "the car with photo / stock / VIN / price when in inventory",
       "Trade-In with Est. Value (ACV or offer)",
-      "Vehicles of Interest",
+      "Vehicles of Interest with View details",
       "Lead Details (lead date, owner, lead age, language, In market switch, showroom visits with Desk Log links) with a pencil (Edit)",
       "Mark hot beside the status",
       "Vehicles of Interest with inventory search and Type one in",
@@ -4480,6 +4480,41 @@
    "skipped": null,
    "features": [
     {
+     "id": "dealer/customers.f.profile-side-list-replies",
+     "title": "Customer list beside the profile: customers who replied are on top with a green dot",
+     "about": "Betsy, 5 Dec 2026: instead of the number of leads, put customers who replied at the top with a big green dot so staff see a response came through.",
+     "steps": [
+      "Text or email a test customer from the Rapidsai dealership and reply to it from the customer's phone or email.",
+      "Open any customer: look at the customer list on the left.",
+      "Open the customer who replied and open their lead in Leads & Communications.",
+      "Go to page 2 of the list, then back to page 1."
+     ],
+     "expect": "The customer who replied is at the top of page 1 with a big green dot (hover says how many new replies); rows show no lead number; after their lead is opened and the list reloads, the dot is gone and the customer goes back to the normal order.",
+     "stepParts": [
+      [
+       "Text or email a test customer from the Rapidsai dealership and reply to it from the customer's phone or email"
+      ],
+      [
+       "Open any customer: look at the customer list on the left"
+      ],
+      [
+       "Open the customer who replied and open their lead in Leads & Communications"
+      ],
+      [
+       "Go to page 2 of the list, then back to page 1"
+      ]
+     ],
+     "expectList": [
+      "The customer who replied is at the top of page 1 with a big green dot (hover says how many new replies)",
+      "rows show no lead number",
+      "after their lead is opened and the list reloads, the dot is gone and the customer goes back to the normal order"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "CUS-01"
+    },
+    {
      "id": "dealer/customers.f.profile-side-list",
      "title": "Customer list beside the profile stays open; lead works in the profile like on the lead page",
      "about": "Client, 3 Dec 2026: the list closed after each click, a customer from page 2 did not open, and Bibi could not type a message in the profile.",
@@ -4517,7 +4552,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUS-01"
+     "code": "CUS-02"
     },
     {
      "id": "dealer/customers.f.list",
@@ -4542,7 +4577,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUS-02"
+     "code": "CUS-03"
     },
     {
      "id": "dealer/customers.f.duplicates",
@@ -4562,7 +4597,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "CUS-03"
+     "code": "CUS-04"
     },
     {
      "id": "dealer/customers.t.G-004",
@@ -4576,7 +4611,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "CUS-04"
+     "code": "CUS-05"
     }
    ],
    "buttons": [
@@ -5062,11 +5097,11 @@
       "Read the six tiles and click each.",
       "On the CUSTOMER card switch CUSTOMER / SALES / SERVICE.",
       "Press Edit phones, emails, addresses; change and put back a phone label; press Done editing.",
-      "Press Show Details and More details; type a co-buyer name, phone and email.",
+      "Press Show Details and More details; fill the co-buyer's name, street address, city, state, ZIP, mobile phone, phone and email.",
       "Read Open Tasks, Vehicles (change Sort) and the Activity Timeline; press View Full Activity History.",
       "Press each bottom tab: Overview, Leads & Communications, Sales, Service, Appointments, Vehicles, Trade In, Equity, Notes & Files, History."
      ],
-     "expect": "Strip, six tiles (PulseLoop360, Vehicles n active, Leads n open / n closed, Appointments n upcoming, Engagement last activity, Value: lifetime sales + service and how long they have been a customer), Check in opens the Desk Log check-in for this customer, the CUSTOMER card (avatar, name with pencil, tier, origin badge, Special Notes, M/H/W phones with text and call, email, address with county shown once; Edit phones, emails, addresses opens every email / phone / address with Type, Main, edit, bin and Add; the preference and totals grid with Customer since = the first purchase, service visit or lead and how long ago), More details shows the co-buyer (name, phone, email, editable; the DMS co-buyer shown until typed) and the DMS finance / lease, Open Tasks cards (an appointment shows its own time, 12-hour: Due 12/05/2026, 2:00 PM and Sales appointment at 2:00 PM; the Appointments tab, timeline, lead Upcoming Appointment, AI panel and appointment history also use 2:00 PM, never 14:00), Vehicles with photo, last visit, source, stock and Last Updated, the timeline with its All Activity filter, and the bottom tabs; each tile and tab opens its part.",
+     "expect": "Strip, six tiles (PulseLoop360, Vehicles n active, Leads n open / n closed, Appointments n upcoming, Engagement last activity, Value: lifetime sales + service and how long they have been a customer), Check in opens the Desk Log check-in for this customer, the CUSTOMER card (avatar, name with pencil, tier, origin badge, Special Notes, M/H/W phones with text and call, email, address with county shown once; Edit phones, emails, addresses opens every email / phone / address with Type, Main, edit, bin and Add; the preference and totals grid with Customer since = the first purchase, service visit or lead and how long ago), More details shows the co-buyer (name, street address, city, state, ZIP, mobile phone, phone, email, each editable; a bad email, a phone under 10 digits or a ZIP not 5 digits is refused with the reason; the DMS co-buyer shown until typed) and the DMS finance / lease, Open Tasks cards (an appointment shows its own time, 12-hour: Due 12/05/2026, 2:00 PM and Sales appointment at 2:00 PM; the Appointments tab, timeline, lead Upcoming Appointment, AI panel and appointment history also use 2:00 PM, never 14:00), Vehicles with photo, last visit, source, stock and Last Updated, the timeline with its All Activity filter, and the bottom tabs; each tile and tab opens its part.",
      "stepParts": [
       [
        "Open a customer"
@@ -5087,7 +5122,7 @@
       ],
       [
        "Press Show Details and More details",
-       "type a co-buyer name, phone and email"
+       "fill the co-buyer's name, street address, city, state, ZIP, mobile phone, phone and email"
       ],
       [
        "Read Open Tasks, Vehicles (change Sort) and the Activity Timeline",
@@ -5098,7 +5133,7 @@
       ]
      ],
      "expectList": [
-      "Strip, six tiles (PulseLoop360, Vehicles n active, Leads n open / n closed, Appointments n upcoming, Engagement last activity, Value: lifetime sales + service and how long they have been a customer), Check in opens the Desk Log check-in for this customer, the CUSTOMER card (avatar, name with pencil, tier, origin badge, Special Notes, M/H/W phones with text and call, email, address with county shown once; Edit phones, emails, addresses opens every email / phone / address with Type, Main, edit, bin and Add; the preference and totals grid with Customer since = the first purchase, service visit or lead and how long ago), More details shows the co-buyer (name, phone, email, editable; the DMS co-buyer shown until typed) and the DMS finance / lease, Open Tasks cards (an appointment shows its own time, 12-hour: Due 12/05/2026, 2:00 PM and Sales appointment at 2:00 PM; the Appointments tab, timeline, lead Upcoming Appointment, AI panel and appointment history also use 2:00 PM, never 14:00), Vehicles with photo, last visit, source, stock and Last Updated, the timeline with its All Activity filter, and the bottom tabs",
+      "Strip, six tiles (PulseLoop360, Vehicles n active, Leads n open / n closed, Appointments n upcoming, Engagement last activity, Value: lifetime sales + service and how long they have been a customer), Check in opens the Desk Log check-in for this customer, the CUSTOMER card (avatar, name with pencil, tier, origin badge, Special Notes, M/H/W phones with text and call, email, address with county shown once; Edit phones, emails, addresses opens every email / phone / address with Type, Main, edit, bin and Add; the preference and totals grid with Customer since = the first purchase, service visit or lead and how long ago), More details shows the co-buyer (name, street address, city, state, ZIP, mobile phone, phone, email, each editable; a bad email, a phone under 10 digits or a ZIP not 5 digits is refused with the reason; the DMS co-buyer shown until typed) and the DMS finance / lease, Open Tasks cards (an appointment shows its own time, 12-hour: Due 12/05/2026, 2:00 PM and Sales appointment at 2:00 PM; the Appointments tab, timeline, lead Upcoming Appointment, AI panel and appointment history also use 2:00 PM, never 14:00), Vehicles with photo, last visit, source, stock and Last Updated, the timeline with its All Activity filter, and the bottom tabs",
       "each tile and tab opens its part"
      ],
      "status": "live",
@@ -5160,33 +5195,47 @@
     },
     {
      "id": "dealer/customers/[id].f.voi-search",
-     "title": "Vehicles of Interest: search the inventory and pick a car",
-     "about": "4 Dec 2026: staff typed a stock # and nothing happened. Same search as the Desk Log check-in.",
+     "title": "Vehicles of Interest: search the inventory, View details, or type one in",
+     "about": "4 Dec 2026: staff typed a stock # and nothing happened. 5 Dec 2026, Betsy: all the vAuto fields filled, and a blank area for year, make, model, series, trim, miles, color, condition (new, used or demonstrator).",
      "steps": [
       "Open a test lead in Leads & Communications and open Vehicles of Interest.",
-      "Type a stock # from Manage Vehicle, then a VIN, then a year and model such as 2024 Crosstrek.",
-      "Pick a car from the list.",
-      "Type something that is not in stock, e.g. 99999X."
+      "Read the lead's own car at the top of the list; press View details there and on the car card with the photo.",
+      "Type a stock # from Manage Vehicle, then a VIN, then a year and model such as 2024 Crosstrek; pick a car; press its View details.",
+      "Read the Overview, Features and Location tabs; close the panel.",
+      "Type something that is not in stock, e.g. 99999X, and press Type one in; fill year, make, model, series, trim, miles, color, pick a Condition, press Add."
      ],
-     "expect": "Each search lists matching cars (stock #, year make model, details); sold cars show Not in stock and can still be picked. The picked car appears under Vehicles of Interest. With no match it says so and Type one in opens with what you typed; Add stays grey until make and model, or a VIN, are filled.",
+     "expect": "Each car shows year make model, then series, trim, condition, miles, color, stock #, VIN and price (empty ones left out). View details opens the same side panel as Manage Vehicle: photos; Overview with every inventory field the feed has (series, trim, body, condition, certified, miles, colors, engine, drivetrain, transmission, fuel, MPG, seats, model code, stock #, VIN, price, days in stock, location) and the description; Features (options); Location. No dealer cost, invoice or wholesale anywhere. A picked car keeps all its fields; cars picked before 5 Dec show them too while the VIN is in inventory; sold cars still open. Type one in: Year, Make, Model, Series, Trim, Miles, Color, Condition (New / Used / Demonstrator), Stock # and VIN optional; Add stays grey until make and model, or a VIN; the car says Typed in and has no View details unless its VIN is in inventory.",
      "stepParts": [
       [
        "Open a test lead in Leads & Communications and open Vehicles of Interest"
       ],
       [
-       "Type a stock # from Manage Vehicle, then a VIN, then a year and model such as 2024 Crosstrek"
+       "Read the lead's own car at the top of the list",
+       "press View details there and on the car card with the photo"
       ],
       [
-       "Pick a car from the list"
+       "Type a stock # from Manage Vehicle, then a VIN, then a year and model such as 2024 Crosstrek",
+       "pick a car",
+       "press its View details"
       ],
       [
-       "Type something that is not in stock, e.g. 99999X"
+       "Read the Overview, Features and Location tabs",
+       "close the panel"
+      ],
+      [
+       "Type something that is not in stock, e.g. 99999X, and press Type one in",
+       "fill year, make, model, series, trim, miles, color, pick a Condition, press Add"
       ]
      ],
      "expectList": [
-      "Each search lists matching cars (stock #, year make model, details)",
-      "sold cars show Not in stock and can still be picked. The picked car appears under Vehicles of Interest. With no match it says so and Type one in opens with what you typed",
-      "Add stays grey until make and model, or a VIN, are filled"
+      "Each car shows year make model, then series, trim, condition, miles, color, stock #, VIN and price (empty ones left out). View details opens the same side panel as Manage Vehicle: photos",
+      "Overview with every inventory field the feed has (series, trim, body, condition, certified, miles, colors, engine, drivetrain, transmission, fuel, MPG, seats, model code, stock #, VIN, price, days in stock, location) and the description",
+      "Features (options)",
+      "Location. No dealer cost, invoice or wholesale anywhere. A picked car keeps all its fields",
+      "cars picked before 5 Dec show them too while the VIN is in inventory",
+      "sold cars still open. Type one in: Year, Make, Model, Series, Trim, Miles, Color, Condition (New / Used / Demonstrator), Stock # and VIN optional",
+      "Add stays grey until make and model, or a VIN",
+      "the car says Typed in and has no View details unless its VIN is in inventory"
      ],
      "status": "live",
      "auto": [],
@@ -14999,18 +15048,22 @@
      "id": "dealer/vehicle.f.list",
      "title": "Vehicle list, search and detail",
      "steps": [
-      "Search by make / model / stock number; open a vehicle."
+      "Search by make / model / stock number; open a vehicle.",
+      "Read Overview, Features and Location."
      ],
-     "expect": "The dealer's inventory; details open.",
+     "expect": "The dealer's inventory; the side panel opens with photos, Overview showing every field the feed has (price, miles, colors, engine, drivetrain, transmission, fuel, MPG, series, trim, body, condition, certified, seats, model code, stock #, VIN, days in stock, location) and the description, Features (options), Location. No dealer cost, invoice or wholesale.",
      "stepParts": [
       [
        "Search by make / model / stock number",
        "open a vehicle"
+      ],
+      [
+       "Read Overview, Features and Location"
       ]
      ],
      "expectList": [
       "The dealer's inventory",
-      "details open"
+      "the side panel opens with photos, Overview showing every field the feed has (price, miles, colors, engine, drivetrain, transmission, fuel, MPG, series, trim, body, condition, certified, seats, model code, stock #, VIN, days in stock, location) and the description, Features (options), Location. No dealer cost, invoice or wholesale"
      ],
      "status": "live",
      "auto": [],
