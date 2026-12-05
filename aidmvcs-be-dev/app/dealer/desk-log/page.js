@@ -253,8 +253,7 @@ export default function DeskLogPage() {
         {error && <Alert variant="danger">{error}</Alert>}
         {notice && <Alert variant="success" dismissible onClose={() => setNotice(null)} className="py-2">{notice}</Alert>}
         {data && (
-          <DeskTable rows={data.rows} staff={staff} tz={tz} onChanged={load} onOpen={setOpened} dealerId={dealerId} rules={rules}
-            onStatus={setStatusFor}
+          <DeskTable rows={data.rows} staff={staff} tz={tz} onChanged={load} onOpen={setOpened} rules={rules}
             empty={filtered ? "No visits match these filters." : "No customers checked in for these dates yet."} />
         )}
         {data && data.total > 0 && (

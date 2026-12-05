@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T16:15:28.207Z",
+ "generatedAt": "2026-12-05T17:12:18.181Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-05T13:08:40.170Z",
  "totals": {
   "sections": 88,
-  "features": 327,
+  "features": 328,
   "buttons": 1308,
   "fields": 423
  },
@@ -8639,7 +8639,7 @@
       "Press it again: pick Left without buying, set a time 10 minutes later, Done; then try a time before the check-in, and press Cancel.",
       "Press it again: pick In showroom, Done.",
       "Open the view menu: Still in the showroom, then No outcome yet.",
-      "Open the visit (⋮) history and the customer's timeline."
+      "Click the row's note (or - when there is none) to open the visit history; open the customer's timeline."
      ],
      "expect": "The Checked Out column (after Date / Time) shows Checked out with the time and how long they stayed (e.g. 1:45 PM · 1h 18m), then Left without buying, then In showroom; old visits show -. A time before the check-in or in the future is refused; Cancel changes nothing. Outcome, lead status and the AI are not touched; no message is sent. Still in the showroom lists visits not checked out; No outcome yet lists visits with no outcome. The visit history keeps every change; the timeline says the customer was checked out on the Desk Log. Print shows the column.",
      "stepParts": [
@@ -8661,7 +8661,8 @@
        "Open the view menu: Still in the showroom, then No outcome yet"
       ],
       [
-       "Open the visit (⋮) history and the customer's timeline"
+       "Click the row's note (or - when there is none) to open the visit history",
+       "open the customer's timeline"
       ]
      ],
      "expectList": [
@@ -8723,7 +8724,7 @@
       "Change a test visit's stage (incl. Appraisal), salesperson, manager.",
       "Set an UNSOLD outcome (e.g. Price/Payment, Future F/U with a date)."
      ],
-     "expect": "Saves by itself; UNSOLD reasons start their follow-up (AI Studio → Cadences → Unsold); a DND customer shows Do not contact and has no Call / Message buttons.",
+     "expect": "Saves by itself; UNSOLD reasons start their follow-up (AI Studio → Cadences → Unsold); a DND customer shows Do not contact.",
      "stepParts": [
       [
        "Change a test visit's stage (incl. Appraisal), salesperson, manager"
@@ -8735,12 +8736,49 @@
      "expectList": [
       "Saves by itself",
       "UNSOLD reasons start their follow-up (AI Studio → Cadences → Unsold)",
-      "a DND customer shows Do not contact and has no Call / Message buttons"
+      "a DND customer shows Do not contact"
      ],
      "status": "live",
      "auto": [],
      "access": null,
      "code": "DEL-07"
+    },
+    {
+     "id": "dealer/desk-log.f.short-row",
+     "title": "Shorter row: Check out and Delete only, people as icons",
+     "about": "Betsy, 5 Dec 2026: the row was too wide; keep only Check out and Delete in Actions and show people as icons so Notes fit on screen.",
+     "steps": [
+      "Open the Desk Log on a 1920-wide screen.",
+      "Read a row's Actions, Salesperson, Sales Manager and BDC Agent.",
+      "Hover a person's icon; press the ▾ beside it and pick someone.",
+      "Click a note, and a - in Notes."
+     ],
+     "expect": "Actions has only Check out and Delete (no Call, Message, Appointment or ⋮); each person shows only their initials circle (+ when nobody) with ▾, the full name on hover, and the ▾ opens the staff list and saves the pick; Notes (Latest) shows without scrolling sideways; clicking a note or - opens the visit with its notes and history.",
+     "stepParts": [
+      [
+       "Open the Desk Log on a 1920-wide screen"
+      ],
+      [
+       "Read a row's Actions, Salesperson, Sales Manager and BDC Agent"
+      ],
+      [
+       "Hover a person's icon",
+       "press the ▾ beside it and pick someone"
+      ],
+      [
+       "Click a note, and a - in Notes"
+      ]
+     ],
+     "expectList": [
+      "Actions has only Check out and Delete (no Call, Message, Appointment or ⋮)",
+      "each person shows only their initials circle (+ when nobody) with ▾, the full name on hover, and the ▾ opens the staff list and saves the pick",
+      "Notes (Latest) shows without scrolling sideways",
+      "clicking a note or - opens the visit with its notes and history"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "DEL-08"
     },
     {
      "id": "dealer/desk-log.f.menu-last-row",
@@ -8766,7 +8804,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-08"
+     "code": "DEL-09"
     },
     {
      "id": "dealer/desk-log.f.trade-from-conversation",
@@ -8787,7 +8825,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-09"
+     "code": "DEL-10"
     },
     {
      "id": "dealer/desk-log.f.lead-type",
@@ -8809,7 +8847,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-10"
+     "code": "DEL-11"
     },
     {
      "id": "dealer/desk-log.f.filters-print",
@@ -8836,7 +8874,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "DEL-11"
+     "code": "DEL-12"
     },
     {
      "id": "dealer/desk-log.t.G-011",
@@ -8850,7 +8888,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-12"
+     "code": "DEL-13"
     },
     {
      "id": "dealer/desk-log.t.G-012",
@@ -8864,7 +8902,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-13"
+     "code": "DEL-14"
     },
     {
      "id": "dealer/desk-log.t.G-013",
@@ -8878,7 +8916,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-14"
+     "code": "DEL-15"
     },
     {
      "id": "dealer/desk-log.t.G-014",
@@ -8892,7 +8930,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-15"
+     "code": "DEL-16"
     },
     {
      "id": "dealer/desk-log.t.G-015",
@@ -8906,7 +8944,7 @@
      "status": "live",
      "access": "admin",
      "auto": [],
-     "code": "DEL-16"
+     "code": "DEL-17"
     },
     {
      "id": "dealer/desk-log.t.G-016",
@@ -8920,7 +8958,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-17"
+     "code": "DEL-18"
     },
     {
      "id": "dealer/desk-log.t.G-017",
@@ -8934,7 +8972,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-18"
+     "code": "DEL-19"
     },
     {
      "id": "dealer/desk-log.t.G-018",
@@ -8948,7 +8986,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-19"
+     "code": "DEL-20"
     },
     {
      "id": "dealer/desk-log.t.G-024",
@@ -8962,7 +9000,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-20"
+     "code": "DEL-21"
     },
     {
      "id": "dealer/desk-log.t.G-056",
@@ -8976,7 +9014,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-21"
+     "code": "DEL-22"
     },
     {
      "id": "dealer/desk-log.t.M25-13",
@@ -8990,7 +9028,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-22"
+     "code": "DEL-23"
     },
     {
      "id": "dealer/desk-log.t.M25-14",
@@ -9004,7 +9042,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "DEL-23"
+     "code": "DEL-24"
     }
    ],
    "buttons": [
