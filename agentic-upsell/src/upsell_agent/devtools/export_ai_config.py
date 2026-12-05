@@ -145,20 +145,23 @@ def cadences() -> list[dict[str, Any]]:
             "stops_when": ["customer replies (the AI answers instead)", "visit request passed to the team",
                            "opt-out", "staff take over"],
             "after_last": "No more automatic touches for this service lead."}},
-        {"key": "sold_pending", "name": "Sold Pending", "content": {
-            "steps": [{"id": f"week_{n}", "when": f"Touch {n} (day {sold_pending.touch_due_day(n)})",
-                       "wait": _wait(sold_pending.touch_due_day(n), "days", "start"),
-                       "label": sold_pending.theme_for(n).label if hasattr(sold_pending.theme_for(n), "label") else
-                       f"Touch {n}", "channels": ["sms", "email"],
-                       "message": _placeholdered(sold_pending.render_touch(
-                           n, first_name="Qzfirst", dealership="DEALERSHIP", vehicle="VEHICLE", documents=n == 1),
+        {"key": "sold_pending", "name": "Sold Pending (Available / In-Transit)", "content": {
+            "tasks": "Available: Days 2-10 a reminder for the F&I manager and a call for the salesperson. No vehicle "
+                     "status yet: a daily task for the salesperson to set it, and no messages.",
+            "steps": [{"id": f"{branch}_day_{day}", "when": f"{'Available' if branch == 'available' else 'In-Transit'} "
+                       f"day {day}", "wait": _wait(day - 1, "days", "start"),
+                       "label": f"{'Available' if branch == 'available' else 'In-Transit'}: day {day}",
+                       "channels": ["sms", "email"],
+                       "message": _placeholdered(sold_pending.render_branch_touch(
+                           branch, day, first_name="Qzfirst", dealership="DEALERSHIP", vehicle="VEHICLE",
+                           salesperson=None, desk=None, footer=False),
                            {"Qzfirst": "{first_name}", "DEALERSHIP": "{dealership}", "VEHICLE": "{vehicle}"})}
-                      for n in range(1, 7)]}},
+                      for branch, days in sold_pending.BRANCH_DAYS.items() for day in days]}},
         {"key": "owner_lifecycle", "name": "Sold Delivered: owner lifecycle", "content": {
             "steps": [{"id": t, **({"wait": _wait(owner_touches.OWNER_TOUCH_DAYS[t], "days", "start")}
                                    if t in owner_touches.OWNER_TOUCH_DAYS else {}),
-                       "when": {"review_referral": "Day 14", "first_30": "Day 30", "first_90": "About day 90",
-                                         "birthday": "Every year (month and day)", "anniversary": "Every year, 10 years",
+                       "when": {"review_referral": "Day 7 (referral)", "first_30": "Day 30", "first_90": "Day 90",
+                                         "birthday": "Every year (month and day)", "anniversary": "Every year, 10 years (equity offer years 3-7)",
                                          "lease_end": "90 days before the lease ends", "payoff": "When finance is paid off",
                                          "tip": "Every 60 days in year 1, then every 90",
                                          "declined_service": "14 days after service not sold"}.get(t, t),

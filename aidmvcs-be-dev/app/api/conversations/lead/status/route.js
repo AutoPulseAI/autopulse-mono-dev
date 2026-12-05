@@ -198,6 +198,22 @@ async function createAppointmentNotificationRecord(leadId, dealerId, messageType
   }
 }
 
+const VEHICLE_STATUSES = ['available', 'in_transit'];
+
+async function pickFiManager(dealerId) {
+  const { staffFor } = await import('@lib/leadAssignment');
+  const staff = (await staffFor(dealerId)).filter((p) => !p.disabled);
+  let pool = staff.filter((p) => p.job_role === 'fi_manager' && !p.away);
+  if (!pool.length) pool = staff.filter((p) => p.job_role === 'sales_manager' && !p.away);
+  if (!pool.length) return null;
+  pool.sort((a, b) => a._id.localeCompare(b._id));
+  const dealer = await User.findById(dealerId).select('lead_assignment.fi_last').lean();
+  const last = String(dealer?.lead_assignment?.fi_last || '');
+  const next = pool[(pool.findIndex((p) => p._id === last) + 1) % pool.length];
+  await User.updateOne({ _id: dealerId }, { $set: { 'lead_assignment.fi_last': next._id } });
+  return next._id;
+}
+
 export async function PUT(request) {
   let messageBy = null; // Default to null (system message)
   let actorName = null; // for the customer timeline (app/lib/activityLog.js)
@@ -210,7 +226,7 @@ export async function PUT(request) {
   actorName = signedIn.user.name || signedIn.user.email || null;
   try {
     const { id, status, booking_date, booking_time, manager_outcome, allow_overbook, appointment_type, contact_note,
-      unsold_reason, follow_up_at, visit_note, from_desk_log } = await request.json();
+      unsold_reason, follow_up_at, visit_note, from_desk_log, vehicle_status } = await request.json();
     console.log('Lead status update payload:', { id, status, booking_date, booking_time, manager_outcome });
 
     if (!id || !status) {
@@ -295,6 +311,18 @@ export async function PUT(request) {
       // G-017-023: the Desk Log's unsold reason, kept on the lead (null when there is none or it isn't Unsold).
       updateDoc.unsold_reason = manager_outcome === 'Unsold' && UNSOLD_REASONS_FOR_AI.includes(unsold_reason)
         ? unsold_reason : null;
+    }
+
+    if ((manager_outcome || status) === 'Sold Pending') {
+      const vs = VEHICLE_STATUSES.includes(vehicle_status) ? vehicle_status : originalLead.vehicle_status;
+      if (!VEHICLE_STATUSES.includes(vs)) {
+        return NextResponse.json({ error: 'Pick the vehicle status (Available or In-Transit) for Sold Pending' }, { status: 400 });
+      }
+      updateDoc.vehicle_status = vs;
+      if (!originalLead.fi_manager) {
+        const fi = await pickFiManager(String(originalLead.dealer_id));
+        if (fi) updateDoc.fi_manager = fi;
+      }
     }
 
     // When appointment booked, persist booking fields if provided.

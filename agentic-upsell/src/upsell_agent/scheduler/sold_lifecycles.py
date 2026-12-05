@@ -74,11 +74,13 @@ KIND_POST_DELIVERY_CHECKIN = "post_delivery_checkin"
 KIND_ANNIVERSARY = "ownership_anniversary"
 KIND_BIRTHDAY = "birthday"
 KIND_SERVICE_OUTREACH = "service_outreach"
-LIFECYCLE_KINDS = (KIND_SOLD_PENDING_TOUCH, KIND_POST_DELIVERY_CHECKIN, KIND_ANNIVERSARY, KIND_BIRTHDAY,
+KIND_SOLD_TOUCH = "sold_touch"
+SOLD_TOUCH_DAYS = (7, 30, 90)
+LIFECYCLE_KINDS = (KIND_SOLD_PENDING_TOUCH, KIND_POST_DELIVERY_CHECKIN, KIND_SOLD_TOUCH, KIND_ANNIVERSARY, KIND_BIRTHDAY,
                    KIND_SERVICE_OUTREACH)
 # What each sends as, for the send check: a purchase still being completed is operational; post-sale messages
 # are relationship / service marketing and need consent like any other.
-PURPOSE = {KIND_SOLD_PENDING_TOUCH: "transactional", KIND_POST_DELIVERY_CHECKIN: "marketing",
+PURPOSE = {KIND_SOLD_PENDING_TOUCH: "transactional", KIND_POST_DELIVERY_CHECKIN: "marketing", KIND_SOLD_TOUCH: "marketing",
            KIND_ANNIVERSARY: "marketing", KIND_BIRTHDAY: "marketing", KIND_SERVICE_OUTREACH: "marketing"}
 # Staff talking to the customer this recently: lifecycle messages step aside (module docstring).
 STAFF_RECENT = timedelta(days=2)
@@ -249,9 +251,55 @@ async def start_ownership(db: DealerScopedDatabase, *, lead_id: str, customer_id
         out["checkin"] = await _plan(db, KIND_POST_DELIVERY_CHECKIN, lead_id=lead_id, customer_id=customer_id,
                                      due_at=sold_delivered.checkin_due(delivered_at, (await dealer_profile(
                                          db.dealer_id)).tz), ownership_id=str(record["_id"]), skip_if_past=False)
+    profile = await dealer_profile(db.dealer_id)
+    sent_days = set(state.get("sold_touches_sent") or [])
+    for day in SOLD_TOUCH_DAYS:
+        due = sold_delivered.at_touch_hour(delivery_day + timedelta(days=day - 1), profile.tz)
+        if day in sent_days or due + ANNIVERSARY_GRACE < clock.now():
+            continue
+        out[f"day_{day}"] = await _plan(db, KIND_SOLD_TOUCH, lead_id=lead_id, customer_id=customer_id, due_at=due,
+                                        ownership_id=str(record["_id"]), day=day, dedupe_key=f"sold_day_{day}")
     out["anniversary"] = await plan_anniversary(db, record)
     out["birthday"] = await plan_birthday(db, customer_id=customer_id)
     return out
+
+
+async def _plan_no_reply_call(db: DealerScopedDatabase, doc: dict, task: str, *, sent_at: datetime,
+                              profile: Any) -> dict[str, Any]:
+    from upsell_agent.scheduler import cadence_tasks
+
+    start = sent_at + timedelta(hours=24)
+    local = start.astimezone(profile.tz)
+    window = cadence_tasks.business_day(profile, local.date(), move=False)
+    if window and local < window[1]:
+        window = (max(start, window[0]), window[1])
+    else:
+        window = cadence_tasks.business_day(profile, local.date() + timedelta(days=1))
+    if not window:
+        return {"created": False, "reason": "no business day found"}
+    return await cadence_tasks.plan(db, lead_id=doc["lead_id"], customer_id=doc["customer_id"], task=task,
+                                    window_start=window[0], window_end=window[1],
+                                    stages=[lifecycle.Stage.SOLD_DELIVERED.value], assign="salesperson",
+                                    dedupe_key=f"{task}:{doc['_id']}", no_reply_since=sent_at)
+
+
+async def _salesperson_contact(db: DealerScopedDatabase, lead_id: str, lead: dict | None) -> tuple[str | None, str | None]:
+    from upsell_agent.scheduler import cadence_tasks
+
+    who = await cadence_tasks.assignee("salesperson", lead, lead_id)
+    if not who:
+        return None, None
+    user = await get_db()["users"].find_one({"_id": as_object_id(who)}, projection={"name": 1, "desk_phone": 1,
+                                                                                   "desk_extension": 1})
+    if not user:
+        return None, None
+    desk = str(user.get("desk_phone") or "").strip()
+    digits = "".join(c for c in desk if c.isdigit())
+    if len(digits) == 10:
+        desk = f"({digits[:3]}) {digits[3:6]}-{digits[6:]}"
+    if desk and user.get("desk_extension"):
+        desk += f" ext. {user['desk_extension']}"
+    return user.get("name"), desk or None
 
 
 # --- Planning -------------------------------------------------------------------------------------------------------
@@ -283,16 +331,50 @@ async def plan_sold_pending_touch(db: DealerScopedDatabase, *, lead_id: str, cus
     """The next SOLD PENDING touch (§4, §6). Always planned while the lead is SOLD PENDING, even when a channel is
     opted out today: the fire-time send check decides, and the cadence carries on (§10: "other permitted
     channels continue where allowed")."""
+    from upsell_agent.scheduler import cadence_tasks
+
     state = await _state(db, lead_id)
     if state.get("stage") != lifecycle.Stage.SOLD_PENDING.value:
         return {"created": False, "reason": "the lead isn't Sold Pending"}
     sp = sold_pending.SoldPendingState.load(state)
+    raw = state.get("sold_pending") or {}
     profile = await dealer_profile(db.dealer_id)
-    planned = sold_pending.plan_touch(sp, now=clock.now(), tz=profile.tz)
+    now = clock.now()
+    lead = lead if lead is not None else await _lead(db, lead_id)
+    stages = [lifecycle.Stage.SOLD_PENDING.value]
+    branch = sold_pending.branch_of(lead)
+    if branch is None:
+        today = cadence_tasks.business_day(profile, now.astimezone(profile.tz).date())
+        if today and today[1] <= now:
+            today = cadence_tasks.business_day(profile, now.astimezone(profile.tz).date() + timedelta(days=1))
+        if today:
+            await cadence_tasks.plan(db, lead_id=lead_id, customer_id=customer_id, task="sp_set_status",
+                                     window_start=today[0], window_end=today[1], stages=stages, assign="salesperson",
+                                     dedupe_key=f"sp_set_status:{today[0].date().isoformat()}")
+        return {"created": False, "reason": "the vehicle status (Available / In-Transit) isn't set: the salesperson "
+                                            "has a task to set it; no message goes out until then"}
+    await cadence_tasks.cancel(db, lead_id, reason="the vehicle status is set", prefix="sp_set_status")
+    if branch != sold_pending.AVAILABLE:
+        await cadence_tasks.cancel(db, lead_id, reason="the vehicle is In-Transit", prefix="sp_avail")
+    elif raw.get("tasks_branch") != branch and sp.started_at is not None:
+        for day in sold_pending.TASK_DAYS:
+            window = cadence_tasks.business_day(profile, sold_pending.day_date(sp.started_at, day, profile.tz), move=False)
+            if not window:
+                continue
+            for task, assign in (("sp_fi_reminder", "fi"), ("sp_call", "salesperson")):
+                await cadence_tasks.plan(db, lead_id=lead_id, customer_id=customer_id, task=task,
+                                         window_start=window[0], window_end=window[1], stages=stages, assign=assign,
+                                         dedupe_key=f"sp_avail:{task}:{day}", vehicle_status=branch)
+    last_day = int(raw.get("last_day") or 0) if raw.get("branch") == branch else 0
+    await _set(db, lead_id, {"sold_pending.branch": branch, "sold_pending.tasks_branch": branch,
+                             "sold_pending.last_day": last_day})
+    planned = sold_pending.plan_branch_touch(sp, branch=branch, now=now, tz=profile.tz, last_day=last_day)
+    if planned is None:
+        return {"created": False, "reason": f"no more {branch} Sold Pending messages"}
     channel = (((lead or {}).get("data") or {}).get("channel")) or "sms"
     made = await _plan(db, KIND_SOLD_PENDING_TOUCH, lead_id=lead_id, customer_id=customer_id,
                        due_at=planned.due_at, channel="email" if channel == "email" else "sms",
-                       touch=planned.as_dict())
+                       touch={**planned.as_dict(), "branch": branch, "day": planned.touch_number})
     await _set(db, lead_id, {"sold_pending.next_followup_at": planned.due_at,
                              "sold_pending.week_number": planned.week, "sold_pending.phase": planned.phase})
     return {**made, "touch": planned.as_dict()}
@@ -569,10 +651,11 @@ async def fire(db: DealerScopedDatabase, doc: dict, deps: Any) -> str:
         fresh = await _state(db, doc["lead_id"])
         if kind != KIND_SOLD_PENDING_TOUCH or fresh.get("stage") != lifecycle.Stage.SOLD_PENDING.value:
             return
-        sp = sold_pending.SoldPendingState.load(fresh)
-        number = int((doc.get("touch") or {}).get("touch_number") or sp.touch_number)
-        sp = sold_pending.after_touch(sp, number, at=now, asked_documents=asked_documents, sent=sent)
-        await _set(db, doc["lead_id"], {"sold_pending": {**(fresh.get("sold_pending") or {}), **sp.as_dict()}})
+        day = int((doc.get("touch") or {}).get("day") or 0)
+        fields = {"sold_pending.last_day": day}
+        if sent:
+            fields["sold_pending.last_followup_at"] = now
+        await _set(db, doc["lead_id"], fields)
         await plan_sold_pending_touch(db, lead_id=doc["lead_id"], customer_id=doc["customer_id"], lead=lead)
 
     async def next_yearly() -> None:
@@ -614,21 +697,34 @@ async def fire(db: DealerScopedDatabase, doc: dict, deps: Any) -> str:
     lead_fields: dict[str, Any] = {}
     asked_documents = False
     if kind == KIND_SOLD_PENDING_TOUCH:
-        sp = sold_pending.SoldPendingState.load(state)
-        number = int((doc.get("touch") or {}).get("touch_number") or sp.touch_number)
-        asked_documents = sold_pending.asks_documents(number, sp)
-        text = sold_pending.render_touch(number, first_name=name, dealership=profile.name,
-                                         vehicle=sold_delivered.vehicle_label(vehicle), documents=asked_documents)
+        touch = doc.get("touch") or {}
+        branch, day = touch.get("branch"), int(touch.get("day") or 0)
+        if branch != sold_pending.branch_of(lead) or day not in sold_pending.BRANCH_DAYS.get(branch or "", ()):
+            await _close(db, doc, "superseded", reason="the vehicle status changed: the other branch runs from today")
+            await plan_sold_pending_touch(db, lead_id=doc["lead_id"], customer_id=doc["customer_id"], lead=lead)
+            return "superseded"
+        seller, desk = await _salesperson_contact(db, doc["lead_id"], lead)
+        text = sold_pending.render_branch_touch(branch, day, first_name=name, dealership=profile.name,
+                                                vehicle=sold_delivered.vehicle_label(vehicle), salesperson=seller,
+                                                desk=desk)
     elif kind == KIND_POST_DELIVERY_CHECKIN:
         booked = await _has_service_appointment(db, doc["customer_id"], (record or {}).get("vin"))
         text = _studio(sold_delivered.render_checkin(first_name=name, dealership=profile.name, vehicle=vehicle,
                                                      first_service=((record or {}).get("maintenance") or {}).get(
-                                                         "first_service"), offer_service=not booked),
+                                                         "first_service"), offer_service=not booked,
+                                                     review_link=profile.links.get("review"),
+                                                     service_link=profile.links.get("service_scheduler")),
                        "day3_checkin", name, profile.name, vehicle)
         if not booked:
             lead_fields["service_offer"] = {"kind": "first_service", "ownership_id": doc.get("ownership_id"),
                                             "asked_at": now, "status": "offered"}
         lead_fields["checkin_sent_at"] = now
+    elif kind == KIND_SOLD_TOUCH:
+        from upsell_agent.agent import owner_touches
+        touch = {7: owner_touches.TOUCH_REVIEW, 30: owner_touches.TOUCH_FIRST_30, 90: owner_touches.TOUCH_FIRST_90}[
+            int(doc.get("day") or 7)]
+        text = owner_touches.render(touch, first_name=name, dealership=profile.name, vehicle=vehicle)
+        lead_fields["sold_touches_sent"] = sorted(set(state.get("sold_touches_sent") or []) | {int(doc.get("day") or 7)})
     elif kind == KIND_ANNIVERSARY:
         text = _studio(sold_delivered.render_anniversary(first_name=name, dealership=profile.name, vehicle=vehicle,
                                                          year=int(doc.get("year") or 1)),
@@ -688,8 +784,14 @@ async def fire(db: DealerScopedDatabase, doc: dict, deps: Any) -> str:
                                                                "birthday.last_sent_at": now}})
     status = "sent" if delivered else (outcomes[0].status if outcomes else "failed")
     await _close(db, doc, status, reason=None, fired_at=now)
+    if delivered:
+        follow = ("courtesy" if kind == KIND_POST_DELIVERY_CHECKIN else
+                  "referral" if kind == KIND_SOLD_TOUCH and int(doc.get("day") or 0) == 7 else
+                  "equity" if kind == KIND_ANNIVERSARY and 3 <= int(doc.get("year") or 0) <= 7 else None)
+        if follow:
+            await _plan_no_reply_call(db, doc, follow, sent_at=now, profile=profile)
     call_task = None
-    if delivered and (kind == KIND_SOLD_PENDING_TOUCH or (kind == KIND_SERVICE_OUTREACH and doc.get("call_task"))):
+    if delivered and kind == KIND_SERVICE_OUTREACH and doc.get("call_task"):
         # §3, §8: the 60-minute connection timer behind the human call task (agent/call_tasks.py, reused).
         call_task = await plan_call_task(db, lead_id=doc["lead_id"], customer_id=doc["customer_id"],
                                          turn_id=f"{kind}-{doc_id}", lead=lead, customer=customer,

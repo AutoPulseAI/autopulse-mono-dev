@@ -40,6 +40,8 @@
         default: null
       },
       bdc_agent: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: undefined },
+      fi_manager: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: undefined },
+      vehicle_status: { type: String, enum: ['available', 'in_transit', null], default: undefined },
       manager: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: undefined },
 
       data: { type: mongoose.Schema.Types.Mixed },

@@ -143,7 +143,8 @@ async def plan_deal(db: DealerScopedDatabase, row: dict[str, Any]) -> dict[str, 
         "$setOnInsert": {"deal_number": deal.deal_number, "sent": [], "created_at": now}}, upsert=True)
     if lead is None:
         return {"planned": False, "reason": "no_lead"}
-    skip = frozenset({owner_touches.TOUCH_ANNIVERSARY}) if await _crm_sold(db, customer_id, deal.vin) else frozenset()
+    skip = frozenset({owner_touches.TOUCH_ANNIVERSARY, owner_touches.TOUCH_REVIEW, owner_touches.TOUCH_FIRST_30,
+                      owner_touches.TOUCH_FIRST_90}) if await _crm_sold(db, customer_id, deal.vin) else frozenset()
     profile = await dealer_profile(db.dealer_id)
     found = owner_touches.next_vehicle_touch(deal, sent=set(state.get("sent") or []), now=now, tz=profile.tz,
                                              skip=skip)
@@ -158,6 +159,8 @@ async def plan_deal(db: DealerScopedDatabase, row: dict[str, Any]) -> dict[str, 
 async def plan_repair_order(db: DealerScopedDatabase, ro: dict[str, Any]) -> dict[str, Any]:
     """Service not sold (client, 8 Oct 2026): a closed repair order with the technicians' recommendations gets one
     follow-up DECLINED_FOLLOWUP_DAYS later, quoting them word for word."""
+    if not owner_touches.EXTRA_TOUCHES:
+        return {"planned": False, "reason": "declined-service follow-ups are off (Betsy's sold cadence, 5 Dec 2026)"}
     customer_id = str(ro.get("customer_id") or "")
     items = owner_touches.recommendations(ro)
     if not customer_id or not items:

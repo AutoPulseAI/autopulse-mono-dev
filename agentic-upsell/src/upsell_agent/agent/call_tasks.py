@@ -79,7 +79,8 @@ async def open_task(db: DealerScopedDatabase, *, lead_id: str, customer_id: str,
     tasks = db.collection(AI_CALL_TASKS_COLLECTION)
     who = customer_name or "the customer"
     text = notice or f"Please call {who} at {phone}: our text and email went out over 4 hours ago with no reply."
-    existing = await tasks.find_one({"lead_id": lead_id, "status": OPEN})
+    key = (extra or {}).get("task_key")
+    existing = await tasks.find_one({"lead_id": lead_id, "status": OPEN, **({"task_key": key} if key else {})})
     if existing:
         if requested and not existing.get("requested"):
             await tasks.update_one({"_id": existing["_id"]}, {"$set": {"requested": True, "reason": reason,
@@ -134,7 +135,7 @@ async def cancel_open(db: DealerScopedDatabase, lead_id: str, reason: str, *, ke
     `source` (stream T): only tasks of that source (e.g. "daily")."""
     result = await db.collection(AI_CALL_TASKS_COLLECTION).update_many(
         {"lead_id": lead_id, "status": OPEN, **({"requested": {"$ne": True}} if keep_requested else {}),
-         **({"source": source} if source else {})},
+         "source": source or {"$ne": "cadence"}},
         {"$set": {"status": CANCELLED, "closed_reason": reason, "closed_at": clock.now()}})
     if result.modified_count:
         await db.collection(AI_LEAD_STATE_COLLECTION).update_one(

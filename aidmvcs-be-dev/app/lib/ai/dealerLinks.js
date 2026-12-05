@@ -8,6 +8,7 @@ export const DEALER_LINKS = [
   { key: "credit_application", label: "Full Credit Application", field: "credit_finance_application_url" },
   { key: "hours_map", label: "Hours & Map" },
   { key: "service_scheduler", label: "Service Scheduler" },
+  { key: "review", label: "Review Link" },
   { key: "dealer_website", label: "Dealer Website", field: "store_website" },
   { key: "new_car_specials", label: "New Car Specials" },
   { key: "used_car_specials", label: "Used Car Specials" },

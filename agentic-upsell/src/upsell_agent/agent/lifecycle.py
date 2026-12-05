@@ -169,6 +169,7 @@ KIND_STAGES: dict[str, frozenset[Stage]] = {
     # PDF §12: "human tasks are for ... service opportunities").
     "sold_pending_touch": frozenset({Stage.SOLD_PENDING}),
     "post_delivery_checkin": frozenset({Stage.SOLD_DELIVERED}),
+    "sold_touch": frozenset({Stage.SOLD_DELIVERED}),
     "ownership_anniversary": frozenset({Stage.SOLD_DELIVERED}),
     "service_outreach": frozenset({Stage.SOLD_DELIVERED}),
     # Customer-level, not vehicle-level (§7): it outlives one vehicle's Closed - No Longer Owns.
@@ -593,6 +594,10 @@ async def cancel_stale_work(db: DealerScopedDatabase, lead_id: str, stage: Stage
         # first: cancel obsolete call task").
         from upsell_agent.agent import call_tasks
         await call_tasks.cancel_open(db, lead_id, reason, source="daily")
+    from upsell_agent.integrations.mongodb import AI_CALL_TASKS_COLLECTION
+    await db.collection(AI_CALL_TASKS_COLLECTION).update_many(
+        {"lead_id": lead_id, "status": "open", "source": "cadence", "stages": {"$nin": [stage.value]}},
+        {"$set": {"status": "cancelled", "closed_reason": reason, "closed_at": clock.now()}})
     stale =[p["_id"] for p in pending if not kind_allowed(p.get("kind") or "channel_switch", stage)]
     if not stale:
         return 0
