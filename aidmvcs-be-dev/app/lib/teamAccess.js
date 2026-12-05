@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import Permission from '../models/Permission.js';
 import Role from '../models/Role.js';
 import User from '../models/User.js';
-import { ADDED_DEFAULTS, DUPLICATE_ALERTS, JOB_ROLES, LEAD_PANEL_FOR_ALL, LEAD_PANEL_MANAGERS, LEVEL_RANK, MANAGE_FORMS, MERGE_DUPLICATES, NEW_PERMISSIONS, TOGGLES, permissionsWithLegacyPages } from './jobRoles.js';
+import { ADDED_DEFAULTS, BDC_AS_MANAGER, DUPLICATE_ALERTS, JOB_ROLES, LEAD_PANEL_FOR_ALL, LEAD_PANEL_MANAGERS, LEVEL_RANK, MANAGE_FORMS, MERGE_DUPLICATES, NEW_PERMISSIONS, TOGGLES, permissionsWithLegacyPages } from './jobRoles.js';
 import { ensureDismissPermission } from './taskPermission.js';
 import { ensureBulkReassignPermission } from './bulkPermission.js';
 import { READ_ONLY } from './standardRoles.js';
@@ -128,8 +128,25 @@ async function applyAddedDefaults(dealerId) {
   }
 }
 
+async function bdcAsManager(dealerId) {
+  const roles = await Role.find({ entity: 'dealer', entity_id: dealerId, personal_for: { $exists: false }, is_deleted: { $ne: true },
+    job_role: { $in: ['bdc_agent', 'service_bdc_agent'] }, defaults_applied: { $ne: BDC_AS_MANAGER } });
+  if (!roles.length) return;
+  const idOf = await permissionIds();
+  for (const role of roles) {
+    const job = JOB_ROLES.find((j) => j.key === role.job_role);
+    const have = new Set((role.permissions || []).map(String));
+    const add = job.permissions.map((n) => idOf.get(n)).filter((id) => id && !have.has(String(id)));
+    role.permissions = [...role.permissions, ...add];
+    role.defaults_applied = [...(role.defaults_applied || []), BDC_AS_MANAGER];
+    await role.save();
+    if (add.length) await refreshPersonalRoles(role._id);
+  }
+}
+
 async function syncDealerRoles(dealerId) {
   await applyAddedDefaults(dealerId);
+  await bdcAsManager(dealerId);
   const live = await Role.find({ entity: 'dealer', entity_id: dealerId, personal_for: { $exists: false }, is_deleted: { $ne: true } })
     .select('name job_role custom').lean();
   const canonicalNames = new Set(JOB_ROLES.map((r) => r.name));

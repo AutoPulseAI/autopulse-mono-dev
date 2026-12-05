@@ -92,8 +92,10 @@ export async function POST(request) {
         const staff = await staffFor(String(dealer._id));
         let owners = [];
         if (assign === 'rr_bdc') {
-            owners = staff.filter((p) => p.job_role === 'bdc_agent' && !p.disabled).sort((a, b) => a.name.localeCompare(b.name));
-            if (!owners.length) return NextResponse.json({ error: "There is no employee with the BDC Agent job role to share the leads between" }, { status: 400 });
+            owners = staff.filter((p) => p.job_role === 'bdc_agent' && !p.disabled);
+            if (!owners.length) owners = staff.filter((p) => p.job_role === 'sales_manager' && !p.disabled);
+            owners.sort((a, b) => a.name.localeCompare(b.name));
+            if (!owners.length) return NextResponse.json({ error: "There is no BDC Agent or Sales Manager to share the leads between" }, { status: 400 });
         } else if (assign) {
             const one = staff.find((p) => p._id === assign);
             if (!one) return NextResponse.json({ error: "That employee was not found" }, { status: 400 });

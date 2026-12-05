@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T13:46:39.926Z",
+ "generatedAt": "2026-12-05T13:53:56.763Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-05T13:08:40.170Z",
  "totals": {
   "sections": 88,
-  "features": 321,
+  "features": 323,
   "buttons": 1308,
   "fields": 423
  },
@@ -20041,6 +20041,73 @@
      "code": "LAR-01"
     },
     {
+     "id": "dealer/leads/assignment.f.bdc-as-manager",
+     "title": "BDC Agent has the same access as Sales Manager, and gets round robin leads",
+     "about": "Betsy, 5 Dec 2026: everyone at Pristine was set as Sales Manager because BDC lacked access; give BDC the Sales Manager permissions so staff can be labelled correctly (permissions cleaned up later).",
+     "steps": [
+      "Employees → Job roles: open BDC Agent and Sales Manager; compare the toggles (also Service BDC Agent and Service Manager).",
+      "Change a test employee from Sales Manager to BDC Agent; sign in as them and open Leads, Desk Log, Lead Assignment, Employees.",
+      "Lead Assignment: add the BDC Agent to the Sales Leads round robin, turn assignment on, add two test leads."
+     ],
+     "expect": "BDC Agent has every toggle Sales Manager has (Service BDC Agent = Service Manager); any toggle the dealer had added stays. The BDC Agent sees and works the same pages and leads as a Sales Manager, still shows as BDC Agent, and receives round robin leads in turn.",
+     "stepParts": [
+      [
+       "Employees → Job roles: open BDC Agent and Sales Manager",
+       "compare the toggles (also Service BDC Agent and Service Manager)"
+      ],
+      [
+       "Change a test employee from Sales Manager to BDC Agent",
+       "sign in as them and open Leads, Desk Log, Lead Assignment, Employees"
+      ],
+      [
+       "Lead Assignment: add the BDC Agent to the Sales Leads round robin, turn assignment on, add two test leads"
+      ]
+     ],
+     "expectList": [
+      "BDC Agent has every toggle Sales Manager has (Service BDC Agent = Service Manager)",
+      "any toggle the dealer had added stays. The BDC Agent sees and works the same pages and leads as a Sales Manager, still shows as BDC Agent, and receives round robin leads in turn"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LAR-02"
+    },
+    {
+     "id": "dealer/leads/assignment.f.rr-managers-when-no-bdc",
+     "title": "Round robin uses the Sales Managers when there is no BDC Agent or Salesperson",
+     "about": "User, 5 Dec 2026: at Pristine everyone is a Sales Manager; until staff are relabelled, round robin must share leads between the Sales Managers.",
+     "steps": [
+      "On a test dealer where every employee is a Sales Manager, open Lead Assignment; look at the Sales Leads rule members (or leave them empty), turn assignment on.",
+      "Add three test leads.",
+      "Import 3 test leads with Round robin between all BDC agents.",
+      "Change one employee to BDC Agent and add three more leads to a rule with no members picked."
+     ],
+     "expect": "With no BDC Agent or Salesperson the leads are shared in turn between the active Sales Managers (General Manager and disabled logins not included); import does the same. Once a BDC Agent or Salesperson exists, a rule with no members picked and import use them instead. A rule with members picked uses exactly those members.",
+     "stepParts": [
+      [
+       "On a test dealer where every employee is a Sales Manager, open Lead Assignment",
+       "look at the Sales Leads rule members (or leave them empty), turn assignment on"
+      ],
+      [
+       "Add three test leads"
+      ],
+      [
+       "Import 3 test leads with Round robin between all BDC agents"
+      ],
+      [
+       "Change one employee to BDC Agent and add three more leads to a rule with no members picked"
+      ]
+     ],
+     "expectList": [
+      "With no BDC Agent or Salesperson the leads are shared in turn between the active Sales Managers (General Manager and disabled logins not included)",
+      "import does the same. Once a BDC Agent or Salesperson exists, a rule with no members picked and import use them instead. A rule with members picked uses exactly those members"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "LAR-03"
+    },
+    {
      "id": "dealer/leads/assignment.f.off-default",
      "title": "Off by default; leads wait in the Bucket",
      "steps": [
@@ -20064,7 +20131,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LAR-02"
+     "code": "LAR-04"
     },
     {
      "id": "dealer/leads/assignment.f.auto",
@@ -20095,7 +20162,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LAR-03"
+     "code": "LAR-05"
     },
     {
      "id": "dealer/leads/assignment.f.methods",
@@ -20122,7 +20189,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LAR-04"
+     "code": "LAR-06"
     },
     {
      "id": "dealer/leads/assignment.f.groups",
@@ -20149,7 +20216,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LAR-05"
+     "code": "LAR-07"
     },
     {
      "id": "dealer/leads/assignment.f.move",
@@ -20178,7 +20245,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LAR-06"
+     "code": "LAR-08"
     },
     {
      "id": "dealer/leads/assignment.f.coverage",
@@ -20199,7 +20266,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "LAR-07"
+     "code": "LAR-09"
     }
    ],
    "buttons": [

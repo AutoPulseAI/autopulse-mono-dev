@@ -64,7 +64,8 @@ async function groupMembers(dealerId, groupIds) {
 }
 
 export async function ruleCandidates(rule, staff) {
-  const ids = [...new Set([...(rule.members || []).map(String), ...(await groupMembers(rule.dealer_id, rule.groups))])];
+  const picked = [...new Set([...(rule.members || []).map(String), ...(await groupMembers(rule.dealer_id, rule.groups))])];
+  const ids = picked.length || (rule.members || []).length || (rule.groups || []).length ? picked : defaultMembers(staff, rule.department);
   const byId = new Map(staff.map((s) => [s._id, s]));
   return ids.map((id) => byId.get(id)).filter((p) => p && !p.disabled).sort((a, b) => a._id.localeCompare(b._id));
 }
@@ -283,9 +284,13 @@ export async function sweepNoResponse(dealerId, { force = false, now = new Date(
 
 export const DEFAULT_JOBS = Object.freeze({ sales: ['salesperson', 'bdc_agent'], service: ['service_advisor', 'service_bdc_agent'] });
 
+export const MANAGER_JOBS = Object.freeze({ sales: 'sales_manager', service: 'service_manager' });
+
 export function defaultMembers(staff, dept) {
-  return staff.filter((p) => p.departments.includes(dept) && !p.disabled
-    && (p.job_role ? DEFAULT_JOBS[dept].includes(p.job_role) : ['staff', 'bdc'].includes(p.level))).map((p) => p._id);
+  const active = staff.filter((p) => p.departments.includes(dept) && !p.disabled);
+  const reps = active.filter((p) => (p.job_role ? (DEFAULT_JOBS[dept] || []).includes(p.job_role) : ['staff', 'bdc'].includes(p.level)));
+  const list = reps.length ? reps : active.filter((p) => (p.job_role ? p.job_role === MANAGER_JOBS[dept] : p.level === 'manager'));
+  return list.map((p) => p._id);
 }
 
 export async function ensureDefaultRules(dealerId) {
