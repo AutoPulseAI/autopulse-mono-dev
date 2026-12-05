@@ -31,7 +31,7 @@ const fail = (error, status, extra = {}) => Response.json({ error, message: erro
 const clean = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 const LABELS = Object.freeze({ name: 'name', phone: 'phone', email: 'email', contact_type: 'lead type',
-  lead_source: 'lead source', sub_source: 'sub-source', vin: 'VIN', vehicle_year: 'year', vehicle_make: 'make', vehicle_model: 'model', department: 'department', hot: 'Hot flag', campaign: 'campaign' });
+  lead_source: 'lead source', sub_source: 'sub-source', vin: 'VIN', vehicle_year: 'year', vehicle_make: 'make', vehicle_model: 'model', department: 'department', hot: 'Hot flag', campaign: 'campaign', vehicle_status: 'vehicle status' });
 const TYPE_NAMES = { internet: 'Internet', phone: 'Phone Up', walk_in: 'Walk-In' };
 
 /** The stored value of one field from what staff typed, or { error }. Empty = cleared (null). */
@@ -58,6 +58,7 @@ function parseField(field, raw) {
     case 'lead_source': return s.length > 60 ? { error: 'A lead source is at most 60 characters' } : { value: s };
     // The provider's sub-source (e.g. Cars.com > Chat), as the source / sub-source report groups it (23 Nov 2026).
     case 'sub_source': return s.length > 80 ? { error: 'A sub-source is at most 80 characters' } : { value: s };
+    case 'vehicle_status': return ['available', 'in_transit'].includes(s) ? { value: s } : { error: 'Vehicle status must be Available or In-Transit' };
     case 'vin': return /^[A-HJ-NPR-Z0-9]{11,17}$/i.test(s) ? { value: s.toUpperCase() } : { error: 'The VIN is not valid' };
     case 'vehicle_year': {
       const y = Number(s);

@@ -26,7 +26,7 @@ from typing import Any
 from upsell_agent.agent.cadence import TOUCH_HOUR
 from upsell_agent.integrations.customer360 import parse_loose_date
 
-CHECKIN_AFTER_DAYS = 3
+CHECKIN_AFTER_DAYS = 0
 ANNIVERSARY_YEARS = 10
 
 # --- Dates ----------------------------------------------------------------------------------------------------------
@@ -124,15 +124,20 @@ def model_label(vehicle: dict | None) -> str | None:
 
 
 def render_checkin(*, first_name: str | None, dealership: str | None, vehicle: dict | None,
-                   first_service: dict | None, offer_service: bool) -> dict[str, str]:
+                   first_service: dict | None, offer_service: bool, review_link: str | None = None,
+                   service_link: str | None = None) -> dict[str, str]:
     """The Day-3 check-in (§4's intent). The first service is named only when the maintenance data (stream A4,
     Vehicle Databases) gave it; otherwise it is offered in words, with no interval or mileage (§5: "Never invent
     maintenance requirements"). An existing appointment means no service offer (§4)."""
     label = vehicle_label(vehicle)
     car = f"your new {label}" if label else "your new vehicle"
-    body = (f"{_hi(first_name)}, we hope you are enjoying {car}! Do you have any questions about your vehicle or "
-            "anything we can help with?")
-    if offer_service:
+    place = f" from {dealership}" if dealership else ""
+    body = f"{_hi(first_name)}, thank you for your purchase of {car}{place}! We hope you are enjoying it."
+    if review_link:
+        body += f" We would love a quick review of your experience: {review_link}"
+    if offer_service and service_link:
+        body += f" When it's time for your first service, you can schedule it here: {service_link}"
+    elif offer_service:
         service = (first_service or {}).get("name")
         what = f"your first recommended service ({service})" if service else "your first recommended service"
         body += (f" I can also get a request in for {what} now so it is already taken care of - just reply YES "
@@ -155,7 +160,8 @@ def render_anniversary(*, first_name: str | None, dealership: str | None, vehicl
     label = vehicle_label(vehicle) or "vehicle"
     model = model_label(vehicle) or "vehicle"
     hi = f"Hi {first_name}! " if first_name else ""
-    body = f"{hi}Happy anniversary with your {label}! Do you still have your {model}? Reply YES or NO."
+    equity = (f" Would you like a complimentary equity assessment on your {model}?" if 3 <= year <= 7 else "")
+    body = f"{hi}Happy anniversary with your {label}!{equity} Do you still have your {model}? Reply YES or NO."
     subject = f"Happy {_ordinal(year)} anniversary with your {label}!"
     return {"sms_text": body, "email_subject": subject, "email_body": body + _sign(dealership)}
 

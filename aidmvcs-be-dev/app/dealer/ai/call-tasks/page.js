@@ -36,9 +36,10 @@ const REASONS = [
   { key: "", label: "All reasons" },
   { key: "requested", label: "Customer asked for a call" },
   { key: "daily", label: "Follow-up call (cadence)" },
+  { key: "cadence", label: "Sold Pending, sold and appointment tasks" },
   { key: "no_reply", label: "No reply to a text or email" },
 ];
-const reasonOf = (task) => (task.requested ? "requested" : task.source === "daily" ? "daily" : "no_reply");
+const reasonOf = (task) => (task.requested ? "requested" : task.source === "daily" ? "daily" : task.source === "cadence" ? "cadence" : "no_reply");
 const DONE_STATUS = {
   completed: { label: "Called", variant: "success" },
   dismissed: { label: "Dismissed", variant: "secondary" },
@@ -52,6 +53,11 @@ function WhyCell({ task }) {
       {task.requested && (
         <Badge bg="primary" className="d-inline-block mb-1">
           <i className="fa-solid fa-user me-1" />Customer asked for a call
+        </Badge>
+      )}
+      {task.source === "cadence" && (
+        <Badge bg={task.task_kind === "reminder" ? "secondary" : "info"} text={task.task_kind === "reminder" ? undefined : "dark"} className="d-inline-block mb-1">
+          {task.task_kind === "reminder" ? "Reminder" : "Call"}
         </Badge>
       )}
       {task.source === "daily" && (

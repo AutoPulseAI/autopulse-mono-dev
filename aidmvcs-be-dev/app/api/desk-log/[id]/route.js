@@ -156,6 +156,7 @@ export async function PATCH(req, { params }) {
       change.visit_note = [car(v) && `Vehicle they looked at: ${car(v)}${entry.stock_number ? ` (stock #${entry.stock_number})` : ''}.`,
         car(t) && `Trade: ${car(t)}.`, plan.note && `Manager's note: ${plan.note}`].filter(Boolean).join(' ');
     }
+    if (change && body?.vehicle_status) change.vehicle_status = body.vehicle_status;
     const refused = change && !same && await setLeadStatus(req, entry.lead_id, change);
     if (refused) return json({ message: refused.message }, refused.status >= 500 ? 502 : 409);
     const outcome = plan.set.outcome ?? entry.outcome;

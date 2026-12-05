@@ -46,7 +46,8 @@ VEHICLE_TOUCHES = (TOUCH_ANNIVERSARY, TOUCH_FIRST_30, TOUCH_REVIEW, TOUCH_FIRST_
 ALL_TOUCHES = (TOUCH_BIRTHDAY, *VEHICLE_TOUCHES, TOUCH_DECLINED)
 
 # Defaults (client to confirm): days after delivery, and days before the lease ends.
-OWNER_TOUCH_DAYS = {TOUCH_REVIEW: 14, TOUCH_FIRST_30: 30, TOUCH_FIRST_90: 85}
+OWNER_TOUCH_DAYS = {TOUCH_REVIEW: 6, TOUCH_FIRST_30: 29, TOUCH_FIRST_90: 89}
+EXTRA_TOUCHES = False
 LEASE_END_LEAD_DAYS = 90
 DECLINED_FOLLOWUP_DAYS = 14  # after the repair order closed
 DECLINED_MAX_ITEMS = 3
@@ -161,12 +162,12 @@ def vehicle_touch_dates(deal: OwnerDeal, tz) -> list[tuple[str, str, datetime]]:
         out.append((TOUCH_ANNIVERSARY, f"{TOUCH_ANNIVERSARY}:{year}",
                     at(sold_delivered._on(delivered.year + year, delivered.month, delivered.day))))
     day, n = delivered + timedelta(days=TIP_EVERY_DAYS_YEAR_1 + 45), 0  # the first tip after the first 90 days
-    while day < sold_delivered._on(delivered.year + TIPS_FOR_YEARS, delivered.month, delivered.day):
+    while EXTRA_TOUCHES and day < sold_delivered._on(delivered.year + TIPS_FOR_YEARS, delivered.month, delivered.day):
         out.append((TOUCH_TIP, f"{TOUCH_TIP}:{n}", at(day)))
         n += 1
         day += timedelta(days=TIP_EVERY_DAYS_YEAR_1 if day < delivered + timedelta(days=365)
                          else TIP_EVERY_DAYS_AFTER)
-    end = deal.contract_end
+    end = deal.contract_end if EXTRA_TOUCHES else None
     if end and deal.deal_type == DEAL_LEASE:
         out.append((TOUCH_LEASE_END, f"{TOUCH_LEASE_END}:{end.isoformat()}",
                     at(end - timedelta(days=LEASE_END_LEAD_DAYS))))
@@ -268,22 +269,22 @@ def _render_built_in(touch: str, *, first_name: str | None, dealership: str | No
         subject = "Happy Birthday!"
     elif touch == TOUCH_ANNIVERSARY:
         body = (f"{hi}Can you believe it's been {year} year{'s' if year > 1 else ''} with your {label}? Happy "
-                f"anniversary from all of us at {place}! If you're ever thinking about a second car or trading "
-                f"up, just reply here.")
+                f"anniversary from all of us at {place}! " + (
+                    f"Would you like a complimentary equity assessment on your {model}? Just reply here."
+                    if 3 <= year <= 7 else "If you're ever thinking about a second car or trading up, just reply here."))
         subject = f"Happy {sold_delivered._ordinal(year)} anniversary with your {label}!"
     elif touch == TOUCH_FIRST_30:
-        body = (f"{hi}How are you enjoying your {model}? Did someone show you how to connect your phone, Bluetooth "
-                f"and the car's app? If not, reply and we'll set up a quick visit with your salesperson to go "
-                f"over everything.")
+        body = (f"{hi}Happy one-month with your {model}! Need help setting up autopay for your financing, connected "
+                f"services, the clock or the radio? Just reply and we'll help.")
         subject = f"Getting the most out of your {model}"
     elif touch == TOUCH_REVIEW:
-        body = (f"{hi}Thank you for choosing {place} for your {model}. Would you share a quick review of your "
-                f"experience? And when you think of family and friends - who's next in line for a car? We'd love "
-                f"to take care of them too.")
+        body = (f"{hi}Thank you for choosing {place} for your {model}! Do you know anyone considering a vehicle? We "
+                f"would love to take care of them, too.")
         subject = f"How did we do, {first_name}?" if first_name else "How did we do?"
     elif touch == TOUCH_FIRST_90:
-        body = (f"{hi}It's almost 90 days with your {model}! Any questions about features, settings or your first "
-                f"service? Just reply - we're here to help.")
+        body = (f"{hi}90 days with your {model}! Any questions about features or settings? And if you'd ever like to "
+                f"know what your {model} is worth in today's market, just reply and we'll put together an accurate "
+                f"value for you.")
         subject = f"Your first 90 days with your {model}"
     elif touch == TOUCH_LEASE_END:
         body = (f"{hi}Your {model} lease ends in about 3 months. Let's look at your options together - a new "

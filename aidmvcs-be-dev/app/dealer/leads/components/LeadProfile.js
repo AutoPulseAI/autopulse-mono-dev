@@ -315,8 +315,8 @@ export function EngagementProgress({ times, timezone }) {
       <div className="lp_card_title"><i className="fa-solid fa-bullseye" />Engagement Progress{t.lost && !t.sold ? <span className="lp_lost">Closed - lost</span> : null}</div>
       <div className="lp_steps">
         {STEPS.map(([k, label], i) => (
-          <div key={k} className={`lp_step${i <= at ? " done" : ""}${i === at ? " now" : ""}`} title={t[k] ? formatTimestamp(t[k], timezone) : "Not yet"}>
-            <span className="lp_step_dot">{i <= at ? <i className="fa-solid fa-check" /> : null}</span>
+          <div key={k} className={`lp_step${t[k] ? " done" : ""}${i === at ? " now" : ""}`} title={t[k] ? formatTimestamp(t[k], timezone) : "Not yet"}>
+            <span className="lp_step_dot">{t[k] ? <i className="fa-solid fa-check" /> : null}</span>
             <span className="lp_step_label">{label}</span>
             {t[k] && <span className="lp_step_date">{new Date(t[k]).toLocaleString("en-US", { timeZone: timezone || undefined, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>}
           </div>
