@@ -98,7 +98,8 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Failed to load leads");
-      setLeads(data.data || []);
+      const closed = (l) => /closed|delivered|dnd|opted out/i.test(String(l.fe_lead_status || l.lead_status || l.status || ""));
+      setLeads([...(data.data || [])].sort((a, b) => Number(closed(a)) - Number(closed(b))));
       const ids = (data.data || []).map((l) => l._id).join(",");
       if (ids) {
         fetch(`/api/leads/milestones?lead_ids=${ids}`, {
@@ -126,7 +127,7 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
         return;
       }
       hasAutoOpenedRef.current = true;
-      setActiveLeadId(found ? initialLeadId : leads[0]._id);
+      setActiveLeadId(found ? initialLeadId : null);
       if (found && (page > 1 || String(leads[0]._id) !== String(initialLeadId))) setTimeout(() => document.getElementById(`lead-${initialLeadId}`)?.scrollIntoView({ block: "start", behavior: "smooth" }), 300);
     }
   }, [leads]);

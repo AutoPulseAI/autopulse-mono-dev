@@ -112,7 +112,7 @@ async def assignee(assign: str, lead: dict | None, lead_id: str) -> str | None:
         fi = (lead or {}).get("fi_manager")
         return str(fi) if fi else owner
     if assign == "salesperson":
-        return await visit_salesperson(lead_id) or owner
+        return owner or await visit_salesperson(lead_id)
     return owner
 
 
