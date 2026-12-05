@@ -689,7 +689,7 @@ const LeadList = forwardRef(({ setEditLead, onLeadSelected, activeLeadId, select
     ['department', 'Department'], ['owner', 'Assigned to'], ['source', 'Source type'], ['message_filter', 'Messages'],
   ];
   const filterChips = [
-    ...FILTER_CHIPS.filter(([key]) => filters[key]).map(([key, label]) => ({ key, text: `${label}: ${key === 'status' ? statusLabel(filters[key]) : key === 'source' ? (UP_TYPE_OPTIONS.find(([v]) => v === filters[key])?.[1] || filters[key]) : key === 'department' ? (DEPT_TABS.find(([v]) => v === filters[key])?.[1] || filters[key]) : key === 'owner' ? (staffList.find((st) => String(st._id) === filters[key])?.name || 'Staff member') : filters[key]}` })),
+    ...FILTER_CHIPS.filter(([key]) => filters[key]).map(([key, label]) => ({ key, text: `${label}: ${key === 'status' ? statusLabel(filters[key]) : key === 'source' ? (UP_TYPE_OPTIONS.find(([v]) => v === filters[key])?.[1] || filters[key]) : key === 'department' ? (DEPT_TABS.find(([v]) => v === filters[key])?.[1] || filters[key]) : key === 'owner' ? (filters[key] === 'unassigned' ? 'Unassigned' : staffList.find((st) => String(st._id) === filters[key])?.name || 'Staff member') : filters[key]}` })),
     ...(filters.dateRange.startDate ? [{ key: 'dateRange', text: `Dates: ${moment(filters.dateRange.startDate).format('MMM D')} – ${moment(filters.dateRange.endDate || filters.dateRange.startDate).format('MMM D, YYYY')}` }] : []),
     ...(filters.stopped ? [{ key: 'stopped', text: 'Stopped' }] : []),
   ];
@@ -1725,6 +1725,7 @@ useImperativeHandle(ref, () => ({
                   <Form.Select name="owner" value={inputValues.owner || ""} onChange={handleInputChange} size="sm"
                     aria-label="Assigned to">
                     <option value="">Anyone (assigned to)</option>
+                    <option value="unassigned">Unassigned</option>
                     {staffList.map((st) => <option key={st._id} value={st._id}>{st.name}</option>)}
                   </Form.Select>
                 </Col>
