@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T14:53:19.349Z",
+ "generatedAt": "2026-12-05T16:15:28.207Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -20139,7 +20139,7 @@
       "Change a test employee from Sales Manager to BDC Agent; sign in as them and open Leads, Desk Log, Lead Assignment, Employees.",
       "Lead Assignment: add the BDC Agent to the Sales Leads round robin, turn assignment on, add two test leads."
      ],
-     "expect": "BDC Agent has every toggle Sales Manager has (Service BDC Agent = Service Manager); any toggle the dealer had added stays. The BDC Agent sees and works the same pages and leads as a Sales Manager, still shows as BDC Agent, and receives round robin leads in turn.",
+     "expect": "BDC Agent has every toggle Sales Manager has (Service BDC Agent = Service Manager); any toggle the dealer had added stays. The BDC Agent sees and works the same pages and leads as a Sales Manager, still shows as BDC Agent, and receives round robin leads in turn. On Tasks the BDC Agent sees the same tasks and Team board as a Sales Manager; the Team board never lists deleted employees (no doubled names).",
      "stepParts": [
       [
        "Employees → Job roles: open BDC Agent and Sales Manager",
@@ -20155,7 +20155,8 @@
      ],
      "expectList": [
       "BDC Agent has every toggle Sales Manager has (Service BDC Agent = Service Manager)",
-      "any toggle the dealer had added stays. The BDC Agent sees and works the same pages and leads as a Sales Manager, still shows as BDC Agent, and receives round robin leads in turn"
+      "any toggle the dealer had added stays. The BDC Agent sees and works the same pages and leads as a Sales Manager, still shows as BDC Agent, and receives round robin leads in turn. On Tasks the BDC Agent sees the same tasks and Team board as a Sales Manager",
+      "the Team board never lists deleted employees (no doubled names)"
      ],
      "status": "live",
      "auto": [],

@@ -44,7 +44,8 @@ export async function loadResponsibilityScope(user, dealerId) {
   const base = { userId, departments: full?.departments || [], team: new Set() };
   if (!full?.parent_id || full.type !== 'dealer' || full.role?.name === 'Rooftop Admin') return { ...base, role: 'admin' };
   const shape = full.role?.base_role ? await Role.findById(full.role.base_role).select('level department').lean() : full.role;
-  if (shape?.level === 'bdc') {
+  const permissions = (full.role?.permissions || []).map((p) => p?.permission_name);
+  if (shape?.level === 'bdc' && !permissions.includes('Manage Leads')) {
     const { syncDealerTimeOff } = await import('./timeOff.js');
     await syncDealerTimeOff(dealerId);
     const away = await User.find({ parent_id: dealerId, type: 'dealer', 'away.kind': { $exists: true } }).select('_id').lean();
@@ -60,7 +61,6 @@ export async function loadResponsibilityScope(user, dealerId) {
     return { ...base, departments, role: 'bdc', awayOwners, bdcPeers, team: awayOwners };
   }
   if (assignedOnlyScope(full)) return { ...base, role: 'staff' };
-  const permissions = (full.role?.permissions || []).map((p) => p?.permission_name);
   if (!permissions.includes('Manage Leads')) return { ...base, role: 'admin' };
   const staff = await User.find({ parent_id: dealerId, type: 'dealer' }).select('departments').lean();
   const covers = (s) => !base.departments.length || !s.departments?.length

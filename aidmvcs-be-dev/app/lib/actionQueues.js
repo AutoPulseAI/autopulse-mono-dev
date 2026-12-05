@@ -131,7 +131,7 @@ export async function reminderRows(dealerId, scope) {
 
 export async function teamBoard(dealerId, scope, now = new Date()) {
   const key = String(dealerId);
-  const staff = await User.find({ $or: [{ _id: key }, { parent_id: key }] }).select('name departments role')
+  const staff = await User.find({ $or: [{ _id: key }, { parent_id: key }], is_deleted: { $ne: true } }).select('name departments role')
     .populate({ path: 'role', select: 'name', strictPopulate: false }).lean();
   const shown = staff.filter((s) => scope.role === 'admin' || String(s._id) === scope.userId
     || (scope.role === 'manager' && scope.team.has(String(s._id))));
