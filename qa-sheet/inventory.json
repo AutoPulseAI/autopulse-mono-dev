@@ -1,6 +1,6 @@
 {
- "crawledAt": "2026-12-04T23:30:27.220Z",
- "app": "http://127.0.0.1:3101",
+ "crawledAt": "2026-12-05T13:08:40.170Z",
+ "app": "http://127.0.0.1:3137",
  "screens": {
   "admin/ai-studio": {
    "route": "/admin/ai-studio",
@@ -157,21 +157,21 @@
     },
     {
      "label": "Edit",
-     "id": "react-aria4372456440-_r_1_-tab-edit",
+     "id": "react-aria1653247801-_r_1_-tab-edit",
      "kind": "tab",
      "panel": "Buyer's order: if the customer insists Live v1 · published N",
      "href": null
     },
     {
      "label": "Live (v1)",
-     "id": "react-aria4372456440-_r_1_-tab-live",
+     "id": "react-aria1653247801-_r_1_-tab-live",
      "kind": "tab",
      "panel": "Buyer's order: if the customer insists Live v1 · published N",
      "href": null
     },
     {
      "label": "History (1)",
-     "id": "react-aria4372456440-_r_1_-tab-history",
+     "id": "react-aria1653247801-_r_1_-tab-history",
      "kind": "tab",
      "panel": "Buyer's order: if the customer insists Live v1 · published N",
      "href": null
@@ -2265,14 +2265,14 @@
     },
     {
      "label": "General",
-     "id": "react-aria2203870518-_r_1_-tab-general",
+     "id": "react-aria5981493033-_r_1_-tab-general",
      "kind": "tab",
      "panel": "Add Package",
      "href": null
     },
     {
      "label": "Features",
-     "id": "react-aria2203870518-_r_1_-tab-features",
+     "id": "react-aria5981493033-_r_1_-tab-features",
      "kind": "tab",
      "panel": "Add Package",
      "href": null
@@ -3376,11 +3376,18 @@
      "href": null
     },
     {
-     "label": "Other",
+     "label": "Other (20)",
      "id": null,
      "kind": "button",
      "panel": "Activity",
      "href": null
+    },
+    {
+     "label": "Open lead",
+     "id": null,
+     "kind": "link",
+     "panel": "Activity",
+     "href": "/dealer/leads?selectedLead=true&leadId=:id"
     }
    ],
    "fields": [
@@ -3416,7 +3423,7 @@
   },
   "dealer/_menu": {
    "route": "/dealer",
-   "url": "/dealer/customers",
+   "url": "/dealer/activity",
    "chrome": true,
    "title": "",
    "panels": [],
@@ -3430,8 +3437,15 @@
      "href": null
     },
     {
+     "label": "Switch store",
+     "id": "react-aria1863172140-_r_2_",
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
      "label": "Notifications",
-     "id": "react-aria7892786986-_r_0_",
+     "id": "react-aria1863172140-_r_0_",
      "kind": "button",
      "panel": "",
      "href": null
@@ -3751,11 +3765,67 @@
      "href": null
     },
     {
-     "label": "customer messages not read yet 240 text · 80 email",
+     "label": "customer messages not read yet 3 text",
      "id": null,
      "kind": "link",
      "panel": "",
      "href": "/dealer/leads?message_filter=unread"
+    },
+    {
+     "label": "Orphan EditOpen NEW LEAD New lead came in 23 min ago",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/leads?selectedLead=true&leadId=:id"
+    },
+    {
+     "label": "Clear Orphan EditOpen",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Orphan NoContact NEW LEAD New lead came in 26 min ago",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/leads?selectedLead=true&leadId=:id"
+    },
+    {
+     "label": "Clear Orphan NoContact",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Orphan Conflict NEW LEAD New lead came in 26 min ago",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/leads?selectedLead=true&leadId=:id"
+    },
+    {
+     "label": "Clear Orphan Conflict",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Orphan Existing NEW LEAD New lead came in 26 min ago",
+     "id": null,
+     "kind": "link",
+     "panel": "",
+     "href": "/dealer/leads?selectedLead=true&leadId=:id"
+    },
+    {
+     "label": "Clear Orphan Existing",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
     },
     {
      "label": "Duplicate leads DUPLICATES 32 duplicate leads found today, require action Dec",
@@ -4069,7 +4139,7 @@
      "href": null
     },
     {
-     "label": "Stuck leads 322 Nobody is moving these",
+     "label": "Stuck leads 326 Nobody is moving these",
      "id": null,
      "kind": "button",
      "panel": "Tasks",
@@ -4278,27 +4348,27 @@
    "parent": "dealer/ai/actions",
    "via": "Show 'Tasks 2 Work due at a set time'"
   },
-  "dealer/ai/actions~Stuck leads 322 Nobody is moving these": {
+  "dealer/ai/actions~Stuck leads 326 Nobody is moving these": {
    "title": "Tasks",
    "panels": [],
    "tabs": [],
    "buttons": [
     {
-     "label": "All (322)",
+     "label": "All (326)",
      "id": null,
      "kind": "button",
      "panel": "Tasks",
      "href": null
     },
     {
-     "label": "Sales (318)",
+     "label": "Sales (321)",
      "id": null,
      "kind": "button",
      "panel": "Tasks",
      "href": null
     },
     {
-     "label": "Service (4)",
+     "label": "Service (5)",
      "id": null,
      "kind": "button",
      "panel": "Tasks",
@@ -4369,7 +4439,7 @@
    "route": "/dealer/ai/actions",
    "url": "/dealer/ai/actions",
    "parent": "dealer/ai/actions",
-   "via": "Show 'Stuck leads 322 Nobody is moving these'"
+   "via": "Show 'Stuck leads 326 Nobody is moving these'"
   },
   "dealer/ai/actions~Team board 15 Who is responsible for what": {
    "title": "Tasks",
@@ -4586,63 +4656,63 @@
      "href": null
     },
     {
-     "label": "AA Alain Anjom 1 day ago You: Mi nombre es Maria. Estamos aqui para asistirlo.",
+     "label": "AA Alain Anjom 2 days ago You: Mi nombre es Maria. Estamos aqui para asistirlo.",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "HT Hold Test 1 day ago 1 1 +15550001239",
+     "label": "HT Hold Test 2 days ago 1 +15550001239",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "RL Roberto Lazu 2 days ago 1 +19142241002",
+     "label": "RL Roberto Lazu 3 days ago 1 +19142241002",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "CG Cindy Grossman 3 days ago 1 1 +16099693719",
+     "label": "CG Cindy Grossman 3 days ago 1 +16099693719",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "RT Rohan Thompson 3 days ago 1 1 +13472070514",
+     "label": "CP Christopher Paul Driscoll 3 days ago 1 +14123605720",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "CP Christopher Paul Driscoll 3 days ago 1 1 +14123605720",
+     "label": "AN Andre Nugent 3 days ago 1 +12035845664",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AN Andre Nugent 3 days ago 1 1 +12035845664",
+     "label": "MG Melissa Gelormino 3 days ago 1 +15165870396",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "LB Leroy Bailey Iv 3 days ago 1 1 +18603382416",
+     "label": "LR Lizzy Ryan 3 days ago 1 +18454178795",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "LR Lizzy Ryan 3 days ago 1 1 +18454178795",
+     "label": "DR Dan Russo 3 days ago 1 +16312194019",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4656,13 +4726,6 @@
      "href": null
     },
     {
-     "label": "MG Melissa Gelormino 3 days ago 1 1 +15165870396",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
      "label": "AC Angel Caba 3 days ago 1 1 +17186623090",
      "id": null,
      "kind": "button",
@@ -4670,28 +4733,35 @@
      "href": null
     },
     {
-     "label": "BS Berry Shawn 3 days ago 1 1 +14154078236",
+     "label": "LB Leroy Bailey Iv 3 days ago 1 1 +18603382416",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "TJ Tariq Jamal 3 days ago 1 1 +17033468697",
+     "label": "BS Berry Shawn 3 days ago 1 +14154078236",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "DR Dan Russo 3 days ago 1 1 +16312194019",
+     "label": "RT Rohan Thompson 3 days ago 1 +13472070514",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AT Assign Test c 3 days ago AI: Your Vehicle Update 1",
+     "label": "TJ Tariq Jamal 3 days ago 1 +17033468697",
+     "id": null,
+     "kind": "button",
+     "panel": "AI Messages",
+     "href": null
+    },
+    {
+     "label": "AT Assign Test c 3 days ago AI: Your Vehicle Update",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -4705,294 +4775,287 @@
      "href": null
     },
     {
-     "label": "AT Assign Test b 3 days ago AI: Your Vehicle Update 1",
+     "label": "AT Assign Test b 3 days ago AI: Your Vehicle Update",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AT Assign Test a 3 days ago AI: Your Vehicle Update 1",
+     "label": "AT Assign Test a 3 days ago AI: Your Vehicle Update",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AT Assign Test off 3 days ago AI: Your Vehicle Update 1",
+     "label": "AT Assign Test off 3 days ago AI: Your Vehicle Update",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AT Assign Test d 3 days ago AI: Your Vehicle Update 1",
+     "label": "RL Roberto Lazu 4 days ago AI: Making the numbers work for you 2 +19142241002",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "RL Roberto Lazu 3 days ago AI: Making the numbers work for you 2 +19142241002",
+     "label": "RL Roberto Lazu 4 days ago AI: Making the numbers work for you 3 2 +19142241002",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "RL Roberto Lazu 3 days ago AI: Making the numbers work for you 3 2 +19142241002",
+     "label": "OH Omar Haddad 4 days ago AI: Thanks for stopping by 1 2 +12175553357",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "OH Omar Haddad 3 days ago AI: Thanks for stopping by 1 2 +12175553357",
+     "label": "KB Ken Baker 4 days ago AI: Checking in about your purchase 1 2 +12175559213",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "KB Ken Baker 3 days ago AI: Checking in about your purchase 1 2 +12175559213",
+     "label": "OY Omair Yousuf 4 days ago 1 +14174371230",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "BB Boudenyassine Boudenyassine 4 days ago 1 1 +12672619768",
+     "label": "RD Robin Donegain 4 days ago 1 +16319485304",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MS MIcha Sadicario 4 days ago 1 1 +16315801050",
+     "label": "WB Walgreens Boots Alliance Inc 4 days ago 1 +16313313162",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "WB Walgreens Boots Alliance Inc 4 days ago 1 1 +16313313162",
+     "label": "JB Jennifer Brock 4 days ago 1 +19788310426",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "RD Robin Donegain 4 days ago 1 1 +16319485304",
+     "label": "TC Taila Clyburn 4 days ago 1 +16465081548",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "TC Taila Clyburn 4 days ago 1 1 +16465081548",
+     "label": "MP Mak Phor 4 days ago 1 +17574037009",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MP Mak Phor 4 days ago 1 1 +17574037009",
+     "label": "MS MIcha Sadicario 4 days ago 1 +16315801050",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "OY Omair Yousuf 4 days ago 1 1 +14174371230",
+     "label": "BB Boudenyassine Boudenyassine 4 days ago 1 +12672619768",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AC Antonio Coppola 4 days ago 1 1 +14439005458",
+     "label": "AC Antonio Coppola 4 days ago 1 +14439005458",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JB Jennifer Brock 4 days ago 1 1 +19788310426",
+     "label": "MP Michael Pipitone 5 days ago AI: Still need service? 1 +19142241001",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MP Michael Pipitone 4 days ago AI: Still need service? 1 +19142241001",
+     "label": "HW Hannah Weber 5 days ago AI: I'm just checking in about the 2021 Honda Civic,",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "HW Hannah Weber 4 days ago AI: I'm just checking in about the 2021 Honda Civic,",
+     "label": "TM Tim Matos 5 days ago 1 +16316818487",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +19143920200 5 days ago 1",
+     "label": "MS Mallory Shrive 5 days ago 1 +12709229845",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JD J Dipaolo 5 days ago 1 1 +19143611446",
+     "label": "# +16316399443 5 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "NY New York 5 days ago 1 1 +19179698627",
+     "label": "NY New York 5 days ago 1 +19179698627",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +16316399443 5 days ago 1",
+     "label": "SZ Saba Zaman Samghabadi 5 days ago 1 +16572446222",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SM Sheila MacOn 5 days ago 1 1 +13478059460",
+     "label": "JD J Dipaolo 5 days ago 1 +19143611446",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JE James Edens 5 days ago 1 1 +13472862245",
+     "label": "# +19143920200 5 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "TM Tim Matos 5 days ago 1 1 +16316818487",
+     "label": "JN Jennifer Nieto 5 days ago 1 +16318758786",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MS Mallory Shrive 5 days ago 1 1 +12709229845",
+     "label": "JE James Edens 5 days ago 1 +13472862245",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SZ Saba Zaman Samghabadi 5 days ago 1 1 +16572446222",
+     "label": "B Brooklyn 5 days ago 1 +13472728287",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "B Brooklyn 5 days ago 1 1 +13472728287",
+     "label": "SM Sheila MacOn 5 days ago 1 +13478059460",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JN Jennifer Nieto 5 days ago 1 1 +16318758786",
+     "label": "JB Jenkintown Blank 6 days ago 1 +12676229367",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "KW Keegan Williams 6 days ago 1 1 +14012996478",
+     "label": "KW Keegan Williams 6 days ago 1 +14012996478",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JB Jenkintown Blank 6 days ago 1 1 +12676229367",
+     "label": "WD Wendy D Disilvestro 6 days ago 1 +18504183168",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "WD Wendy D Disilvestro 6 days ago 1 1 +18504183168",
+     "label": "LA Liam Anderson 7 days ago You: Service reminder: Oil change due soon 3 +120355",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "LA Liam Anderson 6 days ago You: Service reminder: Oil change due soon 3 +120355",
+     "label": "SK Sunil Kumbhare 7 days ago 1 +14844317846",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SK Sunil Kumbhare 7 days ago 1 1 +14844317846",
+     "label": "PL Passos Louis 7 days ago 1 +17182495749",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "PL Passos Louis 7 days ago 1 1 +17182495749",
+     "label": "# +14135610561 8 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "FJ F J Transmissions Inc 8 days ago 1 1 +16318743417",
+     "label": "TW Todd Wich 8 days ago 1 +14134465011",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +14135610561 8 days ago 1",
+     "label": "FJ F J Transmissions Inc 8 days ago 1 +16318743417",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "VV Valdezvirgilio Valdezvirgilio 8 days ago 1 1 +18452700127",
+     "label": "FJ Francisco J Sandoval 8 days ago 1 +16318062519",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "TW Todd Wich 8 days ago 1 1 +14134465011",
+     "label": "VV Valdezvirgilio Valdezvirgilio 8 days ago 1 +18452700127",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "FJ Francisco J Sandoval 8 days ago 1 1 +16318062519",
-     "id": null,
-     "kind": "button",
-     "panel": "AI Messages",
-     "href": null
-    },
-    {
-     "label": "CN Carlos Nery 8 days ago 1 1 +16313121823",
+     "label": "CN Carlos Nery 8 days ago 1 +16313121823",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -5006,1386 +5069,1386 @@
      "href": null
     },
     {
-     "label": "ZC Zach Conforti 9 days ago 1 1 +16312942947",
+     "label": "AR Aaron Ramcharan 9 days ago 1 +15183798702",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "KD Kaio Dantas 9 days ago 1 1 +19084575114",
+     "label": "EH Ed Harrison 9 days ago 1 +16319038484",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "EH Ed Harrison 9 days ago 1 1 +16319038484",
+     "label": "AH Andrew Hochfelder 9 days ago 1 +15165286313",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AH Andrew Hochfelder 9 days ago 1 1 +15165286313",
+     "label": "KD Kaio Dantas 9 days ago 1 +19084575114",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AR Aaron Ramcharan 9 days ago 1 1 +15183798702",
+     "label": "ZC Zach Conforti 9 days ago 1 +16312942947",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SA Sam Aly 9 days ago 1 1 +13477075026",
+     "label": "SA Sam Aly 9 days ago 1 +13477075026",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "BU Beka Urtkmelidze 10 days ago 1 1 +19294544802",
+     "label": "PP Paulinoalex Paulinoalex 10 days ago 1 +17185701137",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +19178426637 10 days ago 1",
+     "label": "YR Yarhif Rivera 10 days ago 1 +16319843861",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "RM Richie McGinty 10 days ago 1 1 +16313461450",
+     "label": "RM Richie McGinty 10 days ago 1 +16313461450",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +16319722364 10 days ago 1",
+     "label": "BU Beka Urtkmelidze 10 days ago 1 +19294544802",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "YR Yarhif Rivera 10 days ago 1 1 +16319843861",
+     "label": "# +16319722364 10 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MD Martine Dede 10 days ago 1 1 +14753216611",
+     "label": "MD Martine Dede 10 days ago 1 +14753216611",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "PP Paulinoalex Paulinoalex 10 days ago 1 1 +17185701137",
+     "label": "# +19178426637 10 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "GF G Furman 10 days ago 1 1 +14016039760",
+     "label": "GF G Furman 10 days ago 1 +14016039760",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "CG Camila Grau 11 days ago 1 1 +18628127005",
+     "label": "MP Meghan Prendiville 11 days ago 1 +19784605111",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MP Meghan Prendiville 11 days ago 1 1 +19784605111",
+     "label": "PG Pedro Gomez 11 days ago 1 +19143864762",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "WJ Waynell Johnson 11 days ago 1 1 +13476666386",
+     "label": "RA R A 11 days ago 1 +13474717384",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "DM Dovid Melcer 11 days ago 1 1 +19086703603",
+     "label": "DM Dovid Melcer 11 days ago 1 +19086703603",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "PG Pedro Gomez 11 days ago 1 1 +19143864762",
+     "label": "CG Camila Grau 11 days ago 1 +18628127005",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "RA R A 11 days ago 1 1 +13474717384",
+     "label": "WJ Waynell Johnson 11 days ago 1 +13476666386",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "GG Gallorichard Gallorichard 12 days ago 1 1 +16313692914",
+     "label": "HS Hemanth Sai 12 days ago 1 +17323319293",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "B Baltimore 12 days ago 1 1 +14109357503",
+     "label": "GG Gallorichard Gallorichard 12 days ago 1 +16313692914",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "HS Hemanth Sai 12 days ago 1 1 +17323319293",
+     "label": "B Baltimore 12 days ago 1 +14109357503",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "DD Daniel Davis 15 days ago 1 1 +12705888349",
+     "label": "TA Thomas Adomatis 15 days ago 1 +17086861183",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "WA William Animdee 15 days ago 1 1 +17188202418",
+     "label": "WA William Animdee 15 days ago 1 +17188202418",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "TA Thomas Adomatis 15 days ago 1 1 +17086861183",
+     "label": "BP Benjamin Pugh 15 days ago 1 +18032693705",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "BP Benjamin Pugh 15 days ago 1 1 +18032693705",
+     "label": "DD Daniel Davis 15 days ago 1 +12705888349",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MB Marie Ballard 15 days ago 1 1 +12157820006",
+     "label": "MB Marie Ballard 15 days ago 1 +12157820006",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AS Aquiea Smith 16 days ago 1 1 +13135875487",
+     "label": "MT Marc Thomas 16 days ago 1 +19177234956",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +18624006528 16 days ago 1",
+     "label": "AS Aquiea Smith 16 days ago 1 +13135875487",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MT Marc Thomas 16 days ago 1 1 +19177234956",
+     "label": "NN Null Null 16 days ago 1 +12673345047",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "NN Null Null 16 days ago 1 1 +12673345047",
+     "label": "# +18624006528 16 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AA Alleyanna Augustin 17 days ago 1 1 +18042972297",
+     "label": "JB Jay Bolarinwa 17 days ago 1 +17819138706",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "N Naperville 17 days ago 1 1 +13313059463",
+     "label": "VV Vidal Virgilio Pascual 17 days ago 1 +15166067883",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SV S Vitorovic 17 days ago 1 1 +16024992943",
+     "label": "SV S Vitorovic 17 days ago 1 +16024992943",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "LB Leart Blank 17 days ago 1 1 +19143064123",
+     "label": "JM Joseph McCabe 17 days ago 1 +15703837945",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JM Joseph McCabe 17 days ago 1 1 +15703837945",
+     "label": "LA Lawrence Alba 17 days ago 1 +18455989171",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "VV Vidal Virgilio Pascual 17 days ago 1 1 +15166067883",
+     "label": "LB Leart Blank 17 days ago 1 +19143064123",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AS Ashley Saavedra 17 days ago 1 1 +18176594232",
+     "label": "AS Ashley Saavedra 17 days ago 1 +18176594232",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JB Jay Bolarinwa 17 days ago 1 1 +17819138706",
+     "label": "AA Alleyanna Augustin 17 days ago 1 +18042972297",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "LA Lawrence Alba 17 days ago 1 1 +18455989171",
+     "label": "N Naperville 17 days ago 1 +13313059463",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AD Annette Denis Lindor 18 days ago 1 1 +16317626161",
+     "label": "AD Annette Denis Lindor 18 days ago 1 +16317626161",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SL Samantha Lowe 19 days ago 1 1 +15166884246",
+     "label": "TR Tommy Reaves 19 days ago 1 +13012918805",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "TR Tommy Reaves 19 days ago 1 1 +13012918805",
+     "label": "CD Cynthia Davis-Ntiamoah Odebiyi 19 days ago 1 +16789784092",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "CD Cynthia Davis-Ntiamoah Odebiyi 19 days ago 1 1 +16789784092",
+     "label": "SL Samantha Lowe 19 days ago 1 +15166884246",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +15513068777 20 days ago 1",
+     "label": "LL Leah Lasher 20 days ago 1 +15189452960",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "LL Leah Lasher 20 days ago 1 1 +15189452960",
+     "label": "# +15513068777 20 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "GR George Reid 21 days ago 1 1 +13235946140",
+     "label": "VV Verdejavier Verdejavier 21 days ago 1 +18603890849",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "KM Kelly Mercieri 21 days ago 1 1 +14134788954",
+     "label": "GR George Reid 21 days ago 1 +13235946140",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +19145079995 21 days ago 1",
+     "label": "AP Amit Puri 21 days ago 1 +15049126917",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AP Amit Puri 21 days ago 1 1 +15049126917",
+     "label": "# +19145079995 21 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "VV Verdejavier Verdejavier 21 days ago 1 1 +18603890849",
+     "label": "VB Vance Bledsoe 21 days ago 1 +13046208419",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "VB Vance Bledsoe 21 days ago 1 1 +13046208419",
+     "label": "KM Kelly Mercieri 21 days ago 1 +14134788954",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MO Manuel Ortega 22 days ago 1 1 +17869084716",
+     "label": "IS Ian Steiber 22 days ago 1 +16316819384",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "IS Ian Steiber 22 days ago 1 1 +16316819384",
+     "label": "MO Manuel Ortega 22 days ago 1 +17869084716",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "NY New York 23 days ago 1 1 +19178609984",
+     "label": "NP N Paras 23 days ago 1 +18456379261",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "GC Garden City 23 days ago 1 1 +15167821881",
+     "label": "NY New York 23 days ago 1 +19178609984",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "C Christine 23 days ago 1 1 +19143202875",
+     "label": "C Christine 23 days ago 1 +19143202875",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +16025857521 23 days ago 1",
+     "label": "# +16025857521 23 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "LT Loc Tran 23 days ago 1 1 +13322343989",
+     "label": "MT Mtm T_Cashhh 23 days ago 1 +16315058336",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "NP N Paras 23 days ago 1 1 +18456379261",
+     "label": "LT Loc Tran 23 days ago 1 +13322343989",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AS Aisa Shelley 23 days ago 1 1 +14153176266",
+     "label": "GC Garden City 23 days ago 1 +15167821881",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MT Mtm T_Cashhh 23 days ago 1 1 +16315058336",
+     "label": "AS Aisa Shelley 23 days ago 1 +14153176266",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +18606804505 24 days ago 1",
+     "label": "NK Nancy Kauffman 24 days ago 1 +15166620974",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "M Melissa 24 days ago 1 1 +16319771035",
+     "label": "# +18606804505 24 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "NK Nancy Kauffman 24 days ago 1 1 +15166620974",
+     "label": "KK Kevin Killilea 24 days ago 1 +16313746154",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +17183291083 24 days ago 1",
+     "label": "# +17183291083 24 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "NN Nelsonshelloni Nelsonshelloni 24 days ago 1 1 +14754496887",
+     "label": "M Melissa 24 days ago 1 +16319771035",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "KK Kevin Killilea 24 days ago 1 1 +16313746154",
+     "label": "NN Nelsonshelloni Nelsonshelloni 24 days ago 1 +14754496887",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AD Alfonso Delvalle 25 days ago 1 1 +16316723773",
+     "label": "AB Adenike Blakely 25 days ago 1 +18034466909",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "BD Berangere Ducrepin 25 days ago 1 1 +16317045550",
+     "label": "AD Alfonso Delvalle 25 days ago 1 +16316723773",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +13323735659 25 days ago 1",
+     "label": "BD Berangere Ducrepin 25 days ago 1 +16317045550",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AB Adenike Blakely 25 days ago 1 1 +18034466909",
+     "label": "# +13323735659 25 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "VS Victor Stone 25 days ago My Camry needs its 30k service, can I book it? 1 +12",
+     "label": "VS Victor Stone 26 days ago My Camry needs its 30k service, can I book it? 1 +12",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "LC Lily Chen 25 days ago Looking for a family minivan under $32k. 1 +12175553844",
+     "label": "LC Lily Chen 26 days ago Looking for a family minivan under $32k. 1 +12175553844",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "GK Grace Kim 25 days ago Is the 2023 Tacoma SR5 still available? 1 +12175554343",
+     "label": "GK Grace Kim 26 days ago Is the 2023 Tacoma SR5 still available? 1 +12175554343",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MH Moises Hernandez 26 days ago 1 1 +17142772901",
+     "label": "IS Ian Silvestri 26 days ago 1 +19144337228",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "IS Ian Silvestri 26 days ago 1 1 +19144337228",
+     "label": "MH Moises Hernandez 26 days ago 1 +17142772901",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "HT Herty Tinadu 26 days ago 1 1 +17032034784",
+     "label": "LC Leonardo Cruz 26 days ago 1 +19735834520",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "LC Leonardo Cruz 26 days ago 1 1 +19735834520",
+     "label": "HT Herty Tinadu 26 days ago 1 +17032034784",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +16312152130 28 days ago 1",
+     "label": "# +16312152130 28 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AA Armstrongstuar Armstrongstuar 28 days ago 1 1 +14692191181",
+     "label": "DP Dennis Porter 28 days ago 1 +19293868343",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "RP Richard Paine 28 days ago 1 1 +15169782549",
+     "label": "# +16315799680 28 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +12019389699 28 days ago 1",
+     "label": "RP Richard Paine 28 days ago 1 +15169782549",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "DP Dennis Porter 28 days ago 1 1 +19293868343",
+     "label": "AA Armstrongstuar Armstrongstuar 28 days ago 1 +14692191181",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +16315799680 28 days ago 1",
+     "label": "KB Kathleen Broska 28 days ago 1 +14133641280",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "KB Kathleen Broska 28 days ago 1 1 +14133641280",
+     "label": "# +12019389699 28 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +19295358802 29 days ago 1",
+     "label": "# +19295358802 29 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SG Steve Grant 29 days ago 1 1 +18606893404",
+     "label": "DN David Negron 29 days ago 1 +17726463519",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "DN David Negron 29 days ago 1 1 +17726463519",
+     "label": "SG Steve Grant 29 days ago 1 +18606893404",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "GM Gerardo Maradiaga 30 days ago 1 1 +12039058546",
+     "label": "GM Gerardo Maradiaga 30 days ago 1 +12039058546",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "FV Francisco Vega 30 days ago 1 1 +12674415011",
+     "label": "MD Mous Diagouraga 30 days ago 1 +16466703727",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "FO Firdavs Oshurmamadov 30 days ago 1 1 +19299090718",
+     "label": "RB Raja Bilawal 30 days ago 1 +12029617339",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MD Mous Diagouraga 30 days ago 1 1 +16466703727",
+     "label": "# +16317082485 30 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MD Marvin Downs 30 days ago 1 1 +18457224766",
+     "label": "CA C Amara 30 days ago 1 +13055708900",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "RB Raja Bilawal 30 days ago 1 1 +12029617339",
+     "label": "SR Seth Rubin 30 days ago 1 +18459013952",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +16317082485 30 days ago 1",
+     "label": "MD Marvin Downs 30 days ago 1 +18457224766",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "CA C Amara 30 days ago 1 1 +13055708900",
+     "label": "FV Francisco Vega 30 days ago 1 +12674415011",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SR Seth Rubin 30 days ago 1 1 +18459013952",
+     "label": "FO Firdavs Oshurmamadov 30 days ago 1 +19299090718",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "D Dr. 31 days ago 1 1 +17066314616",
+     "label": "D Dr. 31 days ago 1 +17066314616",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "BN B Naughton 31 days ago 1 1 +12039102947",
+     "label": "BN B Naughton 31 days ago 1 +12039102947",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "VL Valmir Lazri 32 days ago 1 1 +16097428212",
+     "label": "# +13475492266 32 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JH JM Hokey 32 days ago 1 1 +13474688987",
+     "label": "JH JM Hokey 32 days ago 1 +13474688987",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "HC Harb Core Train 32 days ago 1 1 +16173354903",
+     "label": "CJ Christophe Jose 32 days ago 1 +15164448885",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +13475492266 32 days ago 1",
+     "label": "VL Valmir Lazri 32 days ago 1 +16097428212",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "DJ Doy Joe Barty 32 days ago 1 1 +19376749754",
+     "label": "DJ Doy Joe Barty 32 days ago 1 +19376749754",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "CJ Christophe Jose 32 days ago 1 1 +15164448885",
+     "label": "HC Harb Core Train 32 days ago 1 +16173354903",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +17186009604 33 days ago 1",
+     "label": "JF Jimin Fan 33 days ago 1 +17049150163",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "BS Brandon Scott Colello 33 days ago 1 1 +16303369576",
+     "label": "BS Brandon Scott Colello 33 days ago 1 +16303369576",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "PP Paulinoalex Paulinoalex 33 days ago 1 1 +13479094814",
+     "label": "# +17186009604 33 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JF Jimin Fan 33 days ago 1 1 +17049150163",
+     "label": "PP Paulinoalex Paulinoalex 33 days ago 1 +13479094814",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "DC David Clark 33 days ago 1 1 +12034445734",
+     "label": "DC David Clark 33 days ago 1 +12034445734",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MR McGonigle Robe 34 days ago 1 1 +15168685355",
+     "label": "MR McGonigle Robe 34 days ago 1 +15168685355",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "FZ Felix Zhang 34 days ago 1 1 +15169209031",
+     "label": "CA Cooper A Lang 34 days ago 1 +16316015645",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "CA Cooper A Lang 34 days ago 1 1 +16316015645",
+     "label": "FZ Felix Zhang 34 days ago 1 +15169209031",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SS Shawndell Sealey 35 days ago 1 1 +19082662081",
+     "label": "# +18567891710 35 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "DD Dhirsandeep Dhirsandeep 35 days ago 1 1 +16306059361",
+     "label": "DD Dhirsandeep Dhirsandeep 35 days ago 1 +16306059361",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +18567891710 35 days ago 1",
+     "label": "SS Shawndell Sealey 35 days ago 1 +19082662081",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +13322734280 36 days ago 1",
+     "label": "MO Michael Offeri 36 days ago 1 +19296324980",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MO Michael Offeri 36 days ago 1 1 +19296324980",
+     "label": "# +13322734280 36 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "BB Bhattijohnson Bhattijohnson 37 days ago 1 1 +13472824876",
+     "label": "BB Bhattijohnson Bhattijohnson 37 days ago 1 +13472824876",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JT Jose Then 37 days ago 1 1 +19736536828",
+     "label": "JT Jose Then 37 days ago 1 +19736536828",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "CE Carlos E Bernal 38 days ago 1 1 +10374702854",
+     "label": "AD Alfonso De Young 38 days ago 1 +19086270489",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "KD Koh Design 38 days ago 1 1 +12033361334",
+     "label": "VG Villamiza Grego 38 days ago 1 +16465486403",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SS Singhbrandon Singhbrandon 38 days ago 1 1 +16179454244",
+     "label": "CE Carlos E Bernal 38 days ago 1 +10374702854",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AD Alfonso De Young 38 days ago 1 1 +19086270489",
+     "label": "SS Singhbrandon Singhbrandon 38 days ago 1 +16179454244",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "VG Villamiza Grego 38 days ago 1 1 +16465486403",
+     "label": "KD Koh Design 38 days ago 1 +12033361334",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "CW Christopher W Gourdine 39 days ago 1 1 +17073789208",
+     "label": "CW Christopher W Gourdine 39 days ago 1 +17073789208",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +19297128940 40 days ago 1",
+     "label": "# +19297128940 40 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MS Md Shoag 40 days ago 1 1 +19297127517",
+     "label": "MS Md Shoag 40 days ago 1 +19297127517",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +16468128612 40 days ago 1",
+     "label": "# +16468128612 40 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "CS Cash Shorelight 41 days ago 1 1 +13477363917",
+     "label": "AA Abrham AA 41 days ago 1 +13055708900",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AA Abrham AA 41 days ago 1 1 +13055708900",
+     "label": "CS Cash Shorelight 41 days ago 1 +13477363917",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "HK Hasselrot Karl 42 days ago 1 1 +12033361334",
+     "label": "HK Hasselrot Karl 42 days ago 1 +12033361334",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "OK Oluwakemisola Koku 42 days ago 1 1 +17372689101",
+     "label": "OK Oluwakemisola Koku 42 days ago 1 +17372689101",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "KS Karamjot Singh 43 days ago 1 1 +13477559666",
+     "label": "KS Karamjot Singh 43 days ago 1 +13477559666",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AB Amanda Bennett 44 days ago 1 1 +17206560144",
+     "label": "AB Amanda Bennett 44 days ago 1 +17206560144",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +16464579781 44 days ago 1",
+     "label": "# +16464579781 44 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "NN Nauthrickey Nauthrickey 44 days ago 1 1 +19179630088",
+     "label": "NN Nauthrickey Nauthrickey 44 days ago 1 +19179630088",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "EC Evelyn Carr 46 days ago 1 1 +16313980096",
+     "label": "PL Pompton Lks 46 days ago 1 +19738000007",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +14453358950 46 days ago 1",
+     "label": "TT Traviesomilagr Traviesomilagr 46 days ago 1 +19296760469",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "PL Pompton Lks 46 days ago 1 1 +19738000007",
+     "label": "BR B Rudnitsky 46 days ago 1 +12012489799",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AB Alexis Buchanan 46 days ago 1 1 +19193065771",
+     "label": "ET Elvis Tawiah 46 days ago 1 +16462839079",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "ET Elvis Tawiah 46 days ago 1 1 +16462839079",
+     "label": "AB Alexis Buchanan 46 days ago 1 +19193065771",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "TT Traviesomilagr Traviesomilagr 46 days ago 1 1 +19296760469",
+     "label": "EC Evelyn Carr 46 days ago 1 +16313980096",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "BR B Rudnitsky 46 days ago 1 1 +12012489799",
+     "label": "JC John Cestaro 46 days ago 1 +17184734579",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JC John Cestaro 46 days ago 1 1 +17184734579",
+     "label": "# +14453358950 46 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "CC Camposadolfo Camposadolfo 47 days ago 1 1 +16462468591",
+     "label": "CC Camposadolfo Camposadolfo 47 days ago 1 +16462468591",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "BB Belizairemange Belizairemange 49 days ago 1 1 +16316450179",
+     "label": "TS Thomas Sherwood 49 days ago 1 +16318394444",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "YE Yasir Eltigani 49 days ago 1 1 +19293137822",
+     "label": "BB Belizairemange Belizairemange 49 days ago 1 +16316450179",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "TS Thomas Sherwood 49 days ago 1 1 +16318394444",
+     "label": "YE Yasir Eltigani 49 days ago 1 +19293137822",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "VG Vincent Greco 50 days ago 1 1 +19783370997",
+     "label": "VG Vincent Greco 50 days ago 1 +19783370997",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SB Shaniel Barnett 52 days ago 1 1 +15166046468",
+     "label": "M Middletown 52 days ago 1 +18454672258",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "M Middletown 52 days ago 1 1 +18454672258",
+     "label": "SB Shaniel Barnett 52 days ago 1 +15166046468",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "DR Darryll Russell Irwin 53 days ago 1 1 +17868772987",
+     "label": "DR Darryll Russell Irwin 53 days ago 1 +17868772987",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +18607766331 54 days ago 1",
+     "label": "# +18607766331 54 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "ZL Zechariah Love 54 days ago 1 1 +17189127492",
+     "label": "ZL Zechariah Love 54 days ago 1 +17189127492",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "PP Paganedgardo Paganedgardo 57 days ago 1 1 +14013599974",
+     "label": "IM Ibrahim Mohamed 57 days ago 1 +17189169189",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "IM Ibrahim Mohamed 57 days ago 1 1 +17189169189",
+     "label": "SS Sindonidino Sindonidino 57 days ago 1 +19174685449",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SS Sindonidino Sindonidino 57 days ago 1 1 +19174685449",
+     "label": "PP Paganedgardo Paganedgardo 57 days ago 1 +14013599974",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +13322270050 58 days ago 1",
+     "label": "GO Gianna Osma 58 days ago 1 +16319925889",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "GO Gianna Osma 58 days ago 1 1 +16319925889",
+     "label": "# +13322270050 58 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JH John Hubert Linonge 59 days ago 1 1 +14435311236",
+     "label": "JR Jamie Reams 59 days ago 1 +18136977024",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JR Jamie Reams 59 days ago 1 1 +18136977024",
+     "label": "JH John Hubert Linonge 59 days ago 1 +14435311236",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AI Apanet Izquierda 60 days ago 1 1 +19175000333",
+     "label": "AI Apanet Izquierda 60 days ago 1 +19175000333",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SS Sergio Salazar 63 days ago 1 1 +16317748674",
+     "label": "SS Sergio Salazar 63 days ago 1 +16317748674",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JH Jon Hew 64 days ago 1 1 +18606108607",
+     "label": "RS Ricardo Sierra 64 days ago 1 +19734492908",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "LR Luis Resto Jr 64 days ago 1 1 +12036660962",
+     "label": "JH Jon Hew 64 days ago 1 +18606108607",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "RS Ricardo Sierra 64 days ago 1 1 +19734492908",
+     "label": "LR Luis Resto Jr 64 days ago 1 +12036660962",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "RL Robert Lemon 65 days ago 1 1 +16032194215",
+     "label": "# +19172079060 65 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +19172079060 65 days ago 1",
+     "label": "RL Robert Lemon 65 days ago 1 +16032194215",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "NP Nate Pittman 66 days ago 1 1 +16312630940",
+     "label": "HH Hudsonjimmie Hudsonjimmie 66 days ago 1 +13152788536",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "HH Hudsonjimmie Hudsonjimmie 66 days ago 1 1 +13152788536",
+     "label": "MG Michelle Gonzales Liewehr 66 days ago 1 +18044775401",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MG Michelle Gonzales Liewehr 66 days ago 1 1 +18044775401",
+     "label": "NP Nate Pittman 66 days ago 1 +16312630940",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "IS Ignacio Suarez 68 days ago 1 1 +19172076019",
+     "label": "DH Devin Hill 68 days ago 1 +19592671530",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "DH Devin Hill 68 days ago 1 1 +19592671530",
+     "label": "IS Ignacio Suarez 68 days ago 1 +19172076019",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "WG Walter Ganzhi 71 days ago 1 1 +12032970026",
+     "label": "MB Mike Bryant 71 days ago 1 +19296179927",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MB Mike Bryant 71 days ago 1 1 +19296179927",
+     "label": "WG Walter Ganzhi 71 days ago 1 +12032970026",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "VG Vladimer Gogoladze 73 days ago 1 1 +19174424786",
+     "label": "VG Vladimer Gogoladze 73 days ago 1 +19174424786",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "JE Junior Eustache 74 days ago 1 1 +15167256999",
+     "label": "JE Junior Eustache 74 days ago 1 +15167256999",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "RT Robin Thomas 76 days ago 1 1 +16463231139",
+     "label": "RT Robin Thomas 76 days ago 1 +16463231139",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "CC Claudio Collado Espinal 76 days ago 1 1 +15165329684",
+     "label": "CC Claudio Collado Espinal 76 days ago 1 +15165329684",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "VD Vilma Dasilva-V 77 days ago 1 1 +19088584544",
+     "label": "VD Vilma Dasilva-V 77 days ago 1 +19088584544",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SM Stoff Motor Company Inc D B A Family K 79 days ago 1 1 +19048080542",
+     "label": "SM Stoff Motor Company Inc D B A Family K 79 days ago 1 +19048080542",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "KM Kevin Medina 79 days ago 1 1 +16312145551",
+     "label": "KM Kevin Medina 79 days ago 1 +16312145551",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "MF Molly Fernando 80 days ago 1 1 +19297258767",
+     "label": "MF Molly Fernando 80 days ago 1 +19297258767",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "XW Xuni Wa 81 days ago 1 1 +14458006448",
+     "label": "XW Xuni Wa 81 days ago 1 +14458006448",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "TL Taylor Lairmore 81 days ago 1 1 +15519992624",
+     "label": "TL Taylor Lairmore 81 days ago 1 +15519992624",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SA Sultan Aldababseh 82 days ago 1 1 +12158731300",
+     "label": "SA Sultan Aldababseh 82 days ago 1 +12158731300",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "IB Ivan Brown 82 days ago 1 1 +15022291268",
+     "label": "IB Ivan Brown 82 days ago 1 +15022291268",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "KT Kat Trombino 83 days ago 1 1 +14013638440",
+     "label": "KT Kat Trombino 83 days ago 1 +14013638440",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "# +13476939371 85 days ago 1",
+     "label": "# +13476939371 85 days ago",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "VE Victor Eugene Cilli 86 days ago 1 1 +12012738568",
+     "label": "VE Victor Eugene Cilli 86 days ago 1 +12012738568",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "AB Andrielle Brooks 90 days ago 1 1 +17169943165",
+     "label": "AB Andrielle Brooks 90 days ago 1 +17169943165",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SD Sultan Da 91 days ago 1 1 +14452577402",
+     "label": "SD Sultan Da 91 days ago 1 +14452577402",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "DW David Warren 92 days ago 1 1 +16462610250",
+     "label": "DW David Warren 92 days ago 1 +16462610250",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "HN Humphrey Nwachukwu 93 days ago 1 1 +19143144833",
+     "label": "HN Humphrey Nwachukwu 93 days ago 1 +19143144833",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
      "href": null
     },
     {
-     "label": "SM Sahiti M 95 days ago 1 1 +13312339499",
+     "label": "SM Sahiti M 95 days ago 1 +13312339499",
      "id": null,
      "kind": "button",
      "panel": "AI Messages",
@@ -6991,25 +7054,477 @@
     }
    ]
   },
-  "dealer/dashboard": {
-   "route": "/dealer/dashboard",
-   "url": "/dealer/dashboard",
+  "dealer/customers": {
+   "route": "/dealer/customers",
+   "url": "/dealer/customers",
+   "title": "Customers",
+   "panels": [
+    "Customers",
+    "Customer List"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Possible duplicates",
+     "id": null,
+     "kind": "link",
+     "panel": "Customers",
+     "href": "/dealer/leads/duplicates"
+    },
+    {
+     "label": "Search",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    },
+    {
+     "label": "Clear filters",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    },
+    {
+     "label": "Date Range",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    },
+    {
+     "label": "Add Customer",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer List",
+     "href": null
+    },
+    {
+     "label": "Row: TH Test, Hold No email # 2",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer List",
+     "href": null,
+     "row": true
+    },
+    {
+     "label": "Row: EO EditOpen, Orphan No email No phone 0",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer List",
+     "href": null,
+     "row": true
+    },
+    {
+     "label": "Row: NO NoContact, Orphan No email No phone 0",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer List",
+     "href": null,
+     "row": true
+    },
+    {
+     "label": "Row: ZF Zhang, Felix No email # 1",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer List",
+     "href": null,
+     "row": true
+    },
+    {
+     "label": "Row: YO Yousuf, Omair No email # 1",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer List",
+     "href": null,
+     "row": true
+    },
+    {
+     "label": "Row: YN York, New No email # 1",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer List",
+     "href": null,
+     "row": true
+    },
+    {
+     "label": "Page buttons (previous / next / number)",
+     "id": null,
+     "kind": "link",
+     "panel": "Customer List",
+     "href": null
+    },
+    {
+     "label": "› Next",
+     "id": null,
+     "kind": "link",
+     "panel": "Customer List",
+     "href": null
+    },
+    {
+     "label": "Go",
+     "id": null,
+     "kind": "button",
+     "panel": "Customer List",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Name",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Customers"
+    },
+    {
+     "label": "Last name",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Customers"
+    },
+    {
+     "label": "Email",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Customers"
+    },
+    {
+     "label": "Phone",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Customers"
+    },
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Customers"
+    },
+    {
+     "label": "Page",
+     "id": null,
+     "name": null,
+     "kind": "input:number",
+     "panel": "Customer List"
+    }
+   ]
+  },
+  "dealer/customers::Date Range": {
+   "route": "/dealer/customers",
+   "url": "/dealer/customers",
+   "parent": "dealer/customers",
+   "via": "Button 'Date Range'",
+   "overlay": true,
    "title": "",
    "panels": [],
    "tabs": [],
-   "buttons": [],
-   "fields": []
+   "buttons": [
+    {
+     "label": "Page buttons (previous / next / number)",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    },
+    {
+     "label": "Apply",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    },
+    {
+     "label": "Clear",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Customers"
+    }
+   ]
   },
-  "dealer/dashboard~Lead sources": {
+  "dealer/customers::Add Customer": {
+   "route": "/dealer/customers",
+   "url": "/dealer/customers",
+   "parent": "dealer/customers",
+   "via": "Button 'Add Customer'",
+   "overlay": true,
+   "title": "Add Customer",
+   "panels": [
+    "Add Customer",
+    "Add New Customer"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Page buttons (previous / next / number)",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    },
+    {
+     "label": "Apply",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    },
+    {
+     "label": "Clear",
+     "id": null,
+     "kind": "button",
+     "panel": "Customers",
+     "href": null
+    },
+    {
+     "label": "Close",
+     "id": null,
+     "kind": "button",
+     "panel": "Add Customer",
+     "href": null
+    },
+    {
+     "label": "Save Customer",
+     "id": null,
+     "kind": "button",
+     "panel": "Add New Customer",
+     "href": null
+    },
+    {
+     "label": "Cancel",
+     "id": null,
+     "kind": "button",
+     "panel": "Add New Customer",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Customers"
+    },
+    {
+     "label": "First name",
+     "id": null,
+     "name": "first_name",
+     "kind": "input:text",
+     "panel": "Add New Customer"
+    },
+    {
+     "label": "Middle name",
+     "id": null,
+     "name": "middle_name",
+     "kind": "input:text",
+     "panel": "Add New Customer"
+    },
+    {
+     "label": "Last name",
+     "id": null,
+     "name": "last_name",
+     "kind": "input:text",
+     "panel": "Add New Customer"
+    },
+    {
+     "label": "Email",
+     "id": null,
+     "name": "email",
+     "kind": "input:email",
+     "panel": "Add New Customer"
+    },
+    {
+     "label": "Phone",
+     "id": null,
+     "name": "phone",
+     "kind": "input:tel",
+     "panel": "Add New Customer"
+    },
+    {
+     "label": "Follow-up Preference",
+     "id": null,
+     "name": "followup_preference",
+     "kind": "select",
+     "panel": "Add New Customer"
+    },
+    {
+     "label": "Preferred Contact Mode",
+     "id": null,
+     "name": "preferred_communication_mode",
+     "kind": "input:text",
+     "panel": "Add New Customer"
+    },
+    {
+     "label": "Language",
+     "id": null,
+     "name": "user_language",
+     "kind": "input:text",
+     "panel": "Add New Customer"
+    }
+   ]
+  },
+  "dealer/customers/duplicates": {
+   "route": "/dealer/customers/duplicates",
+   "url": "/dealer/customers/duplicates",
+   "landed": "/dealer/leads/duplicates",
+   "title": "Duplicate Leads",
+   "panels": [
+    "Duplicate Leads"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "To review (5)",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "Merged",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "Not duplicates",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "To review",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "Found today",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "Merged this month",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "Oldest waiting 25 days",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "Show details",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "Merge…",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "Not a duplicate",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Search",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Duplicate Leads"
+    },
+    {
+     "label": "Date range",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Duplicate Leads"
+    },
+    {
+     "label": "Department",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Duplicate Leads"
+    },
+    {
+     "label": "Owner",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Duplicate Leads"
+    },
+    {
+     "label": "Source",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Duplicate Leads"
+    },
+    {
+     "label": "Sub-source",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Duplicate Leads"
+    },
+    {
+     "label": "Type",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Duplicate Leads"
+    },
+    {
+     "label": "Sort",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Duplicate Leads"
+    }
+   ]
+  },
+  "dealer/dashboard": {
+   "route": "/dealer/dashboard",
+   "url": "/dealer/dashboard",
    "title": "Leads Dashboard",
    "panels": [
     "Leads Dashboard",
     "CUSTOMER REPLIES BY LEAD AGE0 + 0 = 0 customer replied",
-    "Where leads come from",
-    "Top sources: leads, appointments, shown, sold",
-    "Leads by source",
-    "Campaign leads",
-    "Leads by car in stock (stock #, days in stock)",
     "Lead Sources",
     "Lead Status",
     "Lead Received",
@@ -7028,7 +7543,7 @@
     },
     {
      "label": "Download report",
-     "id": "react-aria8543402282-_r_5_",
+     "id": "react-aria4478759969-_r_3_",
      "kind": "button",
      "panel": "Leads Dashboard",
      "href": null
@@ -7044,7 +7559,7 @@
      "label": "Customer Replied",
      "id": null,
      "kind": "link",
-     "panel": "0",
+     "panel": "4",
      "href": "/dealer/leads?status=Contacted&startDate=:date&endDate=:date"
     },
     {
@@ -7079,7 +7594,7 @@
      "label": "Appointments Showed",
      "id": null,
      "kind": "link",
-     "panel": "1",
+     "panel": "0",
      "href": "/dealer/booking?funnel=showed&funnelStartDate=:date&funnelEndDate=:date"
     },
     {
@@ -7216,6 +7731,42 @@
      "href": null
     },
     {
+     "label": "Emails (Visible)",
+     "id": null,
+     "kind": "button",
+     "panel": "Message Sent",
+     "href": null
+    },
+    {
+     "label": "SMS (Visible)",
+     "id": null,
+     "kind": "button",
+     "panel": "Message Sent",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Department",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Leads Dashboard"
+    }
+   ]
+  },
+  "dealer/dashboard~Lead sources": {
+   "title": "Leads Dashboard",
+   "panels": [
+    "Where leads come from",
+    "Top sources: leads, appointments, shown, sold",
+    "Leads by source",
+    "Campaign leads",
+    "Leads by car in stock (stock #, days in stock)"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
      "label": "Hide",
      "id": null,
      "kind": "button",
@@ -7238,7 +7789,7 @@
     },
     {
      "label": "Download",
-     "id": "react-aria8543402282-_r_6_",
+     "id": "react-aria6351432570-_r_6_",
      "kind": "button",
      "panel": "Where leads come from",
      "href": null
@@ -7249,30 +7800,9 @@
      "kind": "button",
      "panel": "Leads by car in stock (stock #, days in stock)",
      "href": null
-    },
-    {
-     "label": "Emails (Visible)",
-     "id": null,
-     "kind": "button",
-     "panel": "Message Sent",
-     "href": null
-    },
-    {
-     "label": "SMS (Visible)",
-     "id": null,
-     "kind": "button",
-     "panel": "Message Sent",
-     "href": null
     }
    ],
    "fields": [
-    {
-     "label": "Department",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Leads Dashboard"
-    },
     {
      "label": "Source",
      "id": null,
@@ -7314,6 +7844,529 @@
    "parent": "dealer/dashboard",
    "via": "Show 'Lead sources'"
   },
+  "dealer/dashboard~Leads & appointments": {
+   "title": "Leads Dashboard",
+   "panels": [
+    "What happened to the leads",
+    "Leads to sale",
+    "What happened to the appointments",
+    "Appointments: sales / service",
+    "Over time"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Hide",
+     "id": null,
+     "kind": "button",
+     "panel": "0",
+     "href": null
+    },
+    {
+     "label": "Daily",
+     "id": null,
+     "kind": "button",
+     "panel": "Over time",
+     "href": null
+    },
+    {
+     "label": "Weekly",
+     "id": null,
+     "kind": "button",
+     "panel": "Over time",
+     "href": null
+    },
+    {
+     "label": "Monthly",
+     "id": null,
+     "kind": "button",
+     "panel": "Over time",
+     "href": null
+    },
+    {
+     "label": "Show all numbers (25)",
+     "id": null,
+     "kind": "button",
+     "panel": "Over time",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Source",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "Lead source",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "Assigned staff",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "AI or human",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "Sales or service",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    }
+   ],
+   "route": "/dealer/dashboard",
+   "url": "/dealer/dashboard",
+   "parent": "dealer/dashboard",
+   "via": "Show 'Leads & appointments'"
+  },
+  "dealer/dashboard~AI & staff": {
+   "title": "Leads Dashboard",
+   "panels": [
+    "Who did the work: AI and staff",
+    "Appointments: who made them",
+    "AI handoffs to staff, by reason",
+    "By staff member",
+    "Call tasks"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Hide",
+     "id": null,
+     "kind": "button",
+     "panel": "0",
+     "href": null
+    },
+    {
+     "label": "Show all numbers (37)",
+     "id": null,
+     "kind": "button",
+     "panel": "Call tasks",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Source",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "Lead source",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "Assigned staff",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "AI or human",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "Sales or service",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    }
+   ],
+   "route": "/dealer/dashboard",
+   "url": "/dealer/dashboard",
+   "parent": "dealer/dashboard",
+   "via": "Show 'AI & staff'"
+  },
+  "dealer/dashboard~Sales & profit": {
+   "title": "Leads Dashboard",
+   "panels": [
+    "Sales & profit",
+    "CRM sold, by source",
+    "Sales status changes"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Hide",
+     "id": null,
+     "kind": "button",
+     "panel": "0",
+     "href": null
+    },
+    {
+     "label": "Show all numbers (17)",
+     "id": null,
+     "kind": "button",
+     "panel": "Sales status changes",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Source",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "Lead source",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "Assigned staff",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "AI or human",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "Sales or service",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    }
+   ],
+   "route": "/dealer/dashboard",
+   "url": "/dealer/dashboard",
+   "parent": "dealer/dashboard",
+   "via": "Show 'Sales & profit'"
+  },
+  "dealer/dashboard~Service": {
+   "title": "Leads Dashboard",
+   "panels": [
+    "Service",
+    "Service customers",
+    "Service outreach, by type",
+    "Service appointments, by who made them"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Hide",
+     "id": null,
+     "kind": "button",
+     "panel": "0",
+     "href": null
+    },
+    {
+     "label": "Show all numbers (9)",
+     "id": null,
+     "kind": "button",
+     "panel": "Service appointments, by who made them",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Source",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "Lead source",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "Assigned staff",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "AI or human",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "Sales or service",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    }
+   ],
+   "route": "/dealer/dashboard",
+   "url": "/dealer/dashboard",
+   "parent": "dealer/dashboard",
+   "via": "Show 'Service'"
+  },
+  "dealer/dashboard~Data health": {
+   "title": "Leads Dashboard",
+   "panels": [
+    "Data health"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Hide",
+     "id": null,
+     "kind": "button",
+     "panel": "0",
+     "href": null
+    },
+    {
+     "label": "Show all numbers (14)",
+     "id": null,
+     "kind": "button",
+     "panel": "Data health",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Source",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "Lead source",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "Assigned staff",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "AI or human",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    },
+    {
+     "label": "Sales or service",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "0"
+    }
+   ],
+   "route": "/dealer/dashboard",
+   "url": "/dealer/dashboard",
+   "parent": "dealer/dashboard",
+   "via": "Show 'Data health'"
+  },
+  "dealer/dashboard~How numbers are counted": {
+   "title": "Leads Dashboard",
+   "panels": [
+    "How each number is counted"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Hide",
+     "id": null,
+     "kind": "button",
+     "panel": "0",
+     "href": null
+    },
+    {
+     "label": "Numbers",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Fields",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Leads received Dashboard Leads of the dealer whose createdAt is in the range.",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer Replied (leads) Dashboard Leads of the dealer (any lead date) with at l",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Appointments made Dashboard Bookings of the dealer created in the range (any sta",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Appointments for these dates Dashboard Bookings of the dealer set for a day in t",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Showed Dashboard Scheduled bookings (appt.scheduled) marked showed, or completed",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days with a reply Dashboard All (customer, dealer-local day) pairs with",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days replied from today's leads Dashboard Customer-days whose reply lea",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days replied from past leads Dashboard Customer-days whose reply lead i",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days needing review Dashboard Customer-days whose reply could not be ti",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days replied, lead 7+ days old (overlapping) Dashboard Customer-days wi",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days replied, lead 15+ days old (overlapping) Dashboard Customer-days w",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days replied, lead 30+ days old (overlapping) Dashboard Customer-days w",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days replied, lead 60+ days old (overlapping) Dashboard Customer-days w",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days replied, lead 60-90 days old Dashboard Customer-days with lead age",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days replied, lead older than 90 days (came back after follow-ups ended",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Page buttons (previous / next / number)",
+     "id": null,
+     "kind": "link",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "› Next",
+     "id": null,
+     "kind": "link",
+     "panel": "How each number is counted",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Report",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "How each number is counted"
+    },
+    {
+     "label": "Search a number",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "How each number is counted"
+    }
+   ],
+   "route": "/dealer/dashboard",
+   "url": "/dealer/dashboard",
+   "parent": "dealer/dashboard",
+   "via": "Show 'How numbers are counted'"
+  },
   "dealer/desk-log": {
    "route": "/dealer/desk-log",
    "url": "/dealer/desk-log",
@@ -7346,7 +8399,7 @@
     },
     {
      "label": "More: check in, today's appointments, settings",
-     "id": "react-aria1191453954-_r_2_",
+     "id": "react-aria2582898342-_r_2_",
      "kind": "button",
      "panel": "Desk Log",
      "href": null
@@ -7365,190 +8418,6 @@
      "panel": "Desk Log",
      "href": null,
      "disabled": true
-    },
-    {
-     "label": "Row: View",
-     "id": null,
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Current stage",
-     "id": "react-aria1191453954-_r_4_",
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Call +#",
-     "id": null,
-     "kind": "link",
-     "panel": "Desk Log",
-     "href": "tel:+12175559213",
-     "row": true
-    },
-    {
-     "label": "Row: Appointment",
-     "id": null,
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Details",
-     "id": null,
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Delete check-in",
-     "id": null,
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Outcome",
-     "id": "react-aria1191453954-_r_5_",
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Current stage",
-     "id": "react-aria1191453954-_r_6_",
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Outcome",
-     "id": "react-aria1191453954-_r_7_",
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Current stage",
-     "id": "react-aria1191453954-_r_8_",
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Customer waiting in the lounge",
-     "id": null,
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Call (#) #-#",
-     "id": null,
-     "kind": "link",
-     "panel": "Desk Log",
-     "href": "tel:3125550141",
-     "row": true
-    },
-    {
-     "label": "Row: Outcome",
-     "id": "react-aria1191453954-_r_9_",
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Current stage",
-     "id": "react-aria1191453954-_r_a_",
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Outcome",
-     "id": "react-aria1191453954-_r_b_",
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Current stage",
-     "id": "react-aria1191453954-_r_c_",
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Outcome",
-     "id": "react-aria1191453954-_r_d_",
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Current stage",
-     "id": "react-aria1191453954-_r_e_",
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Payment too high, follow up tomorrow",
-     "id": null,
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Outcome",
-     "id": "react-aria1191453954-_r_f_",
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Current stage",
-     "id": "react-aria1191453954-_r_g_",
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Interested in RAV4. Prefers weekend appt.",
-     "id": null,
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Outcome",
-     "id": "react-aria1191453954-_r_h_",
-     "kind": "button",
-     "panel": "Desk Log",
-     "href": null,
-     "row": true
     }
    ],
    "fields": [
@@ -7635,39 +8504,6 @@
      "name": null,
      "kind": "input:checkbox",
      "panel": "Desk Log"
-    },
-    {
-     "label": "Row checkbox (select a row)",
-     "kind": "input:checkbox",
-     "panel": "Desk Log"
-    },
-    {
-     "label": "Salesperson",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Desk Log"
-    },
-    {
-     "label": "Sales manager",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Desk Log"
-    },
-    {
-     "label": "BDC agent",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Desk Log"
-    },
-    {
-     "label": "Rows per page",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Desk Log"
     }
    ]
   },
@@ -7741,7 +8577,7 @@
      "href": null
     },
     {
-     "label": "Today's appointments (1)",
+     "label": "Today's appointments (0)",
      "id": null,
      "kind": "link",
      "panel": "Desk Log",
@@ -7756,281 +8592,6 @@
     }
    ],
    "fields": []
-  },
-  "dealer/desk-log::Row: Current stage": {
-   "route": "/dealer/desk-log",
-   "url": "/dealer/desk-log",
-   "parent": "dealer/desk-log",
-   "via": "Row button 'Current stage'",
-   "overlay": true,
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [],
-   "fields": []
-  },
-  "dealer/desk-log::Row: Details": {
-   "route": "/dealer/desk-log",
-   "url": "/dealer/desk-log",
-   "parent": "dealer/desk-log",
-   "via": "Row button 'Details'",
-   "overlay": true,
-   "title": "Ken Baker: visit details",
-   "panels": [
-    "Ken Baker: visit details",
-    "Vehicle of interest",
-    "Trade",
-    "History"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Close",
-     "id": null,
-     "kind": "button",
-     "panel": "Ken Baker: visit details",
-     "href": null
-    },
-    {
-     "label": "Add note",
-     "id": null,
-     "kind": "button",
-     "panel": "Trade",
-     "href": null,
-     "disabled": true
-    }
-   ],
-   "fields": [
-    {
-     "label": "Stock #",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Ken Baker: visit details"
-    },
-    {
-     "label": "Next step (dealership time)",
-     "id": null,
-     "name": null,
-     "kind": "input:datetime-local",
-     "panel": "Ken Baker: visit details"
-    },
-    {
-     "label": "Year",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Vehicle of interest"
-    },
-    {
-     "label": "Make",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Vehicle of interest"
-    },
-    {
-     "label": "Model",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Vehicle of interest"
-    },
-    {
-     "label": "Trim",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Vehicle of interest"
-    },
-    {
-     "label": "VIN",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Vehicle of interest"
-    },
-    {
-     "label": "Year",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Trade"
-    },
-    {
-     "label": "Make",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Trade"
-    },
-    {
-     "label": "Model",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Trade"
-    },
-    {
-     "label": "Trim",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Trade"
-    },
-    {
-     "label": "VIN",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Trade"
-    },
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "textarea",
-     "panel": "Trade"
-    }
-   ]
-  },
-  "dealer/desk-log::Row: Outcome": {
-   "route": "/dealer/desk-log",
-   "url": "/dealer/desk-log",
-   "parent": "dealer/desk-log",
-   "via": "Row button 'Outcome'",
-   "overlay": true,
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [],
-   "fields": []
-  },
-  "dealer/desk-log::Row: Customer waiting in the lounge": {
-   "route": "/dealer/desk-log",
-   "url": "/dealer/desk-log",
-   "parent": "dealer/desk-log",
-   "via": "Row button 'Customer waiting in the lounge'",
-   "overlay": true,
-   "title": "Hannah Weber: visit details",
-   "panels": [
-    "Hannah Weber: visit details",
-    "Vehicle of interest",
-    "Trade",
-    "Notes",
-    "History"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Close",
-     "id": null,
-     "kind": "button",
-     "panel": "Hannah Weber: visit details",
-     "href": null
-    },
-    {
-     "label": "Add note",
-     "id": null,
-     "kind": "button",
-     "panel": "Trade",
-     "href": null,
-     "disabled": true
-    }
-   ],
-   "fields": [
-    {
-     "label": "Stock #",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Hannah Weber: visit details"
-    },
-    {
-     "label": "Next step (dealership time)",
-     "id": null,
-     "name": null,
-     "kind": "input:datetime-local",
-     "panel": "Hannah Weber: visit details"
-    },
-    {
-     "label": "Year",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Vehicle of interest"
-    },
-    {
-     "label": "Make",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Vehicle of interest"
-    },
-    {
-     "label": "Model",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Vehicle of interest"
-    },
-    {
-     "label": "Trim",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Vehicle of interest"
-    },
-    {
-     "label": "VIN",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Vehicle of interest"
-    },
-    {
-     "label": "Year",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Trade"
-    },
-    {
-     "label": "Make",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Trade"
-    },
-    {
-     "label": "Model",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Trade"
-    },
-    {
-     "label": "Trim",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Trade"
-    },
-    {
-     "label": "VIN",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Trade"
-    },
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "textarea",
-     "panel": "Trade"
-    }
-   ]
   },
   "dealer/do-not-contact": {
    "route": "/dealer/do-not-contact",
@@ -8150,6 +8711,165 @@
      "panel": "Email domain validation"
     }
    ]
+  },
+  "dealer/forms": {
+   "route": "/dealer/forms",
+   "url": "/dealer/forms",
+   "title": "Forms Library",
+   "panels": [
+    "Forms Library"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Add a standard form",
+     "id": "react-aria3117129780-_r_9_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "All",
+     "id": null,
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Active",
+     "id": null,
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Inactive",
+     "id": null,
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria3117129780-_r_3_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria3117129780-_r_4_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "to check",
+     "id": null,
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria3117129780-_r_5_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria3117129780-_r_6_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria3117129780-_r_7_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "(solid icon)",
+     "id": "react-aria3117129780-_r_8_",
+     "kind": "button",
+     "panel": "Forms Library",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Search by form name or file name",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Forms Library"
+    },
+    {
+     "label": "Sort",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Forms Library"
+    }
+   ]
+  },
+  "dealer/forms::Add a standard form": {
+   "route": "/dealer/forms",
+   "url": "/dealer/forms",
+   "parent": "dealer/forms",
+   "via": "Button 'Add a standard form'",
+   "overlay": true,
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Buyer's Order",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Credit Application",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "We Owe",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Guest / Up Sheet",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Referral Form",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    },
+    {
+     "label": "Media Release · added",
+     "id": null,
+     "kind": "link",
+     "panel": "Forms Library",
+     "href": null
+    }
+   ],
+   "fields": []
   },
   "dealer/ip-restriction": {
    "route": "/dealer/ip-restriction",
@@ -8287,6 +9007,1174 @@
     }
    ]
   },
+  "dealer/leads": {
+   "route": "/dealer/leads",
+   "url": "/dealer/leads",
+   "title": "Leads",
+   "panels": [
+    "Leads",
+    "Lead List"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Stopped",
+     "id": null,
+     "kind": "button",
+     "panel": "Leads",
+     "href": null
+    },
+    {
+     "label": "All",
+     "id": null,
+     "kind": "button",
+     "panel": "Leads",
+     "href": null
+    },
+    {
+     "label": "Mine",
+     "id": null,
+     "kind": "button",
+     "panel": "Leads",
+     "href": null
+    },
+    {
+     "label": "Bucket (18)",
+     "id": null,
+     "kind": "button",
+     "panel": "Leads",
+     "href": null
+    },
+    {
+     "label": "Duplicates (5)",
+     "id": null,
+     "kind": "link",
+     "panel": "Leads",
+     "href": "/dealer/leads/duplicates"
+    },
+    {
+     "label": "All departments",
+     "id": null,
+     "kind": "button",
+     "panel": "Leads",
+     "href": null
+    },
+    {
+     "label": "Sales",
+     "id": null,
+     "kind": "button",
+     "panel": "Leads",
+     "href": null
+    },
+    {
+     "label": "Service",
+     "id": null,
+     "kind": "button",
+     "panel": "Leads",
+     "href": null
+    },
+    {
+     "label": "Parts",
+     "id": null,
+     "kind": "button",
+     "panel": "Leads",
+     "href": null
+    },
+    {
+     "label": "Actions",
+     "id": "leads-actions",
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Date Range",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Search",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Clear",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null,
+     "disabled": true
+    },
+    {
+     "label": "Row: View",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null,
+     "row": true
+    },
+    {
+     "label": "Row: (regular icon)",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null,
+     "row": true
+    },
+    {
+     "label": "Page buttons (previous / next / number)",
+     "id": null,
+     "kind": "link",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "› Next",
+     "id": null,
+     "kind": "link",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Go",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Leads"
+    },
+    {
+     "label": "Search name, phone, email or stock number",
+     "id": null,
+     "name": "q",
+     "kind": "input:search",
+     "panel": "Lead List"
+    },
+    {
+     "label": "status",
+     "id": null,
+     "name": "status",
+     "kind": "select",
+     "panel": "Lead List"
+    },
+    {
+     "label": "lead_source",
+     "id": null,
+     "name": "lead_source",
+     "kind": "select",
+     "panel": "Lead List"
+    },
+    {
+     "label": "source",
+     "id": null,
+     "name": "source",
+     "kind": "select",
+     "panel": "Lead List"
+    },
+    {
+     "label": "Assigned to",
+     "id": null,
+     "name": "owner",
+     "kind": "select",
+     "panel": "Lead List"
+    },
+    {
+     "label": "message_filter",
+     "id": null,
+     "name": "message_filter",
+     "kind": "select",
+     "panel": "Lead List"
+    },
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Lead List"
+    },
+    {
+     "label": "Page",
+     "id": null,
+     "name": null,
+     "kind": "input:number",
+     "panel": "Lead List"
+    }
+   ]
+  },
+  "dealer/leads~Sales": {
+   "title": "Leads",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Clear Department: Sales",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    }
+   ],
+   "fields": [],
+   "route": "/dealer/leads",
+   "url": "/dealer/leads",
+   "parent": "dealer/leads",
+   "via": "Show 'Sales'"
+  },
+  "dealer/leads~Service": {
+   "title": "Leads",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Clear Department: Service",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    }
+   ],
+   "fields": [],
+   "route": "/dealer/leads",
+   "url": "/dealer/leads",
+   "parent": "dealer/leads",
+   "via": "Show 'Service'"
+  },
+  "dealer/leads~Parts": {
+   "title": "Leads",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Clear Department: Parts",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    }
+   ],
+   "fields": [],
+   "route": "/dealer/leads",
+   "url": "/dealer/leads",
+   "parent": "dealer/leads",
+   "via": "Show 'Parts'"
+  },
+  "dealer/leads::Actions": {
+   "route": "/dealer/leads",
+   "url": "/dealer/leads",
+   "parent": "dealer/leads",
+   "via": "Button 'Actions'",
+   "overlay": true,
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Add lead",
+     "id": null,
+     "kind": "link",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Import CSV",
+     "id": null,
+     "kind": "link",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Export CSV 342 with your filters",
+     "id": null,
+     "kind": "link",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Select leads change many at once",
+     "id": null,
+     "kind": "link",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Bulk history who changed what, undo",
+     "id": null,
+     "kind": "link",
+     "panel": "Lead List",
+     "href": null
+    }
+   ],
+   "fields": []
+  },
+  "dealer/leads::Date Range": {
+   "route": "/dealer/leads",
+   "url": "/dealer/leads",
+   "parent": "dealer/leads",
+   "via": "Button 'Date Range'",
+   "overlay": true,
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Page buttons (previous / next / number)",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Apply",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    },
+    {
+     "label": "Clear",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead List",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Lead List"
+    }
+   ]
+  },
+  "dealer/leads/assignment": {
+   "route": "/dealer/leads/assignment",
+   "url": "/dealer/leads/assignment",
+   "title": "Lead Assignment Rules",
+   "panels": [
+    "Lead Assignment Rules",
+    "Assignment Rules",
+    "Sales Leads",
+    "Assignment Method",
+    "Additional Options"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Lead Assignment Rules",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead Assignment Rules",
+     "href": null
+    },
+    {
+     "label": "Assignment Groups",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead Assignment Rules",
+     "href": null
+    },
+    {
+     "label": "Coverage & Fallback",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead Assignment Rules",
+     "href": null
+    },
+    {
+     "label": "Assignment History",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead Assignment Rules",
+     "href": null
+    },
+    {
+     "label": "Unassigned Leads",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead Assignment Rules",
+     "href": null
+    },
+    {
+     "label": "Add Rule",
+     "id": null,
+     "kind": "button",
+     "panel": "Assignment Rules",
+     "href": null
+    },
+    {
+     "label": "Sales Leads Round Robin • Sales",
+     "id": null,
+     "kind": "button",
+     "panel": "Assignment Rules",
+     "href": null
+    },
+    {
+     "label": "Actions for Sales Leads",
+     "id": null,
+     "kind": "button",
+     "panel": "Assignment Rules",
+     "href": null
+    },
+    {
+     "label": "Service Leads Round Robin • Service",
+     "id": null,
+     "kind": "button",
+     "panel": "Assignment Rules",
+     "href": null
+    },
+    {
+     "label": "Actions for Service Leads",
+     "id": null,
+     "kind": "button",
+     "panel": "Assignment Rules",
+     "href": null
+    },
+    {
+     "label": "Edit Rule",
+     "id": null,
+     "kind": "button",
+     "panel": "Sales Leads",
+     "href": null
+    },
+    {
+     "label": "Add / Remove",
+     "id": null,
+     "kind": "button",
+     "panel": "Sales Leads",
+     "href": null
+    },
+    {
+     "label": "Cancel",
+     "id": null,
+     "kind": "button",
+     "panel": "Additional Options",
+     "href": null,
+     "disabled": true
+    },
+    {
+     "label": "Save Rule",
+     "id": null,
+     "kind": "button",
+     "panel": "Additional Options",
+     "href": null,
+     "disabled": true
+    }
+   ],
+   "fields": [
+    {
+     "label": "Automatic assigning",
+     "id": "la-enabled",
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Lead Assignment Rules"
+    },
+    {
+     "label": "Add a lead source",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Sales Leads"
+    },
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Sales Leads"
+    },
+    {
+     "label": "Skip employees who are Away",
+     "id": "la-skip",
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Sales Leads"
+    },
+    {
+     "label": "Row checkbox (select a row)",
+     "kind": "input:checkbox",
+     "panel": "Sales Leads"
+    },
+    {
+     "label": "Round Robin Distribute leads evenly among selected employees in a rotating order",
+     "id": null,
+     "name": "la-method",
+     "kind": "input:radio",
+     "panel": "Assignment Method"
+    },
+    {
+     "label": "Reassign if no response within",
+     "id": "la-reassign",
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Additional Options"
+    },
+    {
+     "label": "Days",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Additional Options"
+    },
+    {
+     "label": "Notify employee on new assignment (In-App)",
+     "id": "la-notify",
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Additional Options"
+    },
+    {
+     "label": "Include manager if no one is available",
+     "id": "la-mgr",
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Additional Options"
+    }
+   ]
+  },
+  "dealer/leads/assignment~Actions for Sales Leads": {
+   "title": "Lead Assignment Rules",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Rename / icon",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Move up",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null,
+     "disabled": true
+    },
+    {
+     "label": "Move down",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Turn off",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Delete",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    }
+   ],
+   "fields": [],
+   "route": "/dealer/leads/assignment",
+   "url": "/dealer/leads/assignment",
+   "parent": "dealer/leads/assignment",
+   "via": "Show 'Actions for Sales Leads'"
+  },
+  "dealer/leads/assignment~Actions for Service Leads": {
+   "title": "Lead Assignment Rules",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Rename / icon",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Move up",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Move down",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null,
+     "disabled": true
+    },
+    {
+     "label": "Turn off",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Delete",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    }
+   ],
+   "fields": [],
+   "route": "/dealer/leads/assignment",
+   "url": "/dealer/leads/assignment",
+   "parent": "dealer/leads/assignment",
+   "via": "Show 'Actions for Service Leads'"
+  },
+  "dealer/leads/bulk-history": {
+   "route": "/dealer/leads/bulk-history",
+   "url": "/dealer/leads/bulk-history",
+   "title": "Bulk history",
+   "panels": [
+    "Bulk history"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Back to Leads",
+     "id": null,
+     "kind": "button",
+     "panel": "",
+     "href": null
+    },
+    {
+     "label": "Date Range",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null
+    },
+    {
+     "label": "Clear",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null
+    },
+    {
+     "label": "Row: View",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null,
+     "row": true
+    },
+    {
+     "label": "Row: Undo",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null,
+     "row": true
+    }
+   ],
+   "fields": [
+    {
+     "label": "Lead name, phone or email",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Bulk history"
+    },
+    {
+     "label": "Done by",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Bulk history"
+    },
+    {
+     "label": "Kind of change",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Bulk history"
+    },
+    {
+     "label": "Result",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Bulk history"
+    }
+   ]
+  },
+  "dealer/leads/bulk-history::Date Range": {
+   "route": "/dealer/leads/bulk-history",
+   "url": "/dealer/leads/bulk-history",
+   "parent": "dealer/leads/bulk-history",
+   "via": "Button 'Date Range'",
+   "overlay": true,
+   "title": "",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Page buttons (previous / next / number)",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null
+    },
+    {
+     "label": "Apply",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null
+    },
+    {
+     "label": "Clear",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Bulk history"
+    }
+   ]
+  },
+  "dealer/leads/bulk-history::Row: View": {
+   "route": "/dealer/leads/bulk-history",
+   "url": "/dealer/leads/bulk-history",
+   "parent": "dealer/leads/bulk-history",
+   "via": "Row button 'View'",
+   "overlay": true,
+   "title": "Reassign log",
+   "panels": [
+    "Reassign log"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Page buttons (previous / next / number)",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null
+    },
+    {
+     "label": "Apply",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null
+    },
+    {
+     "label": "Clear",
+     "id": null,
+     "kind": "button",
+     "panel": "Bulk history",
+     "href": null
+    },
+    {
+     "label": "Close",
+     "id": null,
+     "kind": "button",
+     "panel": "Reassign log",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Bulk history"
+    }
+   ]
+  },
+  "dealer/leads/duplicates": {
+   "route": "/dealer/leads/duplicates",
+   "url": "/dealer/leads/duplicates",
+   "title": "Duplicate Leads",
+   "panels": [
+    "Duplicate Leads"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "To review (5)",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "Merged",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "Not duplicates",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "To review",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "Found today",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "Merged this month",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "Oldest waiting 25 days",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "Show details",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "Merge…",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    },
+    {
+     "label": "Not a duplicate",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Search",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Duplicate Leads"
+    },
+    {
+     "label": "Date range",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Duplicate Leads"
+    },
+    {
+     "label": "Department",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Duplicate Leads"
+    },
+    {
+     "label": "Owner",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Duplicate Leads"
+    },
+    {
+     "label": "Source",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Duplicate Leads"
+    },
+    {
+     "label": "Sub-source",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Duplicate Leads"
+    },
+    {
+     "label": "Type",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Duplicate Leads"
+    },
+    {
+     "label": "Sort",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Duplicate Leads"
+    }
+   ]
+  },
+  "dealer/leads/duplicates~Show details": {
+   "title": "Duplicate Leads",
+   "panels": [],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Hide details",
+     "id": null,
+     "kind": "button",
+     "panel": "Duplicate Leads",
+     "href": null
+    }
+   ],
+   "fields": [],
+   "route": "/dealer/leads/duplicates",
+   "url": "/dealer/leads/duplicates",
+   "parent": "dealer/leads/duplicates",
+   "via": "Show 'Show details'"
+  },
+  "dealer/leads/import": {
+   "route": "/dealer/leads/import",
+   "url": "/dealer/leads/import",
+   "title": "Import Leads from CSV",
+   "panels": [
+    "Import Leads"
+   ],
+   "tabs": [],
+   "buttons": [],
+   "fields": []
+  },
+  "dealer/leads/new": {
+   "route": "/dealer/leads/new",
+   "url": "/dealer/leads/new",
+   "title": "Add New Lead",
+   "panels": [
+    "Add Lead",
+    "Add New Lead"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Edit list",
+     "id": null,
+     "kind": "button",
+     "panel": "Add New Lead",
+     "href": null
+    },
+    {
+     "label": "Save Lead",
+     "id": null,
+     "kind": "button",
+     "panel": "Add New Lead",
+     "href": null
+    },
+    {
+     "label": "Cancel",
+     "id": null,
+     "kind": "button",
+     "panel": "Add New Lead",
+     "href": null
+    }
+   ],
+   "fields": [
+    {
+     "label": "Name",
+     "id": null,
+     "name": "name",
+     "kind": "input:text",
+     "panel": "Add New Lead"
+    },
+    {
+     "label": "Email",
+     "id": null,
+     "name": "email",
+     "kind": "input:email",
+     "panel": "Add New Lead"
+    },
+    {
+     "label": "Phone",
+     "id": null,
+     "name": "phone",
+     "kind": "input:tel",
+     "panel": "Add New Lead"
+    },
+    {
+     "label": "Follow-up Preference",
+     "id": null,
+     "name": "followup_preference",
+     "kind": "select",
+     "panel": "Add New Lead"
+    },
+    {
+     "label": "Lead Type",
+     "id": null,
+     "name": "contact_type",
+     "kind": "select",
+     "panel": "Add New Lead"
+    },
+    {
+     "label": "Lead Source",
+     "id": null,
+     "name": null,
+     "kind": "select",
+     "panel": "Add New Lead"
+    },
+    {
+     "label": "Find the vehicle in stock",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Add New Lead"
+    },
+    {
+     "label": "Vehicle Make",
+     "id": null,
+     "name": "vehicle_make",
+     "kind": "input:text",
+     "panel": "Add New Lead"
+    },
+    {
+     "label": "Vehicle Model",
+     "id": null,
+     "name": "vehicle_model",
+     "kind": "input:text",
+     "panel": "Add New Lead"
+    },
+    {
+     "label": "Vehicle Year",
+     "id": null,
+     "name": "vehicle_year",
+     "kind": "input:text",
+     "panel": "Add New Lead"
+    },
+    {
+     "label": "VIN",
+     "id": null,
+     "name": "vin",
+     "kind": "input:text",
+     "panel": "Add New Lead"
+    },
+    {
+     "label": "Comments",
+     "id": null,
+     "name": "comments",
+     "kind": "textarea",
+     "panel": "Add New Lead"
+    },
+    {
+     "label": "Suppress AI for today",
+     "id": "suppress-ai-today",
+     "name": null,
+     "kind": "input:checkbox",
+     "panel": "Add New Lead"
+    }
+   ]
+  },
+  "dealer/leads/new::Edit list": {
+   "route": "/dealer/leads/new",
+   "url": "/dealer/leads/new",
+   "parent": "dealer/leads/new",
+   "via": "Button 'Edit list'",
+   "overlay": true,
+   "title": "Lead sources and campaigns",
+   "panels": [
+    "Lead sources and campaigns",
+    "Campaigns and tracking codes"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Close",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead sources and campaigns",
+     "href": null
+    },
+    {
+     "label": "Add",
+     "id": null,
+     "kind": "button",
+     "panel": "Lead sources and campaigns",
+     "href": null,
+     "disabled": true
+    },
+    {
+     "label": "Add",
+     "id": null,
+     "kind": "button",
+     "panel": "Campaigns and tracking codes",
+     "href": null,
+     "disabled": true
+    }
+   ],
+   "fields": [
+    {
+     "label": "New source, e.g. Referral",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Lead sources and campaigns"
+    },
+    {
+     "label": "Campaign, e.g. Spring Sale",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Campaigns and tracking codes"
+    },
+    {
+     "label": "Tracking code",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Campaigns and tracking codes"
+    },
+    {
+     "label": "Source (optional)",
+     "id": null,
+     "name": null,
+     "kind": "input:text",
+     "panel": "Campaigns and tracking codes"
+    }
+   ]
+  },
   "dealer/notifications": {
    "route": "/dealer/notifications",
    "url": "/dealer/notifications",
@@ -8304,7 +10192,7 @@
      "href": null
     },
     {
-     "label": "New (3)",
+     "label": "New (7)",
      "id": null,
      "kind": "button",
      "panel": "Notifications",
@@ -8374,11 +10262,11 @@
      "href": "/dealer/leads?message_filter=unread"
     },
     {
-     "label": "Open",
+     "label": "Open lead",
      "id": null,
      "kind": "link",
      "panel": "Notifications",
-     "href": "/dealer/leads/duplicates"
+     "href": "/dealer/leads?selectedLead=true&leadId=:id"
     },
     {
      "label": "Mark read",
@@ -8386,6 +10274,13 @@
      "kind": "button",
      "panel": "Notifications",
      "href": null
+    },
+    {
+     "label": "Open",
+     "id": null,
+     "kind": "link",
+     "panel": "Notifications",
+     "href": "/dealer/leads/duplicates"
     }
    ],
    "fields": [
@@ -8509,11 +10404,7 @@
    "panels": [
     "Leads Dashboard",
     "CUSTOMER REPLIES BY LEAD AGE0 + 0 = 0 customer replied",
-    "Where leads come from",
-    "Top sources: leads, appointments, shown, sold",
-    "Leads by source",
-    "Campaign leads",
-    "Leads by car in stock (stock #, days in stock)",
+    "How each number is counted",
     "Lead Sources",
     "Lead Status",
     "Lead Received",
@@ -8532,7 +10423,7 @@
     },
     {
      "label": "Download report",
-     "id": "react-aria2099941399-_r_3_",
+     "id": "react-aria3108323626-_r_5_",
      "kind": "button",
      "panel": "Leads Dashboard",
      "href": null
@@ -8548,7 +10439,7 @@
      "label": "Customer Replied",
      "id": null,
      "kind": "link",
-     "panel": "0",
+     "panel": "4",
      "href": "/dealer/leads?status=Contacted&startDate=:date&endDate=:date"
     },
     {
@@ -8583,7 +10474,7 @@
      "label": "Appointments Showed",
      "id": null,
      "kind": "link",
-     "panel": "1",
+     "panel": "0",
      "href": "/dealer/booking?funnel=showed&funnelStartDate=:date&funnelEndDate=:date"
     },
     {
@@ -8727,31 +10618,136 @@
      "href": null
     },
     {
-     "label": "In timeframe",
+     "label": "Numbers",
      "id": null,
      "kind": "button",
-     "panel": "Where leads come from",
+     "panel": "How each number is counted",
      "href": null
     },
     {
-     "label": "From current leads",
+     "label": "Fields",
      "id": null,
      "kind": "button",
-     "panel": "Where leads come from",
+     "panel": "How each number is counted",
      "href": null
     },
     {
-     "label": "Download",
-     "id": "react-aria2099941399-_r_4_",
+     "label": "Leads received Dashboard Leads of the dealer whose createdAt is in the range.",
+     "id": null,
      "kind": "button",
-     "panel": "Where leads come from",
+     "panel": "How each number is counted",
      "href": null
     },
     {
-     "label": "Show all numbers (13)",
+     "label": "Customer Replied (leads) Dashboard Leads of the dealer (any lead date) with at l",
      "id": null,
      "kind": "button",
-     "panel": "Leads by car in stock (stock #, days in stock)",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Appointments made Dashboard Bookings of the dealer created in the range (any sta",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Appointments for these dates Dashboard Bookings of the dealer set for a day in t",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Showed Dashboard Scheduled bookings (appt.scheduled) marked showed, or completed",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days with a reply Dashboard All (customer, dealer-local day) pairs with",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days replied from today's leads Dashboard Customer-days whose reply lea",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days replied from past leads Dashboard Customer-days whose reply lead i",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days needing review Dashboard Customer-days whose reply could not be ti",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days replied, lead 7+ days old (overlapping) Dashboard Customer-days wi",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days replied, lead 15+ days old (overlapping) Dashboard Customer-days w",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days replied, lead 30+ days old (overlapping) Dashboard Customer-days w",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days replied, lead 60+ days old (overlapping) Dashboard Customer-days w",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days replied, lead 60-90 days old Dashboard Customer-days with lead age",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Customer-days replied, lead older than 90 days (came back after follow-ups ended",
+     "id": null,
+     "kind": "button",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "Page buttons (previous / next / number)",
+     "id": null,
+     "kind": "link",
+     "panel": "How each number is counted",
+     "href": null
+    },
+    {
+     "label": "› Next",
+     "id": null,
+     "kind": "link",
+     "panel": "How each number is counted",
      "href": null
     },
     {
@@ -8778,39 +10774,18 @@
      "panel": "Leads Dashboard"
     },
     {
-     "label": "Source",
+     "label": "Report",
      "id": null,
      "name": null,
      "kind": "select",
-     "panel": "0"
+     "panel": "How each number is counted"
     },
     {
-     "label": "Lead source",
+     "label": "Search a number",
      "id": null,
      "name": null,
-     "kind": "select",
-     "panel": "0"
-    },
-    {
-     "label": "Assigned staff",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "0"
-    },
-    {
-     "label": "AI or human",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "0"
-    },
-    {
-     "label": "Sales or service",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "0"
+     "kind": "input:text",
+     "panel": "How each number is counted"
     }
    ]
   },
@@ -10721,14 +12696,14 @@
    "buttons": [
     {
      "label": "My Current Plan",
-     "id": "react-aria96622578-_r_2_-tab-currentplan",
+     "id": "react-aria7809523258-_r_2_-tab-currentplan",
      "kind": "tab",
      "panel": "My Subscription",
      "href": null
     },
     {
      "label": "Subscription Plans",
-     "id": "react-aria96622578-_r_2_-tab-subscriptionplan",
+     "id": "react-aria7809523258-_r_2_-tab-subscriptionplan",
      "kind": "tab",
      "panel": "My Subscription",
      "href": null
@@ -11965,1903 +13940,6 @@
    "buttons": [],
    "fields": []
   },
-  "dealer/parts-inventory/[id]": {
-   "route": "/dealer/parts-inventory/[id]",
-   "url": "/dealer/parts-inventory/6b0b6140a886bb1dea16ecd8",
-   "title": "Part Details",
-   "panels": [
-    "Part Details",
-    "ENGINE OIL 0W20 QT"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Back to Parts Inventory",
-     "id": null,
-     "kind": "button",
-     "panel": "ENGINE OIL 0W20 QT",
-     "href": null
-    }
-   ],
-   "fields": []
-  },
-  "dealer/sales/[id]": {
-   "route": "/dealer/sales/[id]",
-   "url": "/dealer/sales/6b0d8e80e34e8c78b16c0244",
-   "title": "Deal Details",
-   "panels": [
-    "Deal Details",
-    "Unnamed buyer"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Back to Sales",
-     "id": null,
-     "kind": "button",
-     "panel": "Unnamed buyer",
-     "href": null
-    }
-   ],
-   "fields": []
-  },
-  "dealer/service-appointments/[id]": {
-   "route": "/dealer/service-appointments/[id]",
-   "url": "/dealer/service-appointments/6b0d8e80e34e8c78b16c0247",
-   "title": "Service Appointment Details",
-   "panels": [
-    "Service Appointment Details",
-    "Unnamed customer"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Back to Service Appointments",
-     "id": null,
-     "kind": "button",
-     "panel": "Unnamed customer",
-     "href": null
-    }
-   ],
-   "fields": []
-  },
-  "dealer/service/[id]": {
-   "route": "/dealer/service/[id]",
-   "url": "/dealer/service/6b0d8e80e34e8c78b16c0245",
-   "title": "Repair Order Details",
-   "panels": [
-    "Repair Order Details",
-    "Unnamed customer"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Back to Service",
-     "id": null,
-     "kind": "button",
-     "panel": "Unnamed customer",
-     "href": null
-    }
-   ],
-   "fields": []
-  },
-  "iframe/lead/[leadId]": {
-   "route": "/iframe/lead/[leadId]",
-   "skipped": "no example record linked from its list page",
-   "panels": [],
-   "tabs": [],
-   "buttons": [],
-   "fields": []
-  },
-  "vehicles/[id]": {
-   "route": "/vehicles/[id]",
-   "skipped": "no example record linked from its list page",
-   "panels": [],
-   "tabs": [],
-   "buttons": [],
-   "fields": []
-  },
-  "dealer/customers": {
-   "route": "/dealer/customers",
-   "url": "/dealer/customers",
-   "title": "Customers",
-   "panels": [
-    "Customers",
-    "Customer List"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Possible duplicates",
-     "id": null,
-     "kind": "link",
-     "panel": "Customers",
-     "href": "/dealer/leads/duplicates"
-    },
-    {
-     "label": "Search",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    },
-    {
-     "label": "Clear filters",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    },
-    {
-     "label": "Date Range",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    },
-    {
-     "label": "Add Customer",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer List",
-     "href": null
-    },
-    {
-     "label": "Row: TH Test, Hold No email # 1",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer List",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: ZF Zhang, Felix No email # 1",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer List",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: YO Yousuf, Omair No email # 1",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer List",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: YN York, New No email # 1",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer List",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: WS Willensky, Stuarrt No email No phone 0",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer List",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: WT Wich, Todd No email # 1",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer List",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: WB White Bull, Thomas No email No phone 0",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer List",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: WD Warren, David No email # 1",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer List",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: WN Walters, Nora No email No phone 0",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer List",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Page buttons (previous / next / number)",
-     "id": null,
-     "kind": "link",
-     "panel": "Customer List",
-     "href": null
-    },
-    {
-     "label": "› Next",
-     "id": null,
-     "kind": "link",
-     "panel": "Customer List",
-     "href": null
-    },
-    {
-     "label": "Go",
-     "id": null,
-     "kind": "button",
-     "panel": "Customer List",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "Name",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Customers"
-    },
-    {
-     "label": "Last name",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Customers"
-    },
-    {
-     "label": "Email",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Customers"
-    },
-    {
-     "label": "Phone",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Customers"
-    },
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Customers"
-    },
-    {
-     "label": "Page",
-     "id": null,
-     "name": null,
-     "kind": "input:number",
-     "panel": "Customer List"
-    }
-   ]
-  },
-  "dealer/customers::Date Range": {
-   "route": "/dealer/customers",
-   "url": "/dealer/customers",
-   "parent": "dealer/customers",
-   "via": "Button 'Date Range'",
-   "overlay": true,
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Page buttons (previous / next / number)",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    },
-    {
-     "label": "Apply",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    },
-    {
-     "label": "Clear",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Customers"
-    }
-   ]
-  },
-  "dealer/customers::Add Customer": {
-   "route": "/dealer/customers",
-   "url": "/dealer/customers",
-   "parent": "dealer/customers",
-   "via": "Button 'Add Customer'",
-   "overlay": true,
-   "title": "Add Customer",
-   "panels": [
-    "Add Customer",
-    "Add New Customer"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Page buttons (previous / next / number)",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    },
-    {
-     "label": "Apply",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    },
-    {
-     "label": "Clear",
-     "id": null,
-     "kind": "button",
-     "panel": "Customers",
-     "href": null
-    },
-    {
-     "label": "Close",
-     "id": null,
-     "kind": "button",
-     "panel": "Add Customer",
-     "href": null
-    },
-    {
-     "label": "Save Customer",
-     "id": null,
-     "kind": "button",
-     "panel": "Add New Customer",
-     "href": null
-    },
-    {
-     "label": "Cancel",
-     "id": null,
-     "kind": "button",
-     "panel": "Add New Customer",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Customers"
-    },
-    {
-     "label": "First name",
-     "id": null,
-     "name": "first_name",
-     "kind": "input:text",
-     "panel": "Add New Customer"
-    },
-    {
-     "label": "Middle name",
-     "id": null,
-     "name": "middle_name",
-     "kind": "input:text",
-     "panel": "Add New Customer"
-    },
-    {
-     "label": "Last name",
-     "id": null,
-     "name": "last_name",
-     "kind": "input:text",
-     "panel": "Add New Customer"
-    },
-    {
-     "label": "Email",
-     "id": null,
-     "name": "email",
-     "kind": "input:email",
-     "panel": "Add New Customer"
-    },
-    {
-     "label": "Phone",
-     "id": null,
-     "name": "phone",
-     "kind": "input:tel",
-     "panel": "Add New Customer"
-    },
-    {
-     "label": "Follow-up Preference",
-     "id": null,
-     "name": "followup_preference",
-     "kind": "select",
-     "panel": "Add New Customer"
-    },
-    {
-     "label": "Preferred Contact Mode",
-     "id": null,
-     "name": "preferred_communication_mode",
-     "kind": "input:text",
-     "panel": "Add New Customer"
-    },
-    {
-     "label": "Language",
-     "id": null,
-     "name": "user_language",
-     "kind": "input:text",
-     "panel": "Add New Customer"
-    }
-   ]
-  },
-  "dealer/customers/duplicates": {
-   "route": "/dealer/customers/duplicates",
-   "url": "/dealer/customers/duplicates",
-   "landed": "/dealer/leads/duplicates",
-   "title": "Duplicate Leads",
-   "panels": [
-    "Duplicate Leads"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "To review (4)",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "Merged",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "Not duplicates",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "To review",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "Found today",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "Merged this month",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "Oldest waiting 2 days",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "Show details",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "Merge…",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "Not a duplicate",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "Search",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Duplicate Leads"
-    },
-    {
-     "label": "Date range",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Duplicate Leads"
-    },
-    {
-     "label": "Owner",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Duplicate Leads"
-    },
-    {
-     "label": "Source",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Duplicate Leads"
-    },
-    {
-     "label": "Sub-source",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Duplicate Leads"
-    },
-    {
-     "label": "Type",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Duplicate Leads"
-    },
-    {
-     "label": "Sort",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Duplicate Leads"
-    }
-   ]
-  },
-  "dealer/forms": {
-   "route": "/dealer/forms",
-   "url": "/dealer/forms",
-   "title": "Forms Library",
-   "panels": [
-    "Forms Library"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Add a standard form",
-     "id": "react-aria5572141038-_r_8_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "All",
-     "id": null,
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Active",
-     "id": null,
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Inactive",
-     "id": null,
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria5572141038-_r_2_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria5572141038-_r_3_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "to check",
-     "id": null,
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria5572141038-_r_4_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria5572141038-_r_5_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria5572141038-_r_6_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "(solid icon)",
-     "id": "react-aria5572141038-_r_7_",
-     "kind": "button",
-     "panel": "Forms Library",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "Search by form name or file name",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Forms Library"
-    },
-    {
-     "label": "Sort",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Forms Library"
-    }
-   ]
-  },
-  "dealer/forms::Add a standard form": {
-   "route": "/dealer/forms",
-   "url": "/dealer/forms",
-   "parent": "dealer/forms",
-   "via": "Button 'Add a standard form'",
-   "overlay": true,
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Buyer's Order",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Credit Application",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "We Owe",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Guest / Up Sheet",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Referral Form",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    },
-    {
-     "label": "Media Release · added",
-     "id": null,
-     "kind": "link",
-     "panel": "Forms Library",
-     "href": null
-    }
-   ],
-   "fields": []
-  },
-  "dealer/leads": {
-   "route": "/dealer/leads",
-   "url": "/dealer/leads",
-   "title": "Leads",
-   "panels": [
-    "Leads",
-    "Lead List"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Stopped",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    },
-    {
-     "label": "All",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    },
-    {
-     "label": "Mine",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    },
-    {
-     "label": "Bucket (14)",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    },
-    {
-     "label": "Duplicates (4)",
-     "id": null,
-     "kind": "link",
-     "panel": "Leads",
-     "href": "/dealer/leads/duplicates"
-    },
-    {
-     "label": "All departments",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    },
-    {
-     "label": "Sales",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    },
-    {
-     "label": "Service",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    },
-    {
-     "label": "Parts",
-     "id": null,
-     "kind": "button",
-     "panel": "Leads",
-     "href": null
-    },
-    {
-     "label": "Actions",
-     "id": "leads-actions",
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Date Range",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Search",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Clear",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null,
-     "disabled": true
-    },
-    {
-     "label": "Row: View",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: (regular icon)",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Page buttons (previous / next / number)",
-     "id": null,
-     "kind": "link",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "› Next",
-     "id": null,
-     "kind": "link",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Go",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Leads"
-    },
-    {
-     "label": "Search name, phone, email or stock number",
-     "id": null,
-     "name": "q",
-     "kind": "input:search",
-     "panel": "Lead List"
-    },
-    {
-     "label": "status",
-     "id": null,
-     "name": "status",
-     "kind": "select",
-     "panel": "Lead List"
-    },
-    {
-     "label": "lead_source",
-     "id": null,
-     "name": "lead_source",
-     "kind": "select",
-     "panel": "Lead List"
-    },
-    {
-     "label": "source",
-     "id": null,
-     "name": "source",
-     "kind": "select",
-     "panel": "Lead List"
-    },
-    {
-     "label": "Assigned to",
-     "id": null,
-     "name": "owner",
-     "kind": "select",
-     "panel": "Lead List"
-    },
-    {
-     "label": "message_filter",
-     "id": null,
-     "name": "message_filter",
-     "kind": "select",
-     "panel": "Lead List"
-    },
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Lead List"
-    },
-    {
-     "label": "Page",
-     "id": null,
-     "name": null,
-     "kind": "input:number",
-     "panel": "Lead List"
-    }
-   ]
-  },
-  "dealer/leads~Sales": {
-   "title": "Leads",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Clear Department: Sales",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    }
-   ],
-   "fields": [],
-   "route": "/dealer/leads",
-   "url": "/dealer/leads",
-   "parent": "dealer/leads",
-   "via": "Show 'Sales'"
-  },
-  "dealer/leads~Service": {
-   "title": "Leads",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Clear Department: Service",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    }
-   ],
-   "fields": [],
-   "route": "/dealer/leads",
-   "url": "/dealer/leads",
-   "parent": "dealer/leads",
-   "via": "Show 'Service'"
-  },
-  "dealer/leads~Parts": {
-   "title": "Leads",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Clear Department: Parts",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    }
-   ],
-   "fields": [],
-   "route": "/dealer/leads",
-   "url": "/dealer/leads",
-   "parent": "dealer/leads",
-   "via": "Show 'Parts'"
-  },
-  "dealer/leads::Actions": {
-   "route": "/dealer/leads",
-   "url": "/dealer/leads",
-   "parent": "dealer/leads",
-   "via": "Button 'Actions'",
-   "overlay": true,
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Add lead",
-     "id": null,
-     "kind": "link",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Import CSV",
-     "id": null,
-     "kind": "link",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Export CSV 338 with your filters",
-     "id": null,
-     "kind": "link",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Select leads change many at once",
-     "id": null,
-     "kind": "link",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Bulk history who changed what, undo",
-     "id": null,
-     "kind": "link",
-     "panel": "Lead List",
-     "href": null
-    }
-   ],
-   "fields": []
-  },
-  "dealer/leads::Date Range": {
-   "route": "/dealer/leads",
-   "url": "/dealer/leads",
-   "parent": "dealer/leads",
-   "via": "Button 'Date Range'",
-   "overlay": true,
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Page buttons (previous / next / number)",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Apply",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    },
-    {
-     "label": "Clear",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead List",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Lead List"
-    }
-   ]
-  },
-  "dealer/leads/assignment": {
-   "route": "/dealer/leads/assignment",
-   "url": "/dealer/leads/assignment",
-   "title": "Lead Assignment Rules",
-   "panels": [
-    "Lead Assignment Rules",
-    "Assignment Rules",
-    "Sales Leads",
-    "Assignment Method",
-    "Additional Options"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Lead Assignment Rules",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead Assignment Rules",
-     "href": null
-    },
-    {
-     "label": "Assignment Groups",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead Assignment Rules",
-     "href": null
-    },
-    {
-     "label": "Coverage & Fallback",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead Assignment Rules",
-     "href": null
-    },
-    {
-     "label": "Assignment History",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead Assignment Rules",
-     "href": null
-    },
-    {
-     "label": "Unassigned Leads",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead Assignment Rules",
-     "href": null
-    },
-    {
-     "label": "Add Rule",
-     "id": null,
-     "kind": "button",
-     "panel": "Assignment Rules",
-     "href": null
-    },
-    {
-     "label": "Sales Leads Round Robin • Sales",
-     "id": null,
-     "kind": "button",
-     "panel": "Assignment Rules",
-     "href": null
-    },
-    {
-     "label": "Actions for Sales Leads",
-     "id": null,
-     "kind": "button",
-     "panel": "Assignment Rules",
-     "href": null
-    },
-    {
-     "label": "Service Leads Round Robin • Service",
-     "id": null,
-     "kind": "button",
-     "panel": "Assignment Rules",
-     "href": null
-    },
-    {
-     "label": "Actions for Service Leads",
-     "id": null,
-     "kind": "button",
-     "panel": "Assignment Rules",
-     "href": null
-    },
-    {
-     "label": "Edit Rule",
-     "id": null,
-     "kind": "button",
-     "panel": "Sales Leads",
-     "href": null
-    },
-    {
-     "label": "Add / Remove",
-     "id": null,
-     "kind": "button",
-     "panel": "Sales Leads",
-     "href": null
-    },
-    {
-     "label": "Cancel",
-     "id": null,
-     "kind": "button",
-     "panel": "Additional Options",
-     "href": null,
-     "disabled": true
-    },
-    {
-     "label": "Save Rule",
-     "id": null,
-     "kind": "button",
-     "panel": "Additional Options",
-     "href": null,
-     "disabled": true
-    }
-   ],
-   "fields": [
-    {
-     "label": "Automatic assigning",
-     "id": "la-enabled",
-     "name": null,
-     "kind": "input:checkbox",
-     "panel": "Lead Assignment Rules"
-    },
-    {
-     "label": "Add a lead source",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Sales Leads"
-    },
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Sales Leads"
-    },
-    {
-     "label": "Skip employees who are Away",
-     "id": "la-skip",
-     "name": null,
-     "kind": "input:checkbox",
-     "panel": "Sales Leads"
-    },
-    {
-     "label": "Row checkbox (select a row)",
-     "kind": "input:checkbox",
-     "panel": "Sales Leads"
-    },
-    {
-     "label": "Round Robin Distribute leads evenly among selected employees in a rotating order",
-     "id": null,
-     "name": "la-method",
-     "kind": "input:radio",
-     "panel": "Assignment Method"
-    },
-    {
-     "label": "Reassign if no response within",
-     "id": "la-reassign",
-     "name": null,
-     "kind": "input:checkbox",
-     "panel": "Additional Options"
-    },
-    {
-     "label": "Days",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Additional Options"
-    },
-    {
-     "label": "Notify employee on new assignment (In-App)",
-     "id": "la-notify",
-     "name": null,
-     "kind": "input:checkbox",
-     "panel": "Additional Options"
-    },
-    {
-     "label": "Include manager if no one is available",
-     "id": "la-mgr",
-     "name": null,
-     "kind": "input:checkbox",
-     "panel": "Additional Options"
-    }
-   ]
-  },
-  "dealer/leads/assignment~Actions for Sales Leads": {
-   "title": "Lead Assignment Rules",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Rename / icon",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "Move up",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null,
-     "disabled": true
-    },
-    {
-     "label": "Move down",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "Turn off",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "Delete",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    }
-   ],
-   "fields": [],
-   "route": "/dealer/leads/assignment",
-   "url": "/dealer/leads/assignment",
-   "parent": "dealer/leads/assignment",
-   "via": "Show 'Actions for Sales Leads'"
-  },
-  "dealer/leads/assignment~Actions for Service Leads": {
-   "title": "Lead Assignment Rules",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Rename / icon",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "Move up",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "Move down",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null,
-     "disabled": true
-    },
-    {
-     "label": "Turn off",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "Delete",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    }
-   ],
-   "fields": [],
-   "route": "/dealer/leads/assignment",
-   "url": "/dealer/leads/assignment",
-   "parent": "dealer/leads/assignment",
-   "via": "Show 'Actions for Service Leads'"
-  },
-  "dealer/leads/bulk-history": {
-   "route": "/dealer/leads/bulk-history",
-   "url": "/dealer/leads/bulk-history",
-   "title": "Bulk history",
-   "panels": [
-    "Bulk history"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Back to Leads",
-     "id": null,
-     "kind": "button",
-     "panel": "",
-     "href": null
-    },
-    {
-     "label": "Date Range",
-     "id": null,
-     "kind": "button",
-     "panel": "Bulk history",
-     "href": null
-    },
-    {
-     "label": "Clear",
-     "id": null,
-     "kind": "button",
-     "panel": "Bulk history",
-     "href": null
-    },
-    {
-     "label": "Row: View",
-     "id": null,
-     "kind": "button",
-     "panel": "Bulk history",
-     "href": null,
-     "row": true
-    },
-    {
-     "label": "Row: Undo",
-     "id": null,
-     "kind": "button",
-     "panel": "Bulk history",
-     "href": null,
-     "row": true
-    }
-   ],
-   "fields": [
-    {
-     "label": "Lead name, phone or email",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Bulk history"
-    },
-    {
-     "label": "Done by",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Bulk history"
-    },
-    {
-     "label": "Kind of change",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Bulk history"
-    },
-    {
-     "label": "Result",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Bulk history"
-    }
-   ]
-  },
-  "dealer/leads/bulk-history::Date Range": {
-   "route": "/dealer/leads/bulk-history",
-   "url": "/dealer/leads/bulk-history",
-   "parent": "dealer/leads/bulk-history",
-   "via": "Button 'Date Range'",
-   "overlay": true,
-   "title": "",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Page buttons (previous / next / number)",
-     "id": null,
-     "kind": "button",
-     "panel": "Bulk history",
-     "href": null
-    },
-    {
-     "label": "Apply",
-     "id": null,
-     "kind": "button",
-     "panel": "Bulk history",
-     "href": null
-    },
-    {
-     "label": "Clear",
-     "id": null,
-     "kind": "button",
-     "panel": "Bulk history",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Bulk history"
-    }
-   ]
-  },
-  "dealer/leads/bulk-history::Row: View": {
-   "route": "/dealer/leads/bulk-history",
-   "url": "/dealer/leads/bulk-history",
-   "parent": "dealer/leads/bulk-history",
-   "via": "Row button 'View'",
-   "overlay": true,
-   "title": "Reassign log",
-   "panels": [
-    "Reassign log"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Page buttons (previous / next / number)",
-     "id": null,
-     "kind": "button",
-     "panel": "Bulk history",
-     "href": null
-    },
-    {
-     "label": "Apply",
-     "id": null,
-     "kind": "button",
-     "panel": "Bulk history",
-     "href": null
-    },
-    {
-     "label": "Clear",
-     "id": null,
-     "kind": "button",
-     "panel": "Bulk history",
-     "href": null
-    },
-    {
-     "label": "Close",
-     "id": null,
-     "kind": "button",
-     "panel": "Reassign log",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Bulk history"
-    }
-   ]
-  },
-  "dealer/leads/duplicates": {
-   "route": "/dealer/leads/duplicates",
-   "url": "/dealer/leads/duplicates",
-   "title": "Duplicate Leads",
-   "panels": [
-    "Duplicate Leads"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "To review (4)",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "Merged",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "Not duplicates",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "To review",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "Found today",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "Merged this month",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "Oldest waiting 2 days",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "Show details",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "Merge…",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    },
-    {
-     "label": "Not a duplicate",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "Search",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Duplicate Leads"
-    },
-    {
-     "label": "Date range",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Duplicate Leads"
-    },
-    {
-     "label": "Owner",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Duplicate Leads"
-    },
-    {
-     "label": "Source",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Duplicate Leads"
-    },
-    {
-     "label": "Sub-source",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Duplicate Leads"
-    },
-    {
-     "label": "Type",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Duplicate Leads"
-    },
-    {
-     "label": "Sort",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Duplicate Leads"
-    }
-   ]
-  },
-  "dealer/leads/duplicates~Show details": {
-   "title": "Duplicate Leads",
-   "panels": [],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Hide details",
-     "id": null,
-     "kind": "button",
-     "panel": "Duplicate Leads",
-     "href": null
-    }
-   ],
-   "fields": [],
-   "route": "/dealer/leads/duplicates",
-   "url": "/dealer/leads/duplicates",
-   "parent": "dealer/leads/duplicates",
-   "via": "Show 'Show details'"
-  },
-  "dealer/leads/import": {
-   "route": "/dealer/leads/import",
-   "url": "/dealer/leads/import",
-   "title": "Import Leads from CSV",
-   "panels": [
-    "Import Leads"
-   ],
-   "tabs": [],
-   "buttons": [],
-   "fields": []
-  },
-  "dealer/leads/new": {
-   "route": "/dealer/leads/new",
-   "url": "/dealer/leads/new",
-   "title": "Add New Lead",
-   "panels": [
-    "Add Lead",
-    "Add New Lead"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Edit list",
-     "id": null,
-     "kind": "button",
-     "panel": "Add New Lead",
-     "href": null
-    },
-    {
-     "label": "Save Lead",
-     "id": null,
-     "kind": "button",
-     "panel": "Add New Lead",
-     "href": null
-    },
-    {
-     "label": "Cancel",
-     "id": null,
-     "kind": "button",
-     "panel": "Add New Lead",
-     "href": null
-    }
-   ],
-   "fields": [
-    {
-     "label": "Name",
-     "id": null,
-     "name": "name",
-     "kind": "input:text",
-     "panel": "Add New Lead"
-    },
-    {
-     "label": "Email",
-     "id": null,
-     "name": "email",
-     "kind": "input:email",
-     "panel": "Add New Lead"
-    },
-    {
-     "label": "Phone",
-     "id": null,
-     "name": "phone",
-     "kind": "input:tel",
-     "panel": "Add New Lead"
-    },
-    {
-     "label": "Follow-up Preference",
-     "id": null,
-     "name": "followup_preference",
-     "kind": "select",
-     "panel": "Add New Lead"
-    },
-    {
-     "label": "Lead Type",
-     "id": null,
-     "name": "contact_type",
-     "kind": "select",
-     "panel": "Add New Lead"
-    },
-    {
-     "label": "Lead Source",
-     "id": null,
-     "name": null,
-     "kind": "select",
-     "panel": "Add New Lead"
-    },
-    {
-     "label": "Find the vehicle in stock",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Add New Lead"
-    },
-    {
-     "label": "Vehicle Make",
-     "id": null,
-     "name": "vehicle_make",
-     "kind": "input:text",
-     "panel": "Add New Lead"
-    },
-    {
-     "label": "Vehicle Model",
-     "id": null,
-     "name": "vehicle_model",
-     "kind": "input:text",
-     "panel": "Add New Lead"
-    },
-    {
-     "label": "Vehicle Year",
-     "id": null,
-     "name": "vehicle_year",
-     "kind": "input:text",
-     "panel": "Add New Lead"
-    },
-    {
-     "label": "VIN",
-     "id": null,
-     "name": "vin",
-     "kind": "input:text",
-     "panel": "Add New Lead"
-    },
-    {
-     "label": "Comments",
-     "id": null,
-     "name": "comments",
-     "kind": "textarea",
-     "panel": "Add New Lead"
-    },
-    {
-     "label": "Suppress AI for today",
-     "id": "suppress-ai-today",
-     "name": null,
-     "kind": "input:checkbox",
-     "panel": "Add New Lead"
-    }
-   ]
-  },
-  "dealer/leads/new::Edit list": {
-   "route": "/dealer/leads/new",
-   "url": "/dealer/leads/new",
-   "parent": "dealer/leads/new",
-   "via": "Button 'Edit list'",
-   "overlay": true,
-   "title": "Lead sources and campaigns",
-   "panels": [
-    "Lead sources and campaigns",
-    "Campaigns and tracking codes"
-   ],
-   "tabs": [],
-   "buttons": [
-    {
-     "label": "Close",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead sources and campaigns",
-     "href": null
-    },
-    {
-     "label": "Add",
-     "id": null,
-     "kind": "button",
-     "panel": "Lead sources and campaigns",
-     "href": null,
-     "disabled": true
-    },
-    {
-     "label": "Add",
-     "id": null,
-     "kind": "button",
-     "panel": "Campaigns and tracking codes",
-     "href": null,
-     "disabled": true
-    }
-   ],
-   "fields": [
-    {
-     "label": "New source, e.g. Referral",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Lead sources and campaigns"
-    },
-    {
-     "label": "Campaign, e.g. Spring Sale",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Campaigns and tracking codes"
-    },
-    {
-     "label": "Tracking code",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Campaigns and tracking codes"
-    },
-    {
-     "label": "Source (optional)",
-     "id": null,
-     "name": null,
-     "kind": "input:text",
-     "panel": "Campaigns and tracking codes"
-    }
-   ]
-  },
   "dealer/customers/[id]": {
    "route": "/dealer/customers/[id]",
    "url": "/dealer/customers/6b117177f09617d9c62db880",
@@ -13897,8 +13975,7 @@
      "id": null,
      "kind": "button",
      "panel": "PulseLoop360™ Customer Profile",
-     "href": null,
-     "disabled": true
+     "href": null
     },
     {
      "label": "Next Customer",
@@ -13908,35 +13985,84 @@
      "href": null
     },
     {
-     "label": "TH Test, Hold 5550001239",
+     "label": "KH Kelly, Harry",
      "id": null,
      "kind": "button",
      "panel": "PulseLoop360™ Customer Profile",
      "href": null
     },
     {
-     "label": "ZF Zhang, Felix 5169209031",
+     "label": "BI Bailey Iv, Leroy",
      "id": null,
      "kind": "button",
      "panel": "PulseLoop360™ Customer Profile",
      "href": null
     },
     {
-     "label": "YO Yousuf, Omair 4174371230",
+     "label": "CA Caba, Angel",
      "id": null,
      "kind": "button",
      "panel": "PulseLoop360™ Customer Profile",
      "href": null
     },
     {
-     "label": "YN York, New 9179698627",
+     "label": "TH Test, Hold",
      "id": null,
      "kind": "button",
      "panel": "PulseLoop360™ Customer Profile",
      "href": null
     },
     {
-     "label": "YN York, New 9178609984",
+     "label": "LR Lazu, Roberto +19142241002",
+     "id": null,
+     "kind": "button",
+     "panel": "PulseLoop360™ Customer Profile",
+     "href": null
+    },
+    {
+     "label": "EO EditOpen, Orphan No contact",
+     "id": null,
+     "kind": "button",
+     "panel": "PulseLoop360™ Customer Profile",
+     "href": null
+    },
+    {
+     "label": "BK Baker, Ken",
+     "id": null,
+     "kind": "button",
+     "panel": "PulseLoop360™ Customer Profile",
+     "href": null
+    },
+    {
+     "label": "KG Kim, Grace",
+     "id": null,
+     "kind": "button",
+     "panel": "PulseLoop360™ Customer Profile",
+     "href": null
+    },
+    {
+     "label": "NO NoContact, Orphan No contact",
+     "id": null,
+     "kind": "button",
+     "panel": "PulseLoop360™ Customer Profile",
+     "href": null
+    },
+    {
+     "label": "ZF Zhang, Felix",
+     "id": null,
+     "kind": "button",
+     "panel": "PulseLoop360™ Customer Profile",
+     "href": null
+    },
+    {
+     "label": "YO Yousuf, Omair",
+     "id": null,
+     "kind": "button",
+     "panel": "PulseLoop360™ Customer Profile",
+     "href": null
+    },
+    {
+     "label": "YN York, New",
      "id": null,
      "kind": "button",
      "panel": "PulseLoop360™ Customer Profile",
@@ -13950,63 +14076,7 @@
      "href": null
     },
     {
-     "label": "WT Wich, Todd 4134465011",
-     "id": null,
-     "kind": "button",
-     "panel": "PulseLoop360™ Customer Profile",
-     "href": null
-    },
-    {
-     "label": "WB White Bull, Thomas No contact",
-     "id": null,
-     "kind": "button",
-     "panel": "PulseLoop360™ Customer Profile",
-     "href": null
-    },
-    {
-     "label": "WD Warren, David 6462610250",
-     "id": null,
-     "kind": "button",
-     "panel": "PulseLoop360™ Customer Profile",
-     "href": null
-    },
-    {
-     "label": "WN Walters, Nora No contact",
-     "id": null,
-     "kind": "button",
-     "panel": "PulseLoop360™ Customer Profile",
-     "href": null
-    },
-    {
-     "label": "VS Vitorovic, S 6024992943",
-     "id": null,
-     "kind": "button",
-     "panel": "PulseLoop360™ Customer Profile",
-     "href": null
-    },
-    {
-     "label": "WX Wa, Xuni 4458006448",
-     "id": null,
-     "kind": "button",
-     "panel": "PulseLoop360™ Customer Profile",
-     "href": null
-    },
-    {
-     "label": "WG W Gourdine, Christopher 7073789208",
-     "id": null,
-     "kind": "button",
-     "panel": "PulseLoop360™ Customer Profile",
-     "href": null
-    },
-    {
-     "label": "VV Verdejavier, Verdejavier 8603890849",
-     "id": null,
-     "kind": "button",
-     "panel": "PulseLoop360™ Customer Profile",
-     "href": null
-    },
-    {
-     "label": "VF Vega, Francisco 2674415011",
+     "label": "WT Wich, Todd",
      "id": null,
      "kind": "button",
      "panel": "PulseLoop360™ Customer Profile",
@@ -14057,7 +14127,7 @@
     },
     {
      "label": "More actions",
-     "id": "react-aria7950145776-_r_2_",
+     "id": "react-aria8729995386-_r_3_",
      "kind": "button",
      "panel": "PulseLoop360™ Customer Profile",
      "href": null
@@ -14134,7 +14204,7 @@
     },
     {
      "label": "+ Tier",
-     "id": "react-aria7950145776-_r_3_",
+     "id": "react-aria8729995386-_r_4_",
      "kind": "button",
      "panel": "PulseLoop360™ Customer Profile",
      "href": null
@@ -14197,7 +14267,7 @@
     },
     {
      "label": "All Activity",
-     "id": "react-aria7950145776-_r_4_",
+     "id": "react-aria8729995386-_r_5_",
      "kind": "button",
      "panel": "PulseLoop360™ Activity Timeline",
      "href": null
@@ -14342,7 +14412,63 @@
      "href": null
     },
     {
+     "label": "Make main",
+     "id": null,
+     "kind": "button",
+     "panel": "PulseLoop360™ Customer Profile",
+     "href": null
+    },
+    {
+     "label": "Change (631) 555-0188",
+     "id": null,
+     "kind": "button",
+     "panel": "PulseLoop360™ Customer Profile",
+     "href": null
+    },
+    {
+     "label": "Remove (631) 555-0188",
+     "id": null,
+     "kind": "button",
+     "panel": "PulseLoop360™ Customer Profile",
+     "href": null
+    },
+    {
+     "label": "Change (516) 555-0111",
+     "id": null,
+     "kind": "button",
+     "panel": "PulseLoop360™ Customer Profile",
+     "href": null
+    },
+    {
+     "label": "Remove (516) 555-0111",
+     "id": null,
+     "kind": "button",
+     "panel": "PulseLoop360™ Customer Profile",
+     "href": null
+    },
+    {
+     "label": "Removed (3)",
+     "id": null,
+     "kind": "button",
+     "panel": "PulseLoop360™ Customer Profile",
+     "href": null
+    },
+    {
      "label": "Add a phone",
+     "id": null,
+     "kind": "button",
+     "panel": "PulseLoop360™ Customer Profile",
+     "href": null
+    },
+    {
+     "label": "Remove this address",
+     "id": null,
+     "kind": "button",
+     "panel": "PulseLoop360™ Customer Profile",
+     "href": null
+    },
+    {
+     "label": "Removed (5)",
      "id": null,
      "kind": "button",
      "panel": "PulseLoop360™ Customer Profile",
@@ -14445,21 +14571,21 @@
      "id": null,
      "kind": "link",
      "panel": "PulseLoop360™ Customer Profile",
-     "href": "https://www.google.com/search?q=Hold%20Test"
+     "href": "https://www.google.com/search?q=Hold%20Test%20Huntington"
     },
     {
      "label": "Search Facebook",
      "id": null,
      "kind": "link",
      "panel": "PulseLoop360™ Customer Profile",
-     "href": "https://www.facebook.com/search/top?q=Hold%20Test"
+     "href": "https://www.facebook.com/search/top?q=Hold%20Test%20Huntington"
     },
     {
      "label": "Search LinkedIn",
      "id": null,
      "kind": "link",
      "panel": "PulseLoop360™ Customer Profile",
-     "href": "https://www.linkedin.com/search/results/all/?keywords=Hold%20Test"
+     "href": "https://www.linkedin.com/search/results/all/?keywords=Hold%20Test%20Huntington"
     }
    ],
    "fields": []
@@ -14601,8 +14727,111 @@
      "kind": "link",
      "panel": "PulseLoop360™ Activity Timeline",
      "href": null
+    },
+    {
+     "label": "Other",
+     "id": null,
+     "kind": "link",
+     "panel": "PulseLoop360™ Activity Timeline",
+     "href": null
     }
    ],
+   "fields": []
+  },
+  "dealer/parts-inventory/[id]": {
+   "route": "/dealer/parts-inventory/[id]",
+   "url": "/dealer/parts-inventory/6b0b6140a886bb1dea16ecd8",
+   "title": "Part Details",
+   "panels": [
+    "Part Details",
+    "ENGINE OIL 0W20 QT"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Back to Parts Inventory",
+     "id": null,
+     "kind": "button",
+     "panel": "ENGINE OIL 0W20 QT",
+     "href": null
+    }
+   ],
+   "fields": []
+  },
+  "dealer/sales/[id]": {
+   "route": "/dealer/sales/[id]",
+   "url": "/dealer/sales/6b0d8e80e34e8c78b16c0244",
+   "title": "Deal Details",
+   "panels": [
+    "Deal Details",
+    "Unnamed buyer"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Back to Sales",
+     "id": null,
+     "kind": "button",
+     "panel": "Unnamed buyer",
+     "href": null
+    }
+   ],
+   "fields": []
+  },
+  "dealer/service-appointments/[id]": {
+   "route": "/dealer/service-appointments/[id]",
+   "url": "/dealer/service-appointments/6b0d8e80e34e8c78b16c0247",
+   "title": "Service Appointment Details",
+   "panels": [
+    "Service Appointment Details",
+    "Unnamed customer"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Back to Service Appointments",
+     "id": null,
+     "kind": "button",
+     "panel": "Unnamed customer",
+     "href": null
+    }
+   ],
+   "fields": []
+  },
+  "dealer/service/[id]": {
+   "route": "/dealer/service/[id]",
+   "url": "/dealer/service/6b0d8e80e34e8c78b16c0245",
+   "title": "Repair Order Details",
+   "panels": [
+    "Repair Order Details",
+    "Unnamed customer"
+   ],
+   "tabs": [],
+   "buttons": [
+    {
+     "label": "Back to Service",
+     "id": null,
+     "kind": "button",
+     "panel": "Unnamed customer",
+     "href": null
+    }
+   ],
+   "fields": []
+  },
+  "iframe/lead/[leadId]": {
+   "route": "/iframe/lead/[leadId]",
+   "skipped": "no example record linked from its list page",
+   "panels": [],
+   "tabs": [],
+   "buttons": [],
+   "fields": []
+  },
+  "vehicles/[id]": {
+   "route": "/vehicles/[id]",
+   "skipped": "no example record linked from its list page",
+   "panels": [],
+   "tabs": [],
+   "buttons": [],
    "fields": []
   }
  }
