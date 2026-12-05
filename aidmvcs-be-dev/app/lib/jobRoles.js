@@ -88,25 +88,29 @@ const PANEL = LEAD_PANEL_FOR_ALL;
 const MANAGER = [...LEAD_PANEL_FOR_ALL, ...LEAD_PANEL_MANAGERS, 'Manage Leads', 'Assign Leads', 'Bulk Reassign Leads', 'Dismiss Tasks', 'Manage Employee', 'Page: Activity', ASSIGN_RULES,
   MERGE_DUPLICATES, DUPLICATE_ALERTS, ...WORK];
 
+const SALES_MANAGER = [...MANAGER, ...SALES_PAGES, 'Manage Follow-up setting'];
+const SERVICE_MANAGER = [...MANAGER, ...SERVICE_PAGES, 'Manage Follow-up setting'];
+export const BDC_AS_MANAGER = 'BDC same as manager (5 Dec 2026)';
+
 export const JOB_ROLES = Object.freeze([
   { key: 'general_manager', name: 'General Manager', department: null, level: 'gm',
     permissions: [...new Set([...MANAGER, ...SALES_PAGES, ...SERVICE_PAGES, "Manage Employee's  Role",
       'Manage Follow-up setting', 'Manage Account Information', MANAGE_FORMS, 'Manage Email Accounts', 'Manage Message Template',
       'Manage Subscription', 'Manage Support Ticket'])] },
   { key: 'sales_manager', name: 'Sales Manager', department: 'sales', level: 'manager',
-    permissions: [...MANAGER, ...SALES_PAGES, 'Manage Follow-up setting'] },
+    permissions: SALES_MANAGER },
   { key: 'salesperson', name: 'Salesperson', department: 'sales', level: 'staff',
     permissions: [...PANEL, 'View Assigned Leads', ...WORK, ...SALES_PAGES] },
   { key: 'bdc_agent', name: 'BDC Agent', department: 'sales', level: 'bdc',
-    permissions: [...PANEL, 'View Assigned Leads', 'Assign Leads', ...WORK, P.sales_dashboard, P.desk_log, P.inventory] },
+    permissions: SALES_MANAGER },
   { key: 'fi_manager', name: 'F&I Manager', department: 'sales', level: 'staff',
     permissions: [...PANEL, 'View Assigned Leads', 'Manage Appoinment', 'Manage Customer Conversation', P.desk_log, P.sold_customers, P.inventory] },
   { key: 'service_manager', name: 'Service Manager', department: 'service', level: 'manager',
-    permissions: [...MANAGER, ...SERVICE_PAGES, 'Manage Follow-up setting'] },
+    permissions: SERVICE_MANAGER },
   { key: 'service_advisor', name: 'Service Advisor', department: 'service', level: 'staff',
     permissions: [...PANEL, 'View Assigned Leads', ...WORK, ...SERVICE_PAGES] },
   { key: 'service_bdc_agent', name: 'Service BDC Agent', department: 'service', level: 'bdc',
-    permissions: [...PANEL, 'View Assigned Leads', 'Assign Leads', ...WORK, ...SERVICE_PAGES] },
+    permissions: SERVICE_MANAGER },
   { key: 'technician', name: 'Technician', department: 'service', level: 'service_only',
     permissions: [...PANEL, P.service_customers, P.service_appointments] },
   { key: 'dispatcher', name: 'Dispatcher', department: 'service', level: 'service_only',
