@@ -152,7 +152,7 @@ export async function PATCH(req, { params }) {
       if (!list.some((x) => x.value === value)) {
         if (makePrimary && list.length) await Customer.updateOne({ _id: customer._id }, { $set: { [`${listField}.$[].is_primary`]: false } });
         await Customer.updateOne({ _id: customer._id, [`${listField}.value`]: { $ne: value } }, {
-          $push: { [listField]: { value, is_primary: makePrimary, source: 'staff', added_at: now },
+          $push: { [listField]: { value, is_primary: makePrimary, source: 'staff', added_at: now, ...(kind === 'phone' ? { label: 'mobile' } : {}) },
             contact_history: history({ field: kind, action: 'added', from: old || null, to: value }) },
           $pull: { removed_contacts: { kind, value } } });
       } else if (makePrimary && primary !== value) {
