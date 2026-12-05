@@ -5,6 +5,7 @@ import moment from "moment-timezone";
 import dbConnect from "@lib/mongodb";
 import Customer from "@models/Customer";
 import Lead from "@models/Lead";
+import Email from "@models/Email";
 import User from "@models/User";
 import { normalizeEmail, normalizePhone } from "@lib/customerResolver";
 import { NAME_PART_FIELDS, cleanPart, joinName } from "@lib/personName";
@@ -37,6 +38,27 @@ async function loadAuthenticatedUser(req) {
   if (!decoded?.userId || !mongoose.isValidObjectId(decoded.userId)) return null;
 
   return User.findById(decoded.userId).select("_id type parent_id vendor_id");
+}
+
+async function unreadRepliesByCustomer(dealerId) {
+  const byLead = await Email.aggregate([
+    { $match: { dealer_id: String(dealerId), status: { $in: ["received", "incoming"] }, read: { $ne: true },
+      is_note: { $ne: true }, communication_type: { $in: ["sms", "email"] }, lead_id: { $ne: null } } },
+    { $group: { _id: "$lead_id", count: { $sum: 1 }, at: { $max: "$timestamp" } } },
+  ]);
+  const out = new Map();
+  if (!byLead.length) return out;
+  const leads = await Lead.find({ _id: { $in: byLead.map((r) => r._id) }, dealer_id: String(dealerId), customer_id: { $ne: null } })
+    .select("customer_id").lean();
+  const customerByLead = new Map(leads.map((l) => [String(l._id), String(l.customer_id)]));
+  for (const r of byLead) {
+    const id = customerByLead.get(String(r._id));
+    if (!id) continue;
+    const prev = out.get(id) || { count: 0, at: 0 };
+    const at = r.at ? new Date(r.at).getTime() : 0;
+    out.set(id, { count: prev.count + r.count, at: Math.max(prev.at, at) });
+  }
+  return out;
 }
 
 export async function GET(req) {
@@ -121,14 +143,33 @@ export async function GET(req) {
     }
 
     const skip = (page - 1) * limit;
-    const [customers, totalItems] = await Promise.all([
-      Customer.find(query)
-        .sort(lastName ? { last_name: 1, first_name: 1, middle_name: 1 } : { updatedAt: -1, createdAt: -1 })
-        .skip(skip)
-        .limit(limit)
-        .lean(),
-      Customer.countDocuments(query),
-    ]);
+    const listSort = lastName ? { last_name: 1, first_name: 1, middle_name: 1 } : { updatedAt: -1, createdAt: -1 };
+    const replies = url.searchParams.get("replied_first") === "1" ? await unreadRepliesByCustomer(dealerId) : null;
+    let customers;
+    let totalItems;
+    if (replies && replies.size > 0) {
+      const matched = await Customer.find({ ...query, _id: { $in: [...replies.keys()] } }).select("_id").lean();
+      const repliedIds = matched.map((c) => String(c._id))
+        .sort((a, b) => (replies.get(b).at || 0) - (replies.get(a).at || 0));
+      const topIds = repliedIds.slice(skip, skip + limit);
+      const restLimit = limit - topIds.length;
+      const [top, rest, count] = await Promise.all([
+        topIds.length ? Customer.find({ _id: { $in: topIds } }).lean() : [],
+        restLimit > 0
+          ? Customer.find({ ...query, _id: { $nin: repliedIds } }).sort(listSort)
+            .skip(Math.max(0, skip - repliedIds.length)).limit(restLimit).lean()
+          : [],
+        Customer.countDocuments(query),
+      ]);
+      const byId = new Map(top.map((c) => [String(c._id), c]));
+      customers = [...topIds.map((id) => byId.get(id)).filter(Boolean), ...rest];
+      totalItems = count;
+    } else {
+      [customers, totalItems] = await Promise.all([
+        Customer.find(query).sort(listSort).skip(skip).limit(limit).lean(),
+        Customer.countDocuments(query),
+      ]);
+    }
 
     const leadCounts = customers.length > 0
       ? await Lead.aggregate([
@@ -140,6 +181,7 @@ export async function GET(req) {
     const customersWithLeadCount = customers.map((customer) => ({
       ...customer,
       lead_count: leadCountByCustomerId.get(String(customer._id)) || 0,
+      ...(replies ? { unread_replies: replies.get(String(customer._id))?.count || 0 } : {}),
     }));
 
     const totalPages = Math.ceil(totalItems / limit);

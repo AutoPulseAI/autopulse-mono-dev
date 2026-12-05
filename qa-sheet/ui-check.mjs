@@ -104,7 +104,14 @@ async function go(url) {
   }
   await sleep(600);
 }
-const here_ = () => run(() => location.pathname + location.search);
+const here_ = async () => {
+  for (let i = 0; i < 10; i++) {
+    const at = await run(() => location.pathname + location.search);
+    if (typeof at === "string") return at;
+    await sleep(500);
+  }
+  return "";
+};
 
 // ---------- what is on the screen ----------
 // root: a CSS selector; only what is inside it (and visible) is listed. skip: a selector whose contents are left out.
