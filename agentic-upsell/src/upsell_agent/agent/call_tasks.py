@@ -70,7 +70,7 @@ OUTCOMES = {"connected", "no_answer", "voicemail", "wrong_number", "other"}
 async def open_task(db: DealerScopedDatabase, *, lead_id: str, customer_id: str, phone: str, customer_name: str | None,
                     reason: str, source_turn_id: str | None, followup_id: str | None, created_at: Any,
                     requested: bool = False, notice: str | None = None,
-                    extra: dict[str, Any] | None = None) -> dict[str, Any]:
+                    extra: dict[str, Any] | None = None, assignee: str | None = None) -> dict[str, Any]:
     """Opens the task for staff and tells them on the lead. One open task per lead.
 
     `requested` (PLAN_4 stream H): the customer asked for this call ("Customer asked for a call"), so it opens
@@ -79,7 +79,8 @@ async def open_task(db: DealerScopedDatabase, *, lead_id: str, customer_id: str,
     tasks = db.collection(AI_CALL_TASKS_COLLECTION)
     who = customer_name or "the customer"
     text = notice or f"Please call {who} at {phone}: our text and email went out over 4 hours ago with no reply."
-    existing = await tasks.find_one({"lead_id": lead_id, "status": OPEN})
+    key = (extra or {}).get("task_key")
+    existing = await tasks.find_one({"lead_id": lead_id, "status": OPEN, **({"task_key": key} if key else {})})
     if existing:
         if requested and not existing.get("requested"):
             await tasks.update_one({"_id": existing["_id"]}, {"$set": {"requested": True, "reason": reason,
@@ -94,7 +95,7 @@ async def open_task(db: DealerScopedDatabase, *, lead_id: str, customer_id: str,
     now = clock.now()
     # Client, 7 Oct 2026: never give a call task to someone on their day off (agent/staff_schedule.py).
     from upsell_agent.agent.staff_schedule import agent_for
-    salesperson = await assigned_agent(db, lead_id)
+    salesperson = assignee or await assigned_agent(db, lead_id)
     agent, reassigned_why = await agent_for(db, salesperson, now)
     if reassigned_why:
         text = f"{text} ({reassigned_why}.)"
@@ -134,7 +135,7 @@ async def cancel_open(db: DealerScopedDatabase, lead_id: str, reason: str, *, ke
     `source` (stream T): only tasks of that source (e.g. "daily")."""
     result = await db.collection(AI_CALL_TASKS_COLLECTION).update_many(
         {"lead_id": lead_id, "status": OPEN, **({"requested": {"$ne": True}} if keep_requested else {}),
-         **({"source": source} if source else {})},
+         "source": source or {"$ne": "cadence"}},
         {"$set": {"status": CANCELLED, "closed_reason": reason, "closed_at": clock.now()}})
     if result.modified_count:
         await db.collection(AI_LEAD_STATE_COLLECTION).update_one(

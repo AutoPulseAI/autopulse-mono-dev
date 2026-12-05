@@ -280,7 +280,13 @@ def cadence_day(state: CadenceState, now: datetime, tz) -> int:
 # After Day 7 the schedule sits on this grid of cadence days: weekly in Days 8-30, then monthly in Days 31-90
 # (Omnichannel PDF §4; client, 9 Oct 2026: "follow the workflow PDF", not the meeting's every two weeks).
 # A customer who keeps talking through a grid day doesn't get it late: the next one on the grid is used instead.
-EXTENDED_GRID: tuple[int, ...] = (14, 21, 28, 58, 88)
+EXTENDED_GRID: tuple[int, ...] = tuple(range(8, LAST_DAY + 1))
+TEXT_DAYS: frozenset[int] = frozenset({1, 2, 3, 4, 5, 6, 7, 14, 21, 28, 60, 90})
+NAME_NUDGE_ENABLED = False
+
+
+def channels_for_day(day: int) -> list[str]:
+    return ["sms", "email"] if day in TEXT_DAYS else ["email"]
 
 
 def next_day_after(day: int) -> int | None:
@@ -316,7 +322,7 @@ def plan_touch(state: CadenceState, *, now: datetime, tz, first_contact_done: bo
     if not first_contact_done:
         return PlannedTouch(why="The first reply hasn't gone out yet.")
     local_now = now.astimezone(tz)
-    touch = max(state.touch_number, 3 if state.reentered or customer_replied else 2)
+    touch = max(state.touch_number, 3 if state.reentered or customer_replied or not NAME_NUDGE_ENABLED else 2)
     if service:
         return _plan_service(state, now=now, tz=tz, touch=touch)
     if SCHEDULE is not None:
@@ -361,8 +367,9 @@ def plan_touch(state: CadenceState, *, now: datetime, tz, first_contact_done: bo
                             why=f"Day {today}: past the end of the {LAST_DAY}-day cadence.")
     due = due_on(day)
     theme = pick_theme(touch, state.themes_used, day=day)
-    return PlannedTouch(touch_number=touch, theme=theme, day=day, due_at=due,
-                        why=f"Touch {touch} on day {day} of the cadence: {theme.label.lower()}.")
+    channels = channels_for_day(day)
+    return PlannedTouch(touch_number=touch, theme=theme, day=day, due_at=due, channels=channels,
+                        why=f"Touch {touch} on day {day} of the cadence ({' + '.join(channels)}): {theme.label.lower()}.")
 
 
 # --- The timing set in AI Studio (client, 13 Oct 2026: "give them the option of the timing") ---------------------

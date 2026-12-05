@@ -161,7 +161,7 @@ APPOINTMENT_CALL_TASK_STEPS = (appointment.STEP_CONFIRM, appointment.STEP_NO_SHO
 KIND_CALL_TASK = "call_task"
 # MASTER_PLAN_4 (stream A3, scheduler/sold_lifecycles.py): the SOLD PENDING touch and the ownership lifecycle's
 # messages. Kept in step with sold_lifecycles.LIFECYCLE_KINDS (a unit test checks it).
-SOLD_LIFECYCLE_KINDS = ("sold_pending_touch", "post_delivery_checkin", "ownership_anniversary", "birthday",
+SOLD_LIFECYCLE_KINDS = ("sold_pending_touch", "post_delivery_checkin", "sold_touch", "ownership_anniversary", "birthday",
                         "service_outreach")
 # PLAN_4 stream T: the Days 1-7 morning / afternoon call tasks (scheduler/daily_call_tasks.py KIND).
 KIND_DAILY_CALL_TASK = "daily_call_task"
@@ -176,7 +176,7 @@ STAFF_REPLY_REASON = "Staff replied by hand"
 # Matches channel switches, including records from before `kind` existed.
 CHANNEL_SWITCHES = {"kind": {"$nin": [KIND_STAFF_QUIET, KIND_HANDOFF_CHECK, KIND_RESUME, KIND_VISIT_FOLLOWUP, KIND_NEXT_ACTION,
                                       KIND_NEXT_ACTION_CHECK, KIND_CADENCE_TOUCH, KIND_CALL_TASK,
-                                      KIND_DAILY_CALL_TASK, KIND_OWNER_TOUCH, *APPOINTMENT_KINDS,
+                                      KIND_DAILY_CALL_TASK, KIND_OWNER_TOUCH, *APPOINTMENT_KINDS, "cadence_task",
                                       *SOLD_LIFECYCLE_KINDS,
                                       # A cadence added in AI Studio stops on its own "stops when" (studio_cadences).
                                       "studio_touch"]}}
@@ -607,6 +607,15 @@ def touch_fits_lead(theme_id: str | None, service: bool) -> bool:
     return (theme_id in cadence.SERVICE_IDS) == service
 
 
+async def replied_since(db: DealerScopedDatabase, lead_id: str, since: Any) -> bool:
+    if not isinstance(since, datetime):
+        return False
+    rows = await db.collection(AI_MESSAGES_COLLECTION).find(
+        {"lead_id": lead_id, "direction": "inbound", "created_at": {"$gte": since}},
+        projection={"text": 1}).to_list(50)
+    return any(lifecycle.is_meaningful_reply(r.get("text"))[0] for r in rows)
+
+
 async def plan_cadence_touch(
     db: DealerScopedDatabase,
     *,
@@ -634,6 +643,16 @@ async def plan_cadence_touch(
     _, stage_ok, stage_detail = lifecycle.stage_check(state, KIND_CADENCE_TOUCH)
     if not stage_ok:
         return {"created": False, "reason": f"No cadence touch: {stage_detail}."}
+    if lead is None:
+        lead = await db.collection(PLATFORM_LEADS_COLLECTION).find_one({"_id": as_object_id(lead_id)})
+    since = max([d for d in (cadence_state.started_at, (state or {}).get("resumed_at")) if isinstance(d, datetime)],
+                key=lambda d: d.replace(tzinfo=None), default=None)
+    if not is_service_lead(lead) and await replied_since(db, lead_id, since):
+        await cancel_cadence_touch(db, lead_id, reason="the customer replied")
+        from upsell_agent.scheduler import daily_call_tasks
+        await daily_call_tasks.cancel_current(db, lead_id, reason="the customer replied")
+        return {"created": False, "reason": "No cadence touch: the customer replied, so the scheduled follow-up stops "
+                                            "(the AI keeps answering them)."}
     # PLAN_4 stream T: the Days 1-7 human call tasks start (and restart) with the cadence. Idempotent.
     from upsell_agent.scheduler import daily_call_tasks
     await daily_call_tasks.plan(db, lead_id=lead_id, customer_id=customer_id, lead_state=state)
@@ -730,6 +749,26 @@ async def _customer_agreed(db: DealerScopedDatabase, lead_id: str, booking: dict
     return bool(note)
 
 
+async def plan_appointment_tasks(db: DealerScopedDatabase, *, lead_id: str, customer_id: str, appt_at: datetime,
+                                 profile: Any) -> list[dict[str, Any]]:
+    from upsell_agent.scheduler import cadence_tasks
+
+    local = appt_at.astimezone(profile.tz)
+    stages = [lifecycle.Stage.APPOINTMENT_SET.value]
+    fill = {"time": local.strftime("%-I:%M %p")}
+    key = local.isoformat()
+    out = []
+    before = cadence_tasks.business_day(profile, local.date() - timedelta(days=1), move=False)
+    if before and local.date() > clock.now().astimezone(profile.tz).date():
+        out.append(await cadence_tasks.plan(db, lead_id=lead_id, customer_id=customer_id, task="confirm_tomorrow",
+                                            window_start=before[0], window_end=before[1], stages=stages,
+                                            assign="owner", dedupe_key=f"appt:tomorrow:{key}", fill=fill))
+    out.append(await cadence_tasks.plan(db, lead_id=lead_id, customer_id=customer_id, task="confirm_today",
+                                        window_start=local - timedelta(hours=2), window_end=local, stages=stages,
+                                        assign="owner", dedupe_key=f"appt:today:{key}", fill=fill))
+    return out
+
+
 async def plan_appointment_timers(
     db: DealerScopedDatabase,
     *,
@@ -760,8 +799,11 @@ async def plan_appointment_timers(
     await followups.update_many(
         {"lead_id": lead_id, "status": "pending", "kind": {"$in": list(APPOINTMENT_KINDS)}},
         {"$set": {"status": "superseded", "reason": "the appointment changed", "closed_at": now}})
+    from upsell_agent.scheduler import cadence_tasks
+    await cadence_tasks.cancel(db, lead_id, reason="the appointment changed", prefix="appt:")
     if appt_at is None:
         return {"created": 0, "reason": "No appointment time on record: nothing to schedule."}
+    await plan_appointment_tasks(db, lead_id=lead_id, customer_id=customer_id, appt_at=appt_at, profile=profile)
     steps = appointment.plan_steps(appt_at, now=now, tz=profile.tz)
     agreed = not booking or await _customer_agreed(db, lead_id, booking)
     if not agreed:
@@ -1121,6 +1163,9 @@ async def fire_one(doc: dict, deps: Any, *, lock: LeadLock = _no_lock) -> str:
     if doc.get("kind") == KIND_DAILY_CALL_TASK:
         from upsell_agent.scheduler import daily_call_tasks  # PLAN_4 stream T
         fire_locked = daily_call_tasks.fire
+    if doc.get("kind") == "cadence_task":
+        from upsell_agent.scheduler import cadence_tasks
+        fire_locked = cadence_tasks.fire
     if doc.get("kind") == "first_reply_held":
         # PLAN_4 stream X1 item 1: the held first reply on a new lead.
         from upsell_agent.events import handlers
@@ -1840,15 +1885,18 @@ async def _fire_appointment_locked(db: DealerScopedDatabase, doc: dict, deps: An
         if step == appointment.STEP_CONFIRM and delivered:
             lead_state_fields["appointment.confirmation"] = {"status": "asked", "sent_at": clock.now(),
                                                              "asked_again": False}
-        if delivered and step in APPOINTMENT_CALL_TASK_STEPS:
-            # Stream X2 (audit probe P3): the 60-minute call checkpoint behind the appointment's confirmation and
-            # no-show touches (Global Human Call Task Escalation Rule; Omnichannel rule p.10). The workday cap and
-            # the call rules apply when it falls due.
-            fresh = await db.collection(AI_LEAD_STATE_COLLECTION).find_one({"lead_id": doc["lead_id"]}) or {}
-            await plan_call_task(db, lead_id=doc["lead_id"], customer_id=doc["customer_id"],
-                                 turn_id=f"appointment-{step}-{step_id}", lead=lead, customer=customer,
-                                 lead_state=fresh, sent_channels=[o.channel for o in outcomes
-                                                                  if o.status in ("sent", "duplicate")])
+        if delivered and step == appointment.STEP_NO_SHOW_CHECK:
+            from upsell_agent.scheduler import cadence_tasks
+            sent_at = clock.now()
+            start = cadence_tasks.after_business_hours(profile, sent_at, 2)
+            window = cadence_tasks.business_day(profile, start.astimezone(profile.tz).date())
+            if window:
+                await cadence_tasks.plan(db, lead_id=doc["lead_id"], customer_id=doc["customer_id"],
+                                         task="missed_appointment", window_start=max(start, window[0]),
+                                         window_end=window[1] if window[1] > start else window[1] + timedelta(days=1),
+                                         stages=[lifecycle.Stage.NO_SHOW.value], assign="owner",
+                                         dedupe_key=f"appt:missed:{doc.get('appointment_at') or step_id}",
+                                         no_reply_since=sent_at)
         if step in (appointment.STEP_NO_SHOW_CHECK, appointment.STEP_NO_SHOW_FOLLOWUP):
             # Sent or not, the no-show flow moves on (stream X2: it never strands the lead at No Show).
             await _continue_no_show(db, doc, await db.collection(AI_LEAD_STATE_COLLECTION).find_one(

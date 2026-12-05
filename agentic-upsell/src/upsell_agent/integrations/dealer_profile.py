@@ -262,7 +262,7 @@ def profile_from_record(dealer_id: str, record: dict | None) -> DealerProfile:
         **_sales_capacity(info),
         # The user, 28 Oct 2026: no Days 1-7 call tasks - staff get a lead only when the customer asks for a person or
         # the AI can't answer. Off unless a dealer turns them on.
-        daily_call_tasks=str(info.get("ai_daily_call_tasks") or "off").strip().lower() == "on",  # stream T
+        daily_call_tasks=str(info.get("ai_daily_call_tasks") or "on").strip().lower() == "on",  # stream T
         departments=_departments(info.get("departments")),
         followup_default_time=_hhmm(info.get("ai_followup_default_time")) or "10:00",  # stream X2
     )

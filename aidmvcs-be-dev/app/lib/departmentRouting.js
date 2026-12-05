@@ -19,7 +19,7 @@ import { DEPARTMENT_NAMES, leadDepartment, validDepartment } from './departmentN
 
 const SERVICE_WORDS = /\b(service|repair|maintenance|oil change|oil|recall)\b/i;
 const PARTS_WORDS = /\bparts?\b/i;
-const SOLD = /sold/i;
+const SOLD = /^\s*sold\b/i;
 
 /** The department a lead's source says, or null (= Sales by default). */
 export function departmentFromSource(lead = {}) {

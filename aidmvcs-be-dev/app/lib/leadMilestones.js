@@ -18,7 +18,7 @@ import { AI_LEAD_STATE_COLLECTION } from './ai/aiStage.js';
 
 const INBOUND = ['received', 'incoming'];
 const ADF = /<\?adf|<adf[\s>]/i;
-const SOLD = /sold/i;
+const SOLD = /^\s*sold\b/i;
 const LOST = /closed\s*-?\s*lost/i;
 const AI_SOLD = new Set(['sold_pending', 'sold_delivered']);
 

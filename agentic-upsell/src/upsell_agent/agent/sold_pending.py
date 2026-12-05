@@ -29,7 +29,7 @@ Nothing here touches the database or the clock.
 
 import re
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from upsell_agent.agent.cadence import TOUCH_HOUR
@@ -298,3 +298,85 @@ def reply_hold(stage: str | None) -> str | None:
                 "no trade-in or upgrade talk. Never state a maintenance interval, mileage, recall or appointment time "
                 "we don't have on record - the service team confirms those")
     return None
+
+
+AVAILABLE, IN_TRANSIT = "available", "in_transit"
+BRANCH_DAYS: dict[str, tuple[int, ...]] = {AVAILABLE: (3, 7, 14, 21, 30), IN_TRANSIT: (2, 7, 10, 21, 30, 45, 60, 75, 90)}
+TASK_DAYS = tuple(range(2, 11))
+
+AVAILABLE_TEXTS = {
+    3: "Hi {first_name}, thank you again for your purchase with {dealership}! Is there anything we can help you with "
+       "while your {vehicle} purchase is being completed?",
+    7: "Hi {first_name}, checking in from {dealership}. Do you have any questions about your {vehicle} or your purchase "
+       "that we can help with?",
+    14: "Hi {first_name}, we're here if you need anything for your {vehicle} purchase. Is there anything we can do to "
+        "help?",
+    21: "Hi {first_name}, just checking in on your purchase. Are there any questions or details our team can help you "
+        "with?",
+    30: "Hi {first_name}, thank you for your patience and your business. Is there anything we can help you with for "
+        "your {vehicle} purchase?",
+}
+IN_TRANSIT_TEXTS = {
+    2: "Congratulations on your {vehicle} purchase! We look forward to your delivery experience. Do you have any "
+       "questions for us?",
+    7: "Excited about your {vehicle}? This is a great time to review insurance options so you are prepared when "
+       "delivery is confirmed.",
+    10: "Thank you for choosing {dealership}! Is there anything we can help you prepare for your vehicle purchase?",
+    21: "We are checking in on your purchase. Are there any questions or details you would like to discuss with our "
+        "team?",
+    30: "We appreciate your patience and your business. Is there anything we can do to support you with your "
+        "{vehicle} purchase?",
+    45: "Your experience matters to us. Have your needs changed, or can we help with any purchase-related questions?",
+    60: "We wanted to check in regarding your {vehicle}. Is there anything you need help clarifying?",
+    75: "Thank you for your continued patience. Have you had a chance to review your insurance arrangements? Let us "
+        "know if you need assistance.",
+    90: "Thank you for placing your trust in {dealership}. We want to make sure your purchase-related needs are being "
+        "addressed. How can we help today?",
+}
+
+
+def branch_of(lead: dict | None) -> str | None:
+    value = str((lead or {}).get("vehicle_status") or "").strip().lower().replace("-", "_").replace(" ", "_")
+    return value if value in BRANCH_DAYS else None
+
+
+def day_date(started_at: datetime, day: int, tz) -> date:
+    started = started_at.astimezone(tz) if started_at.tzinfo else started_at.replace(tzinfo=tz)
+    return started.date() + timedelta(days=day - 1)
+
+
+def plan_branch_touch(state: SoldPendingState, *, branch: str, now: datetime, tz,
+                      last_day: int = 0) -> PlannedTouch | None:
+    assert state.started_at is not None
+    today = now.astimezone(tz).date()
+    for day in BRANCH_DAYS[branch]:
+        when = day_date(state.started_at, day, tz)
+        if day <= last_day or when < today:
+            continue
+        due = max(now, datetime.combine(when, time(TOUCH_HOUR), tzinfo=tz))
+        theme = Theme(f"{branch}_day_{day}", f"{'Available' if branch == AVAILABLE else 'In-Transit'} day {day}")
+        return PlannedTouch(touch_number=day, theme=theme, due_at=due, week=(day - 1) // 7 + 1, phase=branch)
+    return None
+
+
+def render_branch_touch(branch: str, day: int, *, first_name: str | None, dealership: str | None,
+                        vehicle: str | None, salesperson: str | None, desk: str | None,
+                        footer: bool = True) -> dict[str, str]:
+    texts = AVAILABLE_TEXTS if branch == AVAILABLE else IN_TRANSIT_TEXTS
+    values = {"first_name": first_name or "there", "dealership": dealership or "our dealership",
+              "vehicle": vehicle or "vehicle"}
+    built = texts[day]
+    for k, v in values.items():
+        built = built.replace("{" + k + "}", v)
+    if branch == IN_TRANSIT and first_name:
+        built = f"Hi {first_name}, {built[0].lower()}{built[1:]}"
+    from upsell_agent import ai_studio
+    studio = ai_studio.render(ai_studio.step_message("cadences", "sold_pending", f"{branch}_day_{day}"), values,
+                              {"sms_text": built, "email_subject": "", "email_body": built})
+    body = (studio or {}).get("sms_text") or built
+    if branch == IN_TRANSIT and footer:
+        who = salesperson or "your salesperson"
+        body += f" For vehicle status or delivery questions, please contact {who}" + (f" at {desk}." if desk else ".")
+    subject = f"Your {vehicle} purchase" if vehicle else "Your purchase"
+    sign = f"\n\nThank you,\n{dealership}" if dealership else "\n\nThank you"
+    return {"sms_text": body, "email_subject": subject, "email_body": body + sign, "theme": f"{branch}_day_{day}"}

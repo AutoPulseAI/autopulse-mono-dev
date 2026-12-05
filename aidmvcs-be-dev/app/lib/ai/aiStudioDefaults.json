@@ -1,6 +1,6 @@
 {
- "exported_at": "2026-12-04T10:42:19.804437+00:00",
- "revision": 45,
+ "exported_at": "2026-12-05T18:05:26.274517+00:00",
+ "revision": 46,
  "placeholders": {
   "first_name": "Customer's first name",
   "dealership": "Dealership name",
@@ -184,29 +184,6 @@
       }
      },
      {
-      "id": "name_nudge",
-      "day": 1,
-      "when": "3 hours after the first message",
-      "label": "Name nudge",
-      "channels": [
-       "sms",
-       "email"
-      ],
-      "wait": {
-       "amount": 3,
-       "unit": "hours",
-       "after": "previous"
-      },
-      "message": {
-       "mode": "fixed",
-       "text": "{first_name}?",
-       "email_text": "Hi {first_name},\n\nJust checking that you saw my last message about the {vehicle}. Is there anything I can help you with?\n\nThank you",
-       "email_subject": "Just checking in",
-       "instruction": null,
-       "fallback": null
-      }
-     },
-     {
       "id": "vehicle_visual",
       "day": 2,
       "when": "Day 2",
@@ -351,6 +328,7 @@
       }
      }
     ],
+    "calls": "A call task on each of Days 1-7 at store opening, for the lead's owner",
     "stops_when": [
      "customer replies",
      "appointment set",
@@ -363,17 +341,17 @@
   {
    "type": "cadences",
    "key": "sales_days_8_30",
-   "name": "Sales follow-up: Days 8-30 (weekly)",
+   "name": "Sales follow-up: Days 8-30 (daily email, text on 14, 21, 28)",
    "content": {
     "repeat": {
      "first": {
-      "amount": 13,
+      "amount": 7,
       "unit": "days",
       "after": "start",
       "at": "10:00"
      },
      "every": {
-      "amount": 7,
+      "amount": 1,
       "unit": "days",
       "after": "previous",
       "at": "10:00"
@@ -384,11 +362,17 @@
       "after": "start"
      }
     },
+    "texts_on_days": [
+     14,
+     21,
+     28
+    ],
+    "calls": "Call tasks on Days 13, 20, 27",
     "steps": [
      {
       "id": "price_or_offer",
       "day": "8-30",
-      "when": "Weekly",
+      "when": "Daily email",
       "label": "Verified price change or offer",
       "channels": [
        "sms",
@@ -406,7 +390,7 @@
      {
       "id": "similar_arrivals",
       "day": "8-30",
-      "when": "Weekly",
+      "when": "Daily email",
       "label": "Similar new arrivals",
       "channels": [
        "sms",
@@ -424,7 +408,7 @@
      {
       "id": "objection_check",
       "day": "8-30",
-      "when": "Weekly",
+      "when": "Daily email",
       "label": "What's holding you back",
       "channels": [
        "sms",
@@ -442,7 +426,7 @@
      {
       "id": "appointment_value",
       "day": "8-30",
-      "when": "Weekly",
+      "when": "Daily email",
       "label": "Why a visit is worth it",
       "channels": [
        "sms",
@@ -460,7 +444,7 @@
      {
       "id": "vehicle_visual",
       "day": "8-30",
-      "when": "Weekly",
+      "when": "Daily email",
       "label": "Vehicle visual",
       "channels": [
        "sms",
@@ -482,17 +466,17 @@
   {
    "type": "cadences",
    "key": "sales_days_31_90",
-   "name": "Sales follow-up: Days 31-90 (monthly)",
+   "name": "Sales follow-up: Days 31-90 (daily email, text on 60, 90)",
    "content": {
     "repeat": {
      "first": {
-      "amount": 57,
+      "amount": 30,
       "unit": "days",
       "after": "start",
       "at": "10:00"
      },
      "every": {
-      "amount": 30,
+      "amount": 1,
       "unit": "days",
       "after": "previous",
       "at": "10:00"
@@ -503,6 +487,11 @@
       "after": "start"
      }
     },
+    "texts_on_days": [
+     60,
+     90
+    ],
+    "calls": "Call tasks on Days 59, 89",
     "closes_after": {
      "amount": 90,
      "unit": "days",
@@ -512,7 +501,7 @@
      {
       "id": "price_or_offer",
       "day": "31-90",
-      "when": "Monthly",
+      "when": "Daily email",
       "label": "Verified price change or offer",
       "channels": [
        "sms",
@@ -530,7 +519,7 @@
      {
       "id": "what_did_we_miss",
       "day": "31-90",
-      "when": "Monthly",
+      "when": "Daily email",
       "label": "What did we miss?",
       "channels": [
        "sms",
@@ -548,7 +537,7 @@
      {
       "id": "credit_tips",
       "day": "31-90",
-      "when": "Monthly",
+      "when": "Daily email",
       "label": "Credit tips",
       "channels": [
        "sms",
@@ -566,7 +555,7 @@
      {
       "id": "trade_market",
       "day": "31-90",
-      "when": "Monthly",
+      "when": "Daily email",
       "label": "Trade-in market",
       "channels": [
        "sms",
@@ -584,7 +573,7 @@
      {
       "id": "still_shopping",
       "day": "31-90",
-      "when": "Monthly",
+      "when": "Daily email",
       "label": "Still shopping?",
       "channels": [
        "sms",
@@ -721,137 +710,314 @@
   {
    "type": "cadences",
    "key": "sold_pending",
-   "name": "Sold Pending",
+   "name": "Sold Pending (Available / In-Transit)",
    "content": {
+    "tasks": "Available: Days 2-10 a reminder for the F&I manager and a call for the salesperson. No vehicle status yet: a daily task for the salesperson to set it, and no messages.",
     "steps": [
      {
-      "id": "week_1",
-      "when": "Touch 1 (day 1)",
+      "id": "available_day_3",
+      "when": "Available day 3",
+      "wait": {
+       "amount": 2,
+       "unit": "days",
+       "after": "start"
+      },
+      "label": "Available: day 3",
+      "channels": [
+       "sms",
+       "email"
+      ],
+      "message": {
+       "mode": "fixed",
+       "text": "Hi {first_name}, thank you again for your purchase with {dealership}! Is there anything we can help you with while your {vehicle} purchase is being completed?",
+       "email_text": "Hi {first_name}, thank you again for your purchase with {dealership}! Is there anything we can help you with while your {vehicle} purchase is being completed?\n\nThank you,\n{dealership}",
+       "email_subject": "Your {vehicle} purchase",
+       "instruction": null,
+       "fallback": null
+      }
+     },
+     {
+      "id": "available_day_7",
+      "when": "Available day 7",
+      "wait": {
+       "amount": 6,
+       "unit": "days",
+       "after": "start"
+      },
+      "label": "Available: day 7",
+      "channels": [
+       "sms",
+       "email"
+      ],
+      "message": {
+       "mode": "fixed",
+       "text": "Hi {first_name}, checking in from {dealership}. Do you have any questions about your {vehicle} or your purchase that we can help with?",
+       "email_text": "Hi {first_name}, checking in from {dealership}. Do you have any questions about your {vehicle} or your purchase that we can help with?\n\nThank you,\n{dealership}",
+       "email_subject": "Your {vehicle} purchase",
+       "instruction": null,
+       "fallback": null
+      }
+     },
+     {
+      "id": "available_day_14",
+      "when": "Available day 14",
+      "wait": {
+       "amount": 13,
+       "unit": "days",
+       "after": "start"
+      },
+      "label": "Available: day 14",
+      "channels": [
+       "sms",
+       "email"
+      ],
+      "message": {
+       "mode": "fixed",
+       "text": "Hi {first_name}, we're here if you need anything for your {vehicle} purchase. Is there anything we can do to help?",
+       "email_text": "Hi {first_name}, we're here if you need anything for your {vehicle} purchase. Is there anything we can do to help?\n\nThank you,\n{dealership}",
+       "email_subject": "Your {vehicle} purchase",
+       "instruction": null,
+       "fallback": null
+      }
+     },
+     {
+      "id": "available_day_21",
+      "when": "Available day 21",
+      "wait": {
+       "amount": 20,
+       "unit": "days",
+       "after": "start"
+      },
+      "label": "Available: day 21",
+      "channels": [
+       "sms",
+       "email"
+      ],
+      "message": {
+       "mode": "fixed",
+       "text": "Hi {first_name}, just checking in on your purchase. Are there any questions or details our team can help you with?",
+       "email_text": "Hi {first_name}, just checking in on your purchase. Are there any questions or details our team can help you with?\n\nThank you,\n{dealership}",
+       "email_subject": "Your {vehicle} purchase",
+       "instruction": null,
+       "fallback": null
+      }
+     },
+     {
+      "id": "available_day_30",
+      "when": "Available day 30",
+      "wait": {
+       "amount": 29,
+       "unit": "days",
+       "after": "start"
+      },
+      "label": "Available: day 30",
+      "channels": [
+       "sms",
+       "email"
+      ],
+      "message": {
+       "mode": "fixed",
+       "text": "Hi {first_name}, thank you for your patience and your business. Is there anything we can help you with for your {vehicle} purchase?",
+       "email_text": "Hi {first_name}, thank you for your patience and your business. Is there anything we can help you with for your {vehicle} purchase?\n\nThank you,\n{dealership}",
+       "email_subject": "Your {vehicle} purchase",
+       "instruction": null,
+       "fallback": null
+      }
+     },
+     {
+      "id": "in_transit_day_2",
+      "when": "In-Transit day 2",
       "wait": {
        "amount": 1,
        "unit": "days",
        "after": "start"
       },
-      "label": "Documentation + questions",
+      "label": "In-Transit: day 2",
       "channels": [
        "sms",
        "email"
       ],
       "message": {
        "mode": "fixed",
-       "text": "Hi {first_name}, thanks again for choosing us for your {vehicle}! Just checking in: have you been able to provide everything your salesperson requested? And do you have any questions about your purchase?",
-       "email_text": "Hi {first_name}, thanks again for choosing us for your {vehicle}! Just checking in: have you been able to provide everything your salesperson requested? And do you have any questions about your purchase?\n\nThank you,\n{dealership}",
-       "email_subject": "Checking in about your {vehicle}",
+       "text": "Hi {first_name}, congratulations on your {vehicle} purchase! We look forward to your delivery experience. Do you have any questions for us?",
+       "email_text": "Hi {first_name}, congratulations on your {vehicle} purchase! We look forward to your delivery experience. Do you have any questions for us?\n\nThank you,\n{dealership}",
+       "email_subject": "Your {vehicle} purchase",
        "instruction": null,
        "fallback": null
       }
      },
      {
-      "id": "week_2",
-      "when": "Touch 2 (day 8)",
+      "id": "in_transit_day_7",
+      "when": "In-Transit day 7",
       "wait": {
-       "amount": 8,
+       "amount": 6,
        "unit": "days",
        "after": "start"
       },
-      "label": "Support check-in",
+      "label": "In-Transit: day 7",
       "channels": [
        "sms",
        "email"
       ],
       "message": {
        "mode": "fixed",
-       "text": "Hi {first_name}, checking in from the team at {dealership}. Is there anything you need from your salesperson or from us? Have any questions come up about your purchase?",
-       "email_text": "Hi {first_name}, checking in from the team at {dealership}. Is there anything you need from your salesperson or from us? Have any questions come up about your purchase?\n\nThank you,\n{dealership}",
-       "email_subject": "Checking in about your {vehicle}",
+       "text": "Hi {first_name}, excited about your {vehicle}? This is a great time to review insurance options so you are prepared when delivery is confirmed.",
+       "email_text": "Hi {first_name}, excited about your {vehicle}? This is a great time to review insurance options so you are prepared when delivery is confirmed.\n\nThank you,\n{dealership}",
+       "email_subject": "Your {vehicle} purchase",
        "instruction": null,
        "fallback": null
       }
      },
      {
-      "id": "week_3",
-      "when": "Touch 3 (day 15)",
+      "id": "in_transit_day_10",
+      "when": "In-Transit day 10",
       "wait": {
-       "amount": 15,
+       "amount": 9,
        "unit": "days",
        "after": "start"
       },
-      "label": "Purchase / vehicle check-in",
+      "label": "In-Transit: day 10",
       "channels": [
        "sms",
        "email"
       ],
       "message": {
        "mode": "fixed",
-       "text": "Hi {first_name}, if you have any questions about your {vehicle} or about the purchase process, we're happy to help. Is there anything we can answer for you?",
-       "email_text": "Hi {first_name}, if you have any questions about your {vehicle} or about the purchase process, we're happy to help. Is there anything we can answer for you?\n\nThank you,\n{dealership}",
-       "email_subject": "Checking in about your {vehicle}",
+       "text": "Hi {first_name}, thank you for choosing {dealership}! Is there anything we can help you prepare for your vehicle purchase?",
+       "email_text": "Hi {first_name}, thank you for choosing {dealership}! Is there anything we can help you prepare for your vehicle purchase?\n\nThank you,\n{dealership}",
+       "email_subject": "Your {vehicle} purchase",
        "instruction": null,
        "fallback": null
       }
      },
      {
-      "id": "week_4",
-      "when": "Touch 4 (day 22)",
+      "id": "in_transit_day_21",
+      "when": "In-Transit day 21",
       "wait": {
-       "amount": 22,
+       "amount": 20,
        "unit": "days",
        "after": "start"
       },
-      "label": "Relationship check-in",
+      "label": "In-Transit: day 21",
       "channels": [
        "sms",
        "email"
       ],
       "message": {
        "mode": "fixed",
-       "text": "Hi {first_name}, we just wanted to stay in touch while your purchase is being completed. Do you have any questions about your vehicle or is there anything our team can help you with at this time?",
-       "email_text": "Hi {first_name}, we just wanted to stay in touch while your purchase is being completed. Do you have any questions about your vehicle or is there anything our team can help you with at this time?\n\nThank you,\n{dealership}",
-       "email_subject": "Checking in about your {vehicle}",
+       "text": "Hi {first_name}, we are checking in on your purchase. Are there any questions or details you would like to discuss with our team?",
+       "email_text": "Hi {first_name}, we are checking in on your purchase. Are there any questions or details you would like to discuss with our team?\n\nThank you,\n{dealership}",
+       "email_subject": "Your {vehicle} purchase",
        "instruction": null,
        "fallback": null
       }
      },
      {
-      "id": "week_5",
-      "when": "Touch 5 (day 36)",
+      "id": "in_transit_day_30",
+      "when": "In-Transit day 30",
       "wait": {
-       "amount": 36,
+       "amount": 29,
        "unit": "days",
        "after": "start"
       },
-      "label": "Every-two-weeks check-in",
+      "label": "In-Transit: day 30",
       "channels": [
        "sms",
        "email"
       ],
       "message": {
        "mode": "fixed",
-       "text": "Hi {first_name}, just checking in from the team at {dealership}. Do you have any questions about your {vehicle} or your purchase, or is there anything you need from us or your salesperson?",
-       "email_text": "Hi {first_name}, just checking in from the team at {dealership}. Do you have any questions about your {vehicle} or your purchase, or is there anything you need from us or your salesperson?\n\nThank you,\n{dealership}",
-       "email_subject": "Checking in about your {vehicle}",
+       "text": "Hi {first_name}, we appreciate your patience and your business. Is there anything we can do to support you with your {vehicle} purchase?",
+       "email_text": "Hi {first_name}, we appreciate your patience and your business. Is there anything we can do to support you with your {vehicle} purchase?\n\nThank you,\n{dealership}",
+       "email_subject": "Your {vehicle} purchase",
        "instruction": null,
        "fallback": null
       }
      },
      {
-      "id": "week_6",
-      "when": "Touch 6 (day 50)",
+      "id": "in_transit_day_45",
+      "when": "In-Transit day 45",
       "wait": {
-       "amount": 50,
+       "amount": 44,
        "unit": "days",
        "after": "start"
       },
-      "label": "Every-two-weeks check-in",
+      "label": "In-Transit: day 45",
       "channels": [
        "sms",
        "email"
       ],
       "message": {
        "mode": "fixed",
-       "text": "Hi {first_name}, just checking in from the team at {dealership}. Do you have any questions about your {vehicle} or your purchase, or is there anything you need from us or your salesperson?",
-       "email_text": "Hi {first_name}, just checking in from the team at {dealership}. Do you have any questions about your {vehicle} or your purchase, or is there anything you need from us or your salesperson?\n\nThank you,\n{dealership}",
-       "email_subject": "Checking in about your {vehicle}",
+       "text": "Hi {first_name}, your experience matters to us. Have your needs changed, or can we help with any purchase-related questions?",
+       "email_text": "Hi {first_name}, your experience matters to us. Have your needs changed, or can we help with any purchase-related questions?\n\nThank you,\n{dealership}",
+       "email_subject": "Your {vehicle} purchase",
+       "instruction": null,
+       "fallback": null
+      }
+     },
+     {
+      "id": "in_transit_day_60",
+      "when": "In-Transit day 60",
+      "wait": {
+       "amount": 59,
+       "unit": "days",
+       "after": "start"
+      },
+      "label": "In-Transit: day 60",
+      "channels": [
+       "sms",
+       "email"
+      ],
+      "message": {
+       "mode": "fixed",
+       "text": "Hi {first_name}, we wanted to check in regarding your {vehicle}. Is there anything you need help clarifying?",
+       "email_text": "Hi {first_name}, we wanted to check in regarding your {vehicle}. Is there anything you need help clarifying?\n\nThank you,\n{dealership}",
+       "email_subject": "Your {vehicle} purchase",
+       "instruction": null,
+       "fallback": null
+      }
+     },
+     {
+      "id": "in_transit_day_75",
+      "when": "In-Transit day 75",
+      "wait": {
+       "amount": 74,
+       "unit": "days",
+       "after": "start"
+      },
+      "label": "In-Transit: day 75",
+      "channels": [
+       "sms",
+       "email"
+      ],
+      "message": {
+       "mode": "fixed",
+       "text": "Hi {first_name}, thank you for your continued patience. Have you had a chance to review your insurance arrangements? Let us know if you need assistance.",
+       "email_text": "Hi {first_name}, thank you for your continued patience. Have you had a chance to review your insurance arrangements? Let us know if you need assistance.\n\nThank you,\n{dealership}",
+       "email_subject": "Your {vehicle} purchase",
+       "instruction": null,
+       "fallback": null
+      }
+     },
+     {
+      "id": "in_transit_day_90",
+      "when": "In-Transit day 90",
+      "wait": {
+       "amount": 89,
+       "unit": "days",
+       "after": "start"
+      },
+      "label": "In-Transit: day 90",
+      "channels": [
+       "sms",
+       "email"
+      ],
+      "message": {
+       "mode": "fixed",
+       "text": "Hi {first_name}, thank you for placing your trust in {dealership}. We want to make sure your purchase-related needs are being addressed. How can we help today?",
+       "email_text": "Hi {first_name}, thank you for placing your trust in {dealership}. We want to make sure your purchase-related needs are being addressed. How can we help today?\n\nThank you,\n{dealership}",
+       "email_subject": "Your {vehicle} purchase",
        "instruction": null,
        "fallback": null
       }
@@ -885,7 +1051,7 @@
      },
      {
       "id": "anniversary",
-      "when": "Every year, 10 years",
+      "when": "Every year, 10 years (equity offer years 3-7)",
       "label": "Anniversary",
       "channels": [
        "sms",
@@ -903,7 +1069,7 @@
      {
       "id": "first_30",
       "wait": {
-       "amount": 30,
+       "amount": 29,
        "unit": "days",
        "after": "start"
       },
@@ -915,8 +1081,8 @@
       ],
       "message": {
        "mode": "fixed",
-       "text": "Hi {first_name}! How are you enjoying your {model}? Did someone show you how to connect your phone, Bluetooth and the car's app? If not, reply and we'll set up a quick visit with your salesperson to go over everything. - {dealership}'s AI Sales Manager",
-       "email_text": "Hi {first_name}! How are you enjoying your {model}? Did someone show you how to connect your phone, Bluetooth and the car's app? If not, reply and we'll set up a quick visit with your salesperson to go over everything.\n\nThank you,\n{dealership}'s AI Sales Manager",
+       "text": "Hi {first_name}! Happy one-month with your {model}! Need help setting up autopay for your financing, connected services, the clock or the radio? Just reply and we'll help. - {dealership}'s AI Sales Manager",
+       "email_text": "Hi {first_name}! Happy one-month with your {model}! Need help setting up autopay for your financing, connected services, the clock or the radio? Just reply and we'll help.\n\nThank you,\n{dealership}'s AI Sales Manager",
        "email_subject": "Getting the most out of your {model}",
        "instruction": null,
        "fallback": null
@@ -925,11 +1091,11 @@
      {
       "id": "review_referral",
       "wait": {
-       "amount": 14,
+       "amount": 6,
        "unit": "days",
        "after": "start"
       },
-      "when": "Day 14",
+      "when": "Day 7 (referral)",
       "label": "Review Referral",
       "channels": [
        "sms",
@@ -937,8 +1103,8 @@
       ],
       "message": {
        "mode": "fixed",
-       "text": "Hi {first_name}! Thank you for choosing {dealership} for your {model}. Would you share a quick review of your experience? And when you think of family and friends - who's next in line for a car? We'd love to take care of them too. - {dealership}'s AI Sales Manager",
-       "email_text": "Hi {first_name}! Thank you for choosing {dealership} for your {model}. Would you share a quick review of your experience? And when you think of family and friends - who's next in line for a car? We'd love to take care of them too.\n\nThank you,\n{dealership}'s AI Sales Manager",
+       "text": "Hi {first_name}! Thank you for choosing {dealership} for your {model}! Do you know anyone considering a vehicle? We would love to take care of them, too. - {dealership}'s AI Sales Manager",
+       "email_text": "Hi {first_name}! Thank you for choosing {dealership} for your {model}! Do you know anyone considering a vehicle? We would love to take care of them, too.\n\nThank you,\n{dealership}'s AI Sales Manager",
        "email_subject": "How did we do, {first_name}?",
        "instruction": null,
        "fallback": null
@@ -947,11 +1113,11 @@
      {
       "id": "first_90",
       "wait": {
-       "amount": 85,
+       "amount": 89,
        "unit": "days",
        "after": "start"
       },
-      "when": "About day 90",
+      "when": "Day 90",
       "label": "First 90",
       "channels": [
        "sms",
@@ -959,8 +1125,8 @@
       ],
       "message": {
        "mode": "fixed",
-       "text": "Hi {first_name}! It's almost 90 days with your {model}! Any questions about features, settings or your first service? Just reply - we're here to help. - {dealership}'s AI Sales Manager",
-       "email_text": "Hi {first_name}! It's almost 90 days with your {model}! Any questions about features, settings or your first service? Just reply - we're here to help.\n\nThank you,\n{dealership}'s AI Sales Manager",
+       "text": "Hi {first_name}! 90 days with your {model}! Any questions about features or settings? And if you'd ever like to know what your {model} is worth in today's market, just reply and we'll put together an accurate value for you. - {dealership}'s AI Sales Manager",
+       "email_text": "Hi {first_name}! 90 days with your {model}! Any questions about features or settings? And if you'd ever like to know what your {model} is worth in today's market, just reply and we'll put together an accurate value for you.\n\nThank you,\n{dealership}'s AI Sales Manager",
        "email_subject": "Your first 90 days with your {model}",
        "instruction": null,
        "fallback": null
@@ -1049,8 +1215,8 @@
       ],
       "message": {
        "mode": "fixed",
-       "text": "Hi {first_name}, we hope you are enjoying your new {vehicle}! Do you have any questions about your vehicle or anything we can help with?",
-       "email_text": "Hi {first_name}, we hope you are enjoying your new {vehicle}! Do you have any questions about your vehicle or anything we can help with?\n\nThank you,\n{dealership}",
+       "text": "Hi {first_name}, thank you for your purchase of your new {vehicle} from {dealership}! We hope you are enjoying it.",
+       "email_text": "Hi {first_name}, thank you for your purchase of your new {vehicle} from {dealership}! We hope you are enjoying it.\n\nThank you,\n{dealership}",
        "email_subject": "How are you enjoying your new {vehicle}?",
        "instruction": null,
        "fallback": null

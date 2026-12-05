@@ -199,6 +199,19 @@ export async function leadCardFacts(dealerId, leadId) {
     openTasks({ leadIds: [String(leadId)], dealerId }).catch(() => []),
   ]);
   const wanted = { new: 'New', used: 'Used', either: 'New or used' }[fact?.value] || null;
-  const next = tasks[0] ? { text: tasks[0].text, at: tasks[0].at, who: tasks[0].who, kind: tasks[0].kind } : null;
-  return { sales_type: salesType(lead), vehicle_wanted: wanted, next_step: next };
+  const pick = (t) => (t ? { text: t.text, at: t.at, who: t.who, kind: t.kind, missed: Boolean(t.missed) } : null);
+  const ai = pick(tasks.find((t) => t.who === 'AI'));
+  const team = pick(tasks.find((t) => t.who !== 'AI' && !t.missed) || tasks.find((t) => t.who !== 'AI'));
+  const next = pick(tasks[0]);
+  let aiNote = null;
+  if (!ai) {
+    const st = await db.collection('ai_lead_state').findOne({ lead_id: String(leadId) },
+      { projection: { status: 1, status_reason: 1, stage_label: 1, stage: 1 } }).catch(() => null);
+    if (['handoff', 'paused'].includes(st?.status)) aiNote = `AI paused${st.status_reason ? `: ${st.status_reason}` : ''} - a person has this lead`;
+    else if (st?.status === 'opted_out') aiNote = 'Customer opted out - the AI sends nothing';
+    else if (/closed|delivered/i.test(String(st?.stage || ''))) aiNote = `${st.stage_label || 'Closed'} - no AI follow-up planned`;
+    else if (st?.stage) aiNote = 'The customer replied - the AI answers each message they send; no scheduled follow-up';
+    else aiNote = 'The AI has not started on this lead yet';
+  }
+  return { sales_type: salesType(lead), vehicle_wanted: wanted, next_step: next, next_ai: ai, next_team: team, ai_note: aiNote };
 }

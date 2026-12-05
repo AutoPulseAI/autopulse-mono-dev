@@ -35,10 +35,11 @@ const FINISHED = new Set(["done", "missed", "cancelled"]);
 const REASONS = [
   { key: "", label: "All reasons" },
   { key: "requested", label: "Customer asked for a call" },
-  { key: "daily", label: "New lead (Days 1-7)" },
+  { key: "daily", label: "Follow-up call (cadence)" },
+  { key: "cadence", label: "Sold Pending, sold and appointment tasks" },
   { key: "no_reply", label: "No reply to a text or email" },
 ];
-const reasonOf = (task) => (task.requested ? "requested" : task.source === "daily" ? "daily" : "no_reply");
+const reasonOf = (task) => (task.requested ? "requested" : task.source === "daily" ? "daily" : task.source === "cadence" ? "cadence" : "no_reply");
 const DONE_STATUS = {
   completed: { label: "Called", variant: "success" },
   dismissed: { label: "Dismissed", variant: "secondary" },
@@ -46,9 +47,6 @@ const DONE_STATUS = {
   // Stream T: not completed by the end of its window (or of the agent's day).
   missed: { label: "Missed", variant: "danger" },
 };
-const SLOT_LABELS = { morning: "Morning", afternoon: "Afternoon" };
-
-// Stream T: the Days 1-7 morning / afternoon call task, or the customer's own request.
 function WhyCell({ task }) {
   return (
     <td style={{ maxWidth: 260 }}>
@@ -57,12 +55,18 @@ function WhyCell({ task }) {
           <i className="fa-solid fa-user me-1" />Customer asked for a call
         </Badge>
       )}
-      {task.source === "daily" && (
-        <Badge bg="info" text="dark" className="d-inline-block mb-1">
-          Day {task.day} {(SLOT_LABELS[task.slot] || task.slot || "").toLowerCase()} call
+      {task.source === "cadence" && (
+        <Badge bg={task.task_kind === "reminder" ? "secondary" : "info"} text={task.task_kind === "reminder" ? undefined : "dark"} className="d-inline-block mb-1">
+          {task.task_kind === "reminder" ? "Reminder" : "Call"}
         </Badge>
       )}
-      <small className="d-block">{task.reason}</small>
+      {task.source === "daily" && (
+        <Badge bg="info" text="dark" className="d-inline-block mb-1">
+          {task.day ? `Day ${task.day} call` : "Follow-up call"}
+        </Badge>
+      )}
+      <small className="d-block">{task.task_reason || task.reason}</small>
+      {task.word_track && <small className="d-block text-muted fst-italic mt-1" title="Suggested word track">&ldquo;{task.word_track}&rdquo;</small>}
     </td>
   );
 }

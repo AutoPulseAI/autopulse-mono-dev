@@ -24,6 +24,7 @@ export default function StatusModal({
   // Sales or service: each has its own slot capacity (app/lib/bookingService.js). Empty = decided from the lead.
   const [appointmentType, setAppointmentType] = useState("");
   const [managerOutcome, setManagerOutcome] = useState("");
+  const [vehicleStatus, setVehicleStatus] = useState("");
   const [conflict, setConflict] = useState(null);
   const [busy, setBusy] = useState(false);
   // Client, 20 Oct 2026 (Betsy: staff set "Contact Made" without speaking to the customer - "Mercy is messing up
@@ -31,6 +32,7 @@ export default function StatusModal({
   const [spoke, setSpoke] = useState(false);
   const [contactNote, setContactNote] = useState("");
   const needsContact = tempStatus === "Contacted - No Next Action" && currentStatus !== tempStatus;
+  const soldPending = tempStatus === "Sold Pending" || (tempStatus === "Visited" && managerOutcome === "Sold Pending");
 
   useEffect(() => {
     setTempStatus(startStatus || currentStatus || "");
@@ -111,6 +113,13 @@ export default function StatusModal({
         return;
       }
       extra.manager_outcome = managerOutcome;
+    }
+    if (soldPending) {
+      if (!vehicleStatus) {
+        alert("Please pick the vehicle status (Available or In-Transit).");
+        return;
+      }
+      extra.vehicle_status = vehicleStatus;
     }
     submit(tempStatus, extra);
   };
@@ -211,6 +220,16 @@ export default function StatusModal({
             </Form.Select>
           </Form.Group>
         )}
+        {soldPending && (
+          <Form.Group controlId="vehicleStatus" className="mt-3">
+            <Form.Label>Vehicle status (required)</Form.Label>
+            <Form.Select value={vehicleStatus} onChange={(e) => setVehicleStatus(e.target.value)}>
+              <option value="">Select vehicle status</option>
+              <option value="available">Available</option>
+              <option value="in_transit">In-Transit</option>
+            </Form.Select>
+          </Form.Group>
+        )}
       </Modal.Body>
       <Modal.Footer className="border-0 pt-0 justify-content-center bg_gray">
         <Button variant="secondary" onClick={onHide}>
@@ -220,7 +239,7 @@ export default function StatusModal({
           variant="custom"
           onClick={() => handleStatusUpdate()}
           disabled={busy || (tempStatus === "Appointment Booked" && (!bookingDate || !bookingTime)) ||
-            (tempStatus === "Visited" && !managerOutcome) || (needsContact && (!spoke || !contactNote.trim()))}
+            (tempStatus === "Visited" && !managerOutcome) || (soldPending && !vehicleStatus) || (needsContact && (!spoke || !contactNote.trim()))}
         >
           Update Status
         </Button>

@@ -25,7 +25,7 @@ function statusColor(label) {
   return "#1d6fe0";
 }
 
-const FIELDS = ["name", "phone", "email", "contact_type", "lead_source", "sub_source", "campaign", "vin", "vehicle_year", "vehicle_make", "vehicle_model", "department"];
+const FIELDS = ["name", "phone", "email", "contact_type", "lead_source", "sub_source", "campaign", "vin", "vehicle_year", "vehicle_make", "vehicle_model", "vehicle_status", "department"];
 const DEPT_COLOR = { sales: "#1f5ea8", service: "#0ea5a5", parts: "#7c5a2e" };
 
 export function leadTypeName(lead) {
@@ -108,12 +108,18 @@ export function LeadNextStep({ lead, timezone, hideFacts = false, onPlan }) {
     return () => { live = false; };
   }, [id, dealerId, lead?.fe_lead_status]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!plan) return null;
-  const next = plan.next_step;
+  const ai = plan.next_ai;
+  const team = plan.next_team;
+  const when = (t) => (t.at ? `, ${formatTimestamp(t.at, timezone)}` : "");
   return (
     <div className="lead_next_row">
-      <div className={`lead_next${next ? "" : " none"}`}>
-        <i className={`fa-solid ${next?.who === "AI" ? "fa-robot" : next ? "fa-list-check" : "fa-road-barrier"}`} aria-hidden="true" />
-        <span><strong>Next step:</strong> {next ? `${next.text}${next.at ? `, ${formatTimestamp(next.at, timezone)}` : ""}${next.who && next.who !== "AI" ? ` (${next.who})` : ""}` : "None planned"}</span>
+      <div className="lead_next">
+        <i className="fa-solid fa-robot" aria-hidden="true" />
+        <span><strong>AI next:</strong> {ai ? `${ai.text}${when(ai)}` : (plan.ai_note || "No AI message scheduled")}</span>
+      </div>
+      <div className={`lead_next${team ? "" : " none"}`}>
+        <i className={`fa-solid ${team ? "fa-list-check" : "fa-road-barrier"}`} aria-hidden="true" />
+        <span><strong>Team next:</strong> {team ? `${team.missed ? "Missed: " : ""}${team.text}${when(team)}${team.who ? ` (${team.who})` : ""}` : "No task for the team"}</span>
       </div>
       {!hideFacts && <span className="lead_next_fact"><i className="fa-solid fa-robot" aria-hidden="true" /> AI type: <strong>{plan.sales_type || "-"}</strong></span>}
       {!hideFacts && <span className="lead_next_fact"><i className="fa-solid fa-car-side" aria-hidden="true" /> Vehicle wanted: <strong>{plan.vehicle_wanted || "Not known yet"}</strong></span>}
@@ -646,6 +652,11 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
             <VinLookup dealerId={lead?.dealer_id} value={form.vin} onChange={(v) => put({ vin: v })}
               onPick={(c) => put({ vin: c.vin || form.vin, vehicle_year: c.year ? String(c.year) : form.vehicle_year,
                 vehicle_make: c.make || form.vehicle_make, vehicle_model: c.model || form.vehicle_model })} /></Form.Group>
+          <Form.Group className="col-12"><Form.Label className="mb-0">Vehicle status</Form.Label>
+            <Form.Select size="sm" value={form.vehicle_status} onChange={pick("vehicle_status")}>
+              <option value="">Not set</option><option value="available">Available</option><option value="in_transit">In-Transit</option>
+            </Form.Select>
+            <Form.Text>Needed for Sold Pending: Available or In-Transit decides the follow-up.</Form.Text></Form.Group>
           <div className="col-12 text-muted"><i className="fa-solid fa-lock me-1" />Lead date {formatTimestamp(lead.createdAt, dealerTimezone)} - can&apos;t be changed.
             {lead?.customer_id && " The customer's profile is updated too; an old phone or email stays on file."}</div>
         </div>

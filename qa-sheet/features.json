@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T17:12:18.181Z",
+ "generatedAt": "2026-12-05T18:10:52.806Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-05T13:08:40.170Z",
  "totals": {
   "sections": 88,
-  "features": 328,
+  "features": 335,
   "buttons": 1308,
   "fields": 423
  },
@@ -9362,32 +9362,248 @@
     },
     {
      "id": "dealer/ai/actions.f.daily-call-tasks-setting",
-     "title": "AI Settings: the Days 1-7 call tasks switch shows what the AI really does",
-     "about": "Betsy, 5 Dec 2026: human call tasks were not firing at Pristine; the page showed the switch On while the AI treated it as Off (never set).",
+     "title": "AI Settings: the call tasks switch is On unless a dealer turned it off",
+     "about": "Betsy, 5 Dec 2026: call tasks are part of every cadence.",
      "steps": [
-      "AI Settings on a dealer that never saved the Days 1-7 call tasks switch.",
-      "Turn it On, Save, reload.",
-      "Next morning, open Tasks / Call Tasks."
+      "AI Settings on a dealer that never saved the call tasks switch.",
+      "Turn it Off, Save, reload; turn it On again."
      ],
-     "expect": "A dealer that never saved it shows Off (the AI makes no morning / afternoon call tasks then). After On + Save it stays On after reload, and new Short-Term leads with a phone get a morning and an afternoon call task each workday for Days 1-7, assigned to the lead's owner.",
+     "expect": "A dealer that never saved it shows On and gets call tasks; Off stops new call tasks (texts and emails go on); the switch keeps its value after reload.",
      "stepParts": [
       [
-       "AI Settings on a dealer that never saved the Days 1-7 call tasks switch"
+       "AI Settings on a dealer that never saved the call tasks switch"
       ],
       [
-       "Turn it On, Save, reload"
-      ],
-      [
-       "Next morning, open Tasks / Call Tasks"
+       "Turn it Off, Save, reload",
+       "turn it On again"
       ]
      ],
      "expectList": [
-      "A dealer that never saved it shows Off (the AI makes no morning / afternoon call tasks then). After On + Save it stays On after reload, and new Short-Term leads with a phone get a morning and an afternoon call task each workday for Days 1-7, assigned to the lead's owner"
+      "A dealer that never saved it shows On and gets call tasks",
+      "Off stops new call tasks (texts and emails go on)",
+      "the switch keeps its value after reload"
      ],
      "status": "live",
      "auto": [],
      "access": null,
      "code": "TAS-02"
+    },
+    {
+     "id": "dealer/ai/actions.f.betsy-lead-cadence",
+     "title": "Lead cadence (Betsy's PDF section 1): texts, daily emails and call tasks",
+     "about": "Betsy's AI + Human Cadence PDF, 5 Dec 2026.",
+     "steps": [
+      "Add a test internet lead with a phone and email in the morning; do not reply.",
+      "Watch the conversation and Tasks for the first days (or check the scheduled follow-ups).",
+      "Reply to one AI message from the test phone."
+     ],
+     "expect": "Day 1: the first text and email; no {FirstName}? text 3 hours later. Days 2-7: a text and an email each day. Days 8-90: an email every day, a text only on Days 14, 21, 28, 60 and 90 (12 texts in all). A call task opens at store opening on Days 1-7, 13, 20, 27, 59 and 89 for the lead's owner, showing its reason and word track (internet: qualify and book; phone lead: reconnect and book; after Day 7: reengage); none after a text 60 minutes later; a closed day moves to the next open day. Not done by closing: Missed (red), still listed. After the customer's reply the scheduled texts, emails and future call tasks stop; the AI keeps answering. An imported lead counts its days from its original lead date.",
+     "stepParts": [
+      [
+       "Add a test internet lead with a phone and email in the morning",
+       "do not reply"
+      ],
+      [
+       "Watch the conversation and Tasks for the first days (or check the scheduled follow-ups)"
+      ],
+      [
+       "Reply to one AI message from the test phone"
+      ]
+     ],
+     "expectList": [
+      "Day 1: the first text and email",
+      "no {FirstName}? text 3 hours later. Days 2-7: a text and an email each day. Days 8-90: an email every day, a text only on Days 14, 21, 28, 60 and 90 (12 texts in all). A call task opens at store opening on Days 1-7, 13, 20, 27, 59 and 89 for the lead's owner, showing its reason and word track (internet: qualify and book; phone lead: reconnect and book; after Day 7: reengage)",
+      "none after a text 60 minutes later",
+      "a closed day moves to the next open day. Not done by closing: Missed (red), still listed. After the customer's reply the scheduled texts, emails and future call tasks stop",
+      "the AI keeps answering. An imported lead counts its days from its original lead date"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-03"
+    },
+    {
+     "id": "dealer/ai/actions.f.betsy-sold-pending",
+     "title": "Sold Pending (Betsy's PDF 2B): vehicle status, F&I, tasks and messages",
+     "about": "Betsy's AI + Human Cadence PDF, 5 Dec 2026.",
+     "steps": [
+      "Set a test lead to Sold Pending (Change Status, or Desk Log outcome SOLD PENDING) without picking a vehicle status.",
+      "Pick Available and save; open the lead's Edit and read Vehicle status.",
+      "Watch Tasks and the conversation for Days 2-10 (or the scheduled follow-ups).",
+      "Change Vehicle status to In-Transit on the lead Edit form.",
+      "Ask the AI by text: when will my car be delivered?"
+     ],
+     "expect": "Sold Pending can't be saved without Available or In-Transit. An F&I Manager is assigned by rotation (a Sales Manager when the dealership has no F&I Manager) and kept. Available: Days 2-10 a reminder for the F&I manager (verify documentation and delivery requirements) and a call for the salesperson each day; texts and emails on Days 3, 7, 14, 21, 30, never promising delivery. In-Transit: Betsy's messages on Days 2, 7, 10, 21, 30, 45, 60, 75, 90, each ending with For vehicle status or delivery questions, please contact [salesperson] at [desk #]; switching branch never replays past days. A delivery question goes to a person with no date given. A customer reply does not cancel the tasks. Sold Delivered or Closed Lost stops everything. A lead in Sold Pending with no vehicle status gets a daily task for the salesperson to set it and no messages.",
+     "stepParts": [
+      [
+       "Set a test lead to Sold Pending (Change Status, or Desk Log outcome SOLD PENDING) without picking a vehicle status"
+      ],
+      [
+       "Pick Available and save",
+       "open the lead's Edit and read Vehicle status"
+      ],
+      [
+       "Watch Tasks and the conversation for Days 2-10 (or the scheduled follow-ups)"
+      ],
+      [
+       "Change Vehicle status to In-Transit on the lead Edit form"
+      ],
+      [
+       "Ask the AI by text: when will my car be delivered?"
+      ]
+     ],
+     "expectList": [
+      "Sold Pending can't be saved without Available or In-Transit. An F&I Manager is assigned by rotation (a Sales Manager when the dealership has no F&I Manager) and kept. Available: Days 2-10 a reminder for the F&I manager (verify documentation and delivery requirements) and a call for the salesperson each day",
+      "texts and emails on Days 3, 7, 14, 21, 30, never promising delivery. In-Transit: Betsy's messages on Days 2, 7, 10, 21, 30, 45, 60, 75, 90, each ending with For vehicle status or delivery questions, please contact [salesperson] at [desk #]",
+      "switching branch never replays past days. A delivery question goes to a person with no date given. A customer reply does not cancel the tasks. Sold Delivered or Closed Lost stops everything. A lead in Sold Pending with no vehicle status gets a daily task for the salesperson to set it and no messages"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-04"
+    },
+    {
+     "id": "dealer/ai/actions.f.betsy-sold-lifecycle",
+     "title": "Sold customer (Betsy's PDF 3): Days 1, 7, 30, 90, birthday, anniversary, equity",
+     "about": "Betsy's AI + Human Cadence PDF, 5 Dec 2026.",
+     "steps": [
+      "AI Settings → Links: set a Review Link and a Service Scheduler link.",
+      "Set a test lead to Sold Delivered.",
+      "Do not reply to the Day 1 message; next day check Tasks."
+     ],
+     "expect": "Day 1: thank you, the review link and the first-service link. No reply in 24h: a Courtesy call task for the salesperson with its word track. Day 7: referral request, and a Referral call task if no reply in 24h. Day 30: autopay / connected services / clock and radio help. Day 90: ownership and market value. Birthday yearly (verified date), anniversary yearly; years 3-7 the anniversary offers an equity assessment and opens an Equity call task if no reply in 24h. No Day 3 check-in, tips, lease-end, payoff or declined-service messages. A DMS sale gets Days 7, 30, 90, birthday and anniversary once (never twice for a car sold on a CRM lead).",
+     "stepParts": [
+      [
+       "AI Settings → Links: set a Review Link and a Service Scheduler link"
+      ],
+      [
+       "Set a test lead to Sold Delivered"
+      ],
+      [
+       "Do not reply to the Day 1 message",
+       "next day check Tasks"
+      ]
+     ],
+     "expectList": [
+      "Day 1: thank you, the review link and the first-service link. No reply in 24h: a Courtesy call task for the salesperson with its word track. Day 7: referral request, and a Referral call task if no reply in 24h. Day 30: autopay / connected services / clock and radio help. Day 90: ownership and market value. Birthday yearly (verified date), anniversary yearly",
+      "years 3-7 the anniversary offers an equity assessment and opens an Equity call task if no reply in 24h. No Day 3 check-in, tips, lease-end, payoff or declined-service messages. A DMS sale gets Days 7, 30, 90, birthday and anniversary once (never twice for a car sold on a CRM lead)"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-05"
+    },
+    {
+     "id": "dealer/ai/actions.f.betsy-appointment-tasks",
+     "title": "Appointment call tasks (Betsy's PDF 4)",
+     "about": "Betsy's AI + Human Cadence PDF, 5 Dec 2026.",
+     "steps": [
+      "Book a test appointment for tomorrow afternoon.",
+      "Next day check Tasks at opening and 2 hours before the time.",
+      "Book another, let it pass without check-in (No Show), do not reply."
+     ],
+     "expect": "Confirm tomorrow: a call task for the lead's owner on the day before (opening to closing) with Confirming your appointment tomorrow at [time]. Confirm today: a call task 2 hours before. Checking the customer in, cancelling or moving the appointment cancels these. No-show: the AI's no-show text goes at once; no reply within 2 business hours opens a Missed appointment call task (We missed you today! Would today or tomorrow work better?).",
+     "stepParts": [
+      [
+       "Book a test appointment for tomorrow afternoon"
+      ],
+      [
+       "Next day check Tasks at opening and 2 hours before the time"
+      ],
+      [
+       "Book another, let it pass without check-in (No Show), do not reply"
+      ]
+     ],
+     "expectList": [
+      "Confirm tomorrow: a call task for the lead's owner on the day before (opening to closing) with Confirming your appointment tomorrow at [time]. Confirm today: a call task 2 hours before. Checking the customer in, cancelling or moving the appointment cancels these. No-show: the AI's no-show text goes at once",
+      "no reply within 2 business hours opens a Missed appointment call task (We missed you today! Would today or tomorrow work better?)"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-06"
+    },
+    {
+     "id": "dealer/ai/actions.f.ai-and-team-next",
+     "title": "Lead: AI next and Team next are always shown",
+     "about": "User, 5 Dec 2026: staff must always see what the AI does next and what the team does next; no lead with no next step.",
+     "steps": [
+      "Open a test lead in its cadence, a lead the customer replied to, a paused lead, a Sold Pending lead and an email-only lead.",
+      "Read Next Action on the right."
+     ],
+     "expect": "AI next names the AI's next message (e.g. Follow-up (day 9) by email, with the time) or says why there is none (paused - a person has it, opted out, closed, or the customer replied and the AI answers each message). Team next shows the next open, planned or missed task with who has it. An email-only lead never gets call tasks.",
+     "stepParts": [
+      [
+       "Open a test lead in its cadence, a lead the customer replied to, a paused lead, a Sold Pending lead and an email-only lead"
+      ],
+      [
+       "Read Next Action on the right"
+      ]
+     ],
+     "expectList": [
+      "AI next names the AI's next message (e.g. Follow-up (day 9) by email, with the time) or says why there is none (paused - a person has it, opted out, closed, or the customer replied and the AI answers each message). Team next shows the next open, planned or missed task with who has it. An email-only lead never gets call tasks"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-07"
+    },
+    {
+     "id": "dealer/ai/actions.f.progress-unsold",
+     "title": "Engagement Progress: only steps that happened are ticked",
+     "about": "User, 5 Dec 2026: an Unsold visit showed Appointment Set and Sold ticked.",
+     "steps": [
+      "Open a walk-in lead marked Unsold on the Desk Log (no appointment).",
+      "Open a lead with an appointment that was later sold."
+     ],
+     "expect": "Unsold walk-in: New Lead, Contact Made (if they wrote) and Appointment Shown ticked; Appointment Set and Sold not ticked. Unsold never counts as Sold anywhere (also department routing).",
+     "stepParts": [
+      [
+       "Open a walk-in lead marked Unsold on the Desk Log (no appointment)"
+      ],
+      [
+       "Open a lead with an appointment that was later sold"
+      ]
+     ],
+     "expectList": [
+      "Unsold walk-in: New Lead, Contact Made (if they wrote) and Appointment Shown ticked",
+      "Appointment Set and Sold not ticked. Unsold never counts as Sold anywhere (also department routing)"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-08"
+    },
+    {
+     "id": "dealer/ai/actions.f.betsy-unsold-cadence",
+     "title": "Unsold visit cadence (Betsy's PDF section 2)",
+     "about": "Betsy's AI + Human Cadence PDF, 5 Dec 2026.",
+     "steps": [
+      "Check in a test customer, set outcome Unsold with reason Price/Payment and a salesperson.",
+      "Repeat with Car Finder, with no reason, and with Future Follow-Up and a date 10 days ahead.",
+      "Set Unsold with DND on another test visit."
+     ],
+     "expect": "No call on the visit day; Days 2-7 a call task each day for the Desk Log salesperson with the price, vehicle or general word track, and a text and email each day; then calls on Days 13, 20, 27, 59, 89 and the daily emails / Day 14-90 texts. Future Follow-Up: texts and emails run as normal, no call tasks except one on the date the manager picked. DND: the lead goes to DND and nothing is sent.",
+     "stepParts": [
+      [
+       "Check in a test customer, set outcome Unsold with reason Price/Payment and a salesperson"
+      ],
+      [
+       "Repeat with Car Finder, with no reason, and with Future Follow-Up and a date 10 days ahead"
+      ],
+      [
+       "Set Unsold with DND on another test visit"
+      ]
+     ],
+     "expectList": [
+      "No call on the visit day",
+      "Days 2-7 a call task each day for the Desk Log salesperson with the price, vehicle or general word track, and a text and email each day",
+      "then calls on Days 13, 20, 27, 59, 89 and the daily emails / Day 14-90 texts. Future Follow-Up: texts and emails run as normal, no call tasks except one on the date the manager picked. DND: the lead goes to DND and nothing is sent"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-09"
     },
     {
      "id": "dealer/ai/actions.f.tasks",
@@ -9416,7 +9632,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-03"
+     "code": "TAS-10"
     },
     {
      "id": "dealer/ai/actions.f.stuck",
@@ -9437,7 +9653,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-04"
+     "code": "TAS-11"
     },
     {
      "id": "dealer/ai/actions.f.stuck-no-contact",
@@ -9462,7 +9678,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-05"
+     "code": "TAS-12"
     },
     {
      "id": "dealer/ai/actions.f.tasks-match-tile",
@@ -9488,7 +9704,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-06"
+     "code": "TAS-13"
     },
     {
      "id": "dealer/ai/actions.f.task-past-time",
@@ -9512,7 +9728,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-07"
+     "code": "TAS-14"
     },
     {
      "id": "dealer/ai/actions.f.task-owner-default",
@@ -9537,7 +9753,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-08"
+     "code": "TAS-15"
     },
     {
      "id": "dealer/ai/actions.f.task-due-popup",
@@ -9562,7 +9778,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-09"
+     "code": "TAS-16"
     },
     {
      "id": "dealer/ai/actions.f.board",
@@ -9582,7 +9798,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-10"
+     "code": "TAS-17"
     },
     {
      "id": "dealer/ai/actions.t.G-025",
@@ -9596,7 +9812,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-11"
+     "code": "TAS-18"
     },
     {
      "id": "dealer/ai/actions.t.G-028",
@@ -9610,7 +9826,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-12"
+     "code": "TAS-19"
     },
     {
      "id": "dealer/ai/actions.t.M-5.1",
@@ -9624,7 +9840,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-13"
+     "code": "TAS-20"
     }
    ],
    "buttons": [

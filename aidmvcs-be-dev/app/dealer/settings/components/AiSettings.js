@@ -65,7 +65,7 @@ export default function AiSettingsPage() {
         setSettings(data);
         setMode(data.ai_mode);
         setMms(data.mms_enabled);
-        setDaily(data.ai_daily_call_tasks || "off");
+        setDaily(data.ai_daily_call_tasks || "on");
         setTradeValues(data.trade_values || "dealer_link");
         if (data.departments) setDepts(data.departments);
         setCapacity(capacityForm(data.booking_capacity));
@@ -106,7 +106,7 @@ export default function AiSettingsPage() {
       setSettings(data);
       setMode(data.ai_mode);
       setMms(data.mms_enabled);
-      setDaily(data.ai_daily_call_tasks || "off");
+      setDaily(data.ai_daily_call_tasks || "on");
       setTradeValues(data.trade_values || "dealer_link");
       if (data.departments) setDepts(data.departments);
       setCapacity(capacityForm(data.booking_capacity));
@@ -230,14 +230,13 @@ export default function AiSettingsPage() {
                 <div className="w_card">
                   <div className="d-flex">
                     <div className="me-auto">
-                      <h3 className="w_card_title mb-0">Daily call tasks (Days 1-7)</h3>
+                      <h3 className="w_card_title mb-0">Follow-up call tasks</h3>
                       <p className="text-secondary-light mb-0">
                         <small>
-                          When on, staff get two call tasks a working day for a new lead&apos;s first seven days: one
-                          in the morning (opening to noon) and one in the afternoon (noon to closing), only while the
-                          lead is still in its first follow-up. They go to the lead&apos;s assigned salesperson.
-                          The call task an hour after each unanswered text and email stays either way. A lead gets
-                          at most two call tasks a day.
+                          When on, staff get a call task at store opening on Days 1-7, 13, 20, 27, 59 and 89 of a
+                          lead&apos;s follow-up (an unsold visit: Days 2-7, then the same days), with the reason and a
+                          word track. It goes to the lead&apos;s owner (an unsold visit: the salesperson on the Desk
+                          Log); not done by closing, it is marked Missed. Calls stop once the customer replies.
                         </small>
                       </p>
                     </div>

@@ -57,8 +57,10 @@ from upsell_agent.observability.trace import TurnTracer
 
 KIND = "daily_call_task"
 MORNING, AFTERNOON = "morning", "afternoon"
+DAY_SLOT = "day"
 NOON = time(12)
 DAYS = 7
+CALL_DAYS: tuple[int, ...] = (1, 2, 3, 4, 5, 6, 7, 13, 20, 27, 59, 89)
 MAX_PER_WORKDAY = 2
 CONNECTION_TIMER_KIND = "call_task"
 
@@ -82,26 +84,91 @@ def _aware(value: Any) -> datetime | None:
 
 
 def windows(profile: DealerProfile, day: date) -> list[tuple[str, datetime, datetime]]:
-    """The morning and afternoon windows on a dealer-local date (none on a day the dealer is closed)."""
+    """The whole business day on a dealer-local date, opening to closing (none on a day the dealer is closed)."""
     hours = profile.hours.get(day.weekday())
-    if not hours:
+    if not hours or not hours[0] < hours[1]:
         return []
-    opens, closes = hours
-    out = []
-    if opens < NOON:
-        out.append((MORNING, opens, min(NOON, closes)))
-    if closes > NOON:
-        out.append((AFTERNOON, max(opens, NOON), closes))
-    return [(name, datetime.combine(day, a, tzinfo=profile.tz), datetime.combine(day, b, tzinfo=profile.tz))
-            for name, a, b in out if a < b]
+    return [(DAY_SLOT, datetime.combine(day, hours[0], tzinfo=profile.tz),
+             datetime.combine(day, hours[1], tzinfo=profile.tz))]
 
 
 def slots(profile: DealerProfile, started_at: datetime) -> list[Slot]:
-    """Every half-day window of Days 1-7 of a Short-Term instance that started at `started_at`."""
+    """One call task on each of Betsy's call days (CALL_DAYS) of an instance that started at `started_at`; a call day
+    the dealership is closed moves to its next open day."""
     first = started_at.astimezone(profile.tz).date()
-    return [Slot(n + 1, name, start, end)
-            for n in range(DAYS)
-            for name, start, end in windows(profile, first + timedelta(days=n))]
+    out: list[Slot] = []
+    taken: set[date] = set()
+    for n in CALL_DAYS:
+        day = first + timedelta(days=n - 1)
+        for _ in range(14):
+            found = windows(profile, day) if day not in taken else []
+            if found:
+                name, start, end = found[0]
+                out.append(Slot(n, name, start, end))
+                taken.add(day)
+                break
+            day += timedelta(days=1)
+    return out
+
+
+def planned_slots(profile: DealerProfile, state: dict | None, started: datetime) -> list[Slot]:
+    unsold = (state or {}).get("unsold_reason") or {}
+    if unsold.get("reason") == "Future Follow-Up":
+        at = _aware(unsold.get("follow_up_at"))
+        if at is None:
+            return []
+        day = at.astimezone(profile.tz).date()
+        for _ in range(14):
+            found = windows(profile, day)
+            if found:
+                return [Slot(0, name, a, b) for name, a, b in found]
+            day += timedelta(days=1)
+        return []
+    out = slots(profile, started)
+    if cadence.CadenceState.load(state).reentered:
+        out = [s for s in out if s.day != 1]
+    return out
+
+
+WORD_TRACKS = {
+    "internet": ("Internet / qualify and book", "Hi {name}, following up on your interest in {vehicle}. What questions can I "
+                 "answer? When can you visit?"),
+    "phone": ("Phone / reconnect and book", "Following up on your recent call. How can I help with your vehicle search?"),
+    "reengage": ("Weekly or monthly / reengage", "Are you still considering a vehicle, or have your plans changed?"),
+    "general": ("Checked-in / recover sale", "How was your visit? Is there anything we can do to earn your business today?"),
+    "price": ("Checked-in / recover sale (price)", "How far apart were we? What would it take to earn your business today?"),
+    "vehicle": ("Checked-in / recover sale (vehicle)", "We can help you find something you would prefer or show you other "
+                "models we have in stock. Tell me what you are looking for."),
+    "future": ("Future follow-up the manager set", "Hi {name}, checking back as planned. Are you still considering "
+               "{vehicle}? When can you visit?"),
+}
+UNSOLD_TRACK = {"Price/Payment": "price", "Negative Equity": "price", "Car Finder": "vehicle"}
+
+
+def word_track(lead: dict | None, state: dict | None, day: int, name: str | None) -> tuple[str, str]:
+    unsold = ((state or {}).get("unsold_reason") or {}).get("reason")
+    if day == 0:
+        key = "future"
+    elif unsold or ((state or {}).get("previous_stage") in ("sales_visit", "sold_pending")
+                    and cadence.CadenceState.load(state).reentered):
+        key = UNSOLD_TRACK.get(unsold or "", "general")
+    elif day > 7:
+        key = "reengage"
+    else:
+        key = "phone" if str((lead or {}).get("contact_type") or "").lower() == "phone" else "internet"
+    reason, text = WORD_TRACKS[key]
+    vehicle = " ".join(str(x) for x in ((lead or {}).get("vehicle_year"), (lead or {}).get("vehicle_make"),
+                                        (lead or {}).get("vehicle_model")) if x) or "the vehicle"
+    first = (name or "").split(" ")[0] or "there"
+    return reason, text.replace("{name}", first).replace("{vehicle}", vehicle)
+
+
+async def visit_salesperson(db: DealerScopedDatabase, lead_id: str) -> str | None:
+    from upsell_agent.integrations.mongodb import as_object_id, get_db
+    row = await get_db()["desklogentries"].find_one(
+        {"lead_id": as_object_id(lead_id), "salesperson_id": {"$ne": None}, "is_deleted": {"$ne": True}},
+        sort=[("checked_in_at", -1)], projection={"salesperson_id": 1})
+    return str(row["salesperson_id"]) if row and row.get("salesperson_id") else None
 
 
 async def plan(db: DealerScopedDatabase, *, lead_id: str, customer_id: str,
@@ -132,7 +199,7 @@ async def plan(db: DealerScopedDatabase, *, lead_id: str, customer_id: str,
     used = {d.get("slot_key") for d in await followups.find(
         {"lead_id": lead_id, "kind": KIND}, projection={"slot_key": 1}).to_list(None)}
     now = clock.now()
-    for slot in slots(profile, started):
+    for slot in planned_slots(profile, state, started):
         if slot.end <= now or slot.key in used:
             continue
         due = max(slot.start, now)
@@ -141,7 +208,7 @@ async def plan(db: DealerScopedDatabase, *, lead_id: str, customer_id: str,
             "to_channel": "voice", "status": "pending", "due_at": due.astimezone(UTC), "created_at": now,
             "claim_count": 0, "slot": slot.slot, "slot_key": slot.key, "day": slot.day,
             "window_start": slot.start.astimezone(UTC), "window_end": slot.end.astimezone(UTC),
-            "reason": f"Day {slot.day} {slot.slot} call task (Days 1-7)"})
+            "reason": f"Day {slot.day} call task"})
         return {"created": True, "followup_id": str(inserted.inserted_id), "day": slot.day, "slot": slot.slot,
                 "due_at": due.astimezone(UTC).isoformat()}
     return {"created": False, "reason": "no Days 1-7 half-day left"}
@@ -189,6 +256,15 @@ async def fire(db: DealerScopedDatabase, doc: dict, deps: Any) -> str:
     doc_id, lead_id = str(doc["_id"]), doc["lead_id"]
     now = clock.now()
     window_start, window_end = _aware(doc["window_start"]), _aware(doc["window_end"])
+    if doc.get("slot") == AFTERNOON:
+        await _close(db, doc, "cancelled", reason="one call task a day (Betsy, 5 Dec 2026)")
+        await plan(db, lead_id=lead_id, customer_id=doc["customer_id"])
+        return "cancelled"
+    if doc.get("slot") == MORNING:
+        legacy = await dealer_profile(db.dealer_id)
+        whole = windows(legacy, window_start.astimezone(legacy.tz).date())
+        if whole:
+            window_end = whole[0][2].astimezone(UTC)
     tracer = TurnTracer(sink=deps.sink, dealer_id=db.dealer_id, lead_id=lead_id, customer_id=doc["customer_id"],
                         trigger="daily_call_task", channel="voice", store_prompts=deps.store_prompts,
                         turn_id=f"daily-call-{doc_id}-fire{int(doc.get('claim_count') or 1)}")
@@ -262,11 +338,17 @@ async def fire(db: DealerScopedDatabase, doc: dict, deps: Any) -> str:
     lead = await db.collection(PLATFORM_LEADS_COLLECTION).find_one({"_id": as_object_id(lead_id)})
     name = (customer or {}).get("name") or (lead or {}).get("name")
     phone = await consent.usable_recipient(db, lead, customer, "sms") or ""
+    day = int(doc.get("day") or 0)
+    task_reason, track = word_track(lead, state, day, name)
+    visit = bool(((state or {}).get("unsold_reason") or {}).get("reason")) or (
+        (state or {}).get("previous_stage") in ("sales_visit", "sold_pending") and cadence.CadenceState.load(state).reentered)
+    label = f"Day {day} call" if day else "Follow-up call"
     task = await call_tasks.open_task(
         db, lead_id=lead_id, customer_id=doc["customer_id"], phone=phone, customer_name=name,
-        reason=f"Day {doc.get('day')} {doc.get('slot')} call (Days 1-7)", source_turn_id=None,
+        reason=f"{label}: {task_reason}", source_turn_id=None,
         followup_id=doc_id, created_at=doc["created_at"],
-        notice=f"Day {doc.get('day')} {doc.get('slot')} call: please call {name or 'the customer'} at {phone}.",
-        extra={"source": "daily", "slot": doc.get("slot"), "day": doc.get("day"), "window_start": window_start,
-               "due_by": window_end})
+        notice=f"{label}: please call {name or 'the customer'} at {phone}.",
+        assignee=await visit_salesperson(db, lead_id) if visit else None,
+        extra={"source": "daily", "slot": doc.get("slot"), "day": day, "window_start": window_start,
+               "due_by": window_end, "task_reason": task_reason, "word_track": track})
     return await done("activated", "call task opened for staff", task_id=str(task["_id"]), fired_at=now)
