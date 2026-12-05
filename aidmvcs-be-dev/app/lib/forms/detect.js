@@ -10,7 +10,9 @@ const BLANK_RUN = /_{3,}/g;
 const RULES = [
   [/\bmiddle (name|initial)\b|^mi$/, 'customer.middle_name'],
   [/\b(sign|signature|initial|initials)\b/, null],
-  [/\b(dob|birth|ssn|social security|license|licence|credit|bank|routing|account)\b/, null],
+  [/\bco ?(buyer|purchaser|applicant|signer)\b.*\b(dob|birth|ssn|social security)\b/, null],
+  [/\b(dob|date of birth|birth ?date)\b/, 'customer.dob'], [/\b(ssn|social security)\b/, 'customer.ssn'],
+  [/\b(license|licence|credit|bank|routing|account)\b/, null],
   [/\bco ?(buyer|purchaser|applicant)\b.*\b(phone|cell|mobile)\b/, 'co_buyer.phone'],
   [/\bco ?(buyer|purchaser|applicant)\b.*\be ?mail\b/, 'co_buyer.email'],
   [/\bco ?(buyer|purchaser|applicant)\b.*\bname\b|^co ?(buyer|purchaser)$/, 'co_buyer.name'],
@@ -452,7 +454,7 @@ export async function detectFields(buffer) {
   return { fillable: acro.length > 0, pages: pages.length, scan, fields, fingerprint, guess: guessName(pages) };
 }
 
-const NEVER = /\b(sign|signature|initial|initials|ssn|social security|dob|birth|licen[cs]e|bank|routing|account|credit|price|fee|fees|tax|payment|amount|total|due|down|rebate|cost|deposit)\b/;
+const NEVER = /\b(sign|signature|initial|initials|licen[cs]e|bank|routing|account|credit|price|fee|fees|tax|payment|amount|total|due|down|rebate|cost|deposit)\b/;
 const HOW_SURE = { tooltip: 0.95, field: 0.9, underscore: 0.85, line: 0.75, checkbox: 0.9, radio: 0.9 };
 export function describe(f) {
   const l = clean(f.label).toLowerCase();

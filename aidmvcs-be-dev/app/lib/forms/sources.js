@@ -9,6 +9,7 @@ import Vehicle from '../../models/Vehicle.js';
 import Deal from '../../models/Deal.js';
 import { namePartsOf } from '../personName.js';
 import { primaryAddress } from '../customerAddresses.js';
+import { decryptField } from '../fieldCrypto.js';
 
 const TRADE_FIELDS = [['year', 'Year'], ['make', 'Make'], ['model', 'Model'], ['make_model', 'Make / model'], ['trim', 'Trim'], ['vin', 'VIN'],
   ['miles', 'Mileage'], ['color', 'Color'], ['description', 'Year make model'], ['offer', 'Trade offer'],
@@ -22,6 +23,7 @@ export const SOURCES = Object.freeze([
   ['customer.city', 'Customer', 'City'], ['customer.state', 'Customer', 'State'], ['customer.zip', 'Customer', 'ZIP'],
   ['customer.address_full', 'Customer', 'Full address (one line)'], ['customer.city_state_zip', 'Customer', 'City, state ZIP'], ['customer.county', 'Customer', 'County'],
   ['customer.home_phone', 'Customer', 'Home phone'], ['customer.work_phone', 'Customer', 'Work phone'],
+  ['customer.dob', 'Customer', 'Date of birth'], ['customer.ssn', 'Customer', 'Social Security number', true],
   ['co_buyer.name', 'Co-buyer', 'Name'], ['co_buyer.phone', 'Co-buyer', 'Phone'], ['co_buyer.email', 'Co-buyer', 'Email'],
   ['vehicle.year', 'Vehicle', 'Year'], ['vehicle.make', 'Vehicle', 'Make'], ['vehicle.model', 'Vehicle', 'Model'],
   ['vehicle.trim', 'Vehicle', 'Trim'], ['vehicle.vin', 'Vehicle', 'VIN'], ['vehicle.stock_number', 'Vehicle', 'Stock #'],
@@ -76,8 +78,20 @@ function primary(list) {
 }
 
 
+const ssnText = (v) => (/^\d{9}$/.test(String(v || '')) ? `${v.slice(0, 3)}-${v.slice(3, 5)}-${v.slice(5)}` : '');
+
+const PERSONAL = [[/\bco ?(buyer|purchaser|applicant|signer)\b/, null], [/\b(dob|date of birth|birth ?date)\b/, 'customer.dob'], [/\b(ssn|social security)\b/, 'customer.ssn']];
+export function withPersonalSources(fields) {
+  return (fields || []).map((f) => {
+    if (f.source || ['signature', 'initials', 'checkbox', 'radio', 'replace'].includes(f.field_type)) return f;
+    const l = String(f.label || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+    const hit = PERSONAL.find(([re]) => re.test(l));
+    return hit?.[1] ? { ...f, source: hit[1], fill_policy: 'automatic' } : f;
+  });
+}
+
 export async function collectValues({ dealerId, customerId, leadId, tradeInIds = [], user, canSeeFinance, tz }) {
-  const customer = await Customer.findOne({ _id: customerId, dealer_id: dealerId }).lean();
+  const customer = await Customer.findOne({ _id: customerId, dealer_id: dealerId }).select('+ssn_enc').lean();
   if (!customer) throw Object.assign(new Error('Customer not found'), { status: 404 });
   const lead = leadId ? await Lead.findOne({ _id: oidOrNull(leadId), dealer_id: dealerId }).lean() : null;
   if (leadId && !lead) throw Object.assign(new Error('That lead is not one of this dealership\'s'), { status: 404 });
@@ -124,6 +138,8 @@ export async function collectValues({ dealerId, customerId, leadId, tradeInIds =
     'customer.address_full': [street, cityStateZip(address.city, address.state, address.zip)].filter(Boolean).join(', '),
     'customer.city_state_zip': cityStateZip(address.city, address.state, address.zip),
     'customer.county': text(address.county), 'customer.home_phone': phoneText(labelled('home')), 'customer.work_phone': phoneText(labelled('work')),
+    'customer.dob': /^\d{4}-\d{2}-\d{2}$/.test(text(details.birthday)) ? `${details.birthday.slice(5, 7)}/${details.birthday.slice(8, 10)}/${details.birthday.slice(0, 4)}` : '',
+    'customer.ssn': canSeeFinance ? ssnText(decryptField(customer.ssn_enc)) : '',
     'co_buyer.name': text(details.co_buyer_name), 'co_buyer.phone': phoneText(details.co_buyer_phone),
     'co_buyer.email': text(details.co_buyer_email),
     'vehicle.color': text(v.color || v.exterior_color || car?.exteriorColor || car?.exterior_color || car?.color),
@@ -166,6 +182,7 @@ const SAMPLE = {
   'customer.zip': '17101', 'customer.address_full': '12345 Northwest Riverside Blvd, Apt 210, Harrisburg, PA 17101',
   'customer.city_state_zip': 'Harrisburg, PA 17101',
   'customer.county': 'Dauphin', 'customer.home_phone': '(717) 555-0187', 'customer.work_phone': '(717) 555-0123',
+  'customer.dob': '01/31/1980', 'customer.ssn': '123-45-6789',
   'co_buyer.name': 'Alexandra Montgomery-Wells', 'co_buyer.phone': '(201) 555-0199', 'co_buyer.email': 'alexandra.mw@example.com',
   'vehicle.year': '2021', 'vehicle.make': 'Mercedes-Benz', 'vehicle.model': 'GLE', 'vehicle.trim': 'GLE 350 4MATIC SUV',
   'vehicle.vin': '4JGFB4JB0MA526112', 'vehicle.stock_number': 'P12345A', 'vehicle.description': '2021 Mercedes-Benz GLE GLE 350 4MATIC SUV',

@@ -165,8 +165,8 @@ function CustomerView({ customer, valueSnapshot, dms, deals, repairOrders, leads
             const v = customer.details?.[key] || "";
             return (
               <Fact key={key} label={label}>
-                <InlineField label="" value={v} options={opts.options} inputType={opts.inputType} allowEmpty
-                  display={v ? (opts.options ? nameOf(opts.options, v) : opts.inputType === "date" ? shortDate(v) : v) : "Not set"}
+                <InlineField label="" value={key === "birthday" ? "" : v} options={opts.options} inputType={opts.inputType} allowEmpty
+                  display={v ? (opts.options ? nameOf(opts.options, v) : key === "birthday" ? shortDate(v).replace(/\d{4}$/, "****") : opts.inputType === "date" ? shortDate(v) : v) : "Not set"}
                   onSave={(nv) => putCustomer({ details: { [key]: nv } })} />
               </Fact>
             );

@@ -295,6 +295,7 @@ const digits = (v) => { const d = String(v || "").replace(/\D/g, ""); return d.l
 const showPhone = (v) => (/^\d{10}$/.test(v) ? `(${v.slice(0, 3)}) ${v.slice(3, 6)}-${v.slice(6)}` : v || "");
 const ADDRESS_FIELDS = ["line1", "city", "state", "zip", "county"];
 const CO_BUYER = { cb_name: "co_buyer_name", cb_phone: "co_buyer_phone", cb_email: "co_buyer_email" };
+const maskedDob = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? `${v.slice(5, 7)}/${v.slice(8, 10)}/****` : "");
 const labelledPhone = (cu, label) => showPhone((cu?.phones || []).find((p) => p.label === label)?.value || "");
 const mainAddress = (cu) => {
   const list = (cu?.addresses || []).filter((a) => !a.is_deleted);
@@ -304,7 +305,8 @@ const contactValues = (cu) => {
   const a = mainAddress(cu);
   return { work: labelledPhone(cu, "work"), home: labelledPhone(cu, "home"),
     ...Object.fromEntries(ADDRESS_FIELDS.map((k) => [k, str(a?.[k])])),
-    ...Object.fromEntries(Object.entries(CO_BUYER).map(([k, f]) => [k, str(cu?.details?.[f])])) };
+    ...Object.fromEntries(Object.entries(CO_BUYER).map(([k, f]) => [k, str(cu?.details?.[f])])),
+    dob: "", dobOpen: !cu?.details?.birthday, ssn: "", ssnOpen: !cu?.ssn_last4 };
 };
 
 function useCustomerContact(lead) {
@@ -365,6 +367,7 @@ function useCustomerContact(lead) {
     if (!cu || !v) return true;
     const details = Object.fromEntries(Object.entries(CO_BUYER).filter(([k, f]) => v[k].trim() !== str(cu.details?.[f]).trim())
       .map(([k, f]) => [f, v[k].trim()]));
+    if (v.dobOpen && v.dob && v.dob !== cu.details?.birthday) details.birthday = v.dob;
     if (!Object.keys(details).length) return true;
     setMsg({ busy: true });
     const res = await fetch(base, { method: "PUT", headers: auth(), body: JSON.stringify({ dealer_id: lead.dealer_id, details }) });
@@ -372,6 +375,19 @@ function useCustomerContact(lead) {
     if (!res.ok) { setMsg({ error: data.message || `Could not save the co-buyer (${res.status})` }); return false; }
     const next = { ...cu, details: { ...(cu.details || {}), ...details } };
     setCust(next); setMsg(null);
+    setVals((f) => ({ ...f, dob: "", dobOpen: !next.details.birthday }));
+    return true;
+  };
+
+  const saveSsn = async () => {
+    const v = valsRef.current;
+    if (!v?.ssnOpen || !v.ssn.trim()) return true;
+    setMsg({ busy: true });
+    const res = await fetch(`${base}/ssn`, { method: "PUT", headers: auth(), body: JSON.stringify({ dealer_id: lead.dealer_id, ssn: v.ssn }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { setMsg({ error: data.message || `Could not save the SSN (${res.status})` }); return false; }
+    setCust((c) => ({ ...c, ssn_last4: data.ssn_last4 })); setMsg(null);
+    setVals((f) => ({ ...f, ssn: "", ssnOpen: !data.ssn_last4 }));
     return true;
   };
 
@@ -393,13 +409,18 @@ function useCustomerContact(lead) {
     const v = valsRef.current;
     if (!v) return null;
     const filled = ADDRESS_FIELDS.some((k) => v[k].trim());
-    return filled && (!v.line1.trim() || !v.city.trim()) ? "Street and city are needed to save the address" : null;
+    if (filled && (!v.line1.trim() || !v.city.trim())) return "Street and city are needed to save the address";
+    if (v.ssnOpen && v.ssn.trim() && v.ssn.replace(/\D/g, "").length !== 9) return "The SSN needs 9 digits";
+    if (v.dobOpen && v.dob && (!/^\d{4}-\d{2}-\d{2}$/.test(v.dob) || v.dob > new Date().toISOString().slice(0, 10))) return "The date of birth is not a past date";
+    return null;
   };
 
   const set = (k) => (e) => setVals((f) => ({ ...f, [k]: e.target.value }));
   return { ready: Boolean(base && vals), vals, msg, load, reset, set,
     check: () => { const m = problem(); if (m) setMsg({ error: m }); return !m; },
-    saveAll: async () => (await savePhone("work")) && (await savePhone("home")) && (await saveAddress()) && saveCoBuyer() };
+    open: (k) => setVals((f) => ({ ...f, [k]: true })),
+    masked: { dob: maskedDob(cust?.details?.birthday), ssn: cust?.ssn_last4 ? `***-**-${cust.ssn_last4}` : "" },
+    saveAll: async () => (await savePhone("work")) && (await savePhone("home")) && (await saveAddress()) && (await saveCoBuyer()) && saveSsn() };
 }
 
 export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onStatusClick, settingsOnly = false, variant = "card", editTick = 0 }) {
@@ -507,6 +528,22 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
                 <Form.Group className="col-12"><Form.Label className="mb-0">County</Form.Label>
                   <Form.Control size="sm" value={contact.vals.county} maxLength={60} onChange={contact.set("county")}
                     {...typed} /></Form.Group>
+                <Form.Group className="col-6"><Form.Label className="mb-0">Date of birth</Form.Label>
+                  {contact.vals.dobOpen ? (
+                    <Form.Control size="sm" type="date" value={contact.vals.dob} max={new Date().toISOString().slice(0, 10)}
+                      onChange={contact.set("dob")} {...typed} />
+                  ) : (
+                    <div className="d-flex align-items-center gap-2"><span className="form-control form-control-sm bg-light">{contact.masked.dob}</span>
+                      <Button size="sm" variant="link" className="p-0 text-nowrap" onClick={() => contact.open("dobOpen")}>Change</Button></div>
+                  )}</Form.Group>
+                <Form.Group className="col-6"><Form.Label className="mb-0">SSN</Form.Label>
+                  {contact.vals.ssnOpen ? (
+                    <Form.Control size="sm" type="password" autoComplete="off" inputMode="numeric" value={contact.vals.ssn} maxLength={11}
+                      placeholder="9 digits" onChange={contact.set("ssn")} {...typed} />
+                  ) : (
+                    <div className="d-flex align-items-center gap-2"><span className="form-control form-control-sm bg-light">{contact.masked.ssn}</span>
+                      <Button size="sm" variant="link" className="p-0 text-nowrap" onClick={() => contact.open("ssnOpen")}>Change</Button></div>
+                  )}</Form.Group>
                 <div className="col-12 fw-semibold mt-2">Co-buyer</div>
                 <Form.Group className="col-12"><Form.Label className="mb-0">Co-buyer name</Form.Label>
                   <Form.Control size="sm" value={contact.vals.cb_name} maxLength={120} onChange={contact.set("cb_name")}

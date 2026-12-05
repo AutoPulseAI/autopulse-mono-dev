@@ -95,6 +95,8 @@ const customerSchema = new mongoose.Schema(
     },
     merge_history: { type: [mergeHistorySchema], default: [] },
 
+    ssn_enc: { type: String, select: false, default: undefined },
+    ssn_last4: { type: String, default: undefined },
     addresses: {
       type: [new mongoose.Schema({
         label: { type: String, enum: ["home", "work", "billing", "other"], default: "home" },
