@@ -14,11 +14,11 @@ const TRADE_IN_STATUSES = [
 const VIN_REGEX = /^[A-HJ-NPR-Z0-9]{17}$/i;
 const YEAR_REGEX = /^\d{4}$/;
 
-function validateField(name, value, allowMissingVin = false) {
+function validateField(name, value) {
   const stringValue = value ? value.toString().trim() : "";
   switch (name) {
     case "vin":
-      if (!stringValue) return allowMissingVin ? "" : "VIN is required";
+      if (!stringValue) return "";
       if (!VIN_REGEX.test(stringValue)) return "Invalid VIN format";
       return "";
     case "year":
@@ -69,7 +69,7 @@ export default function TradeInForm({ customerId, dealerId, editTradeIn, setEdit
 
   const validateForm = () => {
     const newErrors = {
-      vin: validateField("vin", formData.vin, !!editTradeIn?.raw_adf_payload_id),
+      vin: validateField("vin", formData.vin) || (!String(formData.vin || "").trim() && !String(formData.make || "").trim() && !String(formData.model || "").trim() ? "Enter the VIN or the make and model" : ""),
       year: validateField("year", formData.year),
       status: validateField("status", formData.status),
     };

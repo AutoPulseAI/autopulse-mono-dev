@@ -200,8 +200,9 @@ export async function POST(req, { params }) {
     const authResult = await authorizeCustomerRequest(req, id, dealerId);
     if (authResult.error) return authResult.error;
 
-    const { updates, error } = buildTradeInFields(body, { requireVin: true, requireStatus: true });
+    const { updates, error } = buildTradeInFields(body, { requireVin: false, requireStatus: true });
     if (error) return error;
+    if (!updates.vin && !updates.make && !updates.model) return jsonError("Enter the VIN or the make and model", 400);
     const badLead = await leadError(updates, dealerId, id);
     if (badLead) return badLead;
     const finance = await hasPermission(authResult.currentUser, "Manage Leads");
@@ -258,9 +259,7 @@ export async function PUT(req, { params }) {
     const existing = await TradeIn.findOne({ _id: tradeInId, dealer_id: dealerId, customer_id: family }).lean();
     if (!existing) return jsonError("Trade-in not found", 404);
     const merged = { ...existing, ...updates };
-    if (!merged.vin && (!existing.raw_adf_payload_id || !(merged.year && merged.make && merged.model))) {
-      return jsonError(existing.raw_adf_payload_id ? "A VIN or year, make and model is required" : "vin is required", 400);
-    }
+    if (!merged.vin && !merged.make && !merged.model) return jsonError("Enter the VIN or the make and model", 400);
 
     const changes = TRACKED_FIELDS.filter((k) => updates[k] !== undefined && (existing[k] ?? null) !== (updates[k] ?? null))
       .map((k) => ({ at: new Date(), by: authResult.currentUser._id, by_name: authResult.currentUser.name || null,

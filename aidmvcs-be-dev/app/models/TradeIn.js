@@ -58,10 +58,7 @@ tradeInSchema.index({ dealer_id: 1, customer_id: 1 });
 tradeInSchema.index({ dealer_id: 1, vin: 1 });
 
 tradeInSchema.pre('validate', function () {
-  if (!this.vin && !this.raw_adf_payload_id) this.invalidate('vin', 'VIN is required for manual trades');
-  if (this.raw_adf_payload_id && !this.vin && !(this.year && this.make && this.model)) {
-    this.invalidate('vin', 'ADF trades need a VIN or year, make and model');
-  }
+  if (!this.vin && !this.make && !this.model) this.invalidate('vin', 'Enter the VIN or the make and model');
 });
 
 export const TRADE_SOURCE_INDEX = {
