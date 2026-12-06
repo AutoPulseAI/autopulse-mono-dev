@@ -9,6 +9,7 @@ import AppIcon, { Avatar } from "../../../components/AppIcon";
 import "./customerSideList.css";
 
 const KEY = "customerListQuery";
+const cache = new Map();
 const LIMIT = 15;
 
 export function rememberCustomerList(query, page) {
@@ -39,9 +40,8 @@ export default function CustomerSideList({ dealerId, currentId, onNeighbours }) 
     return () => clearTimeout(t);
   }, [name]);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (force = false) => {
     if (!dealerId) return;
-    setLoading(true);
     try {
       const params = new URLSearchParams(kept.query || "");
       params.set("dealer_id", dealerId);
@@ -55,13 +55,24 @@ export default function CustomerSideList({ dealerId, currentId, onNeighbours }) 
         else if (/^[\d\s()+.-]+$/.test(search) && digits.length >= 3) params.set("phone", search);
         else params.set("name", search);
       }
+      const key = params.toString();
+      const hit = cache.get(key);
+      if (hit && !force) {
+        setRows(hit.rows);
+        setPages(hit.pages);
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
       const res = await fetch(`/api/customers?${params}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem("dealertoken")}` },
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
-      setRows(data.data || []);
-      setPages({ total: data.pagination?.totalPages || 1, items: data.pagination?.totalItems || 0 });
+      const fresh = { rows: data.data || [], pages: { total: data.pagination?.totalPages || 1, items: data.pagination?.totalItems || 0 } };
+      cache.set(key, fresh);
+      setRows(fresh.rows);
+      setPages(fresh.pages);
     } catch {
       setRows([]);
     } finally {
@@ -87,7 +98,9 @@ export default function CustomerSideList({ dealerId, currentId, onNeighbours }) 
     <aside className="cust_side w_card">
       <div className="cust_side_head">
         <span className="p_bold"><AppIcon name="customer" />Customers</span>
-        <small className="text-muted">{pages.items.toLocaleString()}</small>
+        <small className="text-muted ms-auto me-2">{pages.items.toLocaleString()}</small>
+        <button type="button" className="btn btn-sm btn-link p-0" onClick={() => { cache.clear(); load(true); }} disabled={loading}
+          title="Load the list again" aria-label="Refresh the customer list"><i className="fa-solid fa-rotate-right" /></button>
       </div>
       <Form.Control size="sm" placeholder="Name, phone or email" value={name} onChange={(e) => setName(e.target.value)}
         aria-label="Search customers by name, phone or email" />

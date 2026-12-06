@@ -33,6 +33,8 @@ const TABS = [
   ["notes", "Notes & Files"], ["history", "History"],
 ];
 
+const staffCache = new Map();
+
 export default function PulseLoopProfile({ customerId, previous, next, adjacentLoading, onNeighbours }) {
   const router = useRouter();
   const { user, dealerParent, loadingParent } = useUser();
@@ -92,8 +94,11 @@ export default function PulseLoopProfile({ customerId, previous, next, adjacentL
 
   useEffect(() => {
     if (!activeEntity?.id) return;
+    const key = String(activeEntity.id);
+    const hit = staffCache.get(key);
+    if (hit && Date.now() - hit.at < 10 * 60 * 1000) { setStaffList(hit.staff); return; }
     fetch(`/api/staff/list?dealer_id=${activeEntity.id}`, { headers: auth() })
-      .then((r) => r.json()).then((b) => setStaffList(b.staff || [])).catch(() => {});
+      .then((r) => r.json()).then((b) => { staffCache.set(key, { staff: b.staff || [], at: Date.now() }); setStaffList(b.staff || []); }).catch(() => {});
   }, [activeEntity?.id]);
 
   const header = (
