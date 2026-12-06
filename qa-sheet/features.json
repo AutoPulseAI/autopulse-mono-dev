@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T00:01:13.518Z",
+ "generatedAt": "2026-12-06T00:21:06.041Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -9648,7 +9648,7 @@
       "On another test lead with a task, record No answer.",
       "Open Tasks and the lead's Next Action."
      ],
-     "expect": "Call [number] dials as before and asks for the outcome afterwards; Record an outcome opens the same box without dialing. Spoke with the customer: a note on the lead, the lead's open call task(s) marked done, the status becomes Contacted - No Next Action and the cadence carries on. No answer / voicemail / other: note saved, task done, status unchanged. Wrong number: the number is marked invalid. The same rules apply when the outcome is recorded on the Tasks page without picking a lead outcome.",
+     "expect": "There is no Other choice. Call [number] dials as before and asks for the outcome afterwards; Record an outcome opens the same box without dialing. Spoke with the customer: a note on the lead, the lead's open call task(s) marked done, the status becomes Contacted - No Next Action and the cadence carries on. No answer / voicemail: note saved, task done, status unchanged. Wrong number: the number is marked invalid. The same rules apply when the outcome is recorded on the Tasks page without picking a lead outcome.",
      "stepParts": [
       [
        "On a test lead with an open call task press Call: the menu shows Call [number] and Record an outcome"
@@ -9664,8 +9664,8 @@
       ]
      ],
      "expectList": [
-      "Call [number] dials as before and asks for the outcome afterwards",
-      "Record an outcome opens the same box without dialing. Spoke with the customer: a note on the lead, the lead's open call task(s) marked done, the status becomes Contacted - No Next Action and the cadence carries on. No answer / voicemail / other: note saved, task done, status unchanged. Wrong number: the number is marked invalid. The same rules apply when the outcome is recorded on the Tasks page without picking a lead outcome"
+      "There is no Other choice. Call [number] dials as before and asks for the outcome afterwards",
+      "Record an outcome opens the same box without dialing. Spoke with the customer: a note on the lead, the lead's open call task(s) marked done, the status becomes Contacted - No Next Action and the cadence carries on. No answer / voicemail: note saved, task done, status unchanged. Wrong number: the number is marked invalid. The same rules apply when the outcome is recorded on the Tasks page without picking a lead outcome"
      ],
      "status": "live",
      "auto": [],

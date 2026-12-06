@@ -132,9 +132,8 @@ export const CALL_OUTCOMES = [
   { value: "no_answer", label: "No answer" },
   { value: "voicemail", label: "Left a voicemail" },
   { value: "wrong_number", label: "Wrong number" },
-  { value: "other", label: "Other" },
 ];
-export const callOutcomeLabel = (value) => CALL_OUTCOMES.find((o) => o.value === value)?.label || value || "";
+export const callOutcomeLabel = (value) => CALL_OUTCOMES.find((o) => o.value === value)?.label || (value === "other" ? "Other" : value) || "";
 
 export const CHANNEL_LABELS = { sms: "Text", email: "Email", voice: "Phone calls" };
 
