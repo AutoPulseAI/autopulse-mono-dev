@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withoutCoveredCrmSales } from '@lib/crmSale';
 import mongoose from "mongoose";
 import dbConnect from "@lib/mongodb";
 import Customer from "@models/Customer";
@@ -54,7 +55,7 @@ function uniqueVins(...recordLists) {
 async function loadVehicleOwnership(dealerId, vins) {
   if (!vins.length) return new Map();
   const [deals, repairOrders, appointments] = await Promise.all([
-    Deal.find({ dealer_id: dealerId, vin: { $in: vins } })
+    Deal.find({ dealer_id: dealerId, vin: { $in: vins }, is_deleted: { $ne: true } })
       .select({ vin: 1, customer_id: 1, "Contract Date": 1 })
       .lean(),
     RepairOrder.find({ dealer_id: dealerId, vin: { $in: vins } })
@@ -116,7 +117,7 @@ export async function GET(req, { params }) {
         .sort({ createdAt: -1 })
         .limit(RECORD_LIMIT)
         .lean(),
-      Deal.find({ dealer_id: dealerId, customer_id: inFamily }).limit(RECORD_LIMIT).lean(),
+      Deal.find({ dealer_id: dealerId, customer_id: inFamily, is_deleted: { $ne: true } }).limit(RECORD_LIMIT).lean().then(withoutCoveredCrmSales),
       RepairOrder.find({ dealer_id: dealerId, customer_id: inFamily }).limit(RECORD_LIMIT).lean(),
       ServiceAppointment.find({ dealer_id: dealerId, customer_id: inFamily }).limit(RECORD_LIMIT).lean(),
       // Trade-ins the customer has brought to this dealer (manual or from ADF
@@ -166,6 +167,11 @@ export async function GET(req, { params }) {
       v.photo = facts.photos?.[0] || null;
       v.stock = facts.facts.find((f) => f.key === "stock")?.value || sold.map((d) => d["Stock Number"] || d["Stock #"] || d.StockNumber).find(Boolean) || null;
       v.source = sold.length ? "Sales" : ros.length || appts.length ? "Service" : null;
+      const crm = sold.find((d) => d.source === "crm");
+      if (crm) {
+        v.sold_here = { at: getDealDate(crm), by: crm["Salesman 1 Name"] || null, price: getDealPrice(crm), price_is_listed: Boolean(crm.price_is_listed) };
+        if (String(v.vin).startsWith("NOVIN-")) v.vin_missing = true;
+      }
       v.last_visit_at = lastVisit ? new Date(lastVisit) : null;
       v.last_updated_at = lastRecord ? new Date(lastRecord) : null;
     }

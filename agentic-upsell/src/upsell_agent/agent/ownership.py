@@ -146,7 +146,8 @@ async def recalculate_customer_status(db: DealerScopedDatabase, customer_id: str
     owned = sum(1 for r in records if r.get("ownership_status") == VEHICLE_ACTIVE)
     answered_vins = {r.get("vin") for r in records if r.get("vin")}
     deal_vins = {d.get("vin") for d in await db.collection(PLATFORM_DEALS_COLLECTION).find(
-        {"customer_id": {"$in": _cid_values(customer_id)}}).to_list(None) if d.get("vin")}
+        {"customer_id": {"$in": _cid_values(customer_id)}, "is_deleted": {"$ne": True}}).to_list(None)
+        if d.get("vin") and not str(d.get("vin")).startswith("NOVIN-")}
     # Unknown, not zero (§9): no ownership record at all (we have never known what they drive), or a DealerVault
     # deal for a vehicle we have no ownership answer about. Only confirmed answers can add up to zero.
     # PLAN_4 stream X3 item 8 (audit 4 C5): "no ownership record at all" used to count as unknown, so a customer

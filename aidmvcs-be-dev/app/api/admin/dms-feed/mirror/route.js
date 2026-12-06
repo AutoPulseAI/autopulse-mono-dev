@@ -186,7 +186,7 @@ async function calendar(dv, dealerId, files) {
 async function headlines(dealerId) {
   const today = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()));
   const [sales, service, appts, parts] = await Promise.all([
-    Deal.aggregate([{ $match: { dealer_id: dealerId } }, { $group: { _id: null, n: { $sum: 1 },
+    Deal.aggregate([{ $match: { dealer_id: dealerId, source: { $ne: 'crm' } } }, { $group: { _id: null, n: { $sum: 1 },
       last: { $max: sortAt(DEPTS.sales) }, front: { $sum: num('Front Gross') }, back: { $sum: num('Back Gross') },
       new: { $sum: { $cond: [{ $regexMatch: { input: str('New/Used'), regex: /^n/i } }, 1, 0] } } } }]),
     RepairOrder.aggregate([{ $match: { dealer_id: dealerId } }, { $group: { _id: null, n: { $sum: 1 },
