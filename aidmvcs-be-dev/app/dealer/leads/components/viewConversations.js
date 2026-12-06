@@ -240,6 +240,7 @@ export default function ViewConversations({
     const staffById = new Map((lp.staff || []).map((x) => [String(x._id), x]));
     const person = (id) => (id ? staffById.get(String(id)) || { _id: id } : null);
     const patch = Object.fromEntries(Object.keys(body).map((k) => [k, person(body[k])]));
+    if (("bdc_agent" in body || "salesperson" in body) && data.lead && "assigned_to" in data.lead) patch.assigned_to = person(data.lead.assigned_to?._id || data.lead.assigned_to);
     onLeadSelected({ ...lead, ...(data.lead || {}), ...patch });
     onLeadSaved?.({ ...(data.lead || {}), ...patch });
     lp.reload();
@@ -995,7 +996,7 @@ export default function ViewConversations({
 
             <Col xxl={tabbed ? 12 : 8} lg={tabbed ? 12 : 7} md={tabbed ? 12 : 7}
               className={tabbed ? "inbox_chat lp_center" : ""}>
-              {tabbed && <EngagementProgress times={lp.times} timezone={dealerTimezone} />}
+              {tabbed && <EngagementProgress times={lp.times} status={leadData?.fe_lead_status || lead?.fe_lead_status} showed={Boolean(leadData?.appointment_showed_at || lead?.appointment_showed_at)} timezone={dealerTimezone} />}
               <div className="position-relative mb-2">
                 {isNavigating && (
                   <div

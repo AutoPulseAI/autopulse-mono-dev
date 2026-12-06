@@ -2,8 +2,10 @@
 // (app/models/DeskLogEntry.js, Priority 3): one row per showroom visit, dated by its check-in. Follow-up compliance is
 // still blocked (it needs the unsold follow-up tasks). The CRM status proxies stay until
 // the Desk Log is in daily use.
+import mongoose from 'mongoose';
 import { statusRegexFor } from '../normalize.js';
 import { minutesInStage } from '../../deskLog/deskLog.js';
+import { reasonLabel } from '../../deskLog/constants.js';
 import { KIND, LEAD_COLUMNS, LEAD_FILTERS, STATE, collection, dealerForms, firstStatusChangeLeads, leadRows,
   leadsByIds, localDateTime, localDay, memo, notYet, passingLeads, windowFor } from './common.js';
 import { shared } from './executive.js';
@@ -27,6 +29,20 @@ const proxy = (id, label, groups, what) => ({
   evaluate: async (args, ctx) => ({ rows: await firstStatusChangeLeads(args, ctx, `sales:${id}`, statusRegexFor(groups)) }),
 });
 
+const stillIn = (id, label, groups, what) => ({
+  ...proxy(id, label, groups, what),
+  numerator: `Leads first set to ${what} in the range that are still ${what} now.`,
+  evaluate: async (args, ctx) => {
+    const regex = statusRegexFor(groups);
+    const rows = await firstStatusChangeLeads(args, ctx, `sales:${id}`, regex);
+    const ids = rows.map((r) => r.id).filter((x) => mongoose.isValidObjectId(String(x)));
+    const now = ids.length ? await collection('leads').find({ _id: { $in: ids.map((x) => new mongoose.Types.ObjectId(String(x))) },
+      fe_lead_status: regex }).project({ _id: 1 }).toArray() : [];
+    const still = new Set(now.map((l) => String(l._id)));
+    return { rows: rows.filter((r) => still.has(String(r.id))) };
+  },
+});
+
 // Desk Log visits checked in during the range (lead filters apply to the visit's lead), one row per visit: id = the
 // visit, lead_id = its lead (the Leads drill-down lists the leads).
 export async function deskVisits(args, ctx) {
@@ -42,11 +58,11 @@ export async function deskVisits(args, ctx) {
     return rows.map((r, i) => {
       const v = withLead[i];
       return { ...r, id: String(v._id), checked_in: localDateTime(v.checked_in_at, w.tz), stage: v.stage || '',
-        outcome: v.outcome || '', unsold_reason: v.unsold_reason || '', _open_minutes: v.outcome ? null
+        outcome: v.outcome || '', unsold_reason: reasonLabel(v.unsold_reason) || '', _open_minutes: v.outcome ? null
           : minutesInStage(v, ctx.now || new Date()),
         _reached: Object.fromEntries([...stageTimes(v)].map(([stage, d]) => [stage, d.getTime()])),
         _appraisal: appraisalVisits(v, w.tz),
-        _g: { ...r._g, outcome: v.outcome || 'Open', reason: v.unsold_reason || 'None', stage: v.stage || 'No stage' } };
+        _g: { ...r._g, outcome: v.outcome || 'Open', reason: reasonLabel(v.unsold_reason) || 'None', stage: v.stage || 'No stage' } };
     });
   });
 }
@@ -190,4 +206,6 @@ export const SALES_KPIS = [
   proxy('sales.proxy_action_required', 'Dealership Action Required (proxy)', ['ESCALATED'],
     'Dealership Action Required'),
   proxy('sales.proxy_closed_lost', 'Closed lost (proxy)', ['CLOSED_LOST'], 'Closed - Lost'),
+  stillIn('sales.still_sold_pending', 'Sold Pending (still pending)', ['SOLD_PENDING'], 'Sold Pending'),
+  stillIn('sales.still_closed_lost', 'Closed Lost (still closed)', ['CLOSED_LOST'], 'Closed - Lost'),
 ];

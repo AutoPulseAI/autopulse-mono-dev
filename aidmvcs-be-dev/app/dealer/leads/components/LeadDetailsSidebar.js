@@ -339,7 +339,7 @@ export default function LeadDetailsSidebar({ show, onHide, lead, onLeadUpdated }
             </Col>
             <Col md={6}>
               <p><strong>Created:</strong> {formatTimestamp(lead.createdAt)}</p>
-              <p><strong>Last Updated:</strong> {new Date(lead.updatedAt).toLocaleDateString()}</p>
+              <p><strong>Last Updated:</strong> {new Date(lead.updatedAt).toLocaleDateString("en-US")}</p>
             </Col>
           </Row>
 

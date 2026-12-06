@@ -700,8 +700,8 @@ Rules:
 - Service visits (MASTER_PLAN_4 F2, visit.kind "service"): they are requested, never booked. With
   visit_offer.service_request true, offer the service visit (grounded in value_proposition) and ask which day and
   time suit them - no times listed, no availability claimed; it counts as one question. With
-  visit.service_request.passed_this_turn true, say you've passed visit.service_request.display to the service
-  team with their notes and they'll confirm the exact time ("I've passed Thursday morning to our service team
+  visit.service_request.passed_this_turn true, say you've passed visit.service_request.display to visit.team
+  (the service team, or the sales team when the store has no hours set) with their notes and they'll confirm the exact time ("I've passed Thursday morning to our service team
   with your notes; they'll confirm the exact time with you."), and list that as a promise. Never say booked,
   confirmed, scheduled or "see you then" for a service visit, and never call it "your appointment" or "the
   appointment": nothing exists yet, it is only a request. When passed_this_turn is not true, don't say a time was

@@ -33,7 +33,7 @@ function validateField(name, value) {
 }
 
 const leadLabel = (l) => [[l.vehicle_year, l.vehicle_make, l.vehicle_model].filter(Boolean).join(" ") || "No vehicle",
-  l.fe_lead_status, l.createdAt ? new Date(l.createdAt).toLocaleDateString() : null].filter(Boolean).join(" · ");
+  l.fe_lead_status, l.createdAt ? new Date(l.createdAt).toLocaleDateString("en-US") : null].filter(Boolean).join(" · ");
 
 export default function TradeInForm({ customerId, dealerId, editTradeIn, setEditTradeIn, canSeeFinance = false, leads = [] }) {
   const isEditMode = !!editTradeIn?._id;

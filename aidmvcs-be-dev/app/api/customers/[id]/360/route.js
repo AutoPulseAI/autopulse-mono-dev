@@ -187,6 +187,16 @@ export async function GET(req, { params }) {
       console.error("[activity] timeline build failed", { customer_id: String(customer._id), error: error?.message });
     }
 
+    let reassigned = {};
+    try {
+      const rows = await ActivityLog.aggregate([
+        { $match: { lead_id: { $in: leads.map((l) => new mongoose.Types.ObjectId(String(l._id))) }, action: "lead_reassigned" } },
+        { $group: { _id: "$lead_id", n: { $sum: 1 } } }]);
+      reassigned = Object.fromEntries(rows.map((r) => [String(r._id), r.n]));
+    } catch (error) {
+      console.error("[customer360] reassignment count failed", { customer_id: String(customer._id), error: error?.message });
+    }
+
     // Sales and service bookings of this customer's leads, for the Appointments tab (SOW D2).
     let bookings = [];
     try {
@@ -214,6 +224,7 @@ export async function GET(req, { params }) {
         value_snapshot: valueSnapshot,
         overview: overviewFeed,
         activity,
+        reassigned,
         leads,
         deals: deals.map((deal) => ({
           ...deal,

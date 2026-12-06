@@ -14,6 +14,7 @@ import mongoose from "mongoose";
 import { callTaskResolution } from "@lib/ai/aiCallOutcome.js";
 import { aiServiceError, callAiService, jsonError, requireDealerSession, staffName } from "../../_lib/dealerAi";
 import { canDismissTasks, DISMISS_TASKS } from "@lib/taskPermission";
+import { markWrongNumber } from "@lib/wrongNumber";
 
 export async function POST(req, { params }) {
   const { id } = await params;
@@ -37,10 +38,13 @@ export async function POST(req, { params }) {
     if (!back.ok) return aiServiceError(back, "That call task was not found.");
     return NextResponse.json(back.body);
   }
-  const built = callTaskResolution(body, { dealerId: session.dealerId, by: await staffName(session.user) });
+  const built = callTaskResolution(body, { dealerId: session.dealerId, by: await staffName(session.user), byId: session.user?._id });
   if (built.error) return jsonError(built.error, built.status);
 
   const result = await callAiService(`/v1/call-tasks/${id}/${built.action}`, { method: "POST", body: built.body });
   if (!result.ok) return aiServiceError(result, "That call task was not found.");
+  if (built.action === "complete" && (body.outcome === "wrong_number" || body.lead_outcome === "wrong_number") && result.body?.lead_id) {
+    await markWrongNumber({ leadId: result.body.lead_id, phone: result.body.phone || null, byName: await staffName(session.user) }).catch(() => null);
+  }
   return NextResponse.json(result.body);
 }

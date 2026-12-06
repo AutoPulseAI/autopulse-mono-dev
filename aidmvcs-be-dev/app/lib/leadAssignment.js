@@ -225,6 +225,10 @@ export async function moveLead({ lead, to, from, kind, why, rule = null, batchId
   const res = await Lead.updateOne({ _id: lead._id, assigned_to: from ? new mongoose.Types.ObjectId(from._id) : lead.assigned_to ?? null },
     to ? { $set: { assigned_to: new mongoose.Types.ObjectId(to._id) } } : { $set: { assigned_to: null } });
   if (!res.modifiedCount) return false;
+  if (!['service', 'parts'].includes(lead.department)) {
+    await Lead.updateOne({ _id: lead._id, bdc_agent: { $in: [null, ...(from?._id ? [new mongoose.Types.ObjectId(from._id)] : [])] } },
+      to ? { $set: { bdc_agent: new mongoose.Types.ObjectId(to._id) } } : { $unset: { bdc_agent: 1 } });
+  }
   await AssignmentEvent.create({ dealer_id: dealerId, lead_id: lead._id, lead_name: leadName(lead), kind, from_id: from?._id || null, from_name: from?.name || null,
     to_id: to?._id || null, to_name: to?.name || 'Bucket', rule_id: rule?._id || null, rule_name: rule?.name || null, method: rule?.method || null, why, batch_id: batchId, by_name: byName });
   await logActivity({ dealer_id: dealerId, lead_id: lead._id, customer_id: lead.customer_id || null, actor_type: byName ? 'staff' : 'system', actor_name: byName,

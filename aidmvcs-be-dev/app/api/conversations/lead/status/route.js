@@ -299,6 +299,7 @@ export async function PUT(request) {
       statusChangedAt: new Date(),
       // Who set the status now (the AI writes 'ai', app/lib/ai/aiDnd.js; Reports read it, kpis/common.js).
       status_source: 'staff',
+      closed_reason: null,
     };
     if (manager_outcome) {
       // The visit ends at its outcome: the lead shows "Sold Pending" / "Sold Delivered" / "Unsold" from now on.
@@ -311,6 +312,8 @@ export async function PUT(request) {
       // G-017-023: the Desk Log's unsold reason, kept on the lead (null when there is none or it isn't Unsold).
       updateDoc.unsold_reason = manager_outcome === 'Unsold' && UNSOLD_REASONS_FOR_AI.includes(unsold_reason)
         ? unsold_reason : null;
+    } else {
+      updateDoc.unsold_reason = status === 'DND' && unsold_reason === 'DND' ? 'DND' : null;
     }
 
     if ((manager_outcome || status) === 'Sold Pending') {
@@ -472,7 +475,7 @@ export async function PUT(request) {
     if (updated && !from_desk_log && String(originalLead?.fe_lead_status || '') !== String(updated.fe_lead_status || '')) {
       const { syncDeskLogFromLead } = await import('@lib/deskLog/sync');
       await syncDeskLogFromLead({ leadId: updated._id, status: updated.fe_lead_status, unsoldReason: updateDoc.unsold_reason,
-        via: 'leads_page', actorId: messageBy, actorName });
+        previousStatus: originalLead?.fe_lead_status || null, via: 'leads_page', actorId: messageBy, actorName });
     }
 
     // Create appointment reminders if booking was created/updated
@@ -529,6 +532,11 @@ export async function PUT(request) {
     // now, so the AI stops replying to it (MASTER_PLAN_1 Stage 11). Never throws.
     await notifyAiOfStaffStatus({ leadId: id, dealerId: updated.dealer_id, status, managerOutcome: manager_outcome,
       unsoldReason: unsold_reason, followUpAt: follow_up_at });
+    if (updated && ['Sold Pending', 'Sold Delivered'].includes(updated.fe_lead_status)
+      && !['Sold Pending', 'Sold Delivered'].includes(originalLead?.fe_lead_status)) {
+      const { closeOtherSalesLeads } = await import('@lib/soldOtherLeads');
+      await closeOtherSalesLeads({ lead: updated, actorName, actorId: messageBy }).catch(() => null);
+    }
 
     return NextResponse.json({ lead: updated }, { status: 200 });
   } catch (err) {

@@ -1,5 +1,6 @@
 "use client";
 import { customerLeadHref } from "../../utils/leadProfileLink";
+import { leadStatusLabel } from "@lib/statusLabels";
 import { forwardRef, useImperativeHandle, useState, useEffect, Suspense, useCallback, useRef } from "react";
 import { formatTimestamp } from "../../../utils/dateUtils";
 import { Button, ListGroup, Row, Col, Offcanvas, Form, Alert, Badge, Pagination, Spinner } from "react-bootstrap";
@@ -177,26 +178,72 @@ const LeadListContent = forwardRef(({ setEditLead, onLeadSelected, activeLeadId,
     fetchStaffList();
   }, [activeEntity?.id, fetchStaffList]);
 
+  const buildQuery = (page, limit) => {
+    let queryParams = `dealer_id=${activeEntity.id}&page=${page}&limit=${limit}&booking_status=1`;
+    if (assignmentFilter && assignmentFilter !== 'all') queryParams += `&assignment=${assignmentFilter}`;
+    if (typeFilter !== 'all') queryParams += `&appointment_type=${typeFilter}`;
+    if (filters.name) queryParams += `&name=${encodeURIComponent(filters.name)}`;
+    if (filters.email) queryParams += `&email=${encodeURIComponent(filters.email)}`;
+    if (filters.phone) queryParams += `&phone=${encodeURIComponent(filters.phone)}`;
+    queryParams += appointmentDateParams(filters.dateRange);
+    queryParams += cardFilter;
+    return queryParams;
+  };
+
+  const exportRows = async () => {
+    const res = await fetch(`/api/leads?${buildQuery(1, 2000)}`, { headers: { Authorization: `Bearer ${localStorage.getItem('dealertoken')}` } });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Could not load the appointments');
+    return (data.data || []).map((l) => {
+      const at = l.booking?.booking_date ? new Date(l.booking.booking_date) : null;
+      return {
+        Name: l.name || '', Email: l.email || '', Phone: l.phone || '',
+        'Appt. Date': at && !Number.isNaN(at.getTime()) ? at.toLocaleDateString('en-US', { timeZone: dealerTimezone }) : 'Date Flexible',
+        'Appt. Time': l.booking?.booking_time || 'Time Flexible', Type: l.appointment_type === 'service' ? 'Service' : 'Sales',
+        Salesperson: staffName(l.salesperson) || '', 'BDC Agent': staffName(l.bdc_agent) || '',
+        Status: leadStatusLabel(l) || l.fe_lead_status || '',
+      };
+    });
+  };
+
+  const downloadCsv = async () => {
+    try {
+      const rows = await exportRows();
+      const cols = rows.length ? Object.keys(rows[0]) : ['Name'];
+      const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = [cols.map(cell).join(','), ...rows.map((r) => cols.map((c) => cell(r[c])).join(','))].join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = `appointments-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch (e) {
+      showAlert(e.message, 'danger');
+    }
+  };
+
+  const printList = async () => {
+    try {
+      const rows = await exportRows();
+      const cols = rows.length ? Object.keys(rows[0]) : ['Name'];
+      const esc = (v) => String(v ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+      const w = window.open('', '_blank');
+      if (!w) return;
+      w.document.write(`<html><head><title>Appointments</title><style>body{font-family:sans-serif;font-size:12px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:4px 6px;text-align:left}</style></head><body><h3>Appointments (${rows.length})</h3><table><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${cols.map((c) => `<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`);
+      w.document.close();
+      w.focus();
+      w.print();
+    } catch (e) {
+      showAlert(e.message, 'danger');
+    }
+  };
+
   // Helper function to fetch leads for a specific page
   const fetchLeadsForPage = useCallback(async (page, { silent = false } = {}) => {
     try {
       if (!silent) setLoading(true);
 
-      // Build query parameters including page
-      let queryParams = `dealer_id=${activeEntity.id}&page=${page}&limit=${pagination.itemsPerPage}&booking_status=1`;
-
-      // Add assignment filter (only when not 'all')
-      if (assignmentFilter && assignmentFilter !== 'all') {
-        queryParams += `&assignment=${assignmentFilter}`;
-      }
-      if (typeFilter !== 'all') queryParams += `&appointment_type=${typeFilter}`;
-
-      // Add filters to query
-      if (filters.name) queryParams += `&name=${encodeURIComponent(filters.name)}`;
-      if (filters.email) queryParams += `&email=${encodeURIComponent(filters.email)}`;
-      if (filters.phone) queryParams += `&phone=${encodeURIComponent(filters.phone)}`;
-      queryParams += appointmentDateParams(filters.dateRange);
-      queryParams += cardFilter;
+      const queryParams = buildQuery(page, pagination.itemsPerPage);
 
       const token = localStorage.getItem('dealertoken');
       const res = await fetch(`/api/leads?${queryParams}`, {
@@ -337,11 +384,10 @@ const LeadListContent = forwardRef(({ setEditLead, onLeadSelected, activeLeadId,
     };
     setFilters(newFilters);
     
-    // Update URL
-    const params = new URLSearchParams();
-    if (inputValues.name) params.set('name', inputValues.name);
-    if (inputValues.email) params.set('email', inputValues.email);
-    if (inputValues.phone) params.set('phone', inputValues.phone);
+    const params = new URLSearchParams(window.location.search);
+    for (const k of ['name', 'email', 'phone']) {
+      if (inputValues[k]) params.set(k, inputValues[k]); else params.delete(k);
+    }
     if (filters.dateRange.startDate) params.set('startDate', filters.dateRange.startDate.toISOString());
     if (filters.dateRange.endDate) params.set('endDate', filters.dateRange.endDate.toISOString());
     params.set('page', 1);
@@ -725,13 +771,15 @@ const LeadListContent = forwardRef(({ setEditLead, onLeadSelected, activeLeadId,
     }
   };
 
-  const handleAssignmentChange = async (leadId, assignedToId) => {
+  const staffName = (id) => (id ? staffList.find((x) => String(x._id) === String(id?._id || id))?.name || id?.name || null : null);
+
+  const handleAssignmentChange = async (leadId, assignedToId, field = 'salesperson') => {
     const token = localStorage.getItem('dealertoken');
     try {
       const response = await fetch(`/api/leads/${leadId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ assigned_to: assignedToId || null })
+        body: JSON.stringify({ [field]: assignedToId || null })
       });
 
       if (response.ok) {
@@ -1071,6 +1119,10 @@ const LeadListContent = forwardRef(({ setEditLead, onLeadSelected, activeLeadId,
                 <h3 className="w_card_title mb-0 me-2">
                   Appointment List
                 </h3>
+                <div className="d-flex gap-1 my-1">
+                  <Button size="sm" variant="outline-custom" onClick={downloadCsv}><i className="fa-solid fa-download me-1" />CSV</Button>
+                  <Button size="sm" variant="outline-custom" onClick={printList}><i className="fa-solid fa-print me-1" />Print</Button>
+                </div>
                 <p className="mb-0">
                   {pagination.totalItems !== undefined && (
                       <small className="text-muted fw-normal">
@@ -1168,7 +1220,7 @@ const LeadListContent = forwardRef(({ setEditLead, onLeadSelected, activeLeadId,
                       <p className="label"><small>Appt. Time</small></p>
                     </Col>
                     <Col xl={2} lg={2} sm={2} xs={12}>
-                      <p className="label"><small>Assigned To</small></p>
+                      <p className="label"><small>Salesperson / BDC Agent</small></p>
                     </Col>
                   </Row>
                 </Col>
@@ -1211,7 +1263,7 @@ const LeadListContent = forwardRef(({ setEditLead, onLeadSelected, activeLeadId,
                             <Form.Select
                               size="sm"
                               value={lead.assigned_to?._id || ''}
-                              onChange={(e) => handleAssignmentChange(lead._id, e.target.value)}
+                              onChange={(e) => handleAssignmentChange(lead._id, e.target.value, 'assigned_to')}
                               onClick={(e) => e.stopPropagation()}
                             >
                               <option value="">Unassigned</option>
@@ -1265,7 +1317,7 @@ const LeadListContent = forwardRef(({ setEditLead, onLeadSelected, activeLeadId,
                               {(() => {
                                 try {
                                   const date = new Date(lead.booking?.booking_date);
-                                  return isNaN(date.getTime()) ? 'Date Flexible' : date.toLocaleDateString();
+                                  return isNaN(date.getTime()) ? 'Date Flexible' : date.toLocaleDateString('en-US', { timeZone: dealerTimezone });
                                 } catch {
                                   return 'Date Flexible';
                                 }
@@ -1317,26 +1369,29 @@ const LeadListContent = forwardRef(({ setEditLead, onLeadSelected, activeLeadId,
                         </Col>
                         <Col xl={2} lg={2} sm={2} xs={12}>
                           <div className="w_card_list_box_label">
-                            <p className="label"><small>Assigned To:</small></p>
+                            <p className="label"><small>Salesperson / BDC Agent:</small></p>
                             {canAssignLeads ? (
-                              <Form.Select
-                                size="sm"
-                                value={lead.assigned_to?._id || ''}
-                                onChange={(e) => handleAssignmentChange(lead._id, e.target.value)}
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <option value="">Unassigned</option>
-                                {staffList.map(staff => (
-                                  <option key={staff._id} value={staff._id}>
-                                    {staff.name}
-                                  </option>
-                                ))}
-                              </Form.Select>
+                              <>
+                                <Form.Select size="sm" className="mb-1" aria-label="Salesperson" title="Salesperson"
+                                  value={String(lead.salesperson?._id || lead.salesperson || '')}
+                                  onChange={(e) => handleAssignmentChange(lead._id, e.target.value, 'salesperson')}
+                                  onClick={(e) => e.stopPropagation()}>
+                                  <option value="">Sales: Unassigned</option>
+                                  {staffList.map((staff) => <option key={staff._id} value={staff._id}>Sales: {staff.name}</option>)}
+                                </Form.Select>
+                                <Form.Select size="sm" aria-label="BDC Agent" title="BDC Agent"
+                                  value={String(lead.bdc_agent?._id || lead.bdc_agent || '')}
+                                  onChange={(e) => handleAssignmentChange(lead._id, e.target.value, 'bdc_agent')}
+                                  onClick={(e) => e.stopPropagation()}>
+                                  <option value="">BDC: Unassigned</option>
+                                  {staffList.map((staff) => <option key={staff._id} value={staff._id}>BDC: {staff.name}</option>)}
+                                </Form.Select>
+                              </>
                             ) : (
-                              <div className="w_card_list_box_label">
-                                <p className="label"><small>Assigned:</small></p>
-                                <p className="text-truncate">{lead.assigned_to?.name || "Unassigned"}</p>
-                              </div>
+                              <>
+                                <p className="text-truncate mb-0">Sales: {staffName(lead.salesperson) || "Unassigned"}</p>
+                                <p className="text-truncate">BDC: {staffName(lead.bdc_agent) || "Unassigned"}</p>
+                              </>
                             )}
                             </div>
                         </Col>

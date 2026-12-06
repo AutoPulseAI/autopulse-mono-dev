@@ -17,6 +17,9 @@ export const UNSOLD_REASONS = Object.freeze({
   CAR_FINDER: 'Car Finder',
 });
 
+export const REASON_LABELS = Object.freeze({ DND: 'Angry DND', 'Future Follow-Up': 'Thinking Follow-Up' });
+export const reasonLabel = (reason) => (reason ? REASON_LABELS[reason] || reason : reason);
+
 export const DEPARTMENTS = Object.freeze(['sales', 'service']);
 
 // Stalled: open and in the same stage (or without one) for this long. Shown on the manager view.

@@ -14,7 +14,7 @@ const WHO = { ai: "AI", staff: "Staff", customer: "Customer (booking page)", sys
 const when = (d) => (d ? new Date(d).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric",
   hour: "numeric", minute: "2-digit" }) : "");
 const slot = (v) => (v && (v.date || v.time) ? `${v.date || ""} ${v.time || ""}`.trim() : "");
-const day = (d) => (d ? new Date(d).toLocaleDateString() : "Date flexible");
+const day = (d) => (d ? new Date(d).toLocaleDateString("en-US") : "Date flexible");
 
 function detail(h) {
   if (h.action === "rescheduled" || h.action === "reverted") {

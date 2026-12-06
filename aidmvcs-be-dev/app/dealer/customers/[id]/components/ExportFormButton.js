@@ -4,7 +4,7 @@ import { Alert, Badge, Button, Form, Modal, Spinner, Table } from "react-bootstr
 
 const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("dealertoken")}` });
 const leadLabel = (l) => [[l.vehicle_year, l.vehicle_make, l.vehicle_model].filter(Boolean).join(" ") || "No vehicle",
-  l.fe_lead_status, l.createdAt ? new Date(l.createdAt).toLocaleDateString() : null].filter(Boolean).join(" · ");
+  l.fe_lead_status, l.createdAt ? new Date(l.createdAt).toLocaleDateString("en-US") : null].filter(Boolean).join(" · ");
 
 export default function ExportFormButton({ customerId, dealerId, asTool = false, onMessage, pill = null, leadId = null }) {
   const [picking, setPicking] = useState(false);

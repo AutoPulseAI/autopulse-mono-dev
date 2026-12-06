@@ -107,7 +107,7 @@ export default function TradeInTab({ customerId }) {
   }, [activeEntity?.id, customerId, loadingParent]);
   const leadOf = (id) => leads.find((l) => String(l._id) === String(id));
   const leadText = (l) => [[l.vehicle_year, l.vehicle_make, l.vehicle_model].filter(Boolean).join(" ") || "Lead",
-    l.createdAt ? new Date(l.createdAt).toLocaleDateString() : null].filter(Boolean).join(" · ");
+    l.createdAt ? new Date(l.createdAt).toLocaleDateString("en-US") : null].filter(Boolean).join(" · ");
 
   // Land on the most-recent trade-in's detail instead of making the dealer
   // expand the accordion themselves - fires once, guarded by a ref (not

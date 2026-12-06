@@ -1,5 +1,5 @@
 // Colours and labels for the Desk Log screen (Betsy's design).
-import { UNSOLD_REASONS } from "../../../lib/deskLog/constants";
+import { UNSOLD_REASONS, reasonLabel } from "../../../lib/deskLog/constants";
 
 // Betsy's colour coding (her Desk Log design, SOW v6 Appendix B1; 13 Nov 2026 meeting: "the colour coding is
 // functional ... they can just glance and know what's going on"). Each stage, outcome, lead type and headline card
@@ -38,7 +38,7 @@ export const OUTCOME_CHOICES = [
   ...[UNSOLD_REASONS.NEGATIVE_EQUITY, UNSOLD_REASONS.DND, UNSOLD_REASONS.PRICE_PAYMENT, UNSOLD_REASONS.CREDIT,
     UNSOLD_REASONS.HOT, UNSOLD_REASONS.FUTURE_FOLLOW_UP, UNSOLD_REASONS.CAR_FINDER,
   ].map((reason) => ({ value: `UNSOLD|${reason}`, outcome: "UNSOLD", reason,
-    label: `UNSOLD ${reason === UNSOLD_REASONS.FUTURE_FOLLOW_UP ? "FUTURE F/U" : reason.toUpperCase()}`,
+    label: `UNSOLD ${reasonLabel(reason).toUpperCase()}`,
     style: REASON_STYLE[reason] })),
 ];
 export const NO_OUTCOME_STYLE = { backgroundColor: "#fff", color: "#6c757d", border: "1px dashed #ced4da" };
@@ -70,7 +70,7 @@ export const choiceOf = (row) => OUTCOME_CHOICES.find((c) => c.outcome === row.o
 export function outcomeEffect(choice) {
   if (!choice) return "";
   if (choice.reason === UNSOLD_REASONS.DND) {
-    return 'The lead becomes "Opt-Out": the AI and the automatic follow-ups stop messaging this customer.';
+    return 'The lead becomes "Unsold - Angry DND": the AI and the automatic follow-ups stop messaging this customer.';
   }
   const status = { "SOLD PENDING": "Sold Pending", "SOLD DELIVERED": "Sold - Delivered", UNSOLD: "Unsold" }[choice.outcome];
   if (choice.outcome === "UNSOLD" && choice.reason) {

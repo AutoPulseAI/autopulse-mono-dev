@@ -7,6 +7,7 @@ import useAutosave, { SaveStatus } from "../../../hooks/useAutosave";
 import { Alert, Button, Form, Modal, Spinner } from "react-bootstrap";
 import moment from "moment-timezone";
 import { deskLogEntry, deskLogUpdate } from "../deskLogApi";
+import { reasonLabel } from "../../../lib/deskLog/constants";
 
 const FIELD_LABEL = { checked_in: "Checked in", stage: "Stage", outcome: "Outcome", unsold_reason: "Unsold reason",
   salesperson_id: "Salesperson", sales_manager_id: "Sales manager", bdc_agent_id: "BDC agent",
@@ -54,6 +55,7 @@ export default function VisitModal({ id, name, staff, tz, onHide, onChanged }) {
     if (v == null || v === "") return "-";
     if (field.endsWith("_id")) return staffName(v) || "Staff";
     if (field === "checked_in" || field === "next_step_at") return moment(v).tz(tz).format("MMM D, h:mm A");
+    if (field === "unsold_reason") return reasonLabel(v);
     return String(v);
   };
 

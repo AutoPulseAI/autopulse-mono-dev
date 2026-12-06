@@ -928,7 +928,7 @@ export default function CampaignForm({ setEditCampaign, editCampaign, onCancel, 
                       {formData.scheduled_date && (
                         <p className="mb-md-2 mb-1">
                           <strong>Scheduled:</strong>{" "}
-                          {new Date(formData.scheduled_date).toLocaleDateString()}
+                          {new Date(formData.scheduled_date).toLocaleDateString("en-US")}
                           {formData.scheduled_time && ` at ${formData.scheduled_time}`}
                           {utcScheduledDate && formData.scheduled_date && formData.scheduled_time && (
                             <>

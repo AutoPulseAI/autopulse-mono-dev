@@ -82,7 +82,7 @@ export async function POST(req) {
     } else {
       if (!mongoose.isValidObjectId(String(body.lead_id || ''))) return json({ message: 'Pick the customer' }, 400);
       lead = await Lead.findOne({ _id: body.lead_id, dealer_id: { $in: dealerForms(dealerId) } })
-        .select('dealer_id customer_id fe_lead_status assigned_to manager bdc_agent vehicle_year vehicle_make vehicle_model vin department').lean();
+        .select('dealer_id customer_id fe_lead_status assigned_to salesperson manager bdc_agent vehicle_year vehicle_make vehicle_model vin department').lean();
       if (!lead) return json({ message: 'Customer not found' }, 404);
     }
     // Filled from the lead (vehicle of interest, its BDC owner) and its latest open trade-in, unless sent.
@@ -119,6 +119,9 @@ export async function POST(req) {
     const entry = await DeskLogEntry.create(doc);
     const picked = Object.fromEntries(Object.keys(LEAD_FIELD).filter((k) => body[k] !== undefined
       && String(body[k] || '') !== String(lead[LEAD_FIELD[k]] || '')).map((k) => [k, body[k]]));
+    if (!('salesperson_id' in picked) && lead.salesperson && String(lead.assigned_to || '') !== String(lead.salesperson)) {
+      picked.salesperson_id = String(lead.salesperson);
+    }
     if (Object.keys(picked).length) {
       const headers = new Headers({ 'content-type': 'application/json' });
       for (const h of ['authorization', 'cookie']) if (req.headers.get(h)) headers.set(h, req.headers.get(h));

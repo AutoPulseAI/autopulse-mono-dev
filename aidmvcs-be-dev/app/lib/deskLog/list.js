@@ -67,7 +67,7 @@ export async function deskLogList({ dealerId, tz, from, to, view = 'all', q = ''
   const leads = new Map((await Lead.find({ _id: { $in: entries.map((e) => e.lead_id) },
     dealer_id: { $in: dealerForms(dealerId) } })
     .select('name email phone contact_type lead_source source sub_source fe_lead_status customer_id vin appointment_showed_at booking.booking_at '
-      + 'assigned_to manager bdc_agent vehicle_year vehicle_make vehicle_model statusChangedAt unsold_reason')
+      + 'assigned_to salesperson manager bdc_agent vehicle_year vehicle_make vehicle_model statusChangedAt unsold_reason')
     .lean()).map((l) => [String(l._id), l]));
   // 18 Nov 2026 - one value everywhere, read where it lives:
   //   trade: the lead's / customer's open trade-in now (unless it was changed on this visit);
@@ -92,7 +92,7 @@ export async function deskLogList({ dealerId, tz, from, to, view = 'all', q = ''
     { lead_id: { $in: entries.map((e) => String(e.lead_id)) }, status: 'handoff' },
     { projection: { lead_id: 1, status_reason: 1, status_at: 1 } }).toArray()).map((s) => [String(s.lead_id), s]));
   const names = await staffNames([...entries.flatMap((e) => [e.salesperson_id, e.sales_manager_id,
-    ...(e.notes || []).map((n) => n.by)]), ...[...leads.values()].flatMap((l) => [l.assigned_to, l.manager, l.bdc_agent])].filter(Boolean).map(String), {});
+    ...(e.notes || []).map((n) => n.by)]), ...[...leads.values()].flatMap((l) => [l.salesperson, l.manager, l.bdc_agent])].filter(Boolean).map(String), {});
   const name = (id) => (id ? names.get(String(id)) || null : null);
 
   const rows = [];
@@ -130,7 +130,7 @@ export async function deskLogList({ dealerId, tz, from, to, view = 'all', q = ''
       lead_status_label: leadStatusLabel(lead) || null,
       department: e.department, checked_in_at: e.checked_in_at, stock_number: e.stock_number || null,
       vehicle, trade, created_via: e.created_via || 'desk_log',
-      salesperson_id: lead.assigned_to ? String(lead.assigned_to) : null, salesperson: name(lead.assigned_to),
+      salesperson_id: lead.salesperson ? String(lead.salesperson) : null, salesperson: name(lead.salesperson),
       sales_manager_id: lead.manager ? String(lead.manager) : null, sales_manager: name(lead.manager),
       bdc_agent_id: lead.bdc_agent ? String(lead.bdc_agent) : null, bdc_agent: name(lead.bdc_agent),
       stage: e.stage || null, stage_at: e.stage_at || null, outcome: e.outcome || fromLead?.outcome || null,

@@ -21,6 +21,8 @@ export const STATUS_LABELS = Object.freeze({
   'Contacted': 'Customer Replied',
 });
 
+const UNSOLD_LABELS = Object.freeze({ DND: 'Angry DND', 'Future Follow-Up': 'Thinking Follow-Up' });
+
 export function statusLabel(status) {
   return STATUS_LABELS[status] || status;
 }
@@ -35,5 +37,8 @@ export function leadStatusLabel(lead) {
   if (showed && ['Appointment Booked', 'No Show'].includes(status) && (!bookedFor || bookedFor <= showed + 12 * 3600000)) {
     return 'Appointment Showed';
   }
+  if (status === 'Unsold' && lead?.unsold_reason) return `Unsold - ${UNSOLD_LABELS[lead.unsold_reason] || lead.unsold_reason}`;
+  if (status === 'DND' && lead?.unsold_reason === 'DND') return 'Unsold - Angry DND';
+  if (status === 'Closed - Lost' && lead?.closed_reason) return `Closed Lost (${lead.closed_reason})`;
   return statusLabel(status);
 }

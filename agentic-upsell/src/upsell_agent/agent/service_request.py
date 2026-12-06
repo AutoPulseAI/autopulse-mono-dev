@@ -204,7 +204,8 @@ def plan(*, profile: Profile, extraction: dict[str, Any], conversation: Conversa
     """Decide's visit step for a service visit (instead of booking_tool):
     (visit context for Compose/Guard, the VisitOfferPlan)."""
     record = conversation.visit or VisitState()
-    visit_ctx: dict[str, Any] = {"kind": "service", "status": None, "display": None, "just_booked": False,
+    team = "service team" if is_service_visit(profile) else "sales team"
+    visit_ctx: dict[str, Any] = {"kind": "service", "team": team, "status": None, "display": None, "just_booked": False,
                                  "stopped": record.stopped, "ask_contact": None}
     declined = visit_declines(extraction)
     wanted = visit_wants(extraction)
@@ -215,9 +216,9 @@ def plan(*, profile: Profile, extraction: dict[str, Any], conversation: Conversa
 
     if preference and (asked or wanted or changing):
         request = {**preference, **take_notes(profile, customer_texts), "customer_words": (text or "").strip()[:200],
-                   "at": now.isoformat()}
+                   "at": now.isoformat(), "team": team}
         verb = "moved" if record.service_request else "passed"
-        why = (f"Service visit {verb}: the customer asked for {preference['display']}. Passed to the service team "
+        why = (f"Service visit {verb}: the customer asked for {preference['display']}. Passed to the {team} "
                "with notes; no booking (MASTER_PLAN_4 F2, next SOW books it).")
         new_record = record.model_copy(update={"service_ask": False, "service_request": request, "offered_times": [],
                                                "held_over": 0, "why": why})
@@ -248,7 +249,7 @@ def invalid_wording(visit: dict[str, Any], draft: dict[str, Any]) -> list[str]:
         text = str(draft.get(key) or "")
         if _APPOINTMENT_CLAIM.search(text):
             violations.append(f"the {name} names an appointment, but a service visit is only a request - nothing is "
-                              "booked; say the request was passed to the service team")
+                              f"booked; say the request was passed to the {visit.get('team') or 'service team'}")
         elif _CONFIRMED_WORDING.search(text):
             violations.append(f"the {name} says the service visit is booked/confirmed, but service visits are only "
                               "requested - the team confirms the time")
@@ -266,7 +267,8 @@ async def notify_team(db: DealerScopedDatabase, platform: Any, *, dealer_id: str
     request = (decision.get("visit") or {}).get("service_request") or {}
     if not lead_id or not request.get("passed_this_turn"):
         return None
-    text = ("Service visit request" + (" (changed)" if request.get("changed") else "") + ": "
+    label = "Sales visit request" if request.get("team") == "sales team" else "Service visit request"
+    text = (label + (" (changed)" if request.get("changed") else "") + ": "
             + notes_text(request) + " Not booked - please confirm the exact time with the customer.")
     now = clock.now()
     entry = {k: v for k, v in request.items() if k not in ("passed_this_turn",)}

@@ -32,6 +32,7 @@ const LEAD_OUTCOMES = [
   { value: "contact_no_action", label: "Spoke with them, no next step agreed", needsContact: true },
   { value: "no_contact", label: "Couldn't reach them", needsContact: false },
   { value: "wrong_number", label: "Wrong number - don't use it again", needsContact: false, onlyFor: "wrong_number" },
+  { value: "call_back", label: "Call them back on a date", needsContact: null },
   { value: "opted_out", label: "They asked us to stop contacting them", needsContact: null },
 ];
 const leadOutcomeLabel = (value) => LEAD_OUTCOMES.find((o) => o.value === value)?.label || value;
@@ -87,6 +88,7 @@ export default function CallOutcomeModal({ show, task, dealerId, onDone, onNotCa
       return "Pick the appointment date and time.";
     }
     if (form.leadOutcome === "specific_followup" && !form.followDate) return "Pick the follow-up date.";
+    if (form.leadOutcome === "call_back" && !form.followDate) return "Pick the call-back date.";
     if (connected && !form.notes.trim()) return "Write what you talked about, so the AI carries on from it.";
     return null;
   })();
@@ -101,6 +103,9 @@ export default function CallOutcomeModal({ show, task, dealerId, onDone, onNotCa
       parts.push(`Follow up on ${form.followDate}${form.followTime ? ` at ${form.followTime}` : ""} by `
         + `${CHANNEL_LABELS[form.followChannel] || form.followChannel} (${form.followOwner === "ai" ? "the AI" : "staff"})`
         + `${form.followNotes.trim() ? `: ${form.followNotes.trim()}` : "."}`);
+    }
+    if (form.leadOutcome === "call_back") {
+      parts.push(`Call back on ${form.followDate}${form.followTime ? ` at ${form.followTime}` : ""}${form.followNotes.trim() ? `: ${form.followNotes.trim()}` : "."}`);
     }
     if (form.leadOutcome === "opted_out" && form.optOutScope === "voice") parts.push("Calls only: texts and emails carry on.");
     if (form.notes.trim()) parts.push(`Notes: ${form.notes.trim()}`);
@@ -145,7 +150,7 @@ export default function CallOutcomeModal({ show, task, dealerId, onDone, onNotCa
       if (leadDealerId && task.lead_id) {
         await aiFetch("/api/conversations/notes", {
           method: "POST",
-          body: JSON.stringify({ lead_id: task.lead_id, dealer_id: leadDealerId, content: note, internal_use: true }),
+          body: JSON.stringify({ lead_id: task.lead_id, dealer_id: leadDealerId, content: note, internal_use: true, call: !dismissMode }),
         }).catch(() => null); // the call result still gets saved below
         if (!dismissMode && connected && form.notes.trim()) {
           await aiFetch("/api/conversations/notes", {
@@ -154,22 +159,29 @@ export default function CallOutcomeModal({ show, task, dealerId, onDone, onNotCa
           }).catch(() => null);
         }
       }
-      // 3. Close the call task in the AI service.
-      await aiFetch(`/api/dealer-ai/call-tasks/${task.id}`, {
-        method: "POST",
-        body: JSON.stringify(dismissMode
-          ? { action: "dismiss", note, dealer_id: dealerId }
-          : {
-            action: "complete", outcome: form.callOutcome, note, dealer_id: dealerId,
-            // What the call means for the lead reaches the AI (dated next step, cadence, invalid phone, consent).
-            lead_outcome: form.leadOutcome,
-            follow_up: form.leadOutcome === "specific_followup" ? {
-              date: form.followDate, time: form.followTime || null, channel: form.followChannel,
-              owner: form.followOwner, notes: form.followNotes.trim() || null,
-            } : null,
-            opt_out_scope: form.optOutScope,
-          }),
-      });
+      const resolution = {
+        action: "complete", outcome: form.callOutcome, note, dealer_id: task.id ? dealerId : leadDealerId,
+        lead_outcome: form.leadOutcome,
+        follow_up: form.leadOutcome === "specific_followup" ? {
+          date: form.followDate, time: form.followTime || null, channel: form.followChannel,
+          owner: form.followOwner, notes: form.followNotes.trim() || null,
+        } : form.leadOutcome === "call_back" ? {
+          date: form.followDate, time: form.followTime || null, channel: "voice", owner: "human",
+          notes: form.followNotes.trim() || null,
+        } : null,
+        opt_out_scope: form.optOutScope,
+      };
+      if (task.id) {
+        await aiFetch(`/api/dealer-ai/call-tasks/${task.id}`, {
+          method: "POST",
+          body: JSON.stringify(dismissMode ? { action: "dismiss", note, dealer_id: dealerId } : resolution),
+        });
+      } else {
+        await aiFetch("/api/dealer-ai/call-tasks/log", {
+          method: "POST",
+          body: JSON.stringify({ ...resolution, lead_id: task.lead_id, phone: task.phone || null }),
+        });
+      }
       onDone?.();
     } catch (err) {
       setError(err.message);
@@ -286,6 +298,24 @@ export default function CallOutcomeModal({ show, task, dealerId, onDone, onNotCa
               </Row>
             )}
 
+            {form.leadOutcome === "call_back" && (
+              <Row className="g-2 mb-3">
+                <Col sm={6}>
+                  <Form.Label>Call-back date</Form.Label>
+                  <Form.Control type="date" value={form.followDate} onChange={set("followDate")} />
+                </Col>
+                <Col sm={6}>
+                  <Form.Label>Time (optional)</Form.Label>
+                  <Form.Control type="time" value={form.followTime} onChange={set("followTime")} />
+                </Col>
+                <Col xs={12}>
+                  <Form.Label>Why (optional)</Form.Label>
+                  <Form.Control as="textarea" rows={2} value={form.followNotes} onChange={set("followNotes")} />
+                  <small className="text-secondary-light">One call task for you on that day. The status stays the same and the AI carries on.</small>
+                </Col>
+              </Row>
+            )}
+
             {form.leadOutcome === "opted_out" && (
               <>
                 <Form.Group className="mb-2">
@@ -323,7 +353,7 @@ export default function CallOutcomeModal({ show, task, dealerId, onDone, onNotCa
                 I didn&apos;t make the call
               </Button>
             )}
-            {canDismiss && (
+            {canDismiss && task.id && (
               <Button variant="link" className="px-0" onClick={() => setDismissMode(true)} disabled={saving}>
                 Won&apos;t call - dismiss
               </Button>

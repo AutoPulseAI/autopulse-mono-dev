@@ -40,6 +40,9 @@
         default: null
       },
       bdc_agent: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: undefined },
+      salesperson: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: undefined },
+      wrong_number: { type: Object, default: undefined },
+      closed_reason: { type: String, default: undefined },
       fi_manager: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: undefined },
       vehicle_status: { type: String, enum: ['available', 'in_transit', null], default: undefined },
       manager: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: undefined },
@@ -73,7 +76,10 @@
       const { chooseForNewLead } = await import('../lib/leadAssignment.js');
       const choice = await chooseForNewLead({ ...this.toObject(), _id: this._id });
       if (!choice) return;
-      if (choice.pick) this.set('assigned_to', new mongoose.Types.ObjectId(choice.pick._id));
+      if (choice.pick) {
+        this.set('assigned_to', new mongoose.Types.ObjectId(choice.pick._id));
+        if (choice.rule?.department !== 'service' && !this.get('bdc_agent')) this.set('bdc_agent', new mongoose.Types.ObjectId(choice.pick._id));
+      }
       this.$locals.assignment = choice;
     } catch { /* the lead is saved without an owner, in the Bucket */ }
   });

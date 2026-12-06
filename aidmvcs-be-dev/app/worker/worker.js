@@ -18,6 +18,7 @@ import { setupCustomerLinkWorker } from './customerLinkWorker.js';
 import { repairImportedLeadRowsOnce } from '../lib/repairs/importedLeadRows.js';
 import { repairMisfiledFeedCarsOnce } from '../lib/repairs/misfiledFeedCars.js';
 import { CHECK_EVERY_MS as NO_CONTACT_EVERY_MS, hourlyNoContactCheck } from '../lib/stuckNoContact.js';
+import { storeHoursCheck } from '../lib/storeHoursCheck.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -77,6 +78,14 @@ if (!onLiveDb) {
       await hourlyNoContactCheck();
     } catch (error) {
       console.error('[stuck-no-contact] hourly check failed', error?.message);
+    }
+  }, NO_CONTACT_EVERY_MS).unref?.();
+  setInterval(async () => {
+    try {
+      await dbConnect();
+      await storeHoursCheck();
+    } catch (error) {
+      console.error('[store-hours] check failed', error?.message);
     }
   }, NO_CONTACT_EVERY_MS).unref?.();
 }

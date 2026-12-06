@@ -19,7 +19,6 @@ import { peopleFromLead } from './people.js';
 
 const DAY = 864e5;
 const OPEN_VISIT_DAYS = 7;   // an open visit this recent is still "the" visit
-const LATEST_VISIT_DAYS = 60; // a Sold Pending visit this recent gets its delivery
 
 /** The visit outcome a lead status is, or null. ('Unsold' keeps the lead's unsold reason.) */
 export function outcomeForLeadStatus(status, unsoldReason = null) {
@@ -30,6 +29,8 @@ export function outcomeForLeadStatus(status, unsoldReason = null) {
 }
 
 const VISIT_STATUSES = Object.freeze(['Visited', 'Sold Pending', 'Sold Delivered', 'Unsold']);
+const SALE_STATUSES = Object.freeze(['Sold Pending', 'Sold Delivered', 'Unsold']);
+const UNDO_TO = Object.freeze(['Lead', 'Lead Not Contacted', 'Contacted - No Next Action', 'Contacted - Specific Follow-up']);
 
 const visitDepartment = (lead) => (['service', 'parts'].includes(lead?.department) ? 'service' : 'sales');
 
@@ -50,20 +51,27 @@ async function newVisit({ lead, at, via, actorId, actorName, outcome = null }) {
  * outcome. `status` is the lead's new status; `via` is 'leads_page' | 'appointments'.
  * @returns {Promise<null | { created: boolean, id: string, outcome: string|null }>}
  */
-export async function syncDeskLogFromLead({ leadId, status, unsoldReason = null, via = 'leads_page', actorId = null,
-  actorName = null, at = new Date(), logger = console }) {
+export async function syncDeskLogFromLead({ leadId, status, unsoldReason = null, previousStatus = null, via = 'leads_page',
+  actorId = null, actorName = null, at = new Date(), logger = console }) {
   try {
-    if (!VISIT_STATUSES.includes(status) && via !== 'appointments') return null;
-    const lead = await Lead.findById(leadId).select('dealer_id customer_id department assigned_to manager bdc_agent').lean();
+    const undo = UNDO_TO.includes(status) && SALE_STATUSES.includes(previousStatus);
+    if (!VISIT_STATUSES.includes(status) && via !== 'appointments' && !undo) return null;
+    const lead = await Lead.findById(leadId).select('dealer_id customer_id department assigned_to salesperson manager bdc_agent').lean();
     if (!lead) return null;
+    const latest = await DeskLogEntry.findOne({ lead_id: lead._id, is_deleted: { $ne: true } })
+      .sort({ checked_in_at: -1, _id: -1 }).lean();
+    if (undo) {
+      if (!latest?.outcome) return null;
+      const by = actorId && mongoose.isValidObjectId(String(actorId)) ? new mongoose.Types.ObjectId(String(actorId)) : null;
+      await DeskLogEntry.updateOne({ _id: latest._id }, { $set: { outcome: null, unsold_reason: null, outcome_at: null },
+        $push: { history: { field: 'outcome', from: latest.outcome, to: null, at, by, by_name: actorName || null } } });
+      return { created: false, id: String(latest._id), outcome: null };
+    }
     const tz = await getDealerTimezone(lead.dealer_id);
     const dayStart = moment(at).tz(tz).startOf('day').toDate();
-    const latest = await DeskLogEntry.findOne({ lead_id: lead._id, checked_in_at: { $gte: new Date(at.getTime() - LATEST_VISIT_DAYS * DAY) } })
-      .sort({ checked_in_at: -1, _id: -1 }).lean();
     const outcome = outcomeForLeadStatus(status, unsoldReason);
-    const isCurrent = latest && (latest.checked_in_at >= dayStart
-      || (!latest.outcome && latest.checked_in_at >= new Date(at.getTime() - OPEN_VISIT_DAYS * DAY))
-      || (outcome?.outcome === 'SOLD DELIVERED' && latest.outcome === 'SOLD PENDING'));
+    const isCurrent = latest && (outcome || latest.checked_in_at >= dayStart
+      || (!latest.outcome && latest.checked_in_at >= new Date(at.getTime() - OPEN_VISIT_DAYS * DAY)));
     if (!isCurrent) {
       const entry = await newVisit({ lead, at, via, actorId, actorName, outcome });
       return { created: true, id: String(entry._id), outcome: outcome?.outcome || null };

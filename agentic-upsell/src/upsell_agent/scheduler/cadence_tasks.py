@@ -14,7 +14,6 @@ from upsell_agent.integrations.mongodb import (
     SCHEDULED_FOLLOWUPS_COLLECTION,
     DealerScopedDatabase,
     as_object_id,
-    get_db,
 )
 
 logger = logging.getLogger(__name__)
@@ -36,8 +35,9 @@ TASKS: dict[str, tuple[str, str]] = {
     "confirm_tomorrow": ("Confirm tomorrow", "Confirming your appointment tomorrow at {time}. Does that still work?"),
     "confirm_today": ("Confirm today", "We look forward to seeing you today at {time}. Are you all set?"),
     "missed_appointment": ("Missed appointment", "We missed you today! Would today or tomorrow work better?"),
+    "call_back": ("Call back as agreed", "Hi {name}, calling you back as we agreed. {notes}"),
 }
-CALL_TASKS = {"sp_call", "courtesy", "referral", "equity", "confirm_tomorrow", "confirm_today", "missed_appointment"}
+CALL_TASKS = {"call_back", "sp_call", "courtesy", "referral", "equity", "confirm_tomorrow", "confirm_today", "missed_appointment"}
 
 
 def _aware(value: Any) -> datetime | None:
@@ -99,20 +99,14 @@ async def cancel(db: DealerScopedDatabase, lead_id: str, *, reason: str, prefix:
     return result.modified_count
 
 
-async def visit_salesperson(lead_id: str) -> str | None:
-    row = await get_db()["desklogentries"].find_one(
-        {"lead_id": as_object_id(lead_id), "salesperson_id": {"$ne": None}, "is_deleted": {"$ne": True}},
-        sort=[("checked_in_at", -1)], projection={"salesperson_id": 1})
-    return str(row["salesperson_id"]) if row and row.get("salesperson_id") else None
-
-
 async def assignee(assign: str, lead: dict | None, lead_id: str) -> str | None:
-    owner = str(lead["assigned_to"]) if lead and lead.get("assigned_to") else None
+    from upsell_agent.agent.call_tasks import responsible
+    owner = await responsible(lead, lead_id)
+    if assign.startswith("user:") and len(assign) > 5:
+        return assign[5:]
     if assign == "fi":
         fi = (lead or {}).get("fi_manager")
         return str(fi) if fi else owner
-    if assign == "salesperson":
-        return owner or await visit_salesperson(lead_id)
     return owner
 
 
@@ -122,8 +116,8 @@ def vehicle_text(lead: dict | None) -> str:
 
 
 async def fire(db: DealerScopedDatabase, doc: dict, deps: Any) -> str:
-    from upsell_agent.scheduler.followups import _close, _log
     from upsell_agent.observability.trace import TurnTracer
+    from upsell_agent.scheduler.followups import _close, _log
 
     lead_id, task = doc["lead_id"], doc.get("task")
     now = clock.now()

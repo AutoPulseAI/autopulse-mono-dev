@@ -11,6 +11,7 @@ import { useUser } from "../context/UserContext";
 import DashboardDatePicker, { presetRange } from "../dashboard/components/DashboardDatePicker";
 import { reportDates } from "../reports/components/DownloadReport";
 import { changeLeadStatus, deskLogAppointments, deskLogGet, deskLogRules, staffList } from "./deskLogApi";
+import { reasonLabel } from "../../lib/deskLog/constants";
 import AppointmentsToday from "./components/AppointmentsToday";
 import StatusModal from "../leads/components/StatusModal";
 import DeskCards from "./components/DeskCards";
@@ -28,7 +29,7 @@ const STAGE_OPTIONS = ["QUALIFY", "TEST DRIVE", "APPRAISAL", "PROPOSAL", "T.O.",
 const OUTCOME_OPTIONS = [["none", "Still open (no outcome)"], ["SOLD PENDING", "Sold Pending"],
   ["SOLD DELIVERED", "Sold Delivered"], ["UNSOLD", "Unsold (any reason)"],
   ...["Negative Equity", "Price/Payment", "Credit", "Hot", "Future Follow-Up", "Car Finder", "DND"]
-    .map((r) => [`UNSOLD|${r}`, `Unsold - ${r}`])];
+    .map((r) => [`UNSOLD|${r}`, `Unsold - ${reasonLabel(r)}`])];
 // Betsy, 25 Nov 2026: internet, walk-in or phone - no "Other". Campaign stays for dealer-imported lists.
 const LEAD_TYPES = [["Internet", "Internet"], ["Phone", "Phone Up"], ["Walk-in", "Walk-In"], ["Campaign", "Campaign"],
   ["Not set", "Not set"]];

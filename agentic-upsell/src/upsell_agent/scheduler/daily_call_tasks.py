@@ -163,14 +163,6 @@ def word_track(lead: dict | None, state: dict | None, day: int, name: str | None
     return reason, text.replace("{name}", first).replace("{vehicle}", vehicle)
 
 
-async def visit_salesperson(db: DealerScopedDatabase, lead_id: str) -> str | None:
-    from upsell_agent.integrations.mongodb import as_object_id, get_db
-    row = await get_db()["desklogentries"].find_one(
-        {"lead_id": as_object_id(lead_id), "salesperson_id": {"$ne": None}, "is_deleted": {"$ne": True}},
-        sort=[("checked_in_at", -1)], projection={"salesperson_id": 1})
-    return str(row["salesperson_id"]) if row and row.get("salesperson_id") else None
-
-
 async def plan(db: DealerScopedDatabase, *, lead_id: str, customer_id: str,
                lead_state: dict | None = None) -> dict[str, Any]:
     """The lead's next half-day call task, unless one is already waiting. Idempotent."""
@@ -191,7 +183,11 @@ async def plan(db: DealerScopedDatabase, *, lead_id: str, customer_id: str,
     # Live, 25 Oct 2026 (activity log: 70 call tasks in 20 hours planned for leads with no phone, each then blocked as
     # "no valid phone to call"): nothing to call - none is planned.
     from upsell_agent.channels.consent import usable_recipient
-    from upsell_agent.integrations.mongodb import PLATFORM_CUSTOMERS_COLLECTION, PLATFORM_LEADS_COLLECTION, as_object_id
+    from upsell_agent.integrations.mongodb import (
+        PLATFORM_CUSTOMERS_COLLECTION,
+        PLATFORM_LEADS_COLLECTION,
+        as_object_id,
+    )
     lead = await db.collection(PLATFORM_LEADS_COLLECTION).find_one({"_id": as_object_id(lead_id)})
     customer = await db.collection(PLATFORM_CUSTOMERS_COLLECTION).find_one({"_id": as_object_id(customer_id)})
     if not await usable_recipient(db, lead, customer, "sms"):
@@ -340,16 +336,13 @@ async def fire(db: DealerScopedDatabase, doc: dict, deps: Any) -> str:
     phone = await consent.usable_recipient(db, lead, customer, "sms") or ""
     day = int(doc.get("day") or 0)
     task_reason, track = word_track(lead, state, day, name)
-    visit = bool(((state or {}).get("unsold_reason") or {}).get("reason")) or (
-        (state or {}).get("previous_stage") in ("sales_visit", "sold_pending") and cadence.CadenceState.load(state).reentered)
     label = f"Day {day} call" if day else "Follow-up call"
     task = await call_tasks.open_task(
         db, lead_id=lead_id, customer_id=doc["customer_id"], phone=phone, customer_name=name,
         reason=f"{label}: {task_reason}", source_turn_id=None,
         followup_id=doc_id, created_at=doc["created_at"],
         notice=f"{label}: please call {name or 'the customer'} at {phone}.",
-        assignee=(str(lead["assigned_to"]) if (lead or {}).get("assigned_to") else await visit_salesperson(db, lead_id))
-        if visit else None,
+        assignee=await call_tasks.responsible(lead, lead_id),
         extra={"source": "daily", "slot": doc.get("slot"), "day": day, "window_start": window_start,
                "due_by": window_end, "task_reason": task_reason, "word_track": track})
     return await done("activated", "call task opened for staff", task_id=str(task["_id"]), fired_at=now)

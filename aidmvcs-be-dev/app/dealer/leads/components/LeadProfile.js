@@ -168,7 +168,7 @@ export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, tim
           </a>
         )}
         <div className="lp_people">
-          <PersonPick label="Sales" icon="fa-solid fa-user" value={lead?.assigned_to} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ assigned_to: id })} />
+          <PersonPick label="Sales" icon="fa-solid fa-user" value={lead?.salesperson} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ salesperson: id })} />
           <PersonPick label="BDC Agent" icon="fa-solid fa-headset" value={lead?.bdc_agent} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ bdc_agent: id })} />
           <PersonPick label="Manager" icon="fa-solid fa-user-tie" value={lead?.manager} staff={staff} canEdit={canAssign} onPick={(id) => onSave({ manager: id })} />
           {!inProfile && !noList && <span className="lp_nav">
@@ -198,7 +198,7 @@ export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, tim
             <ExportFormButton customerId={String(lead.customer_id)} dealerId={lead.dealer_id} leadId={lead._id}
               pill={{ label: "Forms", title: "Fill in one of the dealership's forms for this customer", className: "lp_btn" }} />
           )}
-          {lead?.phone && !viewOnly && <CallButton phone={lead.phone} leadId={lead._id} dealerId={lead.dealer_id} size="sm" variant="link" label="Call" className="lp_btn" />}
+          {lead?.phone && !viewOnly && <CallButton phone={lead.phone} leadId={lead._id} dealerId={lead.dealer_id} customerName={lead.name} size="sm" variant="link" label="Call" className="lp_btn" />}
           {!viewOnly && <OpportunityMenu lead={lead} timezone={timezone} onDepartment={onDepartment} hideAdf />}
         </div>
       </div>
@@ -306,19 +306,24 @@ export function LeadLeftColumn({ lead, c360, car, plan, details, timezone, onTex
 
 const STEPS = [["received", "New Lead"], ["first_reply", "Contact Made"], ["appointment", "Appointment Set"], ["visit", "Appointment Shown"], ["sold", "Sold"]];
 
-export function EngagementProgress({ times, timezone }) {
+const STATUS_STEP = { "Lead": 0, "New": 0, "Lead Not Contacted": 0, "Contacted - No Next Action": 1, "Contacted - Specific Follow-up": 1,
+  "Contacted": 1, "Managerial Review": 1, "Appointment Booked": 2, "No Show": 2, "Visited": 3, "Unsold": 3, "Sold Pending": 4,
+  "Sold Delivered": 4 };
+
+export function EngagementProgress({ times, timezone, status = null, showed = false }) {
   const t = times || {};
-  let at = -1;
-  STEPS.forEach(([k], i) => { if (t[k]) at = i; });
+  let at = STATUS_STEP[status] ?? 0;
+  if (showed && at < 3) at = 3;
+  STEPS.forEach(([k], i) => { if (t[k] && !(k === "sold" && status === "Unsold")) at = Math.max(at, i); });
   return (
     <div className="lp_card lp_progress">
       <div className="lp_card_title"><i className="fa-solid fa-bullseye" />Engagement Progress{t.lost && !t.sold ? <span className="lp_lost">Closed - lost</span> : null}</div>
       <div className="lp_steps">
         {STEPS.map(([k, label], i) => (
-          <div key={k} className={`lp_step${t[k] ? " done" : ""}${i === at ? " now" : ""}`} title={t[k] ? formatTimestamp(t[k], timezone) : "Not yet"}>
-            <span className="lp_step_dot">{t[k] ? <i className="fa-solid fa-check" /> : null}</span>
+          <div key={k} className={`lp_step${i <= at ? " done" : ""}${i === at ? " now" : ""}`} title={t[k] ? formatTimestamp(t[k], timezone) : i <= at ? "Reached" : "Not yet"}>
+            <span className="lp_step_dot">{i <= at ? <i className="fa-solid fa-check" /> : null}</span>
             <span className="lp_step_label">{label}</span>
-            {t[k] && <span className="lp_step_date">{new Date(t[k]).toLocaleString("en-US", { timeZone: timezone || undefined, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>}
+            {t[k] && i <= at && <span className="lp_step_date">{new Date(t[k]).toLocaleString("en-US", { timeZone: timezone || undefined, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>}
           </div>
         ))}
       </div>
@@ -356,13 +361,14 @@ export function LeadRightColumn({ lead, c360, times, glance, inbound, staff, tim
   const intent = useMemo(() => intentScore({ lead, times, glance, c360, inbound }), [lead, times, glance, c360, inbound]);
   const mine = (c360?.activity || []).filter((a) => String(a.lead_id || "") === String(lead?._id));
   const activity = [...mine].sort((a, b) => new Date(b.at || 0) - new Date(a.at || 0)).slice(0, 5);
-  const reassigned = mine.filter((a) => a.kind === "lead_reassigned").length;
+  const reassigned = c360?.reassigned?.[String(lead?._id)] ?? mine.filter((a) => a.kind === "lead_reassigned").length;
   return (
     <div className="lp_col">
       <div className="lp_foot">
         <span><i className="fa-solid fa-circle-check" />Consent: {consent}</span>
         <span className={lead?.fe_lead_status === "DND" || lead?.dnd ? "bad" : ""}><i className="fa-solid fa-ban" />DNC: {lead?.fe_lead_status === "DND" || lead?.dnd ? "Yes" : "No"}</span>
         <span title="How many times this lead moved to another person"><i className="fa-solid fa-rotate" />Reassigned: {reassigned ? `${reassigned}x` : "No"}</span>
+        {lead?.wrong_number && <span className="bad" title={`Marked by ${lead.wrong_number.by_name || "staff"} after a call`}><i className="fa-solid fa-phone-slash" />Wrong number{lead.wrong_number.phone ? `: ${lead.wrong_number.phone}` : ""}</span>}
       </div>
       <div className="lp_card">
         <div className="lp_card_title"><i className="fa-solid fa-bullseye" />Next Action<span className="ms-auto">{viewOnly ? null : aiPanel}</span></div>

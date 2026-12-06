@@ -7,7 +7,7 @@
 
 export const CALL_OUTCOMES = ['connected', 'no_answer', 'voicemail', 'wrong_number', 'other'];
 export const LEAD_OUTCOMES = ['appointment', 'specific_followup', 'contact_no_action', 'no_contact', 'wrong_number',
-  'opted_out'];
+  'opted_out', 'call_back'];
 const FOLLOW_CHANNELS = ['sms', 'email', 'voice'];
 
 // The follow-up in the AI's shape, or { error }.
@@ -26,7 +26,7 @@ export function followUpFor(raw) {
 }
 
 // The AI service body for a finished call task, or { error, status }.
-export function callTaskResolution(body, { dealerId, by }) {
+export function callTaskResolution(body, { dealerId, by, byId = null }) {
   const { action, outcome, note, lead_outcome: leadOutcome, opt_out_scope: scope } = body || {};
   if (!['complete', 'dismiss'].includes(action)) return { error: 'action must be complete or dismiss', status: 400 };
   if (action === 'complete' && !CALL_OUTCOMES.includes(outcome)) return { error: 'Pick how the call went.', status: 422 };
@@ -35,11 +35,12 @@ export function callTaskResolution(body, { dealerId, by }) {
     outcome: action === 'complete' ? outcome : null,
     note: note ? String(note).slice(0, 2000) : null,
     by,
+    by_id: byId ? String(byId) : null,
   };
   if (action !== 'complete' || !leadOutcome) return { action, body: out };
   if (!LEAD_OUTCOMES.includes(leadOutcome)) return { error: 'Unknown lead outcome', status: 422 };
   let followUp = null;
-  if (leadOutcome === 'specific_followup') {
+  if (leadOutcome === 'specific_followup' || leadOutcome === 'call_back') {
     const built = followUpFor(body.follow_up);
     if (built.error) return { error: built.error, status: 422 };
     followUp = built.value;

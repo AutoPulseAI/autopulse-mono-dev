@@ -1060,7 +1060,7 @@ useImperativeHandle(ref, () => ({
               )}
               {filters.dateRange.startDate && filters.dateRange.endDate && (
                 <Badge bg="light" text="dark" className="me-2">
-                  date: {filters.dateRange.startDate.toLocaleDateString()} - {filters.dateRange.endDate.toLocaleDateString()}
+                  date: {filters.dateRange.startDate.toLocaleDateString("en-US")} - {filters.dateRange.endDate.toLocaleDateString("en-US")}
                 </Badge>
               )}
               <Button 

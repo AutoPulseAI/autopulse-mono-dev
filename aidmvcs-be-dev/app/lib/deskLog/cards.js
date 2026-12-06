@@ -15,10 +15,10 @@ export const CARDS = Object.freeze([
   { key: 'walk_in', label: 'Walk-Ins', kpi: 'sales.walk_ins' },
   { key: 'appts_set', label: 'Appointments Set', kpi: 'exec.appointments_set' },
   { key: 'appts_showed', label: 'Appointments Showed', kpi: 'exec.shown' },
-  { key: 'sold_pending', label: 'Sold Pending', kpi: 'sales.proxy_sold_pending' },
+  { key: 'sold_pending', label: 'Sold Pending', kpi: 'sales.still_sold_pending' },
   { key: 'sold_delivered', label: 'Sold Delivered', kpi: 'sales.proxy_sold_delivered' },
   { key: 'action_required', label: 'Dealership Action Required', kpi: 'sales.proxy_action_required' },
-  { key: 'closed_lost', label: 'Closed Lost', kpi: 'sales.proxy_closed_lost' },
+  { key: 'closed_lost', label: 'Closed Lost', kpi: 'sales.still_closed_lost' },
 ]);
 // The Reports numbers the cards open (the Leads page lets a Desk Log user open these).
 export const CARD_KPIS = Object.freeze(new Set(CARDS.map((c) => c.kpi)));

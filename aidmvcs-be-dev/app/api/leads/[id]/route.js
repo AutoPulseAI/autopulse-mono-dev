@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { clearWrongNumberIfChanged } from '@lib/wrongNumber';
 import Lead from "@models/Lead";
+import DeskLogEntry from "@models/DeskLogEntry";
 import { getServerSession } from "next-auth";
 import dbConnect from "@lib/mongodb";
 import { authOptions } from "@lib/auth";
@@ -53,7 +55,7 @@ export async function PUT(request, { params }) {
         return new Response(JSON.stringify({ message: "Unauthorized" }), { status: 401 });
       }
     const { id } = await params;
-    const target = mongoose.isValidObjectId(id) ? await Lead.findById(id).select('dealer_id assigned_to customer_id updatedAt').lean() : null;
+    const target = mongoose.isValidObjectId(id) ? await Lead.findById(id).select('dealer_id assigned_to bdc_agent salesperson customer_id updatedAt').lean() : null;
     if (!target) return NextResponse.json({ error: "Lead not found" }, { status: 404 });
     const access = await requireDealerAccess(request, target.dealer_id);
     if (access.response) return NextResponse.json({ error: "Lead not found" }, { status: 404 });
@@ -76,11 +78,19 @@ export async function PUT(request, { params }) {
     if (body.lead_source !== undefined) updateData.lead_source = body.lead_source;
     if (body.comments !== undefined) updateData.comments = body.comments;
     if (body.assigned_to !== undefined) updateData.assigned_to = body.assigned_to;
-    for (const f of ['bdc_agent', 'manager']) {
+    for (const f of ['bdc_agent', 'salesperson', 'manager']) {
       if (body[f] === undefined) continue;
       if (body[f] && !mongoose.isValidObjectId(String(body[f]))) return NextResponse.json({ error: `${f} is not a user` }, { status: 400 });
       updateData[f] = body[f] || null;
     }
+    const slotChanged = body.assigned_to === undefined && (body.bdc_agent !== undefined || body.salesperson !== undefined);
+    if (slotChanged) {
+      const bdc = body.bdc_agent !== undefined ? body.bdc_agent : target.bdc_agent;
+      const sales = body.salesperson !== undefined ? body.salesperson : target.salesperson;
+      const visited = await DeskLogEntry.exists({ lead_id: target._id, is_deleted: { $ne: true } });
+      updateData.assigned_to = (visited ? sales || bdc : bdc || sales) || null;
+    }
+    const ownerTouched = body.assigned_to !== undefined || slotChanged;
 
     updateData.updatedAt = new Date();
     const updatedLead = await Lead.findByIdAndUpdate(
@@ -94,10 +104,19 @@ export async function PUT(request, { params }) {
         { status: 404 }
       );
     }
-    if (['assigned_to', 'bdc_agent', 'manager'].some((f) => body[f] !== undefined)) await syncVisitPeople(updatedLead);
+    if (body.phone !== undefined) await clearWrongNumberIfChanged(updatedLead._id, currentUser.name || null);
+    if (['assigned_to', 'bdc_agent', 'salesperson', 'manager'].some((f) => body[f] !== undefined)) await syncVisitPeople(updatedLead);
+    for (const f of ['bdc_agent', 'salesperson']) {
+      const was = target[f] ? String(target[f]) : null;
+      const now = updatedLead[f] ? String(updatedLead[f]) : null;
+      if (body[f] === undefined || !was || !now || was === now) continue;
+      await mongoose.connection.db.collection('ai_call_tasks').updateMany(
+        { lead_id: String(updatedLead._id), status: 'open', assigned_to: was },
+        { $set: { assigned_to: now, moved_from: was, moved_at: new Date(), moved_by: currentUser.name || null } }).catch(() => null);
+    }
     const before = target.assigned_to ? String(target.assigned_to) : null;
     const after = updatedLead.assigned_to ? String(updatedLead.assigned_to) : null;
-    if (body.assigned_to !== undefined && before !== after) {
+    if (ownerTouched && before !== after) {
       const ids = [before, after].filter((x) => x && mongoose.isValidObjectId(x));
       const names = new Map((await User.find({ _id: { $in: ids } }).select('name').lean())
         .map((u) => [String(u._id), u.name]));

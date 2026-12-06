@@ -44,7 +44,7 @@ export default function VehiclesTab({ vehicles, leads = [], customerId, dealerId
                     </div>
                     {vehicle.vin && <div className="text-muted small mb-1">VIN: {vehicle.vin}</div>}
                     <div className="text-muted small">
-                      {vehicle.source || "Lead"}{vehicle.at ? ` · ${new Date(vehicle.at).toLocaleDateString()}` : ""}
+                      {vehicle.source || "Lead"}{vehicle.at ? ` · ${new Date(vehicle.at).toLocaleDateString("en-US")}` : ""}
                     </div>
                   </Card.Body>
                 </Card>
