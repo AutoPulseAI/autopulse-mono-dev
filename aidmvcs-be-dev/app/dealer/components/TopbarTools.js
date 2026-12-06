@@ -181,7 +181,8 @@ export default function TopbarTools({ storeName }) {
               </Dropdown.Item>
             )}
             {data && !feed.length && <div className="nb_empty"><i className="fa-regular fa-circle-check" />You&apos;re all caught up</div>}
-            {feed.slice(0, 8).map((row) => {
+            <div className="nb_scroll" style={{ maxHeight: "60vh", overflowY: "auto" }}>
+            {feed.slice(0, 200).map((row) => {
               const k = kindOf(row.kind);
               return (
                 <div key={row.key} className="nb_row_wrap">
@@ -198,6 +199,7 @@ export default function TopbarTools({ storeName }) {
                 </div>
               );
             })}
+            </div>
             <Dropdown.Item as={Link} href="/dealer/notifications" className="nb_all">See all notifications{feed.length > 8 ? ` (${feed.length})` : ""}<i className="fa-solid fa-arrow-right ms-2" /></Dropdown.Item>
           </Dropdown.Menu>
         </Dropdown>
