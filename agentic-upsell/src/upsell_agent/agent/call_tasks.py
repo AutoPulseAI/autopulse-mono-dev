@@ -247,17 +247,20 @@ async def live_account(user_id: str) -> str | None:
 
     from upsell_agent.integrations.mongodb import get_db
     users = get_db()["users"]
-    user = await users.find_one({"_id": as_object_id(user_id)}, projection={"email": 1, "parent_id": 1, "is_deleted": 1,
-                                                                            "login_disabled": 1})
+    user = await users.find_one({"_id": as_object_id(user_id)}, projection={"email": 1, "name": 1, "parent_id": 1,
+                                                                            "is_deleted": 1, "login_disabled": 1})
     if not user or not user.get("parent_id"):
         return None
     if not user.get("is_deleted") and not user.get("login_disabled"):
         return str(user["_id"])
     email = re.sub(r"^deleted-[0-9a-f]{24}-", "", str(user.get("email") or ""), flags=re.IGNORECASE)
-    if not email:
-        return None
-    live = await users.find_one({"email": re.compile(f"^{re.escape(email)}$", re.IGNORECASE), "parent_id": user["parent_id"],
-                                 "is_deleted": {"$ne": True}, "login_disabled": {"$ne": True}}, projection={"_id": 1})
+    alive = {"parent_id": user["parent_id"], "is_deleted": {"$ne": True}, "login_disabled": {"$ne": True}}
+    live = await users.find_one({"email": re.compile(f"^{re.escape(email)}$", re.IGNORECASE), **alive},
+                                projection={"_id": 1}) if email else None
+    if live is None and user.get("name"):
+        pattern = re.compile(r"^\s*" + re.escape(str(user["name"]).strip()) + r"\s*$", re.IGNORECASE)
+        same = await users.find({"name": pattern, **alive}, projection={"_id": 1}).to_list(2)
+        live = same[0] if len(same) == 1 else None
     return str(live["_id"]) if live else None
 
 
