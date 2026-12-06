@@ -57,7 +57,8 @@ export function PlVehicles({ vehicles = [], dealerName, onOpenTab }) {
             <div style={{ minWidth: 0 }}>
               <div className="pl_vehicle_name">{name}</div>
               <div className="pl_vehicle_meta"><span className="lv">Last Visit:</span> {v.last_visit_at ? dateOnly(v.last_visit_at) : "None"}</div>
-              <div className="pl_vehicle_meta">Source: {v.source || "N/A"} <span className="text-muted mx-1">|</span> Stock/ID: {v.stock ? `#${v.stock}` : v.vin}</div>
+              <div className="pl_vehicle_meta">Source: {v.source || "N/A"} <span className="text-muted mx-1">|</span> Stock/ID: {v.stock ? `#${v.stock}` : v.vin_missing ? "VIN missing" : v.vin}</div>
+              {v.sold_here && <div className="pl_vehicle_meta"><b>Sold here</b> {v.sold_here.at ? dateOnly(v.sold_here.at) : ""}{v.sold_here.by ? ` by ${v.sold_here.by}` : ""}{v.sold_here.price ? ` · ${money2(v.sold_here.price)}${v.sold_here.price_is_listed ? " (listed price)" : ""}` : ""}</div>}
               {v.is_current_owner === false && <div className="pl_vehicle_meta text-muted">No longer owns</div>}
             </div>
             <div className="pl_vehicle_right">

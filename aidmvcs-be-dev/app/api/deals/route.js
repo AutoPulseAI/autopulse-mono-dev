@@ -47,7 +47,7 @@ export async function GET(req) {
     }
 
     const vin = url.searchParams.get("vin")?.trim();
-    const query = { dealer_id: dealerId, ...(vin ? { vin } : {}) };
+    const query = { dealer_id: dealerId, source: { $ne: "crm" }, ...(vin ? { vin } : {}) };
     const skip = (page - 1) * limit;
     const [deals, totalItems] = await Promise.all([
       Deal.find(query)

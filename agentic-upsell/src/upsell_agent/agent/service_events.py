@@ -241,7 +241,8 @@ async def _vin_from_deal(db: DealerScopedDatabase, record: dict[str, Any]) -> st
     if not customer_id:
         return None
     deals = await db.collection(PLATFORM_DEALS_COLLECTION).find(
-        {"customer_id": {"$in": [as_object_id(str(customer_id)), str(customer_id)]}}).to_list(200)
+        {"customer_id": {"$in": [as_object_id(str(customer_id)), str(customer_id)]}, "is_deleted": {"$ne": True},
+         "vin": {"$not": {"$regex": "^NOVIN-"}}}).to_list(200)
     state = await db.collection(AI_LEAD_STATE_COLLECTION).find_one({"lead_id": record.get("lead_id")}) or {}
     since = _aware(state.get("opportunity_created_at"))
     since = since - timedelta(days=1) if since else None

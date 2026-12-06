@@ -160,7 +160,8 @@ async def _opportunity_deal(db: DealerScopedDatabase, customer_id: str, lead_id:
     from upsell_agent.integrations.customer360 import get_deal_date
 
     deals = await db.collection(PLATFORM_DEALS_COLLECTION).find(
-        {"customer_id": {"$in": [as_object_id(customer_id), customer_id]}}).to_list(200)
+        {"customer_id": {"$in": [as_object_id(customer_id), customer_id]}, "is_deleted": {"$ne": True},
+         "vin": {"$not": {"$regex": "^NOVIN-"}}}).to_list(200)
     state = await _state(db, lead_id)
     since = _aware(state.get("opportunity_created_at"))
     since = since - timedelta(days=1) if since else None

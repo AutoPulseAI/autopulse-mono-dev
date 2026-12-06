@@ -532,6 +532,13 @@ export async function PUT(request) {
     // now, so the AI stops replying to it (MASTER_PLAN_1 Stage 11). Never throws.
     await notifyAiOfStaffStatus({ leadId: id, dealerId: updated.dealer_id, status, managerOutcome: manager_outcome,
       unsoldReason: unsold_reason, followUpAt: follow_up_at });
+    if (updated && updated.fe_lead_status !== originalLead?.fe_lead_status
+      && [updated.fe_lead_status, originalLead?.fe_lead_status].includes('Sold Delivered')) {
+      const { recordCrmSale, undoCrmSale } = await import('@lib/crmSale');
+      const { getDealerTimezone } = await import('@lib/reporting/time');
+      if (updated.fe_lead_status === 'Sold Delivered') await recordCrmSale({ leadId: updated._id, tz: await getDealerTimezone(updated.dealer_id) });
+      else await undoCrmSale(updated._id);
+    }
     if (updated && ['Sold Pending', 'Sold Delivered'].includes(updated.fe_lead_status)
       && !['Sold Pending', 'Sold Delivered'].includes(originalLead?.fe_lead_status)) {
       const { closeOtherSalesLeads } = await import('@lib/soldOtherLeads');

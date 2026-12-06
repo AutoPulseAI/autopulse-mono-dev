@@ -139,7 +139,7 @@ export async function collectValues({ dealerId, customerId, leadId, tradeInIds =
     if (!vehicle.vin) vehicle.vin = text(car.vin).toUpperCase();
     for (const k of ['year', 'make', 'model', 'trim']) if (!vehicle[k]) vehicle[k] = text(car[k]);
   }
-  const deal = vehicle.vin ? await Deal.findOne({ dealer_id: dealerId, vin: vehicle.vin }).sort({ createdAt: -1 }).lean() : null;
+  const deal = vehicle.vin ? await Deal.findOne({ dealer_id: dealerId, vin: vehicle.vin, source: { $ne: 'crm' } }).sort({ createdAt: -1 }).lean() : null;
   const labelled = (label) => text((customer.phones || []).find((x) => x.label === label && text(x.value))?.value);
   const details = customer.details || {};
 

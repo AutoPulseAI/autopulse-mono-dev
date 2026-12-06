@@ -75,6 +75,14 @@ def parse_loose_date(value: Any) -> datetime | None:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
 
+def live_deals(deals: list[dict]) -> list[dict]:
+    dms = [d for d in deals if d.get("source") != "crm"]
+    vins = {str(d.get("vin") or "").upper() for d in dms if d.get("vin")}
+    stocks = {str(d.get("Stock Number")) for d in dms if d.get("Stock Number")}
+    return dms + [d for d in deals if d.get("source") == "crm" and str(d.get("vin") or "").upper() not in vins
+                  and not (d.get("Stock Number") and str(d.get("Stock Number")) in stocks)]
+
+
 def _parse_time_of_day(value: Any) -> tuple[int, int] | None:
     if not isinstance(value, str):
         return None
@@ -242,7 +250,8 @@ async def build_customer_360(dealer_id: str, customer_id: str) -> dict[str, Any]
 
     leads = await db.collection(PLATFORM_LEADS_COLLECTION).find({"customer_id": cid}).sort(
         "createdAt", -1).to_list(RECORD_LIMIT)
-    deals = await db.collection(PLATFORM_DEALS_COLLECTION).find({"customer_id": cid}).to_list(RECORD_LIMIT)
+    deals = live_deals(await db.collection(PLATFORM_DEALS_COLLECTION).find(
+        {"customer_id": cid, "is_deleted": {"$ne": True}}).to_list(RECORD_LIMIT))
     repair_orders = await db.collection(PLATFORM_REPAIR_ORDERS_COLLECTION).find({"customer_id": cid}).to_list(RECORD_LIMIT)
     appointments_raw = await db.collection(PLATFORM_SERVICE_APPOINTMENTS_COLLECTION).find(
         {"customer_id": cid}).to_list(RECORD_LIMIT)
@@ -262,7 +271,7 @@ async def build_customer_360(dealer_id: str, customer_id: str) -> dict[str, Any]
         for doc in await db.collection(PLATFORM_VEHICLES_COLLECTION, dealer_field="dealerId").find(in_vins).to_list(None):
             vehicle_docs[doc["vin"]] = doc
         owners = derive_vehicle_owners(
-            await db.collection(PLATFORM_DEALS_COLLECTION).find(in_vins).to_list(None),
+            await db.collection(PLATFORM_DEALS_COLLECTION).find({**in_vins, "is_deleted": {"$ne": True}}).to_list(None),
             await db.collection(PLATFORM_REPAIR_ORDERS_COLLECTION).find(in_vins).to_list(None),
             await db.collection(PLATFORM_SERVICE_APPOINTMENTS_COLLECTION).find(in_vins).to_list(None),
         )

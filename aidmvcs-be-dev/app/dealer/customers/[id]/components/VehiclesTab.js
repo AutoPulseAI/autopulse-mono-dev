@@ -7,7 +7,7 @@ import { interestedVehicles } from "../../../../lib/interestedVehicles";
 
 function vehicleTitle(vehicle) {
   const parts = [vehicle.year, vehicle.make, vehicle.model].filter(Boolean);
-  return parts.length ? parts.join(" ") : vehicle.vin;
+  return parts.length ? parts.join(" ") : vehicle.vin_missing ? "Vehicle" : vehicle.vin;
 }
 
 export default function VehiclesTab({ vehicles, leads = [], customerId, dealerId, onChanged }) {
@@ -42,7 +42,8 @@ export default function VehiclesTab({ vehicles, leads = [], customerId, dealerId
                       <Card.Title className="mb-0">{vehicleTitle(vehicle) || "Vehicle"}</Card.Title>
                       <Badge bg="primary">Lead</Badge>
                     </div>
-                    {vehicle.vin && <div className="text-muted small mb-1">VIN: {vehicle.vin}</div>}
+                    {vehicle.vin && <div className="text-muted small mb-1">VIN: {vehicle.vin_missing ? "VIN missing" : vehicle.vin}</div>}
+                    {vehicle.sold_here && <div className="small mb-1"><b>Sold here</b> {vehicle.sold_here.at ? new Date(vehicle.sold_here.at).toLocaleDateString("en-US") : ""}{vehicle.sold_here.by ? ` by ${vehicle.sold_here.by}` : ""}{vehicle.sold_here.price ? ` · ${Number(vehicle.sold_here.price).toLocaleString("en-US", { style: "currency", currency: "USD" })}${vehicle.sold_here.price_is_listed ? " (listed price)" : ""}` : ""}</div>}
                     <div className="text-muted small">
                       {vehicle.source || "Lead"}{vehicle.at ? ` · ${new Date(vehicle.at).toLocaleDateString("en-US")}` : ""}
                     </div>
