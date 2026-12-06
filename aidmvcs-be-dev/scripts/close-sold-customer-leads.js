@@ -17,7 +17,11 @@ async function main() {
       merged_into: { $in: [null] }, department: { $nin: ['service', 'parts'] }, ...(opts.dealerId ? { dealer_id: String(opts.dealerId) } : {}) }).toArray();
     let total = 0;
     for (const lead of sold) {
-      const others = await db.collection('leads').find({ _id: { $ne: lead._id }, dealer_id: String(lead.dealer_id), customer_id: lead.customer_id,
+      const cid = String(lead.customer_id);
+      const family = [cid, ...(mongoose.isValidObjectId(cid) ? [new mongoose.Types.ObjectId(cid)] : [])];
+      const merged = await db.collection('customers').find({ merged_into: { $in: family } }).project({ _id: 1 }).toArray();
+      for (const m of merged) family.push(m._id, String(m._id));
+      const others = await db.collection('leads').find({ _id: { $ne: lead._id }, dealer_id: String(lead.dealer_id), customer_id: { $in: family },
         merged_into: { $in: [null] }, is_deleted: { $ne: true }, department: { $nin: ['service', 'parts'] }, fe_lead_status: { $nin: CLOSED } })
         .project({ name: 1, fe_lead_status: 1 }).toArray();
       if (!others.length) continue;
