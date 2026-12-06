@@ -21,15 +21,18 @@ import { rememberBack } from "../../components/backLink";
 
 const TABS = [
   { key: "dar", label: "Dealer Action Required", sub: "A customer is waiting on us", icon: "action" },
-  { key: "tasks", label: "Tasks", sub: "Work due at a set time", icon: "task" },
+  { key: "tasks", label: "Tasks", sub: "Due today (overdue, now, later today)", icon: "task" },
   { key: "board", label: "Team board", sub: "Who is responsible for what", icon: "team" },
 ];
 const TASK_STATUS = [
-  ["all", "All", "task", "secondary"], ["due", "To call now + Overdue", "phone", "primary"], ["open", "To call now", "phone", "primary"], ["overdue", "Overdue", "overdue", "danger"], ["waiting", "Waiting", "age", "info"],
+  ["pending", "Open (not done yet)", "task", "primary"], ["all", "All", "task", "secondary"], ["due", "To call now + Overdue", "phone", "primary"],
+  ["open", "To call now", "phone", "primary"], ["overdue", "Overdue", "overdue", "danger"], ["waiting", "Planned", "age", "info"],
   ["done", "Done", "done", "success"], ["missed", "Missed", "missed", "danger"], ["cancelled", "No longer needed", "cancelled", "secondary"],
 ];
 const DUE = ["open", "overdue"];
-const taskIs = (t, k) => (k === "all" ? true : k === "due" ? DUE.includes(t.status) : t.status === k);
+const PENDING = ["overdue", "open", "waiting"];
+const RANK = { overdue: 0, open: 1, waiting: 2 };
+const taskIs = (t, k) => (k === "all" ? true : k === "pending" ? PENDING.includes(t.status) : k === "due" ? DUE.includes(t.status) : t.status === k);
 const STATUS_META = Object.fromEntries(TASK_STATUS.map(([k, label, icon, bg]) => [k, { label, icon, bg }]));
 const DEPT = { sales: "Sales", service: "Service", parts: "Parts" };
 const DEPT_BUTTONS = [["", "All", "fa-layer-group"], ["sales", "Sales", "fa-car"], ["service", "Service", "fa-screwdriver-wrench"], ["parts", "Parts", "fa-gears"]];
@@ -228,7 +231,7 @@ function ActionsContent() {
   const [ownerF, setOwnerF] = useState("");
   const [query, setQuery] = useState("");
   const [range, setRange] = useState(allTime);
-  const [status, setStatus] = useState({ dar: "open", tasks: params.get("status") || (params.get("view") === "calendar" ? "all" : "due"), stuck: "open" });
+  const [status, setStatus] = useState({ dar: "open", tasks: params.get("status") || (params.get("view") === "calendar" ? "all" : "pending"), stuck: "open" });
   const [f, setF] = useState({});
   const [dept, setDept] = useState(DEPT[params.get("dept")] ? params.get("dept") : "");
   const [sort, setSort] = useState("");
@@ -319,6 +322,8 @@ function ActionsContent() {
     const dept = !me.departments.length || me.departments.includes(r.department);
     return scope === "team" ? teamSet.has(r.owner_id) : dept;
   };
+  const todayKey = moment.tz(timezone).format("YYYY-MM-DD");
+  const isToday = (at) => Boolean(at) && moment(at).tz(timezone).format("YYYY-MM-DD") === todayKey;
   const inDate = (at) => (!range.startDate || new Date(at) >= range.startDate) && (!range.endDate || new Date(at) <= range.endDate);
   const has = (...v) => { const q = query.trim().toLowerCase(); return !q || v.some((x) => String(x || "").toLowerCase().includes(q)); };
   const withFacts = (r) => { const x = facts[r.lead_id] || {}; return { ...r, owner_id: r.owner_id || x.owner_id || null, owner: staffNames[r.owner_id] || x.owner || r.owner || null,
@@ -377,7 +382,10 @@ function ActionsContent() {
     if (sort === "priority") return (b.priority === "High") - (a.priority === "High") || new Date(a.due) - new Date(b.due);
     if (tab === "dar") return new Date(b.at) - new Date(a.at);
     if (tab === "stuck") return new Date(a.since) - new Date(b.since);
-    return status.tasks === "done" ? new Date(b.done_at) - new Date(a.done_at) : new Date(a.due) - new Date(b.due);
+    if (status.tasks === "done") return new Date(b.done_at) - new Date(a.done_at);
+    const ra = RANK[a.status] ?? 3, rb = RANK[b.status] ?? 3;
+    if (ra !== rb) return ra - rb;
+    return ra === 3 ? new Date(b.done_at || b.due) - new Date(a.done_at || a.due) : new Date(a.due) - new Date(b.due);
   });
   const boardAlerts = alertRows.filter((a) => !a.handled).reduce((m, a) => { if (a.owner_id) m[a.owner_id] = (m[a.owner_id] || 0) + 1; return m; }, {});
   const boardRows = board.filter((p) => !query.trim() || p.name.toLowerCase().includes(query.trim().toLowerCase()));
@@ -386,7 +394,7 @@ function ActionsContent() {
   const current = Math.min(page, pages);
   const shown = (tab === "board" ? boardRows : sorted).slice((current - 1) * perPage, current * perPage);
   const counts = { dar: alertRows.filter(inScope).filter((a) => !a.handled).length,
-    tasks: taskRows.filter(inScope).filter((t) => taskIs(t, "due")).length,
+    tasks: taskRows.filter(inScope).filter((t) => PENDING.includes(t.status) && (t.status !== "waiting" || isToday(t.due))).length,
     stuck: stuckRows.filter(inScope).length, board: board.length };
   const taskCount = (k) => baseTasks.filter((t) => taskIs(t, k)).length;
   const scopes = !me || me.role === "admin" ? [["mine", "Mine", "customer"], ["team", "Team", "team"], ["all", "Everyone", "customers"]]
@@ -395,7 +403,7 @@ function ActionsContent() {
   useEffect(() => { if (me?.role === "staff") setScope("mine"); }, [me?.role]);
 
   const showTab = (key) => window.history.pushState(null, "", `/dealer/ai/actions?tab=${key}`);
-  const pickTab = (key) => { setSort(""); setOwnerF(""); if (key === "tasks") setStatus((s) => ({ ...s, tasks: "due" })); showTab(key); };
+  const pickTab = (key) => { setSort(""); setOwnerF(""); if (key === "tasks") setStatus((s) => ({ ...s, tasks: "pending" })); showTab(key); };
   const openFromBoard = (id, key, st) => {
     setScope("all"); setOwnerF(id); if (st) setStatus((s) => ({ ...s, tasks: st })); setSort("");
     showTab(key);
@@ -563,7 +571,7 @@ function ActionsContent() {
                   <thead><tr><th><IconLabel name="status">Status</IconLabel></th><th><IconLabel name="priority">Priority</IconLabel></th><th><IconLabel name="date">Due</IconLabel></th><th><IconLabel name="customer">Customer</IconLabel></th><th><IconLabel name="phone">Phone</IconLabel></th><th><IconLabel name="task">Task</IconLabel></th><th><IconLabel name="status">Lead status</IconLabel></th><th><IconLabel name="owner">Owner</IconLabel></th><th><IconLabel name="ai">Made by</IconLabel></th><th /></tr></thead>
                   <tbody>{shown.map((t) => { const m = STATUS_META[t.status]; return (
                     <tr key={t.key}>
-                      <td><Badge bg={m.bg} className="act_badge"><AppIcon name={m.icon} plain />{m.label}</Badge>{t.escalated && <div className="mt-1"><Badge bg="danger" className="act_badge"><AppIcon name="escalated" plain />Escalated</Badge></div>}</td>
+                      <td><Badge bg={m.bg} className="act_badge"><AppIcon name={m.icon} plain />{m.label}</Badge>{PENDING.includes(t.status) && isToday(t.due) && <div className="mt-1"><Badge bg="warning" text="dark" className="act_badge">Today</Badge></div>}{t.escalated && <div className="mt-1"><Badge bg="danger" className="act_badge"><AppIcon name="escalated" plain />Escalated</Badge></div>}</td>
                       <td><Priority value={t.priority} /></td><td><When at={t.due} /></td>
                       <td><Customer name={t.name} vehicle={t.vehicle} href={personHref(t.customer_id, t.lead_id)} /></td><td><Phone value={t.phone} /></td>
                       <td className="act_wide"><span className="ap_label"><AppIcon name={t.kind === "call" ? "phone" : "note"} />{t.why}</span>{t.note && <small className="d-block text-muted">{t.note}</small>}</td>
