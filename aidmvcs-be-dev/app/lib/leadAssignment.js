@@ -7,6 +7,7 @@ import AssignmentRule from '../models/AssignmentRule.js';
 import AssignmentGroup from '../models/AssignmentGroup.js';
 import AssignmentEvent from '../models/AssignmentEvent.js';
 import { notify, roleHolders } from './notify.js';
+import { syncCustomerOwner } from './customerOwner.js';
 
 async function logActivity(entry) {
   try {
@@ -194,6 +195,7 @@ export async function recordAutoAssignment(lead, choice) {
       if (choice.rule.notify !== false) await notify({ dealerId, userIds: [String(now.assigned_to)], kind: 'assigned', lead, text: 'New lead from your customer.' });
       return;
     }
+    await syncCustomerOwner(lead._id);
     await AssignmentEvent.create({ dealer_id: dealerId, lead_id: lead._id, lead_name: name, kind: 'auto', to_id: choice.pick._id, to_name: choice.pick.name,
       rule_id: choice.rule._id, rule_name: choice.rule.name, method: choice.rule.method, why: choice.why });
     await logActivity({ dealer_id: dealerId, lead_id: lead._id, customer_id: lead.customer_id || null, actor_type: 'system', action: 'lead_reassigned',
@@ -229,6 +231,7 @@ export async function moveLead({ lead, to, from, kind, why, rule = null, batchId
     await Lead.updateOne({ _id: lead._id, bdc_agent: { $in: [null, ...(from?._id ? [new mongoose.Types.ObjectId(from._id)] : [])] } },
       to ? { $set: { bdc_agent: new mongoose.Types.ObjectId(to._id) } } : { $unset: { bdc_agent: 1 } });
   }
+  await syncCustomerOwner(lead._id);
   await AssignmentEvent.create({ dealer_id: dealerId, lead_id: lead._id, lead_name: leadName(lead), kind, from_id: from?._id || null, from_name: from?.name || null,
     to_id: to?._id || null, to_name: to?.name || 'Bucket', rule_id: rule?._id || null, rule_name: rule?.name || null, method: rule?.method || null, why, batch_id: batchId, by_name: byName });
   await logActivity({ dealer_id: dealerId, lead_id: lead._id, customer_id: lead.customer_id || null, actor_type: byName ? 'staff' : 'system', actor_name: byName,

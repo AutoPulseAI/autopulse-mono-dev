@@ -62,6 +62,25 @@ export async function repairLeadSlots(db, { apply = false, dealerId = null, logg
     }
   }
   logger.log(`${changed} lead(s) ${apply ? 'updated' : 'would change'} of ${leads.length} with an owner`);
+  const closed = /closed|delivered|dnd|opted out/i;
+  const all = await db.collection('leads').find({ customer_id: { $ne: null }, merged_into: { $in: [null] }, is_deleted: { $ne: true },
+    ...(dealerId ? { dealer_id: String(dealerId) } : {}) }, { projection: { customer_id: 1, assigned_to: 1, fe_lead_status: 1, createdAt: 1 } })
+    .sort({ createdAt: -1 }).toArray();
+  const main = new Map();
+  for (const l of all) {
+    const k = String(l.customer_id);
+    const had = main.get(k);
+    if (!had || (closed.test(String(had.fe_lead_status || '')) && !closed.test(String(l.fe_lead_status || '')))) main.set(k, l);
+  }
+  let customers = 0;
+  for (const [cid, l] of main) {
+    if (!mongoose.isValidObjectId(cid)) continue;
+    const c = await db.collection('customers').findOne({ _id: new mongoose.Types.ObjectId(cid) }, { projection: { assigned_to: 1 } });
+    if (!c || str(c.assigned_to) === str(l.assigned_to)) continue;
+    customers += 1;
+    if (apply) await db.collection('customers').updateOne({ _id: c._id }, { $set: { assigned_to: l.assigned_to || null, assigned_to_name: l.assigned_to ? nameOf(l.assigned_to) : null } });
+  }
+  logger.log(`${customers} customer(s) ${apply ? 'now show' : 'would show'} the same owner as their open lead`);
   return changed;
 }
 

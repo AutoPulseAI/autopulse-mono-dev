@@ -6,6 +6,7 @@
 // the internal note in the conversation, app/lib/reassignmentNote.js); the old owner sees it in the bell ("Taken over
 // from you"); only a manager can undo it. The AI is not changed. Nothing is sent to the customer.
 // Errors: 401 · 403 not a manager · 404 · 400 no reason / bad owner · 409 the owner changed meanwhile.
+import { moveSlot } from '@lib/leadClaim';
 import mongoose from 'mongoose';
 import dbConnect from '@lib/mongodb';
 import Lead from '@models/Lead';
@@ -60,6 +61,7 @@ export async function POST(req, { params }) {
   const res = await Lead.updateOne({ _id: lead._id, assigned_to: lead.assigned_to ?? null },
     { $set: { assigned_to: target._id, updatedAt: new Date() } });
   if (!res.modifiedCount) return fail('The owner changed meanwhile - look again before overriding', 409);
+  await moveSlot(lead._id, current, target._id);
   const fromName = current ? (staff.find((s) => String(s._id) === current)?.name || 'a removed user') : null;
   await logActivity({ dealer_id: lead.dealer_id, lead_id: lead._id, customer_id: lead.customer_id || null,
     actor_type: 'staff', actor_id: user._id, actor_name: user.name || null, action: 'lead_reassigned',

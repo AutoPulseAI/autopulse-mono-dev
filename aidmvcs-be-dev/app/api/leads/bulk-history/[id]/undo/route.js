@@ -8,6 +8,7 @@
 //   department / lead_source / campaign   back to the value before, through PATCH /api/leads/[id]/details
 //   note / task         the note / call task the change added is removed (a task already done is left)
 // Errors: 401 · 403 no permission · 404 · 409 already undone.
+import { moveSlot } from '@lib/leadClaim';
 import mongoose from 'mongoose';
 import dbConnect from '@lib/mongodb';
 import Lead from '@models/Lead';
@@ -65,6 +66,7 @@ export async function POST(req, { params }) {
         const res = await Lead.updateOne({ _id: i.lead_id, dealer_id: row.dealer_id, assigned_to: row.to_id ?? null },
           { $set: { assigned_to: i.from_id ?? null, updatedAt: new Date() } });
         if (!res.modifiedCount) { result.changed_since += 1; continue; }
+        await moveSlot(i.lead_id, row.to_id ?? null, i.from_id ?? null);
         const lead = await Lead.findById(i.lead_id).select('customer_id').lean();
         await logActivity({ dealer_id: row.dealer_id, lead_id: i.lead_id, customer_id: lead?.customer_id || null,
           actor_type: 'staff', actor_id: access.user._id, actor_name: access.user.name || null, action: 'lead_reassigned',

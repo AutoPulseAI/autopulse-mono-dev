@@ -6,6 +6,7 @@
 //                             change is logged like a single reassignment (ActivityLog 'lead_reassigned', detail 'bulk').
 // Errors: 401 not signed in · 403 not this dealership's staff, or no "Assign Leads" permission · 400 bad request
 // (no leads, more than 200, bad ids) · 422 the new owner is not a staff member of this dealership.
+import { moveSlot } from '@lib/leadClaim';
 import mongoose from 'mongoose';
 import dbConnect from '@lib/mongodb';
 import Lead from '@models/Lead';
@@ -85,6 +86,7 @@ export async function POST(req) {
         const reason = 'Changed by someone else meanwhile - not touched';
         results.failed.push({ lead_id: r.lead_id, name: r.name, reason }); item(r, 'failed', reason); continue;
       }
+      await moveSlot(l._id, l.assigned_to || null, to);
       await logActivity({ dealer_id: dealerId, lead_id: l._id, customer_id: l.customer_id || null, actor_type: 'staff',
         actor_id: actor._id, actor_name: actor.name || null, action: 'lead_reassigned',
         from: l.assigned_to ? r.current : null, to: assignee ? newName : null, detail: 'bulk',
