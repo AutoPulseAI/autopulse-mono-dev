@@ -2,6 +2,12 @@
 import mongoose from 'mongoose';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from './dedupe-active-bookings.js';
+import fs from 'node:fs';
+import dotenv from 'dotenv';
+
+function loadServerEnv() {
+  for (const f of fs.readdirSync('.').filter((n) => n.startsWith('.env'))) dotenv.config({ path: f, override: false, quiet: true });
+}
 import { leadStatusForOutcome } from '../app/lib/deskLog/deskLog.js';
 import { outcomeForLeadStatus } from '../app/lib/deskLog/sync.js';
 
@@ -59,6 +65,7 @@ export async function repairDeskLogStatus(db, { apply = false, dealerId = null, 
 }
 
 async function main() {
+  loadServerEnv();
   const argv = process.argv.slice(2);
   const daysArg = argv.find((a) => a.startsWith('--days='));
   const opts = parseArgs(argv.filter((a) => !a.startsWith('--days=')));
