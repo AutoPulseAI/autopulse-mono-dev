@@ -206,7 +206,9 @@ const LeadListContent = forwardRef(({ setEditLead, onLeadSelected, activeLeadId,
     });
   };
 
+  const [exporting, setExporting] = useState(null);
   const downloadCsv = async () => {
+    setExporting('csv');
     try {
       const rows = await exportRows();
       const cols = rows.length ? Object.keys(rows[0]) : ['Name'];
@@ -217,24 +219,33 @@ const LeadListContent = forwardRef(({ setEditLead, onLeadSelected, activeLeadId,
       a.download = `appointments-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(a.href);
+      showAlert(`Downloaded ${rows.length} appointment${rows.length === 1 ? '' : 's'}`, 'success');
     } catch (e) {
       showAlert(e.message, 'danger');
+    } finally {
+      setExporting(null);
     }
   };
 
   const printList = async () => {
+    setExporting('print');
+    const w = window.open('', '_blank');
+    if (w) w.document.write('<p style="font-family:sans-serif">Preparing the appointment list...</p>');
     try {
       const rows = await exportRows();
       const cols = rows.length ? Object.keys(rows[0]) : ['Name'];
       const esc = (v) => String(v ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-      const w = window.open('', '_blank');
-      if (!w) return;
+      if (!w) { showAlert('Allow pop-ups for this site to print', 'danger'); return; }
+      w.document.open();
       w.document.write(`<html><head><title>Appointments</title><style>body{font-family:sans-serif;font-size:12px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:4px 6px;text-align:left}</style></head><body><h3>Appointments (${rows.length})</h3><table><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${cols.map((c) => `<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`);
       w.document.close();
       w.focus();
       w.print();
     } catch (e) {
+      if (w) w.close();
       showAlert(e.message, 'danger');
+    } finally {
+      setExporting(null);
     }
   };
 
@@ -1120,8 +1131,10 @@ const LeadListContent = forwardRef(({ setEditLead, onLeadSelected, activeLeadId,
                   Appointment List
                 </h3>
                 <div className="d-flex gap-1 my-1">
-                  <Button size="sm" variant="outline-custom" onClick={downloadCsv}><i className="fa-solid fa-download me-1" />CSV</Button>
-                  <Button size="sm" variant="outline-custom" onClick={printList}><i className="fa-solid fa-print me-1" />Print</Button>
+                  <Button size="sm" variant="outline-custom" onClick={downloadCsv} disabled={Boolean(exporting)}>
+                    {exporting === 'csv' ? <Spinner size="sm" className="me-1" /> : <i className="fa-solid fa-download me-1" />}{exporting === 'csv' ? 'Preparing...' : 'CSV'}</Button>
+                  <Button size="sm" variant="outline-custom" onClick={printList} disabled={Boolean(exporting)}>
+                    {exporting === 'print' ? <Spinner size="sm" className="me-1" /> : <i className="fa-solid fa-print me-1" />}{exporting === 'print' ? 'Preparing...' : 'Print'}</Button>
                 </div>
                 <p className="mb-0">
                   {pagination.totalItems !== undefined && (
