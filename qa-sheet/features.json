@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T01:48:51.447Z",
+ "generatedAt": "2026-12-06T02:17:49.781Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-05T13:08:40.170Z",
  "totals": {
   "sections": 88,
-  "features": 357,
+  "features": 358,
   "buttons": 1308,
   "fields": 423
  },
@@ -10161,6 +10161,35 @@
      "code": "TAS-27"
     },
     {
+     "id": "dealer/ai/actions.f.never-stalled",
+     "title": "Every lead always has its next AI follow-up and its next call",
+     "about": "User, 6 Dec 2026: follow-ups must never stall; AI and human tasks run in parallel.",
+     "steps": [
+      "Take a test lead in its cadence and cancel its planned AI follow-up and call task.",
+      "Wait for the next hourly check.",
+      "Look at a test lead with no email and no text consent."
+     ],
+     "expect": "Within the hour both the AI follow-up and the call are planned again (the call even if the AI is paused). The lead with no way for the AI to message shows AI next: AI can't message this customer (reason) - the team calls them, and still gets its calls. Managers get one Follow-up check bell a day with how many leads were repaired.",
+     "stepParts": [
+      [
+       "Take a test lead in its cadence and cancel its planned AI follow-up and call task"
+      ],
+      [
+       "Wait for the next hourly check"
+      ],
+      [
+       "Look at a test lead with no email and no text consent"
+      ]
+     ],
+     "expectList": [
+      "Within the hour both the AI follow-up and the call are planned again (the call even if the AI is paused). The lead with no way for the AI to message shows AI next: AI can't message this customer (reason) - the team calls them, and still gets its calls. Managers get one Follow-up check bell a day with how many leads were repaired"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-28"
+    },
+    {
      "id": "dealer/ai/actions.f.ai-and-team-next",
      "title": "Lead: AI next and Team next are always shown",
      "about": "User, 5 Dec 2026: staff must always see what the AI does next and what the team does next; no lead with no next step.",
@@ -10183,7 +10212,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-28"
+     "code": "TAS-29"
     },
     {
      "id": "dealer/ai/actions.f.progress-unsold",
@@ -10208,7 +10237,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-29"
+     "code": "TAS-30"
     },
     {
      "id": "dealer/ai/actions.f.betsy-unsold-cadence",
@@ -10239,7 +10268,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-30"
+     "code": "TAS-31"
     },
     {
      "id": "dealer/ai/actions.f.tasks",
@@ -10268,7 +10297,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-31"
+     "code": "TAS-32"
     },
     {
      "id": "dealer/ai/actions.f.stuck",
@@ -10289,7 +10318,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-32"
+     "code": "TAS-33"
     },
     {
      "id": "dealer/ai/actions.f.stuck-no-contact",
@@ -10314,7 +10343,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-33"
+     "code": "TAS-34"
     },
     {
      "id": "dealer/ai/actions.f.tasks-match-tile",
@@ -10340,7 +10369,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-34"
+     "code": "TAS-35"
     },
     {
      "id": "dealer/ai/actions.f.task-past-time",
@@ -10364,7 +10393,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-35"
+     "code": "TAS-36"
     },
     {
      "id": "dealer/ai/actions.f.task-owner-default",
@@ -10389,7 +10418,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-36"
+     "code": "TAS-37"
     },
     {
      "id": "dealer/ai/actions.f.task-due-popup",
@@ -10414,7 +10443,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-37"
+     "code": "TAS-38"
     },
     {
      "id": "dealer/ai/actions.f.board",
@@ -10434,7 +10463,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-38"
+     "code": "TAS-39"
     },
     {
      "id": "dealer/ai/actions.t.G-025",
@@ -10448,7 +10477,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-39"
+     "code": "TAS-40"
     },
     {
      "id": "dealer/ai/actions.t.G-028",
@@ -10462,7 +10491,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-40"
+     "code": "TAS-41"
     },
     {
      "id": "dealer/ai/actions.t.M-5.1",
@@ -10476,7 +10505,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-41"
+     "code": "TAS-42"
     }
    ],
    "buttons": [

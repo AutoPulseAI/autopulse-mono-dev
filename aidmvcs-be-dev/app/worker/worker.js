@@ -20,6 +20,7 @@ import { repairMisfiledFeedCarsOnce } from '../lib/repairs/misfiledFeedCars.js';
 import { CHECK_EVERY_MS as NO_CONTACT_EVERY_MS, hourlyNoContactCheck } from '../lib/stuckNoContact.js';
 import { storeHoursCheck } from '../lib/storeHoursCheck.js';
 import { deskLogNoOutcomeCheck } from '../lib/deskLogNoOutcome.js';
+import { repairBell } from '../lib/repairBell.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -85,6 +86,7 @@ if (!onLiveDb) {
     try {
       await dbConnect();
       await storeHoursCheck().catch((e) => console.error('[store-hours] failed', e?.message));
+      await repairBell().catch((e) => console.error('[repair-bell] failed', e?.message));
       await deskLogNoOutcomeCheck();
     } catch (error) {
       console.error('[desk-log-no-outcome] check failed', error?.message);
