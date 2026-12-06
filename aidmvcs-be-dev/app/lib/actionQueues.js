@@ -206,8 +206,9 @@ export async function leadCardFacts(dealerId, leadId) {
   let aiNote = null;
   if (!ai) {
     const st = await db.collection('ai_lead_state').findOne({ lead_id: String(leadId) },
-      { projection: { status: 1, status_reason: 1, stage_label: 1, stage: 1 } }).catch(() => null);
-    if (['handoff', 'paused'].includes(st?.status)) aiNote = `AI paused${st.status_reason ? `: ${st.status_reason}` : ''} - a person has this lead`;
+      { projection: { status: 1, status_reason: 1, stage_label: 1, stage: 1, ai_unreachable: 1 } }).catch(() => null);
+    if (st?.ai_unreachable?.reason) aiNote = `AI can't message this customer (${String(st.ai_unreachable.reason).replace(/^\w+: /, '').slice(0, 90)}) - the team calls them`;
+    else if (['handoff', 'paused'].includes(st?.status)) aiNote = `AI paused${st.status_reason ? `: ${st.status_reason}` : ''} - a person has this lead`;
     else if (st?.status === 'opted_out') aiNote = 'Customer opted out - the AI sends nothing';
     else if (/closed|delivered/i.test(String(st?.stage || ''))) aiNote = `${st.stage_label || 'Closed'} - no AI follow-up planned`;
     else if (st?.stage) aiNote = 'The customer replied - the AI answers each message they send; no scheduled follow-up';
