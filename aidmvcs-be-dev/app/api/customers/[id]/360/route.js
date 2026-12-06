@@ -167,6 +167,8 @@ export async function GET(req, { params }) {
       v.photo = facts.photos?.[0] || null;
       v.stock = facts.facts.find((f) => f.key === "stock")?.value || sold.map((d) => d["Stock Number"] || d["Stock #"] || d.StockNumber).find(Boolean) || null;
       v.source = sold.length ? "Sales" : ros.length || appts.length ? "Service" : null;
+      v.has_sale = sold.length > 0;
+      v.has_service = ros.length + appts.length > 0;
       const crm = sold.find((d) => d.source === "crm");
       if (crm) {
         v.sold_here = { at: getDealDate(crm), by: crm["Salesman 1 Name"] || null, price: getDealPrice(crm), price_is_listed: Boolean(crm.price_is_listed) };

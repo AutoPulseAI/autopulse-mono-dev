@@ -264,7 +264,7 @@ export default function PulseLoopProfile({ customerId, previous, next, adjacentL
             {tab === "sales" && <SalesTab deals={deals} />}
             {tab === "service" && <ServiceTab repairOrders={repairOrders} appointments={appointments} />}
             {tab === "appointments" && <AppointmentsTab appointments={allAppointments} bookings={bookings || []} />}
-            {tab === "vehicles" && <VehiclesTab vehicles={vehicles} leads={leads} customerId={customerId} dealerId={dealerId} onChanged={load} />}
+            {tab === "vehicles" && <VehiclesTab vehicles={vehicles} customerId={customerId} dealerId={dealerId} onChanged={load} onOpenTab={setTab} />}
             {tab === "tradeins" && <TradeInTab customerId={customerId} />}
             {tab === "equity" && <EquityTab tradeIns={tradeIns || []} dms={dms} />}
             {tab === "notes" && <NotesTab customer={customer} activity={activity || []} putCustomer={putCustomer} />}

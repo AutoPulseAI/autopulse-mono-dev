@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Dropdown } from "react-bootstrap";
+import { Dropdown, Modal } from "react-bootstrap";
+import TradeInForm from "../../customers/[id]/components/TradeInForm";
 import { leadStatusLabel } from "@lib/statusLabels";
 import { contactTypeLabel } from "@lib/leadContactType";
 import { DEPARTMENT_NAMES, leadDepartment } from "@lib/departmentNames";
@@ -222,6 +223,7 @@ export function LeadLeftColumn({ lead, c360, car, plan, details, timezone, onTex
   const customer = c360?.customer || null;
   const address = (customer?.addresses || []).filter((a) => !a.is_deleted).sort((a, b) => Number(b.is_primary) - Number(a.is_primary))[0];
   const tradeIns = (c360?.trade_ins || []).filter((t) => !t.lead_id || String(t.lead_id) === String(lead?._id));
+  const [addTrade, setAddTrade] = useState(false);
   const vois = lead?.vehicles_of_interest || [];
   const facts = car ? vehicleFacts(car) : null;
   const price = facts?.facts.find((f) => f.key === "price")?.value;
@@ -280,7 +282,20 @@ export function LeadLeftColumn({ lead, c360, car, plan, details, timezone, onTex
               money(t.trade_offer_amount) ? `Offer ${money(t.trade_offer_amount)}` : null].filter(Boolean).join(" · ")}</small>
           </div>
         )) : <small className="text-muted">No trade-in on this lead.</small>}
-        {lead?.customer_id && <a className="lp_link" href={`/dealer/customers/${lead.customer_id}?tab=tradeins`}>Open trade-ins</a>}
+        {lead?.customer_id && (
+          <div className="d-flex gap-3">
+            <button type="button" className="lp_link btn btn-link p-0" onClick={() => setAddTrade(true)}>Add trade-in</button>
+            <a className="lp_link" href={`/dealer/customers/${lead.customer_id}?tab=tradeins`}>Open trade-ins</a>
+          </div>
+        )}
+        <Modal show={addTrade} onHide={() => setAddTrade(false)} centered size="lg">
+          <Modal.Body>
+            {addTrade && (
+              <TradeInForm customerId={String(lead.customer_id?._id || lead.customer_id)} dealerId={lead.dealer_id} editTradeIn={{}}
+                setEditTradeIn={(value) => { if (!value) { setAddTrade(false); onChanged?.(); } }} leads={[lead]} />
+            )}
+          </Modal.Body>
+        </Modal>
       </Fold>
       <Fold title="Vehicles of Interest" icon="fa-solid fa-car-side" count={vois.length + (title ? 1 : 0)}>
         {title && <VehicleSpec spec={leadSpec} note={car ? "From the lead, details from inventory" : "From the lead"} dealerId={lead?.dealer_id} inInventory={!!car} />}

@@ -32,15 +32,17 @@ export default function SalesTab({ deals }) {
               <ListGroup.Item
                 key={deal._id}
                 action
-                onClick={() => router.push(`/dealer/sales/${deal._id}`)}
+                onClick={() => router.push(deal.source === "crm" && deal.lead_id
+                  ? `/dealer/customers/${deal.customer_id}?tab=leads&lead=${deal.lead_id}` : `/dealer/sales/${deal._id}`)}
                 className="px-0"
               >
                 <Row className="align-items-center gy-1">
                   <Col md={3} className="p_bold">
                     <i className="fa-solid fa-car me-2" />{vehicleLabel(deal)}
+                    {deal.source === "crm" && <Badge bg="success" className="ms-2">Sold here (CRM)</Badge>}
                   </Col>
                   <Col md={2}>{deal.computed_date ? formatTimestamp(deal.computed_date) : deal["Contract Date"] || "N/A"}</Col>
-                  <Col md={2}>{deal.computed_price ? formatCurrency(deal.computed_price) : "N/A"}</Col>
+                  <Col md={2}>{deal.computed_price ? `${formatCurrency(deal.computed_price)}${deal.price_is_listed ? " (listed price)" : ""}` : "N/A"}</Col>
                   <Col md={3}>{deal.computed_salesperson || "N/A"}</Col>
                   <Col md={2}>
                     {tradeIns.length
