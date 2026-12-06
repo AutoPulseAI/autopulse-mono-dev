@@ -21,8 +21,24 @@ function LeadCalendarContent({ onLeadSelected }) {
     const d = start ? new Date(start) : null;
     return d && !Number.isNaN(d.getTime()) ? d : new Date();
   });
-  const cardFilter = ["madeStartDate", "madeEndDate", "fe_lead_status", "funnel", "funnelStartDate", "funnelEndDate", "department"]
-    .filter((k) => urlParams.get(k)).map((k) => `&${k}=${encodeURIComponent(urlParams.get(k))}`).join("");
+  const assignment = urlParams.get("assignment");
+  const apptType = urlParams.get("type");
+  const cardFilter = ["madeStartDate", "madeEndDate", "fe_lead_status", "funnel", "funnelStartDate", "funnelEndDate", "department", "name", "email", "phone"]
+    .filter((k) => urlParams.get(k)).map((k) => `&${k}=${encodeURIComponent(urlParams.get(k))}`).join("")
+    + (assignment && assignment !== "all" ? `&assignment=${encodeURIComponent(assignment)}` : "")
+    + (["sales", "service"].includes(apptType) ? `&appointment_type=${apptType}` : "");
+  const fmtDay = (v) => (v && !Number.isNaN(new Date(v).getTime()) ? new Date(v).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : null);
+  const activeFilters = [
+    assignment === "my" ? "My appointments" : assignment === "unassigned" ? "Unassigned" : null,
+    ["sales", "service"].includes(apptType) ? (apptType === "sales" ? "Sales" : "Service") : null,
+    urlParams.get("funnel") ? `From the Dashboard (${urlParams.get("funnel")})` : null,
+    urlParams.get("fe_lead_status") ? `Status: ${statusLabel(urlParams.get("fe_lead_status"))}` : null,
+    urlParams.get("department") ? `Department: ${urlParams.get("department")}` : null,
+    ...["name", "email", "phone"].filter((k) => urlParams.get(k)).map((k) => `${k[0].toUpperCase()}${k.slice(1)}: ${urlParams.get(k)}`),
+    urlParams.get("startDate") || urlParams.get("endDate") ? `Dates: ${[fmtDay(urlParams.get("startDate")), fmtDay(urlParams.get("endDate"))].filter(Boolean).join(" - ")}` : null,
+  ].filter(Boolean);
+  const rangeStart = urlParams.get("startDate");
+  const rangeEnd = urlParams.get("endDate");
   const [view, setView] = useState('month'); // month, week, day
   const [selectedDate, setSelectedDate] = useState(null);
   const [showLeadModal, setShowLeadModal] = useState(false);
@@ -140,8 +156,12 @@ function LeadCalendarContent({ onLeadSelected }) {
       // IMPORTANT: compute boundaries in dealer timezone, then send UTC ISO strings.
       // This prevents client-local timezone from shifting booking dates (e.g. US users seeing previous day).
       const anchor = moment(currentDate).tz(dealerTimezone);
-      const startOfMonthUtcIso = anchor.clone().startOf("month").startOf("day").utc().toISOString();
-      const endOfMonthUtcIso = anchor.clone().endOf("month").endOf("day").utc().toISOString();
+      const monthStart = anchor.clone().startOf("month").startOf("day").utc();
+      const monthEnd = anchor.clone().endOf("month").endOf("day").utc();
+      const from = rangeStart && moment(rangeStart).isValid() && moment(rangeStart).isAfter(monthStart) ? moment(rangeStart).utc() : monthStart;
+      const to = rangeEnd && moment(rangeEnd).isValid() && moment(rangeEnd).isBefore(monthEnd) ? moment(rangeEnd).utc() : monthEnd;
+      const startOfMonthUtcIso = from.toISOString();
+      const endOfMonthUtcIso = (to.isBefore(from) ? from : to).toISOString();
       url += `&bookingStartDate=${encodeURIComponent(startOfMonthUtcIso)}&bookingEndDate=${encodeURIComponent(endOfMonthUtcIso)}`;
 
       console.log('📅 Calendar - Fetching URL:', url);
@@ -170,7 +190,7 @@ function LeadCalendarContent({ onLeadSelected }) {
       isFetchingRef.current = false;
       setIsFetching(false);
     }
-  }, [activeEntity?.id, currentDate, dealerTimezone, fetchData, cardFilter]);
+  }, [activeEntity?.id, currentDate, dealerTimezone, fetchData, cardFilter, rangeStart, rangeEnd]);
 
   useEffect(() => {
     if (activeEntity?.id) {
@@ -288,6 +308,9 @@ function LeadCalendarContent({ onLeadSelected }) {
 
     return (
       <div className="calendar-header">
+        {activeFilters.length > 0 && (
+          <div className="small text-muted mb-2">Filters from the list: {activeFilters.join(" · ")}</div>
+        )}
         <div className="calendar-header-top">
           <Row className="align-items-center mb-2 g-0">
             <Col>

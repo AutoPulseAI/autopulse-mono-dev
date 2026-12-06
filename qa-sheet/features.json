@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T23:22:30.125Z",
+ "generatedAt": "2026-12-06T00:01:13.518Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-05T13:08:40.170Z",
  "totals": {
   "sections": 88,
-  "features": 346,
+  "features": 349,
   "buttons": 1308,
   "fields": 423
  },
@@ -9855,6 +9855,88 @@
      "code": "TAS-16"
     },
     {
+     "id": "dealer/ai/actions.f.desk-log-status-cards",
+     "title": "Desk Log Sold Pending / Closed Lost cards list only leads still in that status",
+     "about": "User, 6 Dec 2026: Sold Pending MTD listed deals already delivered.",
+     "steps": [
+      "Set a test lead to Sold Pending, then to Sold Delivered.",
+      "On the Desk Log open Sold Pending MTD, Sold Delivered MTD and Closed Lost MTD."
+     ],
+     "expect": "The delivered deal is under Sold Delivered only, not Sold Pending. A Closed Lost lead that was reopened leaves Closed Lost. The card number equals the rows in the list it opens. Leads, Phone Ups, Walk-Ins, Appointments Set and Showed still count what happened in the period.",
+     "stepParts": [
+      [
+       "Set a test lead to Sold Pending, then to Sold Delivered"
+      ],
+      [
+       "On the Desk Log open Sold Pending MTD, Sold Delivered MTD and Closed Lost MTD"
+      ]
+     ],
+     "expectList": [
+      "The delivered deal is under Sold Delivered only, not Sold Pending. A Closed Lost lead that was reopened leaves Closed Lost. The card number equals the rows in the list it opens. Leads, Phone Ups, Walk-Ins, Appointments Set and Showed still count what happened in the period"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-17"
+    },
+    {
+     "id": "dealer/ai/actions.f.appointments-calendar-sync",
+     "title": "Appointments calendar matches the list and its filters",
+     "about": "Betsy, 6 Dec 2026: calendar view not accurate.",
+     "steps": [
+      "From the Sales Dashboard open today's appointments; note the list count.",
+      "Switch to Calendar.",
+      "In the list pick My Appts, Sales, a name search and a date range, then switch to Calendar again."
+     ],
+     "expect": "The calendar shows every appointment the list shows (not only 10), on the right day in the dealer's time, opening on the card's date; dates read in US format (Saturday, December 5, 2026). The filters used in the list apply and are named above the calendar.",
+     "stepParts": [
+      [
+       "From the Sales Dashboard open today's appointments",
+       "note the list count"
+      ],
+      [
+       "Switch to Calendar"
+      ],
+      [
+       "In the list pick My Appts, Sales, a name search and a date range, then switch to Calendar again"
+      ]
+     ],
+     "expectList": [
+      "The calendar shows every appointment the list shows (not only 10), on the right day in the dealer's time, opening on the card's date",
+      "dates read in US format (Saturday, December 5, 2026). The filters used in the list apply and are named above the calendar"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-18"
+    },
+    {
+     "id": "dealer/ai/actions.f.appointments-export",
+     "title": "Appointment list: Salesperson, BDC Agent, CSV and Print",
+     "about": "Betsy, 6 Dec 2026.",
+     "steps": [
+      "Open Appointments (list).",
+      "Press CSV, then Print."
+     ],
+     "expect": "Each row shows Sales and BDC Agent (managers can change both). CSV downloads the filtered appointments with name, contact, date, time, type, salesperson, BDC agent and status; Print opens the same table ready to print.",
+     "stepParts": [
+      [
+       "Open Appointments (list)"
+      ],
+      [
+       "Press CSV, then Print"
+      ]
+     ],
+     "expectList": [
+      "Each row shows Sales and BDC Agent (managers can change both). CSV downloads the filtered appointments with name, contact, date, time, type, salesperson, BDC agent and status",
+      "Print opens the same table ready to print"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-19"
+    },
+    {
      "id": "dealer/ai/actions.f.ai-and-team-next",
      "title": "Lead: AI next and Team next are always shown",
      "about": "User, 5 Dec 2026: staff must always see what the AI does next and what the team does next; no lead with no next step.",
@@ -9877,7 +9959,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-17"
+     "code": "TAS-20"
     },
     {
      "id": "dealer/ai/actions.f.progress-unsold",
@@ -9902,7 +9984,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-18"
+     "code": "TAS-21"
     },
     {
      "id": "dealer/ai/actions.f.betsy-unsold-cadence",
@@ -9933,7 +10015,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-19"
+     "code": "TAS-22"
     },
     {
      "id": "dealer/ai/actions.f.tasks",
@@ -9962,7 +10044,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-20"
+     "code": "TAS-23"
     },
     {
      "id": "dealer/ai/actions.f.stuck",
@@ -9983,7 +10065,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-21"
+     "code": "TAS-24"
     },
     {
      "id": "dealer/ai/actions.f.stuck-no-contact",
@@ -10008,7 +10090,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-22"
+     "code": "TAS-25"
     },
     {
      "id": "dealer/ai/actions.f.tasks-match-tile",
@@ -10034,7 +10116,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-23"
+     "code": "TAS-26"
     },
     {
      "id": "dealer/ai/actions.f.task-past-time",
@@ -10058,7 +10140,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-24"
+     "code": "TAS-27"
     },
     {
      "id": "dealer/ai/actions.f.task-owner-default",
@@ -10083,7 +10165,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-25"
+     "code": "TAS-28"
     },
     {
      "id": "dealer/ai/actions.f.task-due-popup",
@@ -10108,7 +10190,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-26"
+     "code": "TAS-29"
     },
     {
      "id": "dealer/ai/actions.f.board",
@@ -10128,7 +10210,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-27"
+     "code": "TAS-30"
     },
     {
      "id": "dealer/ai/actions.t.G-025",
@@ -10142,7 +10224,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-28"
+     "code": "TAS-31"
     },
     {
      "id": "dealer/ai/actions.t.G-028",
@@ -10156,7 +10238,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-29"
+     "code": "TAS-32"
     },
     {
      "id": "dealer/ai/actions.t.M-5.1",
@@ -10170,7 +10252,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-30"
+     "code": "TAS-33"
     }
    ],
    "buttons": [

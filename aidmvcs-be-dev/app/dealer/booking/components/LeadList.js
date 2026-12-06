@@ -384,11 +384,10 @@ const LeadListContent = forwardRef(({ setEditLead, onLeadSelected, activeLeadId,
     };
     setFilters(newFilters);
     
-    // Update URL
-    const params = new URLSearchParams();
-    if (inputValues.name) params.set('name', inputValues.name);
-    if (inputValues.email) params.set('email', inputValues.email);
-    if (inputValues.phone) params.set('phone', inputValues.phone);
+    const params = new URLSearchParams(window.location.search);
+    for (const k of ['name', 'email', 'phone']) {
+      if (inputValues[k]) params.set(k, inputValues[k]); else params.delete(k);
+    }
     if (filters.dateRange.startDate) params.set('startDate', filters.dateRange.startDate.toISOString());
     if (filters.dateRange.endDate) params.set('endDate', filters.dateRange.endDate.toISOString());
     params.set('page', 1);

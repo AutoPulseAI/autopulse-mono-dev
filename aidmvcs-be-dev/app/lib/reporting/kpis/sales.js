@@ -2,6 +2,7 @@
 // (app/models/DeskLogEntry.js, Priority 3): one row per showroom visit, dated by its check-in. Follow-up compliance is
 // still blocked (it needs the unsold follow-up tasks). The CRM status proxies stay until
 // the Desk Log is in daily use.
+import mongoose from 'mongoose';
 import { statusRegexFor } from '../normalize.js';
 import { minutesInStage } from '../../deskLog/deskLog.js';
 import { reasonLabel } from '../../deskLog/constants.js';
@@ -26,6 +27,20 @@ const proxy = (id, label, groups, what) => ({
   exclusions: 'A lead set to it again later is counted once.', source: ['activitylogs', 'leads'],
   filters: LEAD_FILTERS, breakdowns: ['staff', 'lead_source'], columns: [...LEAD_COLUMNS, ['changed_at', 'Changed on']],
   evaluate: async (args, ctx) => ({ rows: await firstStatusChangeLeads(args, ctx, `sales:${id}`, statusRegexFor(groups)) }),
+});
+
+const stillIn = (id, label, groups, what) => ({
+  ...proxy(id, label, groups, what),
+  numerator: `Leads first set to ${what} in the range that are still ${what} now.`,
+  evaluate: async (args, ctx) => {
+    const regex = statusRegexFor(groups);
+    const rows = await firstStatusChangeLeads(args, ctx, `sales:${id}`, regex);
+    const ids = rows.map((r) => r.id).filter((x) => mongoose.isValidObjectId(String(x)));
+    const now = ids.length ? await collection('leads').find({ _id: { $in: ids.map((x) => new mongoose.Types.ObjectId(String(x))) },
+      fe_lead_status: regex }).project({ _id: 1 }).toArray() : [];
+    const still = new Set(now.map((l) => String(l._id)));
+    return { rows: rows.filter((r) => still.has(String(r.id))) };
+  },
 });
 
 // Desk Log visits checked in during the range (lead filters apply to the visit's lead), one row per visit: id = the
@@ -191,4 +206,6 @@ export const SALES_KPIS = [
   proxy('sales.proxy_action_required', 'Dealership Action Required (proxy)', ['ESCALATED'],
     'Dealership Action Required'),
   proxy('sales.proxy_closed_lost', 'Closed lost (proxy)', ['CLOSED_LOST'], 'Closed - Lost'),
+  stillIn('sales.still_sold_pending', 'Sold Pending (still pending)', ['SOLD_PENDING'], 'Sold Pending'),
+  stillIn('sales.still_closed_lost', 'Closed Lost (still closed)', ['CLOSED_LOST'], 'Closed - Lost'),
 ];
