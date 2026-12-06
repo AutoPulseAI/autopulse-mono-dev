@@ -6,18 +6,20 @@ import { parseArgs } from './dedupe-active-bookings.js';
 const str = (v) => (v ? String(v) : null);
 const oid = (v) => (v ? new mongoose.Types.ObjectId(String(v)) : null);
 
-export function planSlots({ lead, auto, visit }) {
+export function planSlots({ lead, auto, visit, bdcPeople = new Set() }) {
   const owner = str(lead.assigned_to);
   let bdc = str(lead.bdc_agent);
   let sales = str(lead.salesperson);
   const visitSp = str(visit?.salesperson_id);
-  if (!sales && visitSp) sales = visitSp;
-  if (owner && auto === owner) {
+  const ownerIsBdc = Boolean(owner) && (auto === owner || bdcPeople.has(owner));
+  if (ownerIsBdc && bdc && bdc !== owner && !sales && !visitSp) return {};
+  if (!sales && visitSp && !(ownerIsBdc && visitSp === owner)) sales = visitSp;
+  if (ownerIsBdc) {
     if (!bdc) bdc = owner;
   } else if (owner && !sales && owner !== bdc) {
     sales = owner;
   }
-  if (auto === owner && visitSp === owner && !str(lead.salesperson)) sales = null;
+  if (ownerIsBdc && visitSp === owner && !str(lead.salesperson)) sales = null;
   const want = (visit ? sales || bdc : bdc || sales) || owner;
   const set = {};
   if (bdc !== str(lead.bdc_agent)) set.bdc_agent = bdc;
@@ -39,12 +41,20 @@ export async function repairLeadSlots(db, { apply = false, dealerId = null, logg
   for (const v of await db.collection('desklogentries').find({ lead_id: { $in: ids }, is_deleted: { $ne: true } }, { projection: { lead_id: 1, salesperson_id: 1, checked_in_at: 1 } }).sort({ checked_in_at: 1 }).toArray()) {
     visits.set(String(v.lead_id), v);
   }
+  const bdcPeople = new Set();
+  for (const r of await db.collection('assignmentrules').find({ method: 'round_robin', department: { $ne: 'service' },
+    ...(dealerId ? { dealer_id: String(dealerId) } : {}) }, { projection: { members: 1 } }).toArray()) {
+    for (const m of r.members || []) bdcPeople.add(String(m));
+  }
+  const bdcRoles = await db.collection('roles').find({ job_role: 'bdc_agent' }, { projection: { _id: 1 } }).toArray();
+  const personal = bdcRoles.length ? await db.collection('roles').find({ base_role: { $in: bdcRoles.map((r) => r._id) } }, { projection: { _id: 1 } }).toArray() : [];
+  for (const u of await db.collection('users').find({ role: { $in: [...bdcRoles, ...personal].map((r) => r._id) } }, { projection: { _id: 1 } }).toArray()) bdcPeople.add(String(u._id));
   const names = new Map((await db.collection('users').find({ parent_id: { $ne: null } }, { projection: { name: 1 } }).toArray()).map((u) => [String(u._id), u.name]));
   const nameOf = (id) => (id ? names.get(String(id)) || 'a removed user' : 'nobody');
   let changed = 0;
   for (const lead of leads) {
     if (['service', 'parts'].includes(lead.department)) continue;
-    const set = planSlots({ lead, auto: autos.get(String(lead._id)) || null, visit: visits.get(String(lead._id)) || null });
+    const set = planSlots({ lead, auto: autos.get(String(lead._id)) || null, visit: visits.get(String(lead._id)) || null, bdcPeople });
     if (!Object.keys(set).length) continue;
     changed += 1;
     const lines = Object.entries(set).map(([k, v]) => `${{ bdc_agent: 'BDC Agent', salesperson: 'Sales', assigned_to: 'Owner' }[k]}: ${nameOf(lead[k])} -> ${nameOf(v)}`);
