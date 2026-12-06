@@ -321,7 +321,7 @@ export function AddressList({ entries, send, withCounty = false }) {
             onChange={(e) => setAdding({ ...adding, label: e.target.value })}>
             {ADDRESS_LABELS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </Form.Select>
-          <Button size="sm" variant="custom" disabled={busy || !adding.line1.trim() || !adding.city.trim()}
+          <Button size="sm" variant="custom" disabled={busy || !["line1", "line2", "city", "state", "zip", "county"].some((k) => String(adding[k] || "").trim())}
             onClick={() => run({ action: "add", address: adding }, () => setAdding(null))}>{busy ? <Spinner size="sm" /> : "Add"}</Button>
           <Button size="sm" variant="outline-secondary" disabled={busy} onClick={() => setAdding(null)}>Cancel</Button>
         </div>

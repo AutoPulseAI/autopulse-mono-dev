@@ -90,12 +90,14 @@ export function AddressStreetInput({ value, onChange, onPick, onKeyDown, onBlur,
 }
 
 export function ZipInput({ value, onChange, onFill, current, onBlur, ...props }) {
+  const latest = useRef(current);
+  latest.current = current;
   return (
     <Form.Control {...props} value={value ?? ""} inputMode="numeric" autoComplete="off" onChange={onChange}
       onBlur={async (e) => {
         onBlur?.(e);
         const place = await zipPlace(e.target.value);
-        const patch = onlyEmpty(place, current);
+        const patch = onlyEmpty(place, latest.current);
         if (Object.keys(patch).length) onFill?.(patch);
       }} />
   );

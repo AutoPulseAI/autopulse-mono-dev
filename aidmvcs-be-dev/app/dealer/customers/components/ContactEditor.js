@@ -123,7 +123,7 @@ export default function ContactEditor({ customer, dealerId, onChanged }) {
           if (k === "zip") return <ZipInput key={k} {...props} style={width} current={newAddr} onFill={fill} />;
           return <Form.Control key={k} {...props} style={width} />;
         })}
-        <Button size="sm" variant="outline-custom" disabled={busy || !newAddr.line1.trim() || !newAddr.city.trim()}
+        <Button size="sm" variant="outline-custom" disabled={busy || !["line1", "line2", "city", "state", "zip", "county"].some((k) => String(newAddr[k] || "").trim())}
           onClick={() => send({ kind: "address", action: "add", address: newAddr },
             () => setNewAddr({ line1: "", line2: "", city: "", state: "", zip: "", label: "home" }))}>Add address</Button>
       </div>

@@ -425,13 +425,15 @@ function useCustomerContact(lead) {
     return Boolean(saved);
   };
 
-  const problem = () => {
+  const problem = (part) => {
     const v = valsRef.current;
     if (!v) return null;
-    const filled = ADDRESS_FIELDS.some((k) => v[k].trim());
-    if (filled && (!v.line1.trim() || !v.city.trim())) return "Street and city are needed to save the address";
-    if (v.ssnOpen && v.ssn.trim() && v.ssn.replace(/\D/g, "").length !== 9) return "The SSN needs 9 digits";
-    if (v.dobOpen && v.dob && (!/^\d{4}-\d{2}-\d{2}$/.test(v.dob) || v.dob > new Date().toISOString().slice(0, 10))) return "The date of birth is not a past date";
+    if (part === "buyer") {
+      if (v.zip.trim() && !/^\d{5}(-\d{4})?$/.test(v.zip.trim())) return "The ZIP must be 5 digits";
+      if (v.ssnOpen && v.ssn.trim() && v.ssn.replace(/\D/g, "").length !== 9) return "The SSN needs 9 digits";
+      if (v.dobOpen && v.dob && (!/^\d{4}-\d{2}-\d{2}$/.test(v.dob) || v.dob > new Date().toISOString().slice(0, 10))) return "The date of birth is not a past date";
+      return null;
+    }
     if (v.cb_zip.trim() && !/^\d{5}(-\d{4})?$/.test(v.cb_zip.trim())) return "The co-buyer ZIP must be 5 digits";
     if (v.cb_ssnOpen && v.cb_ssn.trim() && v.cb_ssn.replace(/\D/g, "").length !== 9) return "The co-buyer SSN needs 9 digits";
     if (v.cb_dobOpen && v.cb_dob && (!/^\d{4}-\d{2}-\d{2}$/.test(v.cb_dob) || v.cb_dob > new Date().toISOString().slice(0, 10))) return "The co-buyer date of birth is not a past date";
@@ -441,11 +443,26 @@ function useCustomerContact(lead) {
   const set = (k) => (e) => setVals((f) => ({ ...f, [k]: e.target.value }));
   const patch = (p) => setVals((f) => ({ ...f, ...p }));
   return { ready: Boolean(base && vals), vals, msg, load, reset, set, patch,
-    check: () => { const m = problem(); if (m) setMsg({ error: m }); return !m; },
+    check: (part) => { const m = problem(part); setMsg(m ? { error: m } : null); return !m; },
     open: (k) => setVals((f) => ({ ...f, [k]: true })),
     masked: { dob: maskedDob(cust?.details?.birthday), ssn: cust?.ssn_last4 ? `***-**-${cust.ssn_last4}` : "",
       cb_dob: maskedDob(cust?.details?.co_buyer_birthday), cb_ssn: cust?.co_buyer_ssn_last4 ? `***-**-${cust.co_buyer_ssn_last4}` : "" },
-    saveAll: async () => (await savePhone("work")) && (await savePhone("home")) && (await saveAddress()) && (await saveCoBuyer()) && (await saveSsn()) && saveSsn(true) };
+    save: async (part) => (part === "buyer"
+      ? (await savePhone("work")) && (await savePhone("home")) && (await saveAddress()) && (await saveCoBuyer()) && saveSsn()
+      : (await saveCoBuyer()) && saveSsn(true)) };
+}
+
+function EditButtons({ onEdit }) {
+  return (
+    <>
+      <Button size="sm" variant="outline-custom" className="text-nowrap" onClick={() => onEdit("lead")} title="Edit the lead type, department, source and vehicle">
+        <i className="fa-solid fa-pen me-1" />Edit lead</Button>
+      <Button size="sm" variant="outline-custom" className="text-nowrap" onClick={() => onEdit("buyer")} title="Edit the buyer's name, phones, email and address">
+        <i className="fa-solid fa-user-pen me-1" />Buyer</Button>
+      <Button size="sm" variant="outline-custom" className="text-nowrap" onClick={() => onEdit("cobuyer")} title="Edit the co-buyer">
+        <i className="fa-solid fa-user-group me-1" />Co-buyer</Button>
+    </>
+  );
 }
 
 export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onStatusClick, settingsOnly = false, variant = "card", editTick = 0 }) {
@@ -470,8 +487,13 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
     onSaved?.(next);
   }, { delayMs: null });
 
-  const startEdit = () => { setForm({ ...Object.fromEntries(FIELDS.map((f) => [f, str(lead?.[f])])), department: leadDepartment(lead) }); contact.load(); };
-  useEffect(() => { if (editTick) startEdit(); }, [editTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [part, setPart] = useState("lead");
+  const startEdit = (which = "lead") => {
+    setPart(which);
+    setForm({ ...Object.fromEntries(FIELDS.map((f) => [f, str(lead?.[f])])), department: leadDepartment(lead) });
+    if (which !== "lead") contact.load();
+  };
+  useEffect(() => { if (editTick) startEdit(editTick.part || "lead"); }, [editTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [busy, setBusy] = useState(false);
   const put = (patch) => setForm((f) => {
@@ -483,12 +505,15 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
   const pick = set;
   const cancel = () => { auto.discard(); contact.reset(); setForm(null); };
   const done = async () => {
-    if (busy || !contact.check()) return;
+    if (busy || (part !== "lead" && !contact.check(part))) return;
     setBusy(true);
     try {
       await auto.flush();
       if (auto.unsaved()) return;
-      if (!(await contact.saveAll())) return;
+      if (part !== "lead") {
+        if (!(await contact.save(part))) return;
+        onSaved?.(leadRef.current);
+      }
       setForm(null);
     } finally { setBusy(false); }
   };
@@ -511,11 +536,15 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
   const type = leadTypeName(lead);
   const vehicle = [lead?.vehicle_year, lead?.vehicle_make, lead?.vehicle_model].filter(Boolean).join(" ");
 
-  if (form) {
-    return (
-      <div className="lead_edit mb-2">
-        <div className="mb-2"><StatusPill lead={lead} onStatusClick={onStatusClick} /></div>
+  const editor = form && (
+    <Modal show onHide={cancel} centered size={part === "lead" ? undefined : "lg"} backdrop="static">
+      <Modal.Header closeButton>
+        <Modal.Title as="h5">{{ lead: "Edit lead", buyer: "Edit buyer", cobuyer: "Edit co-buyer" }[part]}</Modal.Title>
+      </Modal.Header>
+      <Modal.Body className="lead_edit">
         <div className="row g-2 small">
+          {part !== "lead" && !contact.ready && !contact.msg?.error && <div className="col-12 text-muted"><Spinner size="sm" className="me-2" />Loading the customer…</div>}
+          {part === "buyer" && (<>
           <Form.Group className="col-12"><Form.Label className="mb-0">Name</Form.Label>
             <Form.Control size="sm" autoFocus value={form.name} maxLength={120} onChange={set("name")} {...typed} /></Form.Group>
           <Form.Group className="col-6"><Form.Label className="mb-0">Mobile phone</Form.Label>
@@ -532,7 +561,8 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
           )}
           <Form.Group className="col-6"><Form.Label className="mb-0">Email</Form.Label>
             <Form.Control size="sm" type="email" value={form.email} maxLength={200} onChange={set("email")} {...typed} /></Form.Group>
-          {contact.ready && (
+          </>)}
+          {contact.ready && part === "buyer" && (
             <div className="col-12">
               <div className="row g-2">
                 <Form.Group className="col-12"><Form.Label className="mb-0">Street address</Form.Label>
@@ -576,7 +606,12 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
                     {...typed} /></Form.Group>
                 <Form.Group className="col-4"><Form.Label className="mb-0">License state</Form.Label>
                   <StateSelect value={contact.vals.dl_state} onChange={contact.set("dl_state")} /></Form.Group>
-                <div className="col-12 fw-semibold mt-2">Co-buyer</div>
+              </div>
+            </div>
+          )}
+          {contact.ready && part === "cobuyer" && (
+            <div className="col-12">
+              <div className="row g-2">
                 <Form.Group className="col-12"><Form.Label className="mb-0">Co-buyer name</Form.Label>
                   <Form.Control size="sm" value={contact.vals.cb_name} maxLength={120} onChange={contact.set("cb_name")}
                     {...typed} /></Form.Group>
@@ -630,7 +665,8 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
               </div>
             </div>
           )}
-          {contact.msg?.error && <div className="col-12 text-danger">{contact.msg.error}</div>}
+          {part !== "lead" && contact.msg?.error && <div className="col-12 text-danger">{contact.msg.error}</div>}
+          {part === "lead" && (<>
           <Form.Group className="col-12"><Form.Label className="mb-0">Lead type</Form.Label>
             <Form.Select size="sm" value={form.contact_type} onChange={pick("contact_type")}>
               {!lead?.contact_type && <option value="">{type} (as it came in)</option>}
@@ -663,21 +699,23 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
               <option value="">Not set</option><option value="available">Available</option><option value="in_transit">In-Transit</option>
             </Form.Select>
             <Form.Text>Needed for Sold Pending: Available or In-Transit decides the follow-up.</Form.Text></Form.Group>
-          <div className="col-12 text-muted"><i className="fa-solid fa-lock me-1" />Lead date {formatTimestamp(lead.createdAt, dealerTimezone)} - can&apos;t be changed.
-            {lead?.customer_id && " The customer's profile is updated too; an old phone or email stays on file."}</div>
+          <div className="col-12 text-muted"><i className="fa-solid fa-lock me-1" />Lead date {formatTimestamp(lead.createdAt, dealerTimezone)} - can&apos;t be changed.</div>
+          </>)}
+          {part === "buyer" && lead?.customer_id && <div className="col-12 text-muted">The customer&apos;s profile is updated too; an old phone or email stays on file.</div>}
         </div>
-        <div className="d-flex align-items-center gap-2 mt-2">
-          <Button size="sm" variant="custom" onClick={done} disabled={busy}>{busy ? "Saving…" : "Done"}</Button>
-          <Button size="sm" variant="outline-secondary" onClick={cancel} disabled={busy}>Cancel</Button>
-          {auto.status === "error" && <SaveStatus status={auto.status} error={auto.error} />}
-        </div>
-      </div>
-    );
-  }
+      </Modal.Body>
+      <Modal.Footer className="justify-content-start">
+        <Button size="sm" variant="custom" onClick={done} disabled={busy || (part !== "lead" && !contact.ready)}>{busy ? "Saving…" : "Done"}</Button>
+        <Button size="sm" variant="outline-secondary" onClick={cancel} disabled={busy}>Cancel</Button>
+        {auto.status === "error" && <SaveStatus status={auto.status} error={auto.error} />}
+      </Modal.Footer>
+    </Modal>
+  );
 
   if (variant === "profile") {
     return (
       <div className="lp_details_tools">
+        {editor}
         <UndoReassign lead={lead} onSaved={onSaved} />
       </div>
     );
@@ -686,8 +724,8 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
   if (variant === "row") {
     return (
       <div className="lead_details_row">
-        <Button size="sm" variant="outline-custom" className="text-nowrap" onClick={startEdit} title="Edit the lead's details">
-          <i className="fa-solid fa-pen me-1" />Edit</Button>
+        {editor}
+        <EditButtons onEdit={startEdit} />
         <OpportunityMenu lead={lead} timezone={dealerTimezone} onDepartment={changeDepartment} labelled />
         <span className="ldr_fact"><small>VEHICLE</small>{vehicle || "Not given"}{lead?.vin ? <span className="text-muted"> · VIN {lead.vin}</span> : null}</span>
         <span className="ldr_fact"><small>LEAD DATE</small>{formatTimestamp(lead.createdAt, dealerTimezone)}</span>
@@ -699,11 +737,11 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
 
   return (
     <div className="lead_view mb-1">
+      {editor}
       <div className="lead_head mb-2">
         <div className="lead_head_name fw-semibold fs-6 text-truncate" title={lead?.name || ""}>{lead?.name || "No name"}</div>
         <div className="lead_head_tools">
-          <Button size="sm" variant="outline-custom" className="text-nowrap" onClick={startEdit} title="Edit the lead's details">
-            <i className="fa-solid fa-pen me-1" />Edit</Button>
+          <EditButtons onEdit={startEdit} />
           <OpportunityMenu lead={lead} timezone={dealerTimezone} onDepartment={changeDepartment} />
         </div>
       </div>
