@@ -39,7 +39,11 @@ function LeadCalendarContent({ onLeadSelected }) {
   ].filter(Boolean);
   const rangeStart = urlParams.get("startDate");
   const rangeEnd = urlParams.get("endDate");
-  const [view, setView] = useState('month'); // month, week, day
+  const [view, setView] = useState(() => {
+    const a = urlParams.get("funnelStartDate") || urlParams.get("startDate");
+    const b = urlParams.get("funnelEndDate") || urlParams.get("endDate");
+    return a && b && Math.abs(new Date(b) - new Date(a)) < 36 * 3600 * 1000 ? "day" : "month";
+  });
   const [selectedDate, setSelectedDate] = useState(null);
   const [showLeadModal, setShowLeadModal] = useState(false);
   const [selectedLead, setSelectedLead] = useState(null);
@@ -470,17 +474,13 @@ function LeadCalendarContent({ onLeadSelected }) {
                         handleLeadClick(lead);
                       }}
                     >
-                      <div className="lead-name">{lead.name}</div>
-                      {lead.booking?.booking_time != null &&
-                        lead.booking.booking_time !== "" && (
-                        <div className="lead-time">
-                          {bookingTimeDisplay(lead.booking.booking_time)}
-                        </div>
-                      )}
+                      <div className="lead-name">
+                        {lead.booking?.booking_time ? `${bookingTimeDisplay(lead.booking.booking_time)} · ` : ""}{lead.name}
+                      </div>
                     </div>
                   ))}
                   {dateLeads.length > 3 && (
-                    <div className="more-leads">+{dateLeads.length - 3}</div>
+                    <div className="more-leads">+{dateLeads.length - 3} more - click to see all {dateLeads.length}</div>
                   )}
                 </div>
               )}
