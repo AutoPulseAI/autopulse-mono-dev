@@ -973,9 +973,12 @@ async def handle_inbound_message(event: InboundMessageEvent, deps: TurnDeps,
                     "opted_in", source="customer_start", reason=f"The customer replied START on {channel}",
                     detail={"previous": state.get("previous_stage"),  # X2: delivered -> never back to Sold Pending
                             "delivered": bool(state.get("sold_delivered_at"))})], lead=lead, customer_id=event.customer_id)
+            restarted = await _restart_after_opt_in(db, deps, lead_id=lead_id, customer_id=event.customer_id,
+                                                    lead=lead, customer=customer, shadow=event.shadow,
+                                                    why=f"The customer replied START on {channel}")
             await _record_held(db, event, deps, lead_id=lead_id, rows=unanswered, action="opted_in",
-                               reason=f"The customer replied START on {channel}: opted back in. The carrier sends "
-                                      "its own confirmation, so nothing is sent.",
+                               reason=f"The customer replied START on {channel}: opted back in and back in the cadence "
+                                      f"({restarted}). The carrier sends its own confirmation, so nothing is sent.",
                                received_at=_parse_received_at(received_at))
             return {"status": "opted_in", "channel": channel, "followups_cancelled": cancelled}
         if (channel == "sms" and text_consent.is_invite_answer(message["text"], state)
@@ -988,10 +991,11 @@ async def handle_inbound_message(event: InboundMessageEvent, deps: TurnDeps,
                                       reason="The customer texted YES to the email invitation: text consent "
                                              "recorded.", received_at=_parse_received_at(received_at),
                                       reply={"text": text_consent.CONFIRMATION})
-        if keyword is None and (opt_in := detect_opt_in(message["text"])):
-            # "You can text me again": reverse it and carry on into a normal turn, so the rest of the
-            # message is answered (decision 138).
-            await _opt_back_in(db, event, lead, customer, lead_id, state, opt_in, message)
+        if (keyword is None and (opt_in := detect_opt_in(message["text"]))
+                and await _opt_back_in(db, event, lead, customer, lead_id, state, opt_in, message)):
+            await _restart_after_opt_in(db, deps, lead_id=lead_id, customer_id=event.customer_id, lead=lead,
+                                        customer=customer, shadow=event.shadow,
+                                        why=f"The customer opted back in ({opt_in.matched!r})")
         if keyword is None and not event.shadow and not opt_out_rules.sounds_like_stop(message["text"]):
             # Betsy, 22 Oct 2026: "the customer sending any text, even just 'hi', opts the customer back in" - texts
             # and emails (a "don't call me" stays), and this inquiry if they had stopped it. The status then follows
@@ -1486,6 +1490,27 @@ async def handle_booking_changed(event: BookingChangedEvent, deps: TurnDeps | No
 def _address(lead: dict | None, customer: dict | None, channel: str) -> str | None:
     """The phone (SMS, voice) or email an opt-out is also kept under (decision 140)."""
     return consent.resolve_recipient(lead, customer, "email" if channel == "email" else "sms")
+
+
+async def _restart_after_opt_in(db: DealerScopedDatabase, deps: Any, *, lead_id: str, customer_id: str,
+                                lead: dict | None, customer: dict | None, shadow: bool, why: str) -> str:
+    if shadow:
+        return "shadow: nothing planned"
+    from upsell_agent.agent import crm_status
+    from upsell_agent.scheduler.followups import plan_cadence_touch
+    now = clock.now()
+    await db.collection(AI_LEAD_STATE_COLLECTION).update_one({"lead_id": lead_id}, {"$set": {
+        "status": "active", "status_reason": None, "status_at": now, "resumed_at": now}})
+    try:
+        await crm_status.sync_status(db, lead_id, "Contacted - No Next Action", platform=deps.platform,
+                                     event_kind="opted_in", reason=why)
+    except Exception:
+        logger.exception("opt-in: could not move the CRM status for lead %s", lead_id)
+    state = await db.collection(AI_LEAD_STATE_COLLECTION).find_one({"lead_id": lead_id}) or {}
+    result = await plan_cadence_touch(db, lead_id=lead_id, customer_id=customer_id or "", channel="sms",
+                                      turn_id=f"opt-in-{lead_id}-{now:%Y%m%d%H%M}", lead=lead, customer=customer,
+                                      lead_state=state, first_contact_done=True)
+    return str(result.get("reason") or ("next follow-up planned" if result.get("created") else result))[:160]
 
 
 async def _opt_back_in(db: DealerScopedDatabase, event: InboundMessageEvent, lead: dict | None,
