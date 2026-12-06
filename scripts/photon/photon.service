@@ -1,0 +1,13 @@
+[Unit]
+Description=Photon US address search
+After=network.target
+
+[Service]
+User=photon
+WorkingDirectory=/opt/photon
+ExecStart=/usr/bin/java -Xmx4g -jar /opt/photon/photon.jar serve -listen-ip 127.0.0.1 -listen-port 2322 -data-dir /opt/photon
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
