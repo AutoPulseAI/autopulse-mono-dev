@@ -106,14 +106,12 @@ export async function deskLogList({ dealerId, tz, from, to, view = 'all', q = ''
     const leadNote = leadNotes.get(String(e.lead_id)) || null;
     const latest = leadNote && (!visitNote || new Date(leadNote.at) > new Date(visitNote.at))
       ? { text: leadNote.text, at: leadNote.at, by_name: leadNote.by, from_lead: true } : visitNote;
-    const edited = (prefix) => (e.history || []).some((h) => String(h.field || '').startsWith(`${prefix}.`));
     // Year / Make / Model: the car on the deal (picked by stock #, or changed on this visit), else the lead's vehicle
     // of interest as it is now.
     const leadCar = { year: lead.vehicle_year || null, make: lead.vehicle_make || null, model: lead.vehicle_model || null,
       vin: lead.vin || null };
-    const vehicle = e.stock_number || edited('vehicle') || !(leadCar.year || leadCar.make || leadCar.model)
-      ? e.vehicle || {} : leadCar;
-    const t = edited('trade') ? null : tradeOf(lead);
+    const vehicle = (leadCar.year || leadCar.make || leadCar.model) ? leadCar : e.vehicle || {};
+    const t = tradeOf(lead);
     const trade = t ? { year: t.year ?? null, make: t.make ?? null, model: t.model ?? null, trim: t.trim ?? null, vin: t.vin ?? null,
       ...(t.from_conversation ? { from_conversation: true, mileage: t.mileage ?? null } : {}) }
       : e.trade || {};
