@@ -78,7 +78,13 @@ export const EMAIL_AI_IDEMPOTENCY_INDEX = {
   },
 };
 
+export const EMAIL_UNREAD_INDEX = {
+  key: { dealer_id: 1, status: 1, read: 1, lead_id: 1 },
+  options: { name: 'dealer_unread_replies' },
+};
+
 emailSchema.index(EMAIL_CONVERSATION_INDEX.key, EMAIL_CONVERSATION_INDEX.options);
+emailSchema.index(EMAIL_UNREAD_INDEX.key, { ...EMAIL_UNREAD_INDEX.options, _autoIndex: false });
 emailSchema.index(EMAIL_AI_IDEMPOTENCY_INDEX.key, { ...EMAIL_AI_IDEMPOTENCY_INDEX.options, _autoIndex: false });
 emailSchema.index(EMAIL_SMS_PAIR_INDEX.key, { ...EMAIL_SMS_PAIR_INDEX.options, _autoIndex: false });
 
