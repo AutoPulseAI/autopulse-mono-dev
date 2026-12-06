@@ -15,6 +15,7 @@
 //   touched. Every change is in Customer.contact_history and on the timeline.
 // Errors: 401 · 403 not this dealership · 400 bad request · 404 customer not found · 409 already on file / last one /
 // changed meanwhile · 422 bad format.
+import { syncLeadsFromCustomer } from "@lib/customerSync";
 import mongoose from "mongoose";
 import dbConnect from "@lib/mongodb";
 import Customer from "@models/Customer";
@@ -209,5 +210,6 @@ export async function POST(req, { params }) {
   await logActivity({ dealer_id: dealerId, customer_id: id, actor_type: "staff", actor_id: user._id,
     actor_name: user.name || null, action: `contact_${action}`, from: kind,
     to: action === "replace" ? `${show(kind, value)} → ${show(kind, normalize(kind, body.to))}` : show(kind, value) });
+  await syncLeadsFromCustomer(id);
   return Response.json({ ok: true, leads_updated: leadsUpdated, customer: await Customer.findById(id).lean() });
 }

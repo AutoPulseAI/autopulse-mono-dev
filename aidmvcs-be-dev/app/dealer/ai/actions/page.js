@@ -8,7 +8,7 @@ import { Alert, Badge, Button, ButtonGroup, Form, Modal, Spinner, Table } from "
 import { useUser } from "../../context/UserContext";
 import useLiveRefresh from "../../../hooks/useLiveRefresh";
 import AppIcon, { Avatar, IconLabel, iconColor, statusIconName } from "../../components/AppIcon";
-import DashboardDatePicker, { presetRange } from "../../dashboard/components/DashboardDatePicker";
+import DashboardDatePicker from "../../dashboard/components/DashboardDatePicker";
 import { ListPages } from "../../leads/components/BulkAssign";
 import { leadStatusLabelFrom } from "./labels";
 import CallOutcomeModal from "../components/CallOutcomeModal";
@@ -205,10 +205,7 @@ function ActionsContent() {
   const timezone = dealerParent?.dealer_account_information?.time_zone || "America/New_York";
   const tzOffset = moment.tz(timezone).utcOffset();
   const tab = TABS.some((t) => t.key === params.get("tab")) ? params.get("tab") : params.get("tab") === "stuck" ? "tasks" : "dar";
-  const todayRange = () => {
-    const [a, b] = presetRange("today", timezone);
-    return { startDate: a.clone().startOf("day").toDate(), endDate: b.clone().endOf("day").toDate(), preset: "today" };
-  };
+  const allTime = () => ({ startDate: null, endDate: null, preset: "all_time" });
 
   const [alerts, setAlerts] = useState([]);
   const [calls, setCalls] = useState({});
@@ -230,7 +227,7 @@ function ActionsContent() {
   const [scope, setScope] = useState("all");
   const [ownerF, setOwnerF] = useState("");
   const [query, setQuery] = useState("");
-  const [range, setRange] = useState(todayRange);
+  const [range, setRange] = useState(allTime);
   const [status, setStatus] = useState({ dar: "open", tasks: params.get("status") || (params.get("view") === "calendar" ? "all" : "due"), stuck: "open" });
   const [f, setF] = useState({});
   const [dept, setDept] = useState(DEPT[params.get("dept")] ? params.get("dept") : "");
@@ -435,8 +432,8 @@ function ActionsContent() {
   };
   const startCall = (t) => { write(t.raw); setPending(t.raw); const h = telHref(t.phone); if (h) window.location.href = h; };
   const recordOutcome = (t) => { write(t.raw); setPending(t.raw); };
-  const clearFilters = () => { setF({}); setOwnerF(""); setQuery(""); setRange(todayRange()); };
-  const filtered = Object.keys(f).some((k) => k.startsWith(`${tab}.`) && f[k]) || ownerF || query || range.preset !== "today";
+  const clearFilters = () => { setF({}); setOwnerF(""); setQuery(""); setRange(allTime()); };
+  const filtered = Object.keys(f).some((k) => k.startsWith(`${tab}.`) && f[k]) || ownerF || query || range.preset !== "all_time";
   const fixHref = (x) => (x.reason === "Possible duplicate" ? `/dealer/leads/duplicates?lead=${x.lead_id}` : leadHref(x.lead_id));
 
   return (
@@ -599,7 +596,7 @@ function ActionsContent() {
                     </tr>))}</tbody>
                 </>}
                 {tab === "board" && <>
-                  <thead><tr><th><IconLabel name="customer">Person</IconLabel></th><th><IconLabel name="role">Role</IconLabel></th><th><IconLabel name="department">Department</IconLabel></th><th><IconLabel name="action">Needs a person</IconLabel></th><th><IconLabel name="phone">Calls to make</IconLabel></th><th><IconLabel name="overdue">Overdue</IconLabel></th><th><IconLabel name="missed">Missed</IconLabel></th><th><IconLabel name="stuck">Stuck leads</IconLabel></th><th><IconLabel name="history">Last action</IconLabel></th></tr></thead>
+                  <thead><tr><th><IconLabel name="customer">Person</IconLabel></th><th><IconLabel name="role">Role</IconLabel></th><th><IconLabel name="department">Department</IconLabel></th><th><IconLabel name="action">Needs a person</IconLabel></th><th><IconLabel name="phone">Calls to make</IconLabel></th><th><IconLabel name="overdue">Overdue</IconLabel></th><th><IconLabel name="missed">Missed</IconLabel></th><th><IconLabel name="history">Last action</IconLabel></th></tr></thead>
                   <tbody>{shown.map((p) => (
                     <tr key={p.id}>
                       <td><div className="ap_person"><Avatar name={p.name} /><b>{p.name}</b></div></td><td><span className="ap_label"><AppIcon name="role" />{p.role}</span></td><td><span className="ap_label"><AppIcon name="department" />{p.department}</span></td>
@@ -607,7 +604,6 @@ function ActionsContent() {
                       <td><button type="button" className="act_num" onClick={() => openFromBoard(p.id, "tasks", "open")}>{p.calls}</button></td>
                       <td><button type="button" className="act_num" onClick={() => openFromBoard(p.id, "tasks", "overdue")}>{p.overdue}</button></td>
                       <td><button type="button" className="act_num" onClick={() => openFromBoard(p.id, "tasks", "missed")}>{p.missed}</button></td>
-                      <td><button type="button" className="act_num" onClick={() => openFromBoard(p.id, "stuck")}>{p.stuck}</button></td>
                       <td className="small text-muted text-nowrap">{p.last_action ? fromNow(p.last_action) : "None in 30 days"}</td>
                     </tr>))}</tbody>
                 </>}

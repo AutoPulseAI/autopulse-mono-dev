@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { syncLeadsFromCustomer } from "@lib/customerSync";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import dbConnect from "@lib/mongodb";
@@ -230,6 +231,7 @@ export async function PUT(req, { params }) {
       }
     }
 
+    await syncLeadsFromCustomer(id);
     return NextResponse.json({ data: customer });
   } catch (error) {
     console.error("Customer update failed:", error);

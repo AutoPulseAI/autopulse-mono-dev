@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T03:05:15.022Z",
+ "generatedAt": "2026-12-06T11:16:25.174Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-05T13:08:40.170Z",
  "totals": {
   "sections": 88,
-  "features": 367,
+  "features": 369,
   "buttons": 1308,
   "fields": 423
  },
@@ -9559,7 +9559,7 @@
      "code": "TAS-06"
     },
     {
-     "id": "dealer/ai/actions.f.tasks-today-no-stuck",
+     "id": "dealer/ai/actions.f.tasks-today-no-stuck-OLD",
      "title": "Tasks: opens on Today, no Stuck leads tab",
      "about": "User, 5 Dec 2026.",
      "steps": [
@@ -10408,6 +10408,60 @@
      "code": "TAS-37"
     },
     {
+     "id": "dealer/ai/actions.f.customer-is-the-source",
+     "title": "Customer profile is the one source: name, phone and email show the same everywhere",
+     "about": "User and Betsy, 6 Dec 2026: changing the customer name did not update the Desk Log.",
+     "steps": [
+      "Change a test customer's name, phone or email on the customer profile.",
+      "Change it on one of their leads instead.",
+      "Open the Desk Log, Leads list, Tasks and each of the customer's leads."
+     ],
+     "expect": "Every screen and every lead of that customer shows the new name, phone and email straight away.",
+     "stepParts": [
+      [
+       "Change a test customer's name, phone or email on the customer profile"
+      ],
+      [
+       "Change it on one of their leads instead"
+      ],
+      [
+       "Open the Desk Log, Leads list, Tasks and each of the customer's leads"
+      ]
+     ],
+     "expectList": [
+      "Every screen and every lead of that customer shows the new name, phone and email straight away"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-38"
+    },
+    {
+     "id": "dealer/ai/actions.f.tasks-all-time-no-stuck-column",
+     "title": "Tasks open on All time; no Stuck leads column",
+     "about": "Betsy, 6 Dec 2026.",
+     "steps": [
+      "Open Tasks.",
+      "Open the Team board."
+     ],
+     "expect": "The date reads All time. The Team board has no Stuck leads column.",
+     "stepParts": [
+      [
+       "Open Tasks"
+      ],
+      [
+       "Open the Team board"
+      ]
+     ],
+     "expectList": [
+      "The date reads All time. The Team board has no Stuck leads column"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-39"
+    },
+    {
      "id": "dealer/ai/actions.f.ai-and-team-next",
      "title": "Lead: AI next and Team next are always shown",
      "about": "User, 5 Dec 2026: staff must always see what the AI does next and what the team does next; no lead with no next step.",
@@ -10430,7 +10484,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-38"
+     "code": "TAS-40"
     },
     {
      "id": "dealer/ai/actions.f.progress-unsold",
@@ -10455,7 +10509,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-39"
+     "code": "TAS-41"
     },
     {
      "id": "dealer/ai/actions.f.betsy-unsold-cadence",
@@ -10486,7 +10540,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-40"
+     "code": "TAS-42"
     },
     {
      "id": "dealer/ai/actions.f.tasks",
@@ -10515,7 +10569,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-41"
+     "code": "TAS-43"
     },
     {
      "id": "dealer/ai/actions.f.stuck",
@@ -10536,7 +10590,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-42"
+     "code": "TAS-44"
     },
     {
      "id": "dealer/ai/actions.f.stuck-no-contact",
@@ -10561,7 +10615,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-43"
+     "code": "TAS-45"
     },
     {
      "id": "dealer/ai/actions.f.tasks-match-tile",
@@ -10587,7 +10641,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-44"
+     "code": "TAS-46"
     },
     {
      "id": "dealer/ai/actions.f.task-past-time",
@@ -10611,7 +10665,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-45"
+     "code": "TAS-47"
     },
     {
      "id": "dealer/ai/actions.f.task-owner-default",
@@ -10636,7 +10690,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-46"
+     "code": "TAS-48"
     },
     {
      "id": "dealer/ai/actions.f.task-due-popup",
@@ -10661,7 +10715,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-47"
+     "code": "TAS-49"
     },
     {
      "id": "dealer/ai/actions.f.board",
@@ -10681,7 +10735,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-48"
+     "code": "TAS-50"
     },
     {
      "id": "dealer/ai/actions.t.G-025",
@@ -10695,7 +10749,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-49"
+     "code": "TAS-51"
     },
     {
      "id": "dealer/ai/actions.t.G-028",
@@ -10709,7 +10763,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-50"
+     "code": "TAS-52"
     },
     {
      "id": "dealer/ai/actions.t.M-5.1",
@@ -10723,7 +10777,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-51"
+     "code": "TAS-53"
     }
    ],
    "buttons": [
