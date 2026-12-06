@@ -70,8 +70,8 @@ export function PlVehicles({ vehicles = [], dealerName, onOpenTab }) {
                 </Dropdown.Toggle>
                 <Dropdown.Menu className="pl_menu">
                   <Dropdown.Item onClick={() => onOpenTab("vehicles")}><i className="fa-regular fa-car-side" />Vehicle details and ownership</Dropdown.Item>
-                  <Dropdown.Item onClick={() => onOpenTab("sales")}><i className="fa-regular fa-handshake" />View Sales</Dropdown.Item>
-                  <Dropdown.Item onClick={() => onOpenTab("service")}><i className="fa-regular fa-wrench" />View Service</Dropdown.Item>
+                  {v.has_sale && <Dropdown.Item onClick={() => onOpenTab("sales")}><i className="fa-regular fa-handshake" />View Sales</Dropdown.Item>}
+                  {v.has_service && <Dropdown.Item onClick={() => onOpenTab("service")}><i className="fa-regular fa-wrench" />View Service</Dropdown.Item>}
                 </Dropdown.Menu>
               </Dropdown>
             </div>

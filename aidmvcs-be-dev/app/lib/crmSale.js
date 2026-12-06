@@ -38,6 +38,10 @@ export async function recordCrmSale({ leadId, at = new Date(), tz = 'America/New
     const stock = clean(visit?.stock_number);
     const sellerId = visit?.salesperson_id || lead.salesperson || lead.assigned_to || null;
     const seller = sellerId ? await User.findById(sellerId).select('name').lean() : null;
+    const same = await Deal.findOne({ dealer_id: String(lead.dealer_id), customer_id: lead.customer_id, source: SOURCE,
+      is_deleted: { $ne: true }, deal_number: { $ne: dealNumber(lead._id) },
+      ...(vin ? { vin } : { Year: year ? String(year) : null, Make: make, Model: model }) }).lean();
+    if (same) return same;
     const price = await listedPrice(lead.dealer_id, vin, stock);
     const set = {
       dealer_id: String(lead.dealer_id), deal_number: dealNumber(lead._id), vin: vin || `${NO_VIN}${lead._id}`,
