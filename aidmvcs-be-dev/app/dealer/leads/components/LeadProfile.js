@@ -181,7 +181,7 @@ export function LeadTopBar({ lead, staff, c360, onSave, onHot, onDepartment, tim
       <div className="lp_bar">
         {!inProfile && <button type="button" className="lp_back" onClick={onBack} title="Back to the lead list"><i className="fa-solid fa-arrow-left" /></button>}
         <span className="lp_name">{lead?.name || "Lead"}</span>
-        {!viewOnly && <button type="button" className="lp_pencil" onClick={onEdit} title="Edit the lead's details"><i className="fa-solid fa-pen" /></button>}
+        {!viewOnly && <button type="button" className="lp_pencil" onClick={onEdit} title="Edit the buyer"><i className="fa-solid fa-pen" /></button>}
         {viewOnly ? <span className="lp_status"><span className="lp_dot" />{status}</span>
           : <button type="button" className="lp_status" onClick={onStatus}><span className="lp_dot" />{status}<i className="fa-solid fa-chevron-down" /></button>}
         {!viewOnly && <button type="button" className={`lp_hot${lead?.hot ? " on" : ""}`} onClick={() => onHot?.(!lead?.hot)} aria-pressed={!!lead?.hot}
@@ -222,6 +222,7 @@ function Fold({ title, icon, extra, children, count }) {
 export function LeadLeftColumn({ lead, c360, car, plan, details, timezone, onText, onEmail, onChanged, onEdit, children }) {
   const customer = c360?.customer || null;
   const address = (customer?.addresses || []).filter((a) => !a.is_deleted).sort((a, b) => Number(b.is_primary) - Number(a.is_primary))[0];
+  const coBuyer = customer?.details?.co_buyer_name || "";
   const tradeIns = (c360?.trade_ins || []).filter((t) => !t.lead_id || String(t.lead_id) === String(lead?._id));
   const [addTrade, setAddTrade] = useState(false);
   const vois = lead?.vehicles_of_interest || [];
@@ -239,7 +240,8 @@ export function LeadLeftColumn({ lead, c360, car, plan, details, timezone, onTex
         <div className="lp_who">
           <div className="lp_avatar">{initials(lead?.name)}</div>
           <div className="lp_who_text">
-            <div className="lp_who_name">{lead?.name || "No name"}{customer?.tier ? <span className={`lp_tier ${customer.tier}`}>{customer.tier.toUpperCase()}</span> : null}</div>
+            <div className="lp_who_name">{lead?.name || "No name"}{customer?.tier ? <span className={`lp_tier ${customer.tier}`}>{customer.tier.toUpperCase()}</span> : null}
+              {onEdit && <button type="button" className="lp_pencil ms-1" onClick={() => onEdit("buyer")} title="Edit the buyer"><i className="fa-solid fa-pen" /></button>}</div>
             {lead?.phone && (
               <div className="lp_line"><i className="fa-solid fa-phone" /><span className="lp_nowrap">{fmtPhone(lead.phone)}</span>
                 <button type="button" className="lp_mini" onClick={onText} title="Send a text"><i className="fa-solid fa-message" /></button>
@@ -248,8 +250,11 @@ export function LeadLeftColumn({ lead, c360, car, plan, details, timezone, onTex
             {lead?.email && <div className="lp_line"><i className="fa-solid fa-envelope" /><span className="lp_break">{lead.email}</span>
               <button type="button" className="lp_mini" onClick={onEmail} title="Send an email"><i className="fa-solid fa-paper-plane" /></button></div>}
             {address && <div className="lp_line"><i className="fa-solid fa-location-dot" /><span className="lp_break">{[address.city, [address.state, address.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</span></div>}
+            {(coBuyer || onEdit) && <div className="lp_line"><i className="fa-solid fa-user-group" /><span className="lp_break">{coBuyer ? `Co-buyer: ${coBuyer}` : "No co-buyer"}</span>
+              {onEdit && <button type="button" className="lp_pencil ms-1" onClick={() => onEdit("cobuyer")} title={coBuyer ? "Edit the co-buyer" : "Add a co-buyer"}><i className={`fa-solid ${coBuyer ? "fa-pen" : "fa-plus"}`} /></button>}</div>}
           </div>
         </div>
+        {onEdit && <div className="lp_card_title mt-2">LEAD<button type="button" className="lp_pencil ms-auto" onClick={() => onEdit("lead")} title="Edit the lead type, department, source and vehicle"><i className="fa-solid fa-pen" /></button></div>}
         <dl className="lp_facts">
           <dt><i className="fa-solid fa-arrow-right-to-bracket" />Source</dt><dd>{lead?.lead_source || lead?.source || "Not set"}</dd>
           <dt><i className="fa-solid fa-diagram-project" />Sub-source</dt><dd>{lead?.sub_source || "None"}</dd>
@@ -302,7 +307,7 @@ export function LeadLeftColumn({ lead, c360, car, plan, details, timezone, onTex
         {lead?._id && <OpportunityActions part="vehicles" lead={lead} onChanged={onChanged} />}
       </Fold>
       <div className="lp_card">
-        <div className="lp_card_title">LEAD DETAILS{onEdit && <button type="button" className="lp_pencil ms-auto" onClick={onEdit} title="Edit the lead's details"><i className="fa-solid fa-pen" /></button>}</div>
+        <div className="lp_card_title">LEAD DETAILS{onEdit && <button type="button" className="lp_pencil ms-auto" onClick={() => onEdit("lead")} title="Edit the lead type, department, source and vehicle"><i className="fa-solid fa-pen" /></button>}</div>
         <dl className="lp_facts lp_facts_tight">
           <dt>Lead date</dt><dd>{shortStamp(lead?.createdAt, timezone)}</dd>
           <dt>Owner</dt><dd>{lead?.assigned_to?.name || "Unassigned"}</dd>

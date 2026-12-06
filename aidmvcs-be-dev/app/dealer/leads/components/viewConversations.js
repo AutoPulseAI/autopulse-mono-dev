@@ -847,13 +847,13 @@ export default function ViewConversations({
           {tabbed && (
             <LeadTopBar lead={lead} staff={lp.staff} c360={lp.c360} onSave={saveLead} onHot={saveHot} onDepartment={saveDepartment} timezone={dealerTimezone} onBack={handleClose}
               onStatus={() => setShowStatusModal(true)} onNote={() => setShowNotesModal(true)} onAdf={() => setShowAdf(true)}
-              onEdit={() => setEditTick((t) => t + 1)} onPrev={handlePrevLead} onNext={handleNextLead} navigating={isNavigating}
+              onEdit={() => setEditTick((t) => ({ n: (t?.n || 0) + 1, part: "buyer" }))} onPrev={handlePrevLead} onNext={handleNextLead} navigating={isNavigating}
               listOpen={listOpen && !isMobile} onToggleList={isMobile ? toggleSidebar : toggleList} showCheckIn={showCheckIn} inProfile={inProfile} noList={embedded} viewOnly={othersLead ? lockReason : null}
               takeSlot={<TakeLeadButton lead={lead} me={me} className="lp_btn" onTaken={(l) => { onLeadSelected({ ...lead, assigned_to: l.assigned_to }); onLeadSaved?.({ assigned_to: l.assigned_to }); lp.reload(); }} />} />
           )}
           <div className={tabbed ? "lp_grid" : "row gx-3"}>
             {tabbed && (
-              <LeadLeftColumn lead={lead} c360={lp.c360} car={lp.car} plan={aiPlan} details={lp.details} timezone={dealerTimezone} onChanged={() => { lp.reload(); onLeadSaved?.({}); }} onEdit={othersLead ? null : () => setEditTick((t) => t + 1)}
+              <LeadLeftColumn lead={lead} c360={lp.c360} car={lp.car} plan={aiPlan} details={lp.details} timezone={dealerTimezone} onChanged={() => { lp.reload(); onLeadSaved?.({}); }} onEdit={othersLead ? null : (part) => setEditTick((t) => ({ n: (t?.n || 0) + 1, part }))}
                 onText={() => pickThread("sms")} onEmail={() => pickThread("email")}>
                 <LeadInfoCard key={`p-${lead._id}`} lead={lead} dealerTimezone={dealerTimezone} variant="profile" editTick={editTick}
                   onSaved={(saved) => { if (onLeadSelected) onLeadSelected({ ...lead, ...saved }); onLeadSaved?.(saved); lp.reload(); }} />

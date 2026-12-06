@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { Alert, Badge, Button, Form, InputGroup } from "react-bootstrap";
 import { liveAddresses } from "../../../lib/customerAddresses";
+import { AddressStreetInput, ZipInput } from "../../../components/AddressInput";
 
 const PHONE_LABELS = ["mobile", "home", "work", "other"];
 const EMAIL_LABELS = ["home", "work", "other"];
@@ -112,12 +113,17 @@ export default function ContactEditor({ customer, dealerId, onChanged }) {
         {!liveAddresses(data).length && <li className="text-muted small">None on file</li>}
       </ul>
       <div className="d-flex flex-wrap gap-1 mb-2">
-        {["line1", "line2", "city", "state", "zip"].map((k) => (
-          <Form.Control key={k} size="sm" style={{ maxWidth: k === "line1" ? 220 : k === "zip" || k === "state" ? 90 : 150 }}
-            placeholder={{ line1: "Street", line2: "Apt / suite", city: "City", state: "State", zip: "ZIP" }[k]}
-            value={newAddr[k]} onChange={(e) => setNewAddr({ ...newAddr, [k]: e.target.value })} />
-        ))}
-        <Button size="sm" variant="outline-custom" disabled={busy || !newAddr.line1.trim() || !newAddr.city.trim()}
+        {["line1", "line2", "city", "state", "zip"].map((k) => {
+          const props = { size: "sm", value: newAddr[k], onChange: (e) => setNewAddr((a) => ({ ...a, [k]: e.target.value })),
+            placeholder: { line1: "Street", line2: "Apt / suite", city: "City", state: "State", zip: "ZIP" }[k] };
+          const width = { maxWidth: k === "line1" ? 220 : k === "zip" || k === "state" ? 90 : 150 };
+          const fill = ({ line1, city, state, zip }) => setNewAddr((a) => ({ ...a,
+            ...Object.fromEntries(Object.entries({ line1, city, state, zip }).filter(([, v]) => v)) }));
+          if (k === "line1") return <AddressStreetInput key={k} {...props} style={{ ...width, flex: "1 1 220px" }} onPick={fill} />;
+          if (k === "zip") return <ZipInput key={k} {...props} style={width} current={newAddr} onFill={fill} />;
+          return <Form.Control key={k} {...props} style={width} />;
+        })}
+        <Button size="sm" variant="outline-custom" disabled={busy || !["line1", "line2", "city", "state", "zip", "county"].some((k) => String(newAddr[k] || "").trim())}
           onClick={() => send({ kind: "address", action: "add", address: newAddr },
             () => setNewAddr({ line1: "", line2: "", city: "", state: "", zip: "", label: "home" }))}>Add address</Button>
       </div>

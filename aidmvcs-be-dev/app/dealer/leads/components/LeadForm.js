@@ -6,6 +6,7 @@ import LeadSourcePicker from "./LeadSourcePicker";
 import MatchBox from "./MatchBox";
 import InventoryPicker from "../../components/InventoryPicker";
 import { US_STATE_CODES, zipOk } from "@lib/usStates";
+import { AddressStreetInput, ZipInput } from "../../../components/AddressInput";
 
 export default function LeadForm({ setEditLead, editLead }) {
     const { user, dealerParent } = useUser();
@@ -311,7 +312,8 @@ export default function LeadForm({ setEditLead, editLead }) {
                         <>
                             <Form.Group as={Col} lg={4} md={6} className="mb-3">
                                 <Form.Label>Street Address</Form.Label>
-                                <Form.Control name="street" value={formData.street || ""} onChange={handleChange} maxLength={120} placeholder="123 Main St" />
+                                <AddressStreetInput name="street" value={formData.street || ""} onChange={handleChange} maxLength={120} placeholder="123 Main St"
+                                    onPick={(a) => { setZipNote(""); setFormData((prev) => ({ ...prev, street: a.line1, city: a.city || prev.city, state: a.state || prev.state, zip: a.zip || prev.zip })); }} />
                             </Form.Group>
                             <Form.Group as={Col} lg={4} md={6} className="mb-3">
                                 <Form.Label>City</Form.Label>
@@ -326,7 +328,9 @@ export default function LeadForm({ setEditLead, editLead }) {
                             </Form.Group>
                             <Form.Group as={Col} lg={2} md={3} xs={6} className="mb-3">
                                 <Form.Label>ZIP</Form.Label>
-                                <Form.Control name="zip" value={formData.zip || ""} onChange={handleChange} maxLength={10}
+                                <ZipInput name="zip" value={formData.zip || ""} onChange={handleChange} maxLength={10}
+                                    current={{ city: formData.city, state: formData.state }}
+                                    onFill={({ city, state }) => setFormData((prev) => ({ ...prev, ...(city ? { city } : {}), ...(state ? { state } : {}) }))}
                                     onBlur={() => setZipNote(zipOk(formData.zip) ? "" : "The ZIP looks wrong (5 digits or ZIP+4)")} />
                                 {zipNote && <Form.Text className="text-warning">{zipNote}</Form.Text>}
                             </Form.Group>

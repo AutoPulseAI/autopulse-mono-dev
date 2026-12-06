@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { Form, Button, Alert, Row, Col, Modal } from "react-bootstrap";
+import { AddressStreetInput, ZipInput } from "../../../components/AddressInput";
 import useFetch from "../../../hooks/useFetch";
 import { useUser } from "../../context/UserContext";
 import { useLoader } from "../../../context/LoaderContext";
@@ -749,16 +750,19 @@ export default function DealerForm({ fetchDealers, editDealer, handleClose }) {
                 <Row className="gx-3">
                   <Form.Group className="mb-2" as={Col} lg={12} md={12}>
                     <Form.Label>Address</Form.Label>
-                    <Form.Control
+                    <AddressStreetInput
                       type="text"
                       name="store_address"
                       value={formData.store_address}
                       onChange={handleChange}
                       isInvalid={!!errors.store_address}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                      {errors.store_address}
-                    </Form.Control.Feedback>
+                      onPick={(a) => setFormData((prev) => ({ ...prev, store_address: a.line1, store_city: a.city || prev.store_city,
+                        store_state: a.state || prev.store_state, store_postal: a.zip || prev.store_postal }))}
+                    >
+                      <Form.Control.Feedback type="invalid">
+                        {errors.store_address}
+                      </Form.Control.Feedback>
+                    </AddressStreetInput>
                   </Form.Group>
 
                   <Form.Group className="mb-2" as={Col} lg={6} md={12}>
@@ -791,7 +795,9 @@ export default function DealerForm({ fetchDealers, editDealer, handleClose }) {
 
                   <Form.Group className="mb-2" as={Col} lg={6} md={12}>
                     <Form.Label>Zip Code</Form.Label>
-                    <Form.Control
+                    <ZipInput
+                      current={{ city: formData.store_city, state: formData.store_state }}
+                      onFill={({ city, state }) => setFormData((prev) => ({ ...prev, ...(city ? { store_city: city } : {}), ...(state ? { store_state: state } : {}) }))}
                       type="text"
                       name="store_postal"
                       value={formData.store_postal}

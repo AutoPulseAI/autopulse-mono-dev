@@ -10,6 +10,7 @@ import {
 } from "../components/CustomerHeader";
 import { liveAddresses } from "../../../../lib/customerAddresses";
 import { CO_BUYER_FIELDS, coBuyerShow, coBuyerFromDms } from "@lib/coBuyer";
+import { onlyEmpty, zipPlace } from "../../../../components/AddressInput";
 import { customerSince, dateOnly, dateTime, initialsOf, money2, timeWithUs, TIERS } from "./pulseAccess";
 
 const ORIGIN_COLOR = { DealerVault: "#cb5c63", "Inbound Lead": "#476c02", "Inbound & DealerVault": "#a16f3c", Manual: "#5a67d8", Unknown: "#fc9009" };
@@ -89,7 +90,15 @@ function CoBuyer({ customer, dms, putCustomer }) {
             <InlineField label="" value={key === "co_buyer_birthday" ? "" : d[key] || ""} allowEmpty
               inputType={key === "co_buyer_birthday" ? "date" : undefined}
               display={d[key] ? (key === "co_buyer_birthday" ? shortDate(d[key]).replace(/\d{4}$/, "****") : show(key, d[key])) : fromDms[key] ? `${show(key, fromDms[key])} (from the DMS)` : "Not set"}
-              onSave={(v) => putCustomer({ details: { [key]: v } })} />
+              onSave={async (v) => {
+                await putCustomer({ details: { [key]: v } });
+                if (key !== "co_buyer_zip") return;
+                const fill = onlyEmpty(await zipPlace(v), { city: d.co_buyer_city, state: d.co_buyer_state, county: d.co_buyer_county });
+                if (Object.keys(fill).length) await putCustomer({ details: Object.fromEntries(Object.entries(fill).map(([k, x]) => [`co_buyer_${k}`, x])) });
+              }}
+              onAddressPick={key === "co_buyer_address" ? (a) => putCustomer({ details: Object.fromEntries(
+                [["co_buyer_address", a.line1], ["co_buyer_city", a.city], ["co_buyer_state", a.state], ["co_buyer_zip", a.zip], ["co_buyer_county", a.county]]
+                  .filter(([, x]) => x)) }) : undefined} />
           </Fact>
         ))}
       </div>

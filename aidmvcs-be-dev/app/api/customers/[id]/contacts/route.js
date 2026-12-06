@@ -60,6 +60,7 @@ export async function POST(req, { params }) {
   if (!customer) return fail("Customer not found", 404);
   const now = new Date();
   const history = (entry) => ({ at: now, by: user._id, by_name: user.name || null, ...entry });
+  const where = (a) => [a.line1, a.city, a.state, a.zip].filter(Boolean).join(", ");
 
   // ---- postal addresses ----
   if (kind === "address") {
@@ -68,7 +69,7 @@ export async function POST(req, { params }) {
       const a = body.address || {};
       const clean = Object.fromEntries(["line1", "line2", "city", "state", "zip", "county"].map((k) => [k, String(a[k] || "").trim()]));
       if (!clean.county) delete clean.county;
-      if (!clean.line1 || !clean.city) return fail("An address needs at least a street and a city", 422);
+      if (!["line1", "line2", "city", "state", "zip", "county"].some((k) => clean[k])) return fail("The address is empty", 422);
       if (clean.zip && !/^\d{5}(-\d{4})?$/.test(clean.zip)) return fail("ZIP must be 5 digits (or 5+4)", 422);
       const old = action === "replace" ? list.find((x) => String(x._id) === String(body.address_id)) : null;
       if (action === "replace" && !old) return fail("Address not found", 404);
@@ -81,7 +82,7 @@ export async function POST(req, { params }) {
       }
       await Customer.updateOne({ _id: id }, { $push: { addresses: entry,
         contact_history: history({ field: "address", action: old ? "replaced" : "added",
-          ...(old ? { from: [old.line1, old.city].join(", ") } : {}), to: [clean.line1, clean.city].join(", ") }) } });
+          ...(old ? { from: where(old) } : {}), to: where(clean) }) } });
     } else {
       const pool = action === "restore" ? (customer.addresses || []).filter((a) => a.is_deleted) : list;
       const target = pool.find((a) => String(a._id) === String(body.address_id));
@@ -92,17 +93,17 @@ export async function POST(req, { params }) {
         const nextMain = target.is_primary ? list.find((a) => String(a._id) !== String(target._id)) : null;
         await Customer.updateOne({ _id: id, "addresses._id": target._id }, {
           $set: { "addresses.$.is_deleted": true, "addresses.$.deleted_at": now, "addresses.$.deleted_by": user._id, "addresses.$.is_primary": false },
-          $push: { contact_history: history({ field: "address", action: "removed", from: [target.line1, target.city].join(", ") }) } });
+          $push: { contact_history: history({ field: "address", action: "removed", from: where(target) }) } });
         if (nextMain) await Customer.updateOne({ _id: id, "addresses._id": nextMain._id }, { $set: { "addresses.$.is_primary": true } });
       } else if (action === "restore") {
         await Customer.updateOne({ _id: id, "addresses._id": target._id }, {
           $set: { "addresses.$.is_deleted": false, "addresses.$.is_primary": !list.length },
           $unset: { "addresses.$.deleted_at": "", "addresses.$.deleted_by": "" },
-          $push: { contact_history: history({ field: "address", action: "restored", to: [target.line1, target.city].join(", ") }) } });
+          $push: { contact_history: history({ field: "address", action: "restored", to: where(target) }) } });
       } else if (action === "set_primary") {
         await Customer.updateOne({ _id: id }, { $set: { "addresses.$[].is_primary": false } });
         await Customer.updateOne({ _id: id, "addresses._id": target._id }, { $set: { "addresses.$.is_primary": true },
-          $push: { contact_history: history({ field: "address", action: "primary", to: [target.line1, target.city].join(", ") }) } });
+          $push: { contact_history: history({ field: "address", action: "primary", to: where(target) }) } });
       } else {
         const label = LABELS.address.includes(body.label) ? body.label : null;
         if (!label) return fail(`label must be one of ${LABELS.address.join(", ")}`, 400);
