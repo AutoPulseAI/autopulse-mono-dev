@@ -583,7 +583,7 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
                     current={{ city: contact.vals.city, state: contact.vals.state, county: contact.vals.county }}
                     onFill={(f) => contact.patch(Object.fromEntries(Object.entries(f).map(([k, v]) => [`${k}`, v])))} {...typed} /></Form.Group>
                 <Form.Group className="col-12"><Form.Label className="mb-0">County</Form.Label>
-                  <Form.Control size="sm" value={contact.vals.county} maxLength={60} onChange={contact.set("county")}
+                  <Form.Control size="sm" value={contact.vals.county} maxLength={60} autoComplete="off" onChange={contact.set("county")}
                     {...typed} /></Form.Group>
                 <Form.Group className="col-6"><Form.Label className="mb-0">Date of birth</Form.Label>
                   {contact.vals.dobOpen ? (
@@ -595,7 +595,7 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
                   )}</Form.Group>
                 <Form.Group className="col-6"><Form.Label className="mb-0">SSN</Form.Label>
                   {contact.vals.ssnOpen ? (
-                    <Form.Control size="sm" type="password" autoComplete="off" inputMode="numeric" value={contact.vals.ssn} maxLength={11}
+                    <Form.Control size="sm" type="password" autoComplete="new-password" inputMode="numeric" value={contact.vals.ssn} maxLength={11}
                       placeholder="9 digits" onChange={contact.set("ssn")} {...typed} />
                   ) : (
                     <div className="d-flex align-items-center gap-2" style={{ minHeight: 31 }}><span className="text-nowrap">{contact.masked.ssn}</span>
@@ -639,7 +639,7 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
                     current={{ city: contact.vals.cb_city, state: contact.vals.cb_state, county: contact.vals.cb_county }}
                     onFill={(f) => contact.patch(Object.fromEntries(Object.entries(f).map(([k, v]) => [`cb_${k}`, v])))} {...typed} /></Form.Group>
                 <Form.Group className="col-12"><Form.Label className="mb-0">Co-buyer county</Form.Label>
-                  <Form.Control size="sm" value={contact.vals.cb_county} maxLength={60} onChange={contact.set("cb_county")}
+                  <Form.Control size="sm" value={contact.vals.cb_county} maxLength={60} autoComplete="off" onChange={contact.set("cb_county")}
                     {...typed} /></Form.Group>
                 <Form.Group className="col-6"><Form.Label className="mb-0">Co-buyer date of birth</Form.Label>
                   {contact.vals.cb_dobOpen ? (
@@ -651,7 +651,7 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
                   )}</Form.Group>
                 <Form.Group className="col-6"><Form.Label className="mb-0">Co-buyer SSN</Form.Label>
                   {contact.vals.cb_ssnOpen ? (
-                    <Form.Control size="sm" type="password" autoComplete="off" inputMode="numeric" value={contact.vals.cb_ssn} maxLength={11}
+                    <Form.Control size="sm" type="password" autoComplete="new-password" inputMode="numeric" value={contact.vals.cb_ssn} maxLength={11}
                       placeholder="9 digits" onChange={contact.set("cb_ssn")} {...typed} />
                   ) : (
                     <div className="d-flex align-items-center gap-2" style={{ minHeight: 31 }}><span className="text-nowrap">{contact.masked.cb_ssn}</span>
