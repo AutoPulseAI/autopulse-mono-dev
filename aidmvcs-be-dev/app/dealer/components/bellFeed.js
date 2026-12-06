@@ -14,6 +14,8 @@ export const KINDS = {
   away: { group: "away", label: "Away / coverage", icon: "fa-plane", tone: "purple" },
   duplicates: { group: "leads", label: "Duplicates", icon: "fa-clone", tone: "orange" },
   lead_merged: { group: "takeovers", label: "Lead merged", icon: "fa-code-merge", tone: "blue" },
+  desk_no_outcome: { group: "tasks", label: "No Desk Log outcome", icon: "fa-clipboard-question", tone: "orange" },
+  store_hours: { group: "other", label: "Store hours", icon: "fa-clock", tone: "orange" },
 };
 
 export const GROUPS = [["", "All"], ["person", "AI needs a person"], ["tasks", "Tasks"], ["leads", "New & assigned leads"],

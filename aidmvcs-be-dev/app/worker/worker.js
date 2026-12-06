@@ -19,6 +19,7 @@ import { repairImportedLeadRowsOnce } from '../lib/repairs/importedLeadRows.js';
 import { repairMisfiledFeedCarsOnce } from '../lib/repairs/misfiledFeedCars.js';
 import { CHECK_EVERY_MS as NO_CONTACT_EVERY_MS, hourlyNoContactCheck } from '../lib/stuckNoContact.js';
 import { storeHoursCheck } from '../lib/storeHoursCheck.js';
+import { deskLogNoOutcomeCheck } from '../lib/deskLogNoOutcome.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -83,9 +84,10 @@ if (!onLiveDb) {
   setInterval(async () => {
     try {
       await dbConnect();
-      await storeHoursCheck();
+      await storeHoursCheck().catch((e) => console.error('[store-hours] failed', e?.message));
+      await deskLogNoOutcomeCheck();
     } catch (error) {
-      console.error('[store-hours] check failed', error?.message);
+      console.error('[desk-log-no-outcome] check failed', error?.message);
     }
   }, NO_CONTACT_EVERY_MS).unref?.();
 }

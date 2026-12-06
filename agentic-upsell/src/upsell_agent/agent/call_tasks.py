@@ -206,7 +206,36 @@ async def responsible(lead: dict | None, lead_id: str) -> str | None:
         projection={"salesperson_id": 1})
     order = ((visit or {}).get("salesperson_id"), lead.get("salesperson"), lead.get("bdc_agent"), lead.get("assigned_to")) \
         if visit else (lead.get("bdc_agent"), lead.get("assigned_to"), lead.get("salesperson"))
-    return next((str(v) for v in order if v), None)
+    ids = list(dict.fromkeys(str(v) for v in order if v))
+    active = await _active_users(ids)
+    found = next((i for i in ids if i in active), None)
+    if found:
+        return found
+    dealer_id = lead.get("dealer_id")
+    if not dealer_id:
+        row = await get_db()[PLATFORM_LEADS_COLLECTION].find_one({"_id": as_object_id(lead_id)}, projection={"dealer_id": 1})
+        dealer_id = (row or {}).get("dealer_id")
+    if not dealer_id:
+        return None
+    rule = await get_db()["assignmentrules"].find_one(
+        {"dealer_id": str(dealer_id), "method": "round_robin", "department": {"$ne": "service"}})
+    members = [str(m) for m in (rule or {}).get("members") or []]
+    live = await _active_users(members)
+    members = [m for m in members if m in live]
+    if not members:
+        return None
+    import hashlib
+    return members[int(hashlib.md5(str(lead_id).encode()).hexdigest(), 16) % len(members)]
+
+
+async def _active_users(ids: list[str]) -> set[str]:
+    from upsell_agent.integrations.mongodb import get_db
+    oids = [as_object_id(i) for i in ids if i]
+    if not oids:
+        return set()
+    rows = await get_db()["users"].find({"_id": {"$in": oids}, "is_deleted": {"$ne": True},
+                                         "login_disabled": {"$ne": True}}, projection={"_id": 1}).to_list(None)
+    return {str(r["_id"]) for r in rows}
 
 
 async def end_of_agent_day(dealer_id: str, at: datetime) -> datetime:
