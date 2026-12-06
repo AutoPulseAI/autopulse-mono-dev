@@ -105,7 +105,9 @@ export async function mergeLeads({ dealerId, keepId, dropIds, user, manual = fal
   const survivor = manual ? new Map(await Promise.all([...new Set(leads.map((l) => String(l.customer_id || '')))]
     .map(async (c) => [c, c ? await survivorOf(c, dealer) : '']))) : null;
   const customerOf = (l) => (manual ? survivor.get(String(l.customer_id || '')) : String(l.customer_id || ''));
-  if (manual && isClosed(keep) && leads.some((l) => !isClosed(l))) throw new MergeError('Keep an open lead: the open lead is the one that is worked', 409);
+  const sold = (l) => /^sold/i.test(String(l.fe_lead_status || ''));
+  if (drops.some(sold) && !sold(keep)) throw new MergeError(`${leadName(drops.find(sold))} is sold: keep the sold lead, so the sale stays visible`, 409);
+  if (manual && isClosed(keep) && !sold(keep) && leads.some((l) => !isClosed(l))) throw new MergeError('Keep an open lead: the open lead is the one that is worked', 409);
   for (const l of leads) {
     if (l.merged_into) throw new MergeError(`${leadName(l)} was already merged`, 409);
     if (!manual && isClosed(l)) throw new MergeError(`${leadName(l)} is closed`, 409);
@@ -133,8 +135,24 @@ export async function mergeLeads({ dealerId, keepId, dropIds, user, manual = fal
     }
     done.push(String(rec._id));
   }
+  const furthest = [keep, ...drops].filter((l) => !isClosed(l)).sort((a, b) => statusRank(b) - statusRank(a))[0];
+  if (!isClosed(keep) && furthest && statusRank(furthest) > statusRank(keep)) {
+    const status = furthest.fe_lead_status;
+    await Lead.updateOne({ _id: keep._id }, { $set: { status, lead_status: status, fe_lead_status: status, statusChangedAt: new Date(), status_source: 'staff' } });
+    await logActivity({ dealer_id: dealer, customer_id: keep.customer_id, lead_id: keep._id, actor_type: 'system', actor_name: 'Lead merge',
+      action: 'status_changed', from: keep.fe_lead_status || null, to: status, detail: 'Kept the status that was further along from the merged lead' });
+    const { notifyAiOfStaffStatus } = await import('./ai/aiStaff.js');
+    await notifyAiOfStaffStatus({ leadId: String(keep._id), dealerId: dealer, status }).catch(() => null);
+  }
   forgetDuplicates(dealer);
   return { keep_id: String(keep._id), merges: done };
+}
+
+const RANK = [[/^lead$|^new$/i, 0], [/^lead not contacted/i, 1], [/^contacted/i, 2], [/^managerial review/i, 2],
+  [/^appointment booked|^no show/i, 3], [/^visited|^unsold/i, 4]];
+function statusRank(lead) {
+  const status = String(lead?.fe_lead_status || '');
+  return RANK.find(([rx]) => rx.test(status))?.[1] ?? 0;
 }
 
 export async function unmergeLead({ dealerId, mergeId, user }) {
