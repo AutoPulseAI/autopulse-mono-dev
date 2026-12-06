@@ -1,4 +1,5 @@
 import { oneBoxConditions } from "@lib/leadSearch";
+import { UNREAD_REPLY } from '@lib/unreadReply';
 import { attachInboxPreview } from "@lib/leadInbox";
 import { REPLY_AGE_GROUPS, contactedLeadIds, repliedLeadIds, replyAgeGroup, replySplitGroup } from '@lib/contactedLeads';
 import { contactTypeLabel, validContactType } from '@lib/leadContactType';
@@ -474,7 +475,7 @@ export async function GET(req) {
       };
       const unreadChannel = url.searchParams.get("channel");
       if (['email', 'sms'].includes(unreadChannel)) messageQuery.communication_type = unreadChannel;
-      const leadsWithUnread = await Email.distinct('lead_id', { ...messageQuery, read: { $ne: true } });
+      const leadsWithUnread = await Email.distinct('lead_id', { ...UNREAD_REPLY, ...messageQuery });
       let ids = leadsWithUnread;
       if (messageFilter === 'read') {
         const unread = new Set(leadsWithUnread.map(String));

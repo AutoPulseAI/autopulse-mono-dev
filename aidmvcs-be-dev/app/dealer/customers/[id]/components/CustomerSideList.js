@@ -101,7 +101,7 @@ export default function CustomerSideList({ dealerId, currentId, onNeighbours }) 
           const reach = primaryValue(c.phones) || primaryValue(c.emails);
           return (
             <button key={c._id} type="button" ref={active ? activeRef : null}
-              className={`cust_side_row${active ? " active" : ""}${c.unread_replies > 0 ? " replied" : ""}`} onClick={() => !active && open(c._id)}
+              className={`cust_side_row${active ? " active" : ""}${c.unread_replies > 0 && !active ? " replied" : ""}`} onClick={() => !active && open(c._id)}
               aria-current={active ? "page" : undefined}>
               <Avatar name={lastFirst(c)} small />
               <span className="cust_side_text">
@@ -110,7 +110,7 @@ export default function CustomerSideList({ dealerId, currentId, onNeighbours }) 
                   <AppIcon name={primaryValue(c.phones) ? "phone" : "email"} />{reach || "No contact"}
                 </span>
               </span>
-              {c.unread_replies > 0 && (
+              {c.unread_replies > 0 && !active && (
                 <span className="cust_side_reply" role="img"
                   aria-label={`${c.unread_replies} new ${c.unread_replies === 1 ? "reply" : "replies"}`}
                   title={`${c.unread_replies} new ${c.unread_replies === 1 ? "reply" : "replies"}`} />

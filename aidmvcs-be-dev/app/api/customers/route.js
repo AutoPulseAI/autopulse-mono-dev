@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { UNREAD_REPLY } from '@lib/unreadReply';
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import moment from "moment-timezone";
@@ -42,8 +43,7 @@ async function loadAuthenticatedUser(req) {
 
 async function unreadRepliesByCustomer(dealerId) {
   const byLead = await Email.aggregate([
-    { $match: { dealer_id: String(dealerId), status: { $in: ["received", "incoming"] }, read: { $ne: true },
-      is_note: { $ne: true }, communication_type: { $in: ["sms", "email"] }, lead_id: { $ne: null } } },
+    { $match: { dealer_id: String(dealerId), ...UNREAD_REPLY, lead_id: { $ne: null } } },
     { $group: { _id: "$lead_id", count: { $sum: 1 }, at: { $max: "$timestamp" } } },
   ]);
   const out = new Map();

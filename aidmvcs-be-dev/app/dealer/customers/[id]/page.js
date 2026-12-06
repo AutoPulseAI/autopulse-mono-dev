@@ -37,6 +37,12 @@ export default function CustomerDetailPage() {
     fetchAdjacent();
   }, [fetchAdjacent]);
 
+  useEffect(() => {
+    if (!id) return;
+    fetch("/api/conversations/mark-read", { method: "POST", headers: { "Content-Type": "application/json",
+      Authorization: `Bearer ${localStorage.getItem("dealertoken")}` }, body: JSON.stringify({ customer_id: id }) }).catch(() => null);
+  }, [id]);
+
   // Betsy, 25 Nov 2026: Previous / Next sit at the top, not under the whole profile. They follow the side list when
   // this customer is in it (its filters and order), otherwise the full customer list.
   const previous = listNeighbours?.previous || adjacent.previous;
