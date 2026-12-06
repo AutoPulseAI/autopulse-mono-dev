@@ -211,6 +211,9 @@ async def responsible(lead: dict | None, lead_id: str) -> str | None:
     found = next((i for i in ids if i in active), None)
     if found:
         return found
+    for i in ids:
+        if moved := await live_account(i):
+            return moved
     dealer_id = lead.get("dealer_id")
     if not dealer_id:
         row = await get_db()[PLATFORM_LEADS_COLLECTION].find_one({"_id": as_object_id(lead_id)}, projection={"dealer_id": 1})
@@ -234,8 +237,28 @@ async def _active_users(ids: list[str]) -> set[str]:
     if not oids:
         return set()
     rows = await get_db()["users"].find({"_id": {"$in": oids}, "is_deleted": {"$ne": True},
-                                         "login_disabled": {"$ne": True}}, projection={"_id": 1}).to_list(None)
+                                         "login_disabled": {"$ne": True}, "parent_id": {"$nin": [None, ""]}},
+                                        projection={"_id": 1}).to_list(None)
     return {str(r["_id"]) for r in rows}
+
+
+async def live_account(user_id: str) -> str | None:
+    import re
+
+    from upsell_agent.integrations.mongodb import get_db
+    users = get_db()["users"]
+    user = await users.find_one({"_id": as_object_id(user_id)}, projection={"email": 1, "parent_id": 1, "is_deleted": 1,
+                                                                            "login_disabled": 1})
+    if not user or not user.get("parent_id"):
+        return None
+    if not user.get("is_deleted") and not user.get("login_disabled"):
+        return str(user["_id"])
+    email = re.sub(r"^deleted-[0-9a-f]{24}-", "", str(user.get("email") or ""), flags=re.IGNORECASE)
+    if not email:
+        return None
+    live = await users.find_one({"email": re.compile(f"^{re.escape(email)}$", re.IGNORECASE), "parent_id": user["parent_id"],
+                                 "is_deleted": {"$ne": True}, "login_disabled": {"$ne": True}}, projection={"_id": 1})
+    return str(live["_id"]) if live else None
 
 
 async def end_of_agent_day(dealer_id: str, at: datetime) -> datetime:

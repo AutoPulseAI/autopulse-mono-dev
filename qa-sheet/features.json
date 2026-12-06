@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T01:38:32.609Z",
+ "generatedAt": "2026-12-06T01:48:51.447Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-05T13:08:40.170Z",
  "totals": {
   "sections": 88,
-  "features": 356,
+  "features": 357,
   "buttons": 1308,
   "fields": 423
  },
@@ -10136,6 +10136,31 @@
      "code": "TAS-26"
     },
     {
+     "id": "dealer/ai/actions.f.tasks-follow-live-account",
+     "title": "Tasks never go to an old (replaced) staff account or the dealer account",
+     "about": "User, 6 Dec 2026: when a role changed, a new account was made; tasks kept going to the old one.",
+     "steps": [
+      "On a test store, change a test employee's job role so a new account replaces the old one.",
+      "Wait for a call task on a lead the old account owned."
+     ],
+     "expect": "The task goes to the employee's current account (same email). A lead owned by the dealer account itself or by nobody gets its task from a round-robin BDC Agent.",
+     "stepParts": [
+      [
+       "On a test store, change a test employee's job role so a new account replaces the old one"
+      ],
+      [
+       "Wait for a call task on a lead the old account owned"
+      ]
+     ],
+     "expectList": [
+      "The task goes to the employee's current account (same email). A lead owned by the dealer account itself or by nobody gets its task from a round-robin BDC Agent"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-27"
+    },
+    {
      "id": "dealer/ai/actions.f.ai-and-team-next",
      "title": "Lead: AI next and Team next are always shown",
      "about": "User, 5 Dec 2026: staff must always see what the AI does next and what the team does next; no lead with no next step.",
@@ -10158,7 +10183,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-27"
+     "code": "TAS-28"
     },
     {
      "id": "dealer/ai/actions.f.progress-unsold",
@@ -10183,7 +10208,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-28"
+     "code": "TAS-29"
     },
     {
      "id": "dealer/ai/actions.f.betsy-unsold-cadence",
@@ -10214,7 +10239,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-29"
+     "code": "TAS-30"
     },
     {
      "id": "dealer/ai/actions.f.tasks",
@@ -10243,7 +10268,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-30"
+     "code": "TAS-31"
     },
     {
      "id": "dealer/ai/actions.f.stuck",
@@ -10264,7 +10289,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-31"
+     "code": "TAS-32"
     },
     {
      "id": "dealer/ai/actions.f.stuck-no-contact",
@@ -10289,7 +10314,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-32"
+     "code": "TAS-33"
     },
     {
      "id": "dealer/ai/actions.f.tasks-match-tile",
@@ -10315,7 +10340,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-33"
+     "code": "TAS-34"
     },
     {
      "id": "dealer/ai/actions.f.task-past-time",
@@ -10339,7 +10364,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-34"
+     "code": "TAS-35"
     },
     {
      "id": "dealer/ai/actions.f.task-owner-default",
@@ -10364,7 +10389,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-35"
+     "code": "TAS-36"
     },
     {
      "id": "dealer/ai/actions.f.task-due-popup",
@@ -10389,7 +10414,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-36"
+     "code": "TAS-37"
     },
     {
      "id": "dealer/ai/actions.f.board",
@@ -10409,7 +10434,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-37"
+     "code": "TAS-38"
     },
     {
      "id": "dealer/ai/actions.t.G-025",
@@ -10423,7 +10448,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-38"
+     "code": "TAS-39"
     },
     {
      "id": "dealer/ai/actions.t.G-028",
@@ -10437,7 +10462,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-39"
+     "code": "TAS-40"
     },
     {
      "id": "dealer/ai/actions.t.M-5.1",
@@ -10451,7 +10476,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-40"
+     "code": "TAS-41"
     }
    ],
    "buttons": [
