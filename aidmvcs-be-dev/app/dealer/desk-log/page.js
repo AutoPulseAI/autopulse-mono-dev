@@ -77,6 +77,13 @@ export default function DeskLogPage() {
   // Today in the dealership's time zone (only once the dealer, and so its time zone, is loaded).
   useEffect(() => {
     if (!range && dealerParent) {
+      const p = new URLSearchParams(window.location.search);
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(p.get("day") || "") ? p.get("day") : null;
+      if (day) {
+        setRange({ startDate: moment.tz(day, "YYYY-MM-DD", tz).startOf("day").utc().toDate(),
+          endDate: moment.tz(day, "YYYY-MM-DD", tz).endOf("day").utc().toDate() });
+        return;
+      }
       const r = presetRange("today", tz);
       setRange({ startDate: r[0].clone().startOf("day").utc().toDate(), endDate: r[1].clone().endOf("day").utc().toDate(),
         preset: "today" });
@@ -88,6 +95,7 @@ export default function DeskLogPage() {
     const p = new URLSearchParams(window.location.search);
     if (/^[0-9a-f]{24}$/i.test(p.get("check_in") || "")) setCheckIn({ leadId: p.get("check_in") });
     if (/^[0-9a-f]{24}$/i.test(p.get("visit") || "")) setOpened({ id: p.get("visit"), name: "" });
+    if (["open", "no_outcome", "stalled", "no_next_step", "unsold_follow_up", "handoff"].includes(p.get("view"))) setView(p.get("view"));
   }, []);
 
   useEffect(() => {
