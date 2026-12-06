@@ -9,6 +9,7 @@
 // An outcome change first changes the lead's status through the existing status route (PUT
 // /api/conversations/lead/status, with the caller's own sign-in), so the same follow-ups, booking updates and AI
 // notice run as from the Leads page (Betsy: "no new workflow engine"). If that is refused, nothing is saved.
+import TradeIn from '@models/TradeIn';
 import mongoose from 'mongoose';
 import DeskLogEntry from '@models/DeskLogEntry';
 import { deskLogAccess, json } from '@lib/deskLog/access';
@@ -171,6 +172,25 @@ export async function PATCH(req, { params }) {
   if (Object.keys(push).length) update.$push = push;
   if (!Object.keys(plan.set).length) delete update.$set;
   await DeskLogEntry.updateOne({ _id: entry._id }, update);
+  const keys = Object.keys(plan.set);
+  if (keys.some((k) => k.startsWith('vehicle.')) || keys.some((k) => k.startsWith('trade.'))) {
+    const fresh = await DeskLogEntry.findById(entry._id).select('vehicle trade lead_id customer_id dealer_id').lean();
+    if (keys.some((k) => k.startsWith('vehicle.')) && fresh?.lead_id) {
+      const v = fresh.vehicle || {};
+      await Lead.updateOne({ _id: fresh.lead_id }, { $set: { vehicle_year: v.year ?? null, vehicle_make: v.make ?? null,
+        vehicle_model: v.model ?? null, ...(v.vin !== undefined ? { vin: v.vin ?? null } : {}) } });
+    }
+    if (keys.some((k) => k.startsWith('trade.')) && fresh?.customer_id) {
+      const t = fresh.trade || {};
+      const open = await TradeIn.findOne({ dealer_id: String(fresh.dealer_id), status: 'open',
+        $or: [{ lead_id: fresh.lead_id }, { customer_id: fresh.customer_id }] }).sort({ updatedAt: -1 });
+      const fields = { year: t.year ?? undefined, make: t.make ?? undefined, model: t.model ?? undefined, trim: t.trim ?? undefined, vin: t.vin ?? undefined };
+      if (open) { open.set(fields); await open.save().catch(() => null); }
+      else if (t.year || t.make || t.model || t.vin) {
+        await TradeIn.create({ dealer_id: String(fresh.dealer_id), customer_id: fresh.customer_id, lead_id: fresh.lead_id, status: 'open', ...fields }).catch(() => null);
+      }
+    }
+  }
   // The customer's timeline shows what was done on the Desk Log (stage, who works the deal, notes); an outcome is
   // already there as the lead's status change.
   const people = { salesperson_id: 'salesperson', sales_manager_id: 'sales manager', bdc_agent_id: 'BDC agent' };

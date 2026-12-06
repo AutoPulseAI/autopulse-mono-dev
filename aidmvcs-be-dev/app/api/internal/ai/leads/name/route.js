@@ -3,6 +3,7 @@
 // name"). Shared-secret auth. Body: {dealer_id, lead_id, name, said?}. A real name already on the lead is replaced
 // only when the customer said it themselves ("my name is Sal" - Betsy, 21 Oct 2026, item 10: `said` is their words);
 // the lead and the customer profile both change, and the customer timeline shows "Name updated by AI".
+import { syncLeadsFromCustomer } from '@lib/customerSync';
 import { NextResponse } from 'next/server';
 import dbConnect from '@lib/mongodb';
 import { verifyInternalServiceToken } from '@lib/internalServiceAuth';
@@ -35,7 +36,10 @@ export async function POST(req) {
     if (lead.customer_id) {
       const customer = await Customer.findById(lead.customer_id).lean();
       if (customer && (said || PLACEHOLDER.test(String(customer.name || '')))) {
-        await Customer.updateOne({ _id: customer._id }, { $set: { name } });
+        const doc = await Customer.findById(customer._id);
+        doc.set('name', name);
+        await doc.save();
+        await syncLeadsFromCustomer(customer._id);
       }
     }
     await logActivity({

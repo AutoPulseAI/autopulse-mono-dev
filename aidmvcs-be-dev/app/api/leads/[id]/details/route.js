@@ -17,6 +17,7 @@
 // 422 bad value.
 import mongoose from 'mongoose';
 import { clearWrongNumberIfChanged } from '@lib/wrongNumber';
+import { syncLeadsFromCustomer } from '@lib/customerSync';
 import dbConnect from '@lib/mongodb';
 import Lead from '@models/Lead';
 import Customer from '@models/Customer';
@@ -137,11 +138,11 @@ export async function PATCH(req, { params }) {
     const now = new Date();
     const history = (entry) => ({ at: now, by: user._id, by_name: user.name || null, ...entry });
     const name = edits.find((e) => e.field === 'name');
-    // The customer's name follows when it was empty, the same as the lead's old name, or this is their only lead.
-    const onlyLead = name?.to ? (await Lead.countDocuments({ customer_id: customer._id })) <= 1 : false;
-    if (name?.to && (!customer.name || same('name', customer.name, name.from) || onlyLead)) {
-      await Customer.updateOne({ _id: customer._id }, { $set: { name: name.to },
-        $push: { contact_history: history({ field: 'name', action: 'changed', from: customer.name || null, to: name.to }) } });
+    if (name?.to && !same('name', customer.name, name.to)) {
+      const doc = await Customer.findById(customer._id);
+      doc.set('name', name.to);
+      doc.contact_history = [...(doc.contact_history || []), history({ field: 'name', action: 'changed', from: customer.name || null, to: name.to })];
+      await doc.save();
     }
     for (const kind of ['phone', 'email']) {
       const e = edits.find((x) => x.field === kind);
@@ -151,7 +152,7 @@ export async function PATCH(req, { params }) {
       const old = kind === 'phone' ? normalizePhone(String(e.from || '')) : normalizeEmail(String(e.from || ''));
       const list = customer[listField] || [];
       const primary = (list.find((x) => x.is_primary) || list[0])?.value || null;
-      const makePrimary = !list.length || (old && primary === old);
+      const makePrimary = true;
       if (!list.some((x) => x.value === value)) {
         if (makePrimary && list.length) await Customer.updateOne({ _id: customer._id }, { $set: { [`${listField}.$[].is_primary`]: false } });
         await Customer.updateOne({ _id: customer._id, [`${listField}.value`]: { $ne: value } }, {
@@ -166,6 +167,7 @@ export async function PATCH(req, { params }) {
     }
   }
 
+  if (customer && edits.some((e) => ['name', 'phone', 'email'].includes(e.field))) await syncLeadsFromCustomer(customer._id);
   for (const e of edits) {
     await logActivity({ dealer_id: lead.dealer_id, lead_id: lead._id, customer_id: lead.customer_id || null,
       actor_type: 'staff', actor_id: user._id, actor_name: user.name || null, action: 'lead_edited',

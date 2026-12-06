@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { syncCustomerOwner } from '@lib/customerOwner';
+import { syncLeadsFromCustomer } from '@lib/customerSync';
 import { clearWrongNumberIfChanged } from '@lib/wrongNumber';
 import Lead from "@models/Lead";
 import DeskLogEntry from "@models/DeskLogEntry";
@@ -106,6 +107,12 @@ export async function PUT(request, { params }) {
       );
     }
     if (body.phone !== undefined) await clearWrongNumberIfChanged(updatedLead._id, currentUser.name || null);
+    if (body.name !== undefined && body.name && updatedLead.customer_id) {
+      const Customer = (await import('@models/Customer')).default;
+      const doc = await Customer.findById(updatedLead.customer_id);
+      if (doc && doc.name !== body.name) { doc.set('name', body.name); await doc.save(); }
+      if (body.phone === undefined && body.email === undefined) await syncLeadsFromCustomer(updatedLead.customer_id);
+    }
     if (['assigned_to', 'bdc_agent', 'salesperson', 'manager'].some((f) => body[f] !== undefined)) await syncVisitPeople(updatedLead);
     for (const f of ['bdc_agent', 'salesperson']) {
       const was = target[f] ? String(target[f]) : null;

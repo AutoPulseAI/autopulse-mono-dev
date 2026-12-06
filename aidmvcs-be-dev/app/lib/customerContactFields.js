@@ -1,4 +1,5 @@
 import Customer from "../models/Customer.js";
+import { syncLeadsFromCustomer } from './customerSync.js';
 import { normalizePhone } from "./customerResolver.js";
 import { liveAddresses, primaryAddress } from "./customerAddresses.js";
 import { stateCode, zipOk } from "./usStates.js";
@@ -97,5 +98,6 @@ export async function saveContactFields(customerId, values, { by = null, byName 
     await Customer.updateOne({ _id: customerId }, { $push: { contact_history: history({ field: "address",
       action: empty ? "removed" : main ? "changed" : "added", from: line(current), to: empty ? null : line(next) }) } });
   }
+  if (changed?.length) await syncLeadsFromCustomer(customerId);
   return changed;
 }
