@@ -239,6 +239,7 @@ const LeadList = forwardRef(({ setEditLead, onLeadSelected, activeLeadId, select
     "Unsold",
     "Closed - Lost",
     "Closed - No Longer Owns",
+    "Duplicate",
   ];
 
   const getStatusVariant = (status) => {

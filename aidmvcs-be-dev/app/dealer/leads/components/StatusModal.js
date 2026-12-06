@@ -68,6 +68,7 @@ export default function StatusModal({
     "Sold Delivered",
     "Unsold",
     "Closed - Lost",
+    "Duplicate",
 
   ];
   // Statuses only the AI sets (app/lib/ai/aiDnd.js READ_ONLY_STATUSES).

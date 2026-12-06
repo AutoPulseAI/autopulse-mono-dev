@@ -159,7 +159,7 @@ export default function PulseLoopProfile({ customerId, previous, next, adjacentL
     setNotice(`Saved${out.leads_updated ? ` · ${out.leads_updated} open lead(s) now use it` : ""}`);
     load();
   };
-  const isClosedLead = (l) => /closed|delivered|dnd|opted out/i.test(String(l.fe_lead_status || l.lead_status || l.status || ""));
+  const isClosedLead = (l) => /closed|delivered|dnd|opted out|duplicate/i.test(String(l.fe_lead_status || l.lead_status || l.status || ""));
   const byNewest = [...(leads || [])].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
   const mainLead = byNewest.find((l) => !isClosedLead(l)) || byNewest[0] || null;
   const mainLeadOpen = Boolean(mainLead && !isClosedLead(mainLead));

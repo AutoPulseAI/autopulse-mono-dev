@@ -240,6 +240,7 @@ export function SectionCharts({ section, k, kpisOf, range, linkFor }) {
         <GroupBars title="By staff member" by="staff" linkFor={linkFor}
           kpis={ids(["bdc.staff_texts", "bdc.staff_emails", "bdc.call_tasks_completed",
             "bdc.appointments_by_owner"])} />
+        <BreakdownChart title="Click-to-call calls, by outcome" kpi={k("bdc.calls_made")} by="outcome" linkFor={linkFor} />
         <KpiChart title="Call tasks" linkFor={linkFor}
           kpis={ids(["bdc.call_tasks_completed", "bdc.meaningful_contacts", "bdc.call_tasks_missed",
             "bdc.call_tasks_overdue"])} />

@@ -10,6 +10,7 @@
 // filters; app/api/leads/route.js), whose Export CSV is the list. "Show all numbers" has every number with its
 // definition, the tables and what is not available yet. Numbers come from GET /api/reports/kpis
 // (app/lib/reporting/registry.js); a 404 hides the whole thing.
+import DownloadReport from "./DownloadReport";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Button, Dropdown, Spinner } from "react-bootstrap";
 import moment from "moment-timezone";
@@ -71,7 +72,7 @@ function AllNumbers({ section, kpis, k, linkFor }) {
           {section === "sources" && (
             <GroupTable title="Funnel by lead source" firstColumn="Lead source" by="lead_source" linkFor={linkFor}
               kpis={["source.leads", "source.replied_leads", "source.appointments", "source.shown",
-                "source.missed", "source.upcoming", "source.crm_sold"].map(k)} />
+                "source.missed", "source.upcoming", "source.crm_sold", "source.sold_pending", "source.sold_delivered"].map(k)} />
           )}
           {section === "sources" && (
             <GroupTable title="Leads by car in stock (every car with a lead)" firstColumn="Car" by="car" linkFor={linkFor}
@@ -79,7 +80,7 @@ function AllNumbers({ section, kpis, k, linkFor }) {
           )}
           {section === "work" && (
             <GroupTable title="By staff member (current lead owner)" firstColumn="Staff" by="staff" linkFor={linkFor}
-              kpis={["bdc.assigned_leads", "bdc.speed_to_lead", "bdc.staff_texts", "bdc.staff_emails",
+              kpis={["bdc.assigned_leads", "bdc.speed_to_lead", "bdc.staff_texts", "bdc.staff_emails", "bdc.calls_made",
                 "bdc.call_tasks_completed", "bdc.meaningful_contacts", "bdc.call_tasks_missed",
                 "bdc.call_tasks_overdue", "bdc.appointments_by_owner"].map(k)} />
           )}
@@ -308,6 +309,7 @@ export default function ReportSections({ dealerId, tz, range }) {
         {active && (
           <Button size="sm" variant="link" className="text-muted" onClick={() => pick(active)}>Hide</Button>
         )}
+        <span className="ms-auto"><DownloadReport dealerId={dealerId} tz={tz} range={range} /></span>
       </div>
       {error && <Alert variant="danger">{error}</Alert>}
       {section && (

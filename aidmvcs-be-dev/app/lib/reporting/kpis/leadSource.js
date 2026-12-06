@@ -4,9 +4,10 @@
 // "Campaign"). Spend-based numbers (CPL, cost per appointment / sale, ROI) need spend data and show that instead.
 import {
   BOOKING_COLUMNS, BOOKING_FILTERS, KIND, LEAD_COLUMNS, LEAD_FILTERS, REPLY_FILTERS, STATE, collection, dealerForms,
-  leadRowsForIds, leadsReceived, localDateTime, localDay, notYet, replies, windowFor,
+  firstStatusChangeLeads, leadRowsForIds, leadsReceived, localDateTime, localDay, notYet, replies, windowFor,
 } from './common.js';
 import { matchedDealGross } from '../dealGross.js';
+import { statusRegexFor } from '../normalize.js';
 import Vehicle from '../../../models/Vehicle.js';
 import { NO_SHOW_TEXT, SHOWN_BASIS, SHOWN_TEXT, shared } from './executive.js';
 
@@ -126,6 +127,14 @@ export const LEAD_SOURCE_KPIS = [
     columns: [...LEAD_COLUMNS, ['changed_at', 'Sold on']],
     evaluate: async (args, ctx) => ({ rows: await shared.soldRows(args, ctx) }),
   },
+  ...[['source.sold_pending', 'Sold Pending', 'SOLD_PENDING'], ['source.sold_delivered', 'Sold Delivered', 'SOLD_DELIVERED']].map(([id, label, group]) => ({
+    id, label, dashboard: D, grain: 'lead', kind: KIND.COUNT,
+    dateBasis: `ActivityLog.at of the first change to ${label}`, numerator: `Leads first set to ${label} in the range, by provider.`,
+    denominator: null, inclusions: `Any spelling of ${label}.`, exclusions: 'A lead set to it again later is counted once.',
+    source: ['activitylogs', 'leads'], filters: LEAD_FILTERS, breakdowns: BY,
+    columns: [...LEAD_COLUMNS, ['changed_at', `${label} on`]],
+    evaluate: async (args, ctx) => ({ rows: await firstStatusChangeLeads(args, ctx, id, statusRegexFor([group])) }),
+  })),
   {
     id: 'source.tracked_campaign_leads', label: 'Leads by campaign (tracking code)', dashboard: D, grain: 'lead',
     kind: KIND.COUNT, dateBasis: 'Lead.createdAt', numerator: 'Leads received in the range that carry one of the '

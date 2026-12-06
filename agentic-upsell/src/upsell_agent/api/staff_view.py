@@ -46,6 +46,7 @@ from upsell_agent.integrations.mongodb import (
 router = APIRouter(prefix="/v1/staff", tags=["staff"], dependencies=[Depends(require_internal_auth)])
 
 LIMIT = 300
+UPCOMING_LIMIT = 3000
 
 
 def _iso(value: Any) -> Any:
@@ -317,6 +318,34 @@ def _day_range(date_from: str | None, date_to: str | None) -> dict[str, Any]:
     return out
 
 
+async def predicted_owners(db: Any, rows: list[dict[str, Any]]) -> dict[str, str | None]:
+    from upsell_agent.integrations.mongodb import PLATFORM_LEADS_COLLECTION, as_object_id, get_db
+    ids = list({r["lead_id"] for r in rows if r.get("lead_id")})
+    if not ids:
+        return {}
+    leads = {str(lead["_id"]): lead for lead in await db.collection(PLATFORM_LEADS_COLLECTION).find(
+        {"_id": {"$in": [as_object_id(i) for i in ids]}},
+        projection={"assigned_to": 1, "bdc_agent": 1, "salesperson": 1, "fi_manager": 1}).to_list(None)}
+    visits: dict[str, Any] = {}
+    async for v in get_db()["desklogentries"].find({"lead_id": {"$in": [as_object_id(i) for i in ids]}, "is_deleted": {"$ne": True}},
+                                                   projection={"lead_id": 1, "salesperson_id": 1}).sort("checked_in_at", 1):
+        visits[str(v["lead_id"])] = v
+    out: dict[str, str | None] = {}
+    for r in rows:
+        lead, visit = leads.get(str(r.get("lead_id"))) or {}, visits.get(str(r.get("lead_id")))
+        assign = str(r.get("assign") or "")
+        if assign.startswith("user:"):
+            out[str(r["_id"])] = assign[5:]
+            continue
+        if assign == "fi" and lead.get("fi_manager"):
+            out[str(r["_id"])] = str(lead["fi_manager"])
+            continue
+        order = ((visit or {}).get("salesperson_id"), lead.get("salesperson"), lead.get("bdc_agent"), lead.get("assigned_to")) \
+            if visit else (lead.get("bdc_agent"), lead.get("assigned_to"), lead.get("salesperson"))
+        out[str(r["_id"])] = next((str(v) for v in order if v), None)
+    return out
+
+
 async def list_call_tasks(dealer_id: str, view: str = "open", *, date_from: str | None = None,
                           date_to: str | None = None, tz_offset_minutes: int = 0) -> list[dict[str, Any]]:
     """`date_from` / `date_to`: dealer-local days (YYYY-MM-DD), `tz_offset_minutes` the dealer's offset from UTC
@@ -327,15 +356,15 @@ async def list_call_tasks(dealer_id: str, view: str = "open", *, date_from: str 
         days = {k: v - timedelta(minutes=tz_offset_minutes) for k, v in days.items()}
     if view == "upcoming":
         rows = await db.collection(SCHEDULED_FOLLOWUPS_COLLECTION).find(
-            # PLAN_4 stream T: the next Days 1-7 morning / afternoon call task waits here too.
-            {"kind": {"$in": ["call_task", "daily_call_task"]}, "status": {"$in": ["pending", "standby"]},
-             **({"due_at": days} if days else {})}).sort("due_at", 1).to_list(LIMIT)
+            {"kind": {"$in": ["call_task", "daily_call_task", "cadence_task"]}, "status": {"$in": ["pending", "standby"]},
+             **({"due_at": days} if days else {})}).sort("due_at", 1).to_list(UPCOMING_LIMIT)
+        owners = await predicted_owners(db, rows)
         rows = [{"_id": r["_id"], "lead_id": r.get("lead_id"), "customer_id": r.get("customer_id"),
                  "phone": r.get("to"), "status": "waiting", "due_at": r.get("due_at"), "reason": r.get("reason"),
                  "sent_channels": r.get("sent_channels"), "created_at": r.get("created_at"),
-                 # PLAN_4 stream H: the customer's own call request, waiting for calling hours.
                  "requested": bool(r.get("requested")),
-                 "source": "daily" if r.get("kind") == "daily_call_task" else "connection_timer",
+                 "source": {"daily_call_task": "daily", "cadence_task": "cadence"}.get(r.get("kind"), "connection_timer"),
+                 "assigned_to": owners.get(str(r["_id"])),
                  "slot": r.get("slot"), "day": r.get("day")} for r in rows]
     elif view in FINISHED_VIEWS:
         rows = await db.collection(AI_CALL_TASKS_COLLECTION).find(

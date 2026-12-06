@@ -12,7 +12,7 @@ import { getDealerTimezone } from './reporting/time.js';
 
 export const MERGE_PERMISSION = 'Merge Duplicates';
 export const ALERT_PERMISSION = 'Duplicate Alerts';
-export const OPEN = { $not: /^(sold|closed|lost|opted out|dnd)/i };
+export const OPEN = { $not: /^(sold|closed|lost|opted out|dnd|duplicate)/i };
 const SILENT = new Set(['paused', 'handoff', 'opted_out']);
 const TYPES = { internet: 'Internet', phone: 'Phone-up', walk_in: 'Walk-in' };
 const LEAD_FIELDS = 'name first_name last_name phone email lead_source source sub_source contact_type department vehicle_year vehicle_make vehicle_model vin vehicles_of_interest fe_lead_status assigned_to customer_id createdAt';

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import moment from "moment-timezone";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import TaskCalendar from "./TaskCalendar";
 import { useSearchParams } from "next/navigation";
 import { Alert, Badge, Button, ButtonGroup, Form, Modal, Spinner, Table } from "react-bootstrap";
 import { useUser } from "../../context/UserContext";
@@ -24,11 +25,11 @@ const TABS = [
   { key: "board", label: "Team board", sub: "Who is responsible for what", icon: "team" },
 ];
 const TASK_STATUS = [
-  ["due", "To call now + Overdue", "phone", "primary"], ["open", "To call now", "phone", "primary"], ["overdue", "Overdue", "overdue", "danger"], ["waiting", "Waiting", "age", "info"],
+  ["all", "All", "task", "secondary"], ["due", "To call now + Overdue", "phone", "primary"], ["open", "To call now", "phone", "primary"], ["overdue", "Overdue", "overdue", "danger"], ["waiting", "Waiting", "age", "info"],
   ["done", "Done", "done", "success"], ["missed", "Missed", "missed", "danger"], ["cancelled", "No longer needed", "cancelled", "secondary"],
 ];
 const DUE = ["open", "overdue"];
-const taskIs = (t, k) => (k === "due" ? DUE.includes(t.status) : t.status === k);
+const taskIs = (t, k) => (k === "all" ? true : k === "due" ? DUE.includes(t.status) : t.status === k);
 const STATUS_META = Object.fromEntries(TASK_STATUS.map(([k, label, icon, bg]) => [k, { label, icon, bg }]));
 const DEPT = { sales: "Sales", service: "Service", parts: "Parts" };
 const DEPT_BUTTONS = [["", "All", "fa-layer-group"], ["sales", "Sales", "fa-car"], ["service", "Service", "fa-screwdriver-wrench"], ["parts", "Parts", "fa-gears"]];
@@ -40,7 +41,8 @@ const PENDING_KEY = "aiPendingCallTask";
 const read = () => { try { return JSON.parse(localStorage.getItem(PENDING_KEY) || "null"); } catch { return null; } };
 const write = (t) => { try { if (t) localStorage.setItem(PENDING_KEY, JSON.stringify(t)); else localStorage.removeItem(PENDING_KEY); } catch {  } };
 
-const callWhy = (t) => (t.requested ? "Customer asked for a call" : t.source === "daily" ? `Day ${t.day} call` : "No reply to text or email");
+const callWhy = (t) => (t.requested ? "Customer asked for a call" : t.source === "daily" ? `Day ${t.day} call`
+  : t.source === "cadence" ? (t.reason || "Cadence task") : (t.task_reason || "No reply to text or email"));
 const callStatus = (view, t, now) => (view === "open" ? (t.due_by && new Date(t.due_by) < now ? "overdue" : "open")
   : view === "upcoming" ? "waiting" : view);
 const fromCall = (view, t, now) => {
@@ -229,7 +231,7 @@ function ActionsContent() {
   const [ownerF, setOwnerF] = useState("");
   const [query, setQuery] = useState("");
   const [range, setRange] = useState(todayRange);
-  const [status, setStatus] = useState({ dar: "open", tasks: params.get("status") || "due", stuck: "open" });
+  const [status, setStatus] = useState({ dar: "open", tasks: params.get("status") || (params.get("view") === "calendar" ? "all" : "due"), stuck: "open" });
   const [f, setF] = useState({});
   const [dept, setDept] = useState(DEPT[params.get("dept")] ? params.get("dept") : "");
   const [sort, setSort] = useState("");
@@ -245,6 +247,9 @@ function ActionsContent() {
     });
   });
   const [moreFilters, setMoreFilters] = useState(false);
+  const [calView, setCalView] = useState(params.get("view") === "calendar");
+  const [calMonth, setCalMonth] = useState(() => new Date());
+  const [calLoading, setCalLoading] = useState(false);
 
   const load = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
@@ -274,6 +279,33 @@ function ActionsContent() {
   }, [tzOffset]);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    if (!calView) return;
+    let gone = false;
+    const m = moment.tz(calMonth, timezone);
+    const from = m.clone().startOf("month").startOf("week").format("YYYY-MM-DD");
+    const to = m.clone().endOf("month").endOf("week").format("YYYY-MM-DD");
+    const views = ["open", "upcoming", "done", "missed", "cancelled"];
+    setCalLoading(true);
+    Promise.allSettled(views.map((v) => aiFetch(`/api/dealer-ai/call-tasks?view=${v}&date_from=${from}&date_to=${to}&tz_offset_minutes=${tzOffset}`)))
+      .then((res) => {
+        if (gone) return;
+        setCalls((old) => {
+          const next = { ...old };
+          res.forEach((x, i) => {
+            if (x.status !== "fulfilled") return;
+            const seen = new Set((next[views[i]] || []).map((t) => t.id));
+            next[views[i]] = [...(next[views[i]] || []), ...(x.value.tasks || []).filter((t) => !seen.has(t.id))];
+          });
+          return next;
+        });
+        const ids = [...new Set(res.flatMap((x) => (x.status === "fulfilled" ? (x.value.tasks || []).map((t) => t.lead_id) : [])))].filter(Boolean);
+        if (ids.length) aiFetch("/api/dealer-ai/actions", { method: "POST", body: JSON.stringify({ lead_ids: ids.slice(0, 3000) }) })
+          .then((d) => setFacts((old) => ({ ...old, ...(d.facts || {}) }))).catch(() => {});
+      })
+      .finally(() => { if (!gone) setCalLoading(false); });
+    return () => { gone = true; };
+  }, [calView, calMonth, timezone, tzOffset]);
   useLiveRefresh(() => load({ silent: true }), { everyMs: 120000, paused: loading || !!pending || !!editing || !!fixing });
   useEffect(() => { setPending(read()); }, []);
   useEffect(() => { setPage(1); }, [tab, scope, ownerF, query, range, status, f, perPage, sort]);
@@ -329,6 +361,20 @@ function ActionsContent() {
   const statusOK = { dar: (a) => (status.dar === "handled" ? a.handled : !a.handled), tasks: (t) => taskIs(t, status.tasks), stuck: () => true };
   const pool = tab === "dar" ? baseAlerts.filter(statusOK.dar) : tab === "tasks" ? baseTasks.filter(statusOK.tasks) : tab === "stuck" ? baseStuck : [];
   const rows = pool.filter(owned).filter((r) => match(r, keys));
+  const calRows = tab === "tasks" ? taskRows.filter(inScope).filter((t) => has(t.name, t.phone, t.vehicle, t.why, t.note)).filter(inDept)
+    .filter(statusOK.tasks).filter(owned).filter((r) => match(r, keys)) : [];
+  const setTaskView = (cal) => {
+    setCalView(cal);
+    if (cal && status.tasks === "due") setStatus((st) => ({ ...st, tasks: "all" }));
+    const u = new URL(window.location.href);
+    if (cal) u.searchParams.set("view", "calendar"); else u.searchParams.delete("view");
+    window.history.replaceState(null, "", u.toString());
+  };
+  const pickDay = (day) => {
+    const d = moment.tz(day, "YYYY-MM-DD", timezone);
+    setRange({ startDate: d.clone().startOf("day").toDate(), endDate: d.clone().endOf("day").toDate(), preset: "custom" });
+    setTaskView(false);
+  };
   const sorted = [...rows].sort((a, b) => {
     if (sort === "name") return String(a.name).localeCompare(String(b.name));
     if (sort === "priority") return (b.priority === "High") - (a.priority === "High") || new Date(a.due) - new Date(b.due);
@@ -429,7 +475,7 @@ function ActionsContent() {
             </ButtonGroup>
             {me?.role !== "staff" && (
               <Form.Select size="sm" className="act_filter" aria-label="Owner" value={ownerF} onChange={(e) => setOwnerF(e.target.value)}>
-                <option value="">All owners</option><option value="none">No owner</option>
+                <option value="">All owners</option><option value="none">Unassigned</option>
                 {staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </Form.Select>
             )}
@@ -460,6 +506,12 @@ function ActionsContent() {
 
         <div className="w_card">
           <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+            {tab === "tasks" && (
+              <ButtonGroup size="sm" aria-label="Task view">
+                <Button variant={calView ? "outline-custom" : "custom"} onClick={() => setTaskView(false)}><i className="fa-solid fa-list me-1" aria-hidden="true" />List</Button>
+                <Button variant={calView ? "custom" : "outline-custom"} onClick={() => setTaskView(true)}><i className="fa-regular fa-calendar me-1" aria-hidden="true" />Calendar</Button>
+              </ButtonGroup>
+            )}
             <small className="text-muted me-auto">{total.toLocaleString()} {tab === "dar" ? (total === 1 ? "alert" : "alerts") : tab === "tasks" ? (total === 1 ? "task" : "tasks") : tab === "stuck" ? (total === 1 ? "stuck lead" : "stuck leads") : (total === 1 ? "person" : "people")}</small>
             {tab !== "board" && (
               <Form.Select size="sm" className="act_filter" aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value)}>
@@ -473,6 +525,7 @@ function ActionsContent() {
             </Form.Select>
           </div>
           {loading ? <div className="text-center py-5"><Spinner animation="border" variant="dark" /></div>
+            : tab === "tasks" && calView ? <TaskCalendar rows={calRows} month={calMonth} timezone={timezone} onMonth={setCalMonth} onPickDay={pickDay} loading={calLoading} />
             : !shown.length ? <p className="text-muted text-center py-4 mb-0">{tab === "board" ? "Nobody to show." : "Nothing matches these filters."}</p> : (
             <div className={`table-responsive act_table${phone ? " act_cards" : ""}`}>
               <Table hover size="sm" className="mb-0 align-middle">

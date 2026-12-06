@@ -28,7 +28,7 @@ import { liveAddresses } from "@lib/customerAddresses";
 export const runtime = "nodejs";
 const fail = (message, status) => Response.json({ message, error: message }, { status });
 const LABELS = { phone: ["mobile", "home", "work", "other"], email: ["home", "work", "other"], address: ["home", "work", "billing", "other"] };
-const CLOSED = /sold|closed|lost|opted out|dnd/i;
+const CLOSED = /sold|closed|lost|opted out|dnd|duplicate/i;
 const show = (kind, v) => (kind === "phone" && /^\d{10}$/.test(String(v)) ? `(${v.slice(0, 3)}) ${v.slice(3, 6)}-${v.slice(6)}` : v);
 const leadValue = (kind, v) => (kind === "phone" ? `+1${v}` : v); // leads keep phones in E.164
 

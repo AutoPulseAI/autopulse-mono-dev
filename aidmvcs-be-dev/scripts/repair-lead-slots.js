@@ -72,7 +72,7 @@ export async function repairLeadSlots(db, { apply = false, dealerId = null, logg
     }
   }
   logger.log(`${changed} lead(s) ${apply ? 'updated' : 'would change'} of ${leads.length} with an owner`);
-  const closed = /closed|delivered|dnd|opted out/i;
+  const closed = /closed|delivered|dnd|opted out|duplicate/i;
   const all = await db.collection('leads').find({ customer_id: { $ne: null }, merged_into: { $in: [null] }, is_deleted: { $ne: true },
     ...(dealerId ? { dealer_id: String(dealerId) } : {}) }, { projection: { customer_id: 1, assigned_to: 1, fe_lead_status: 1, createdAt: 1 } })
     .sort({ createdAt: -1 }).toArray();

@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import Customer from '../models/Customer.js';
 import Lead from '../models/Lead.js';
 
-const CLOSED = /closed|delivered|dnd|opted out/i;
+const CLOSED = /closed|delivered|dnd|opted out|duplicate/i;
 
 export async function syncCustomerOwner(leadId) {
   try {

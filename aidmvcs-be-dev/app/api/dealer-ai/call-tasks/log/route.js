@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { callTaskResolution } from "@lib/ai/aiCallOutcome.js";
 import { markWrongNumber } from "@lib/wrongNumber";
+import { logCall } from "@lib/callLog";
 import { aiServiceError, callAiService, jsonError, requireDealerSession, staffName } from "../../_lib/dealerAi";
 
 export async function POST(req) {
@@ -20,6 +21,7 @@ export async function POST(req) {
   const result = await callAiService("/v1/call-tasks/log-call", { method: "POST", body: {
     ...built.body, lead_id: String(body.lead_id), phone: body.phone || null } });
   if (!result.ok) return aiServiceError(result, "The call could not be recorded.");
+  await logCall({ leadId: body.lead_id, outcome: body.outcome, leadOutcome: body.lead_outcome, note: body.note, phone: body.phone, user: session.user });
   if (body.outcome === "wrong_number" || body.lead_outcome === "wrong_number") {
     await markWrongNumber({ leadId: body.lead_id, phone: body.phone || null, byName: by }).catch(() => null);
   }

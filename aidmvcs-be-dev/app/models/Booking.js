@@ -14,6 +14,7 @@ const bookingSchema = new mongoose.Schema(
   {
     dealer_id: { type: String, required: true },
     lead_id: { type: String, required: true },
+    booked_after_arrival: { type: Date, default: undefined },
     customerName: { type: String, required: true },
     // Not required: an SMS-only lead has no email (and an email lead no phone);
     // the AI books both kinds.
@@ -85,6 +86,16 @@ for (const index of BOOKING_REPORT_INDEXES) {
 
 // A service appointment booked on a lead makes it a Service lead (app/lib/departmentRouting.js, 17 Nov 2026).
 bookingSchema.pre('save', function rememberNew() { this.$locals.wasNew = this.isNew; });
+bookingSchema.pre('save', async function bookedAfterArrival() {
+  if (!this.isNew || !this.lead_id || !mongoose.isValidObjectId(String(this.lead_id))) return;
+  try {
+    const { default: DeskLogEntry } = await import('./DeskLogEntry.js');
+    const now = new Date();
+    const visit = await DeskLogEntry.findOne({ lead_id: new mongoose.Types.ObjectId(String(this.lead_id)), is_deleted: { $ne: true },
+      checked_in_at: { $gte: new Date(now.getTime() - 12 * 3600e3), $lte: now } }).select('_id checked_in_at').lean();
+    if (visit) this.set('booked_after_arrival', visit.checked_in_at);
+  } catch { /* the booking is saved either way */ }
+});
 bookingSchema.post('save', function serviceAppointment(doc) {
   if (!doc?.$locals?.wasNew || doc.appointment_type !== 'service' || !doc.lead_id) return;
   doc.$locals.wasNew = false;

@@ -29,7 +29,7 @@ const CLOSED_CALL = ['completed', 'dismissed', 'cancelled', 'missed'];
 const NEXT_STEP_KINDS = ['cadence_touch', 'next_action', 'visit_followup', 'owner_touch', 'channel_switch'];
 const cache = new Map();
 
-export const openStatusFilter = { $not: /^(sold|closed|lost|opted out|dnd)/i };
+export const openStatusFilter = { $not: /^(sold|closed|lost|opted out|dnd|duplicate)/i };
 
 export function stuckReason(lead, facts, now = new Date()) {
   const id = String(lead._id);
