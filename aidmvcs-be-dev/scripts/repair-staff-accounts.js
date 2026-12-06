@@ -75,8 +75,9 @@ export async function repairStaffAccounts(db, { apply = false, dealerId = null, 
       for (const l of open) count.set(String(l.assigned_to), (count.get(String(l.assigned_to)) || 0) + 1);
       const target = Math.ceil(open.length / members.length);
       const touched = new Set((await db.collection('emails').distinct('lead_id', { dealer_id: D, message_by: { $ne: null }, timestamp: { $gte: since },
-        lead_id: { $in: open.map((l) => l._id) } })).map(String));
-      for (const a of await db.collection('activitylogs').distinct('lead_id', { actor_type: 'staff', at: { $gte: since }, lead_id: { $in: open.map((l) => l._id) } })) touched.add(String(a));
+        ai_generated: { $ne: true }, is_note: { $ne: true }, internal_use: { $ne: true }, status: { $nin: ['received', 'incoming'] },
+        communication_type: { $in: ['sms', 'email', 'call'] }, lead_id: { $in: open.map((l) => l._id) } })).map(String));
+      for (const t of await db.collection('ai_call_tasks').distinct('lead_id', { dealer_id: D, status: 'completed', closed_at: { $gte: since } })) touched.add(String(t));
       for (const l of open) {
         const from = String(l.assigned_to);
         if (count.get(from) <= target || touched.has(String(l._id))) continue;
@@ -96,7 +97,7 @@ export async function repairStaffAccounts(db, { apply = false, dealerId = null, 
         }
       }
       const after = Object.fromEntries([...count.entries()].map(([k, n]) => [name(k), n]));
-      logger.log(`  even out: ${moves.length} lead(s) ${apply ? 'moved' : 'would move'} (target ${target} each; leads worked by staff in 7 days stay) -> ${JSON.stringify(after)}`);
+      logger.log(`  even out: ${moves.length} lead(s) ${apply ? 'moved' : 'would move'} (target ${target} each; leads a person texted, emailed or called in the last 7 days stay: ${touched.size}) -> ${JSON.stringify(after)}`);
     }
     if (serviceAdvisors) {
       const roles = await db.collection('roles').find({ entity_id: { $in: [D, dealer._id] }, job_role: { $in: ['service_advisor', 'service_manager'] } }, { projection: { job_role: 1 } }).toArray();
