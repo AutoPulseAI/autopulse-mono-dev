@@ -5,10 +5,11 @@ import { notifyAiOfStaffStatus } from './ai/aiStaff.js';
 const CLOSED = ['Closed - Lost', 'Closed - No Longer Owns', 'Sold Pending', 'Sold Delivered', 'Sold', 'DND', 'Opted Out'];
 export const REASON = 'Sold - other lead';
 
-export async function closeOtherSalesLeads({ lead, actorName = null, actorId = null }) {
+export async function closeOtherSalesLeads({ lead, actorName = null, actorId = null, before = null }) {
   if (!lead?.customer_id || ['service', 'parts'].includes(lead.department)) return 0;
   const others = await Lead.find({ _id: { $ne: lead._id }, dealer_id: String(lead.dealer_id), customer_id: lead.customer_id,
-    merged_into: { $in: [null] }, is_deleted: { $ne: true }, department: { $nin: ['service', 'parts'] }, fe_lead_status: { $nin: CLOSED } })
+    merged_into: { $in: [null] }, is_deleted: { $ne: true }, department: { $nin: ['service', 'parts'] }, fe_lead_status: { $nin: CLOSED },
+    ...(before ? { createdAt: { $lte: before } } : {}) })
     .select('_id dealer_id customer_id fe_lead_status').lean();
   const at = new Date();
   for (const other of others) {
