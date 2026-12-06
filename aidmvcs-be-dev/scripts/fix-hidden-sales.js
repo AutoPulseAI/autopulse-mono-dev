@@ -2,10 +2,17 @@
 import mongoose from 'mongoose';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from './dedupe-active-bookings.js';
+import fs from 'node:fs';
+import dotenv from 'dotenv';
+
+function loadServerEnv() {
+  for (const f of fs.readdirSync('.').filter((n) => n.startsWith('.env'))) dotenv.config({ path: f, override: false, quiet: true });
+}
 
 const CLOSED = ['Closed - Lost', 'Closed - No Longer Owns', 'Sold Pending', 'Sold Delivered', 'Sold', 'DND', 'Opted Out'];
 
 async function main() {
+  loadServerEnv();
   const opts = parseArgs(process.argv.slice(2));
   if (opts.errors.length) { console.error(opts.errors.join('\n')); process.exitCode = 1; return; }
   try {

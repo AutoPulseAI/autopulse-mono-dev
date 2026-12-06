@@ -78,6 +78,7 @@ export function staffEntry(a) {
     : a.action === "desk_log_check_in_deleted" ? `deleted the Desk Log check-in${a.detail ? ` (${a.detail})` : ""}`
     : a.action === "showroom_check_in" ? `checked the customer in on the Desk Log${a.detail?.includes("appointment") ? " - appointment showed" : ""}`
     : a.action === "reminder_set" ? `set a reminder for ${a.to ? new Date(a.to).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "later"}`
+    : a.action === "call_made" ? `called ${a.to || "the customer"}: ${a.from || "call recorded"}`
     : a.action === "reminder_done" ? "marked a reminder done"
     : a.action === "reminder_dismissed" ? "dismissed a task" : a.action === "reminder_undismissed" ? "brought a dismissed task back"
     : a.action === "campaign_added" ? `added the customer to the campaign "${a.to}"`

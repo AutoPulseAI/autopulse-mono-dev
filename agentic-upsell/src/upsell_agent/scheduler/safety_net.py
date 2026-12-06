@@ -144,7 +144,7 @@ async def ensure_call_tasks(db: Any, dealer_id: str, now: datetime) -> int:
             {"_id": as_object_id(lead_id)}, projection={"customer_id": 1, "merged_into": 1, "fe_lead_status": 1, "phone": 1})
         if not lead or lead.get("merged_into") or not lead.get("phone") or not lead.get("customer_id"):
             continue
-        if re.search(r"closed|delivered|dnd|opted out", str(lead.get("fe_lead_status") or ""), re.IGNORECASE):
+        if re.search(r"closed|delivered|dnd|opted out|duplicate", str(lead.get("fe_lead_status") or ""), re.IGNORECASE):
             continue
         try:
             out = await daily_call_tasks.plan(db, lead_id=lead_id, customer_id=str(lead["customer_id"]), lead_state=st)

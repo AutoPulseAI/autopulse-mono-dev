@@ -105,7 +105,37 @@ const staffMessages = (channel) => async (args, ctx) => {
   return { rows: await messageRows(rows, args, ctx) };
 };
 
+const CALL_COLUMNS = [['called_at', 'Called'], ['customer', 'Customer'], ['assigned_to', 'Called by'], ['phone', 'Phone'],
+  ['outcome', 'Outcome'], ['detail', 'Lead outcome / note'], ['lead_id', 'Lead ID']];
+
+async function callsMade(args, ctx) {
+  return memo(ctx, 'calls_made', async () => {
+    const w = await windowFor(args);
+    let logs = await collection('activitylogs').find({ dealer_id: { $in: dealerForms(args.dealerId) }, action: 'call_made',
+      at: { $gte: w.start, $lte: w.end } }).sort({ at: 1, _id: 1 }).toArray();
+    const pass = await passingLeads(args, logs.map((l) => l.lead_id).filter(Boolean).map(String));
+    if (pass) logs = logs.filter((l) => l.lead_id && pass.has(String(l.lead_id)));
+    const leads = await leadsByIds(logs.map((l) => l.lead_id).filter(Boolean).map(String), ctx);
+    return logs.map((l) => {
+      const lead = l.lead_id ? leads.get(String(l.lead_id)) : null;
+      const staff = l.actor_name || 'Staff';
+      const provider = lead ? normalizeProvider(lead.lead_source, lead.source) : 'Unknown';
+      return { id: String(l._id), lead_id: l.lead_id ? String(l.lead_id) : '', customer: lead?.name || '', assigned_to: staff,
+        phone: l.to || '', outcome: l.from || '', detail: l.detail || '', called_at: localDateTime(l.at, w.tz),
+        _day: localDay(l.at, w.tz), _g: { staff, lead_source: provider, outcome: l.from || 'none' } };
+    });
+  });
+}
+
 export const BDC_KPIS = [
+  {
+    id: 'bdc.calls_made', label: 'Click-to-call calls', dashboard: D, grain: 'call', kind: KIND.COUNT,
+    dateBasis: 'activitylogs.at of the recorded call', numerator: 'Calls staff recorded with an outcome (Call > Record an outcome, '
+      + 'or the Tasks page), with or without a call task.', denominator: null, inclusions: 'Every recorded call outcome.',
+    exclusions: 'Calls dialled but never recorded (there is no phone-system call log).', source: ['activitylogs', 'leads'],
+    filters: LEAD_FILTERS, breakdowns: ['staff', 'outcome', 'lead_source'], columns: CALL_COLUMNS,
+    evaluate: async (args, ctx) => ({ rows: await callsMade(args, ctx) }),
+  },
   {
     id: 'bdc.assigned_leads', label: 'Assigned leads', dashboard: D, grain: 'lead', kind: KIND.COUNT,
     dateBasis: 'Lead.createdAt', numerator: 'Leads received in the range that have an owner (Lead.assigned_to), '

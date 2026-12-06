@@ -102,6 +102,7 @@ const LeadList = forwardRef(({ setEditLead, onLeadSelected, activeLeadId, select
     "Sold Delivered",
     "Unsold",
     "Closed - Lost",
+    "Duplicate",
     "Lead",
     // The SOW's working stages (client, 8 Oct 2026): the AI also sets them as the lead moves.
     "Lead Not Contacted",

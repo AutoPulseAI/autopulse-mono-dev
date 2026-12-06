@@ -84,7 +84,7 @@ export async function customerSummary(c, dealerId) {
     Lead.find(where).select('vehicle_year vehicle_make vehicle_model lead_source source fe_lead_status assigned_to createdAt')
       .populate({ path: 'assigned_to', select: 'name', strictPopulate: false }).sort({ createdAt: -1 }).limit(25).lean(),
     Lead.countDocuments(where),
-    Lead.countDocuments({ ...where, fe_lead_status: { $not: /sold|closed|lost|opted out|dnd/i } }),
+    Lead.countDocuments({ ...where, fe_lead_status: { $not: /sold|closed|lost|opted out|dnd|duplicate/i } }),
     Deal.countDocuments(where), RepairOrder.countDocuments(where), TradeIn.countDocuments(where),
     c.assigned_to ? User.findById(c.assigned_to).select('name').lean() : null,
   ]);

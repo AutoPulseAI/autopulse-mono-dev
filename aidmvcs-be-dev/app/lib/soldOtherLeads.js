@@ -2,7 +2,7 @@ import Lead from '../models/Lead.js';
 import { logActivity } from './activityLog.js';
 import { notifyAiOfStaffStatus } from './ai/aiStaff.js';
 
-const CLOSED = ['Closed - Lost', 'Closed - No Longer Owns', 'Sold Pending', 'Sold Delivered', 'Sold', 'DND', 'Opted Out'];
+const CLOSED = ['Closed - Lost', 'Closed - No Longer Owns', 'Sold Pending', 'Sold Delivered', 'Sold', 'DND', 'Opted Out', 'Duplicate'];
 export const REASON = 'Sold - other lead';
 
 export async function closeOtherSalesLeads({ lead, actorName = null, actorId = null, before = null }) {

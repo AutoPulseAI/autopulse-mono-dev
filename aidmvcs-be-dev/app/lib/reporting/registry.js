@@ -101,7 +101,7 @@ const KPIS = [
     evaluate: async (args) => {
       const w = await windowFor(args);
       const scheduled = await Booking.find({ dealer_id: String(args.dealerId), booking_status: { $ne: 'cancelled' },
-        bookingDate: { $gte: w.start, $lte: w.end } }).select('_id lead_id showed booking_status').lean();
+        bookingDate: { $gte: w.start, $lte: w.end } }).select('_id lead_id showed booking_status booked_after_arrival').lean();
       const status = await leadStatuses(scheduled.map((b) => b.lead_id));
       return scheduled.filter((b) => bookingShowed(b, status.get(String(b.lead_id)))).map((b) => String(b._id));
     },

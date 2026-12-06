@@ -98,7 +98,7 @@ export default function LeadsTab({ customerId, onChanged, initialLeadId = null }
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Failed to load leads");
-      const closed = (l) => /closed|delivered|dnd|opted out/i.test(String(l.fe_lead_status || l.lead_status || l.status || ""));
+      const closed = (l) => /closed|delivered|dnd|opted out|duplicate/i.test(String(l.fe_lead_status || l.lead_status || l.status || ""));
       setLeads([...(data.data || [])].sort((a, b) => Number(closed(a)) - Number(closed(b))));
       const ids = (data.data || []).map((l) => l._id).join(",");
       if (ids) {

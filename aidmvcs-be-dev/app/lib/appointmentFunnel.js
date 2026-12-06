@@ -26,6 +26,7 @@ export const CAME_STATUSES = Object.freeze([...CAME]);
  * @param {{showed?: boolean|null, booking_status?: string}} booking  @param {string|undefined} leadStatus
  */
 export function bookingShowed(booking, leadStatus) {
+  if (booking?.booked_after_arrival) return false;
   return booking.showed === true || booking.booking_status === 'completed' || CAME.includes(leadStatus);
 }
 
@@ -91,7 +92,7 @@ export async function funnelLeadIds({ dealerId, start, end, step, leadIds = null
     return [...new Set(made.map((b) => String(b.lead_id)))];
   }
   const scheduled = await Booking.find({ dealer_id, booking_status: { $ne: 'cancelled' },
-    ...(range ? { bookingDate: range } : {}) }).select('lead_id showed booking_status').lean().then((r) => r.filter(ok));
+    ...(range ? { bookingDate: range } : {}) }).select('lead_id showed booking_status booked_after_arrival').lean().then((r) => r.filter(ok));
   if (step === 'scheduled') return [...new Set(scheduled.map((b) => String(b.lead_id)))];
   const status = await leadStatuses(scheduled.map((b) => b.lead_id));
   return [...new Set(scheduled.filter((b) => bookingShowed(b, status.get(String(b.lead_id))))
@@ -105,7 +106,7 @@ export async function appointmentFunnel({ dealerId, start, end, leadIds = null }
   const made = (await Booking.find({ dealer_id, ...(range ? { createdAt: range } : {}) })
     .select('lead_id created_by').lean()).filter(ok);
   const scheduled = await Booking.find({ dealer_id, booking_status: { $ne: 'cancelled' },
-    ...(range ? { bookingDate: range } : {}) }).select('lead_id created_by showed booking_status').lean().then((r) => r.filter(ok));
+    ...(range ? { bookingDate: range } : {}) }).select('lead_id created_by showed booking_status booked_after_arrival').lean().then((r) => r.filter(ok));
   const status = await leadStatuses(scheduled.map((b) => b.lead_id));
   const showed = scheduled.filter((b) => bookingShowed(b, status.get(String(b.lead_id))));
 

@@ -1,6 +1,6 @@
 export const auth = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("dealertoken")}` });
 
-const CLOSED = new Set(["Closed - Lost", "Closed - No Longer Owns", "Sold Delivered", "Sold - Delivered"]);
+const CLOSED = new Set(["Closed - Lost", "Closed - No Longer Owns", "Sold Delivered", "Sold - Delivered", "Duplicate"]);
 export const leadIsClosed = (lead) => CLOSED.has(lead?.fe_lead_status || lead?.lead_status || lead?.status || "");
 
 export const initialsOf = (name) => String(name || "").split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?";

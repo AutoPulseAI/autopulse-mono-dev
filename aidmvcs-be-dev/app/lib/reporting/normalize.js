@@ -34,6 +34,7 @@ export const GOVERNED_STATUSES = Object.freeze([
   'Unsold',
   'Closed - Lost',
   'Closed - No Longer Owns',
+  'Duplicate',
 ]);
 
 // Report groups (the normalised lifecycle, design note A-F 2.2).
@@ -51,6 +52,7 @@ export const STATUS_GROUPS = Object.freeze({
   OPTED_OUT: 'Opted out',
   CLOSED_LOST: 'Closed lost',
   CLOSED_NLO: 'Closed - no longer owns',
+  DUPLICATE: 'Duplicate',
   UNKNOWN: 'Unknown / missing',
 });
 
@@ -70,6 +72,7 @@ const GROUP_OF_GOVERNED = Object.freeze({
   'Unsold': 'UNSOLD',
   'Closed - Lost': 'CLOSED_LOST',
   'Closed - No Longer Owns': 'CLOSED_NLO',
+  'Duplicate': 'DUPLICATE',
 });
 
 // Legacy stored values -> the governed value the data fix writes, or null when a person must decide.

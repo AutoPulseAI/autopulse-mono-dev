@@ -15,6 +15,7 @@ import { callTaskResolution } from "@lib/ai/aiCallOutcome.js";
 import { aiServiceError, callAiService, jsonError, requireDealerSession, staffName } from "../../_lib/dealerAi";
 import { canDismissTasks, DISMISS_TASKS } from "@lib/taskPermission";
 import { markWrongNumber } from "@lib/wrongNumber";
+import { logCall } from "@lib/callLog";
 
 export async function POST(req, { params }) {
   const { id } = await params;
@@ -43,6 +44,10 @@ export async function POST(req, { params }) {
 
   const result = await callAiService(`/v1/call-tasks/${id}/${built.action}`, { method: "POST", body: built.body });
   if (!result.ok) return aiServiceError(result, "That call task was not found.");
+  if (built.action === "complete" && result.body?.lead_id) {
+    await logCall({ leadId: result.body.lead_id, outcome: body.outcome, leadOutcome: body.lead_outcome, note: body.note, phone: result.body.phone || null,
+      user: session.user, taskId: id });
+  }
   if (built.action === "complete" && (body.outcome === "wrong_number" || body.lead_outcome === "wrong_number") && result.body?.lead_id) {
     await markWrongNumber({ leadId: result.body.lead_id, phone: result.body.phone || null, byName: await staffName(session.user) }).catch(() => null);
   }

@@ -14,7 +14,7 @@ import { leadStatusLabel } from '@lib/statusLabels';
 
 export const runtime = 'nodejs';
 const fail = (error, status = 400) => Response.json({ error }, { status });
-const CLOSED = /^(sold|closed|lost|opted out|dnd)/i;
+const CLOSED = /^(sold|closed|lost|opted out|dnd|duplicate)/i;
 const oid = (x) => new mongoose.Types.ObjectId(String(x));
 
 async function access(req, dealerId) {

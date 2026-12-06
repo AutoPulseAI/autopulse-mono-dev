@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from './dedupe-active-bookings.js';
 
-const CLOSED = /closed|delivered|dnd|opted out/i;
+const CLOSED = /closed|delivered|dnd|opted out|duplicate/i;
 const s = (v) => (v ? String(v) : null);
 
 export async function repairStaffAccounts(db, { apply = false, dealerId = null, assignUnowned = false, rebalance = false, serviceAdvisors = false, logger = console } = {}) {

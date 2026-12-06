@@ -204,6 +204,7 @@ STAFF_STATUS_EVENTS: dict[str, str] = {
     "Closed Lost": "staff_closed_lost",
     # Staff closed the lead as lost (client, 1 Oct 2026), e.g. a Sold Pending deal that fell through.
     "Closed - Lost": "staff_closed_lost",
+    "Duplicate": "staff_closed_lost",
 }
 # Where a stage change came from when staff made it (never echoed back to the CRM as a status).
 STAFF_SOURCES = frozenset({"staff_status", "manager_outcome"})
