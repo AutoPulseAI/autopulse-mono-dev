@@ -93,7 +93,13 @@ bookingSchema.pre('save', async function bookedAfterArrival() {
     const now = new Date();
     const visit = await DeskLogEntry.findOne({ lead_id: new mongoose.Types.ObjectId(String(this.lead_id)), is_deleted: { $ne: true },
       checked_in_at: { $gte: new Date(now.getTime() - 12 * 3600e3), $lte: now } }).select('_id checked_in_at').lean();
-    if (visit) this.set('booked_after_arrival', visit.checked_in_at);
+    if (!visit || !this.bookingDate) return;
+    const { getDealerTimezone } = await import('../lib/reporting/time.js');
+    const moment = (await import('moment-timezone')).default;
+    const tz = await getDealerTimezone(this.dealer_id);
+    if (moment(this.bookingDate).tz(tz).format('YYYY-MM-DD') === moment(visit.checked_in_at).tz(tz).format('YYYY-MM-DD')) {
+      this.set('booked_after_arrival', visit.checked_in_at);
+    }
   } catch { /* the booking is saved either way */ }
 });
 bookingSchema.post('save', function serviceAppointment(doc) {
