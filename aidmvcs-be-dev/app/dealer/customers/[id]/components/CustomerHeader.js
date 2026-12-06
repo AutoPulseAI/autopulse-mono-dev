@@ -12,6 +12,7 @@ import { useState } from "react";
 import { Badge, Button, Form, Spinner } from "react-bootstrap";
 import { NAME_PART_FIELDS, namePartsOf, tidyCase } from "../../../../lib/personName";
 import { liveAddresses } from "../../../../lib/customerAddresses";
+import { AddressStreetInput, ZipInput } from "../../../../components/AddressInput";
 
 export function primaryContact(entries) {
   if (!entries?.length) return null;
@@ -51,7 +52,7 @@ function Pencil({ onClick, title }) {
 // One field shown as text with a pencil; the pencil turns it into an input or a menu that saves by itself (SOW G-082):
 // a menu at once, typed text when the field loses focus or on Enter; Escape puts the saved value back. "Saving /
 // Saved / Not saved + Try again" shows beside it; a failed save keeps what was typed.
-export function InlineField({ label, value, display, options, onSave, inputType = "text", placeholder, allowEmpty = false }) {
+export function InlineField({ label, value, display, options, onSave, inputType = "text", placeholder, allowEmpty = false, onAddressPick }) {
   const [draft, setDraft] = useState(null);
   const [state, setState] = useState(null); // null | 'saving' | 'saved' | { error }
   const commit = async (v) => {
@@ -88,6 +89,15 @@ export function InlineField({ label, value, display, options, onSave, inputType 
           {!current && <option value="">Choose...</option>}
           {options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </Form.Select>
+      ) : onAddressPick ? (
+        <AddressStreetInput size="sm" autoFocus value={draft} placeholder={placeholder} maxLength={160} disabled={state === "saving"}
+          style={{ minWidth: 240 }} onChange={(e) => setDraft(e.target.value)} onBlur={(e) => commit(e.target.value)}
+          onPick={async (a) => {
+            setDraft(a.line1); setState("saving");
+            try { await onAddressPick(a); setDraft(null); setState("saved"); setTimeout(() => setState((s) => (s === "saved" ? null : s)), 2500); }
+            catch (e) { setState({ error: e.message || "Could not save" }); }
+          }}
+          onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { setState(null); setDraft(null); } }} />
       ) : (
         <Form.Control size="sm" className="w-auto" autoFocus type={inputType} value={draft} placeholder={placeholder}
           maxLength={120} disabled={state === "saving"} onChange={(e) => setDraft(e.target.value)}
@@ -258,6 +268,12 @@ export function ContactList({ kind, entries, labels, send, removed = [] }) {
 // Postal addresses: each one removable or made main, and "Add an address" (street, apt, city, state, ZIP, type).
 const ADDRESS_LABELS = [["home", "Home"], ["work", "Work"], ["billing", "Billing"], ["other", "Other"]];
 const EMPTY_ADDRESS = { line1: "", line2: "", city: "", state: "", zip: "", label: "home" };
+function pickedAddress(found, withCounty) {
+  const out = Object.fromEntries(Object.entries(found).filter(([, v]) => v));
+  if (!withCounty) delete out.county;
+  return out;
+}
+
 export function AddressList({ entries, send, withCounty = false }) {
   const [adding, setAdding] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -293,11 +309,14 @@ export function AddressList({ entries, send, withCounty = false }) {
         onRestore={(key) => run({ action: "restore", address_id: key })} />
       {adding ? (
         <div className="d-flex flex-wrap align-items-center gap-1">
-          {["line1", "line2", "city", "state", "zip", ...(withCounty ? ["county"] : [])].map((k) => (
-            <Form.Control key={k} size="sm" style={{ maxWidth: k === "line1" ? 200 : k === "zip" || k === "state" ? 80 : 140 }}
-              placeholder={{ line1: "Street", line2: "Apt / suite", city: "City", state: "State", zip: "ZIP", county: "County" }[k]}
-              value={adding[k] || ""} onChange={(e) => setAdding({ ...adding, [k]: e.target.value })} />
-          ))}
+          {["line1", "line2", "city", "state", "zip", ...(withCounty ? ["county"] : [])].map((k) => {
+            const props = { size: "sm", value: adding[k] || "", onChange: (e) => setAdding((a) => ({ ...a, [k]: e.target.value })),
+              placeholder: { line1: "Street", line2: "Apt / suite", city: "City", state: "State", zip: "ZIP", county: "County" }[k] };
+            const width = { maxWidth: k === "line1" ? 200 : k === "zip" || k === "state" ? 80 : 140 };
+            if (k === "line1") return <AddressStreetInput key={k} {...props} style={{ ...width, flex: "1 1 200px" }} onPick={(p) => setAdding((a) => ({ ...a, ...pickedAddress(p, withCounty) }))} />;
+            if (k === "zip") return <ZipInput key={k} {...props} style={width} current={adding} onFill={(f) => setAdding((a) => ({ ...a, ...pickedAddress(f, withCounty) }))} />;
+            return <Form.Control key={k} {...props} style={width} />;
+          })}
           <Form.Select size="sm" className="w-auto" value={adding.label} aria-label="Address type"
             onChange={(e) => setAdding({ ...adding, label: e.target.value })}>
             {ADDRESS_LABELS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}

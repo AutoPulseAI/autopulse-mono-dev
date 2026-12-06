@@ -11,6 +11,7 @@ import LeadJourney from "../../components/LeadJourney";
 import OpportunityMenu from "../../components/OpportunityMenu";
 import CallButton from "../../components/CallButton";
 import { US_STATE_CODES } from "@lib/usStates";
+import { AddressStreetInput, ZipInput } from "../../../components/AddressInput";
 
 const TYPE_NAMES = { internet: "Internet", phone: "Phone Up", walk_in: "Walk-In" };
 const TYPE_COLOR = { Internet: "#1d6fe0", "Phone Up": "#7c3aed", "Walk-In": "#2fb344", Campaign: "#f7931e" };
@@ -438,7 +439,8 @@ function useCustomerContact(lead) {
   };
 
   const set = (k) => (e) => setVals((f) => ({ ...f, [k]: e.target.value }));
-  return { ready: Boolean(base && vals), vals, msg, load, reset, set,
+  const patch = (p) => setVals((f) => ({ ...f, ...p }));
+  return { ready: Boolean(base && vals), vals, msg, load, reset, set, patch,
     check: () => { const m = problem(); if (m) setMsg({ error: m }); return !m; },
     open: (k) => setVals((f) => ({ ...f, [k]: true })),
     masked: { dob: maskedDob(cust?.details?.birthday), ssn: cust?.ssn_last4 ? `***-**-${cust.ssn_last4}` : "",
@@ -534,8 +536,9 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
             <div className="col-12">
               <div className="row g-2">
                 <Form.Group className="col-12"><Form.Label className="mb-0">Street address</Form.Label>
-                  <Form.Control size="sm" value={contact.vals.line1} maxLength={120} onChange={contact.set("line1")}
-                    {...typed} /></Form.Group>
+                  <AddressStreetInput size="sm" value={contact.vals.line1} maxLength={120} onChange={contact.set("line1")}
+                    onPick={(a) => contact.patch({ line1: a.line1, ...(a.city ? { city: a.city } : {}), ...(a.state ? { state: a.state } : {}),
+                      ...(a.zip ? { zip: a.zip } : {}), ...(a.county ? { county: a.county } : {}) })} {...typed} /></Form.Group>
                 <Form.Group className="col-5"><Form.Label className="mb-0">City</Form.Label>
                   <Form.Control size="sm" value={contact.vals.city} maxLength={60} onChange={contact.set("city")}
                     {...typed} /></Form.Group>
@@ -546,8 +549,9 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
                     {US_STATE_CODES.map((c) => <option key={c} value={c}>{c}</option>)}
                   </Form.Select></Form.Group>
                 <Form.Group className="col-4"><Form.Label className="mb-0">Zip</Form.Label>
-                  <Form.Control size="sm" value={contact.vals.zip} maxLength={10} inputMode="numeric" onChange={contact.set("zip")}
-                    {...typed} /></Form.Group>
+                  <ZipInput size="sm" value={contact.vals.zip} maxLength={10} onChange={contact.set("zip")}
+                    current={{ city: contact.vals.city, state: contact.vals.state, county: contact.vals.county }}
+                    onFill={(f) => contact.patch(Object.fromEntries(Object.entries(f).map(([k, v]) => [`${k}`, v])))} {...typed} /></Form.Group>
                 <Form.Group className="col-12"><Form.Label className="mb-0">County</Form.Label>
                   <Form.Control size="sm" value={contact.vals.county} maxLength={60} onChange={contact.set("county")}
                     {...typed} /></Form.Group>
@@ -583,8 +587,9 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
                   <Form.Control size="sm" type="email" value={contact.vals.cb_email} maxLength={120} onChange={contact.set("cb_email")}
                     {...typed} /></Form.Group>
                 <Form.Group className="col-12"><Form.Label className="mb-0">Co-buyer street address</Form.Label>
-                  <Form.Control size="sm" value={contact.vals.cb_line1} maxLength={160} onChange={contact.set("cb_line1")}
-                    {...typed} /></Form.Group>
+                  <AddressStreetInput size="sm" value={contact.vals.cb_line1} maxLength={160} onChange={contact.set("cb_line1")}
+                    onPick={(a) => contact.patch({ cb_line1: a.line1, ...(a.city ? { cb_city: a.city } : {}), ...(a.state ? { cb_state: a.state } : {}),
+                      ...(a.zip ? { cb_zip: a.zip } : {}), ...(a.county ? { cb_county: a.county } : {}) })} {...typed} /></Form.Group>
                 <Form.Group className="col-5"><Form.Label className="mb-0">Co-buyer city</Form.Label>
                   <Form.Control size="sm" value={contact.vals.cb_city} maxLength={60} onChange={contact.set("cb_city")}
                     {...typed} /></Form.Group>
@@ -595,8 +600,9 @@ export default function LeadInfoCard({ lead: given, dealerTimezone, onSaved, onS
                     {US_STATE_CODES.map((c) => <option key={c} value={c}>{c}</option>)}
                   </Form.Select></Form.Group>
                 <Form.Group className="col-4"><Form.Label className="mb-0">Zip</Form.Label>
-                  <Form.Control size="sm" value={contact.vals.cb_zip} maxLength={10} inputMode="numeric" onChange={contact.set("cb_zip")}
-                    {...typed} /></Form.Group>
+                  <ZipInput size="sm" value={contact.vals.cb_zip} maxLength={10} onChange={contact.set("cb_zip")}
+                    current={{ city: contact.vals.cb_city, state: contact.vals.cb_state, county: contact.vals.cb_county }}
+                    onFill={(f) => contact.patch(Object.fromEntries(Object.entries(f).map(([k, v]) => [`cb_${k}`, v])))} {...typed} /></Form.Group>
                 <Form.Group className="col-12"><Form.Label className="mb-0">Co-buyer county</Form.Label>
                   <Form.Control size="sm" value={contact.vals.cb_county} maxLength={60} onChange={contact.set("cb_county")}
                     {...typed} /></Form.Group>
