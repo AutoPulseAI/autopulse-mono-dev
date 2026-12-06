@@ -1,4 +1,5 @@
 import dbConnect from "@lib/mongodb";
+import { UNREAD_REPLY } from '@lib/unreadReply';
 import Email from "@models/Email";
 import jwt from "jsonwebtoken";
 import { requireDealerAccess } from "@lib/apiGuard";
@@ -53,9 +54,9 @@ export async function GET(req) {
     // Count unread messages for this dealer
     // Count all messages with lead_id (both incoming and sent)
     const unreadCount = await Email.countDocuments({
+      ...UNREAD_REPLY,
       dealer_id: dealer_id,
-      lead_id: { $exists: true, $ne: null },
-      read: { $ne: true }
+      lead_id: { $exists: true, $ne: null }
     });
     
     return Response.json({ 

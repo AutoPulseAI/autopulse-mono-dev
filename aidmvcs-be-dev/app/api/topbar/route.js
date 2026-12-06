@@ -1,5 +1,6 @@
 
 import { NextResponse } from "next/server";
+import { UNREAD_REPLY } from '@lib/unreadReply';
 import mongoose from "mongoose";
 import Email from "@models/Email";
 import Lead from "@models/Lead";
@@ -20,8 +21,7 @@ const NEW_LEADS_HOURS = 24;
 
 async function unreadLeads(dealerId, channel, onlyUserId) {
   const ids = await Email.distinct("lead_id", {
-    dealer_id: dealerId, lead_id: { $exists: true, $ne: null }, status: { $in: ["received", "incoming"] },
-    communication_type: channel, read: { $ne: true },
+    ...UNREAD_REPLY, dealer_id: dealerId, lead_id: { $exists: true, $ne: null }, communication_type: channel,
   });
   if (!ids.length) return 0;
   return Lead.countDocuments({ _id: { $in: ids }, dealer_id: dealerId, ...(onlyUserId ? { assigned_to: onlyUserId } : {}) });

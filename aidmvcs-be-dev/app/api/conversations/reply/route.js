@@ -268,6 +268,10 @@ export async function POST(request) {
 
     await conversationRecord.save();
     if (parentMessage.lead_id) await claimIfUnassigned(parentMessage.lead_id, currentUser, communicationType === 'email' ? 'email' : 'text');
+    if (parentMessage.lead_id) {
+      await Email.updateMany({ lead_id: parentMessage.lead_id, status: { $in: ['received', 'incoming'] }, read: { $ne: true },
+        timestamp: { $lte: conversationRecord.timestamp } }, { $set: { read: true, read_by: currentUser?._id || null, read_at: new Date() } }).catch(() => null);
+    }
 
     if (parentMessage.lead_id) {
       await notifyAiOfStaffReply({

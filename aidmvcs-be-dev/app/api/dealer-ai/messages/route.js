@@ -6,6 +6,7 @@
 // Staff with "View Assigned Leads" only get their own leads, like the other AI screens.
 
 import { NextResponse } from "next/server";
+import { unreadReplyExpr } from '@lib/unreadReply';
 import mongoose from "mongoose";
 import Email from "@models/Email";
 import { assignedOnlyUserId, keepAssignedRows, leadSummaries, requireDealerSession } from "../_lib/dealerAi";
@@ -45,7 +46,7 @@ export async function GET(req) {
             regex: "<\\?adf|<adf[\\s>]", options: "i" } }] }] }, 1, 0] } },
         ai_count: { $sum: { $cond: [{ $eq: ["$ai_generated", true] }, 1, 0] } },
         unread: {
-          $sum: { $cond: [{ $and: [{ $in: ["$status", INBOUND] }, { $ne: ["$read", true] }] }, 1, 0] },
+          $sum: { $cond: [unreadReplyExpr(INBOUND), 1, 0] },
         },
       },
     },

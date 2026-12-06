@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { moveSlot } from '@lib/leadClaim';
 import Lead from '@models/Lead';
 import User from '@models/User';
 import { denied, requireDealerAccess } from '@lib/apiGuard';
@@ -21,6 +22,7 @@ export async function POST(req, { params }) {
   if (before === String(me._id)) return Response.json({ ok: true, unchanged: true });
   const res = await Lead.updateOne({ _id: lead._id, assigned_to: lead.assigned_to ?? null }, { $set: { assigned_to: me._id } });
   if (!res.modifiedCount) return Response.json({ message: 'Someone else changed this lead just now. Reload and try again.' }, { status: 409 });
+  await moveSlot(lead._id, before, me._id);
   const prev = before ? await User.findById(before).select('name').lean() : null;
   const detail = before ? `${me.name || 'Someone'} took over this lead from ${prev?.name || 'another person'}` : `${me.name || 'Someone'} took this lead from the Bucket`;
   await logActivity({ dealer_id: lead.dealer_id, lead_id: lead._id, customer_id: lead.customer_id || null, actor_type: 'staff',

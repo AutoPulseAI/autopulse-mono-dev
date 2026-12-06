@@ -154,6 +154,21 @@ export default function PulseLoopProfile({ customerId, previous, next, adjacentL
     setNotice(`Saved${out.leads_updated ? ` · ${out.leads_updated} open lead(s) now use it` : ""}`);
     load();
   };
+  const isClosedLead = (l) => /closed|delivered|dnd|opted out/i.test(String(l.fe_lead_status || l.lead_status || l.status || ""));
+  const byNewest = [...(leads || [])].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  const mainLead = byNewest.find((l) => !isClosedLead(l)) || byNewest[0] || null;
+  const mainLeadOpen = Boolean(mainLead && !isClosedLead(mainLead));
+  const idOf = (v) => String(v?._id || v || "");
+  const nameOf = (v) => staffList.find((s) => String(s._id) === idOf(v))?.name || v?.name || null;
+  const onLeadPersonChange = async (field, value) => {
+    try {
+      const res = await fetch(`/api/leads/${mainLead._id}`, { method: "PUT", headers: auth(), body: JSON.stringify({ [field]: value || null }) });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.message || out.error || "Could not save");
+      setNotice("Saved");
+      load();
+    } catch (e) { setNotice(null); setError(e.message); }
+  };
   const onAssignmentChange = async (assignedTo) => {
     try { await putCustomer({ assigned_to: assignedTo || null }); } catch (e) { setNotice(null); setError(e.message); }
   };
@@ -201,7 +216,13 @@ export default function PulseLoopProfile({ customerId, previous, next, adjacentL
               <span>Customer: {customer.name || "Unnamed customer"}</span>
               <span className="pl_strip_sep">|</span>
               <span title={customerNumber ? "The DMS customer number" : "The CRM customer record"}>Customer ID: {shownId}</span>
-              {canAssign ? (
+              {mainLead ? [["salesperson", "Sales"], ["bdc_agent", "BDC Agent"]].map(([field, label]) => (canAssign ? (
+                <select key={field} className="pl_owner" value={idOf(mainLead[field])} onChange={(e) => onLeadPersonChange(field, e.target.value)}
+                  aria-label={label} title={`${label} on the lead ${mainLeadOpen ? "" : "(latest lead)"}`.trim()}>
+                  <option value="">{label}: Unassigned</option>
+                  {staffList.map((s) => <option key={s._id} value={s._id}>{label}: {s.name}</option>)}
+                </select>
+              ) : <span key={field} className="pl_owner">{label}: {nameOf(mainLead[field]) || "Unassigned"}</span>)) : canAssign ? (
                 <select className="pl_owner" value={customer.assigned_to || ""} onChange={(e) => onAssignmentChange(e.target.value)} aria-label="Assigned to">
                   <option value="">Sales: Unassigned</option>
                   {staffList.map((s) => <option key={s._id} value={s._id}>Sales: {s.name}</option>)}

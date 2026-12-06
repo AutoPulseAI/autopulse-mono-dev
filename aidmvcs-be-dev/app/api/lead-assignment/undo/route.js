@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { moveSlot } from '@lib/leadClaim';
 import Lead from '@models/Lead';
 import AssignmentEvent from '@models/AssignmentEvent';
 import { assignCaller, bad } from '../_shared';
@@ -34,6 +35,7 @@ export async function POST(req) {
     }
     const res = await Lead.updateOne({ _id: e.lead_id, assigned_to: e.to_id || null }, { $set: { assigned_to: e.from_id || null } });
     if (!res.modifiedCount) { kept.push(`${e.lead_name} (changed meanwhile)`); continue; }
+    await moveSlot(e.lead_id, e.to_id || null, e.from_id || null);
     await AssignmentEvent.updateOne({ _id: e._id }, { $set: { undone_at: new Date(), undone_by_name: t.user.name || null } });
     await AssignmentEvent.create({ dealer_id: t.dealerId, lead_id: e.lead_id, lead_name: e.lead_name || leadName(lead), kind: 'undo', from_id: e.to_id, from_name: e.to_name,
       to_id: e.from_id, to_name: e.from_name || 'Bucket', why: `Undo by ${t.user.name || 'a manager'}`, batch_id: e.batch_id, by_name: t.user.name || null });

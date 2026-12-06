@@ -4,6 +4,8 @@ import jwt from "jsonwebtoken";
 import Lead from "@models/Lead";
 import mongoose from "mongoose";
 import { requireDealerAccess } from "@lib/apiGuard";
+import Customer from "@models/Customer";
+import { customerFamily } from "@lib/customerFamily";
 
 export const dynamic = 'force-dynamic';
 
@@ -39,8 +41,20 @@ export async function POST(req) {
       );
     }
     
-    const { lead_id } = await req.json();
-    
+    const { lead_id, customer_id } = await req.json();
+
+    if (!lead_id && customer_id && mongoose.isValidObjectId(customer_id)) {
+      const customer = await Customer.findById(customer_id).select('dealer_id').lean();
+      if (!customer) return Response.json({ success: false, message: 'Customer not found' }, { status: 404 });
+      const access = await requireDealerAccess(req, String(customer.dealer_id));
+      if (access.response) return access.response;
+      const family = await customerFamily(customer._id, String(customer.dealer_id));
+      const leadIds = await Lead.distinct('_id', { customer_id: { $in: family } });
+      const done = leadIds.length ? await Email.updateMany({ lead_id: { $in: leadIds }, read: { $ne: true } },
+        { $set: { read: true, read_by: userId, read_at: new Date() } }) : { modifiedCount: 0 };
+      return Response.json({ success: true, modified_count: done.modifiedCount });
+    }
+
     if (!lead_id) {
       return Response.json(
         { success: false, message: 'lead_id is required' },

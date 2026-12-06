@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { syncCustomerOwner } from '@lib/customerOwner';
 import { clearWrongNumberIfChanged } from '@lib/wrongNumber';
 import Lead from "@models/Lead";
 import DeskLogEntry from "@models/DeskLogEntry";
@@ -116,6 +117,7 @@ export async function PUT(request, { params }) {
     }
     const before = target.assigned_to ? String(target.assigned_to) : null;
     const after = updatedLead.assigned_to ? String(updatedLead.assigned_to) : null;
+    if (ownerTouched) await syncCustomerOwner(updatedLead._id);
     if (ownerTouched && before !== after) {
       const ids = [before, after].filter((x) => x && mongoose.isValidObjectId(x));
       const names = new Map((await User.find({ _id: { $in: ids } }).select('name').lean())

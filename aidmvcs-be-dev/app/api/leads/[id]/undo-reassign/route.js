@@ -4,6 +4,7 @@
 //   POST -> { ok, assigned_to, name }    The undo is itself logged as a reassignment (detail 'undo').
 // Only while the lead is still with the person it was moved to (someone changed it since = 409, nothing touched).
 // Errors: 401 · 403 no "Assign Leads" permission · 404 lead / no reassignment · 409 changed since.
+import { moveSlot } from '@lib/leadClaim';
 import mongoose from 'mongoose';
 import dbConnect from '@lib/mongodb';
 import Lead from '@models/Lead';
@@ -69,6 +70,7 @@ export async function POST(req, { params }) {
   const res = await Lead.updateOne({ _id: lead._id, assigned_to: lead.assigned_to ?? null },
     { $set: { assigned_to: last.from ? new mongoose.Types.ObjectId(last.from) : null, updatedAt: new Date() } });
   if (!res.modifiedCount) return fail('The lead was changed again just now - nothing was undone', 409);
+  await moveSlot(lead._id, lead.assigned_to || null, last.from || null);
   await ActivityLog.updateOne({ _id: last.entry._id }, { $set: { undone_at: new Date() } });
   await logActivity({ dealer_id: lead.dealer_id, lead_id: lead._id, customer_id: lead.customer_id || null,
     actor_type: 'staff', actor_id: user._id, actor_name: user.name || null, action: 'lead_reassigned',

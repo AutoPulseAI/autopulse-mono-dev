@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T00:01:13.518Z",
+ "generatedAt": "2026-12-06T00:31:15.208Z",
  "app": {
   "name": "AutoPulse CRM",
   "url": "https://www.autopulse.ai",
@@ -58,7 +58,7 @@
  "inventoryAt": "2026-12-05T13:08:40.170Z",
  "totals": {
   "sections": 88,
-  "features": 349,
+  "features": 351,
   "buttons": 1308,
   "fields": 423
  },
@@ -9648,7 +9648,7 @@
       "On another test lead with a task, record No answer.",
       "Open Tasks and the lead's Next Action."
      ],
-     "expect": "Call [number] dials as before and asks for the outcome afterwards; Record an outcome opens the same box without dialing. Spoke with the customer: a note on the lead, the lead's open call task(s) marked done, the status becomes Contacted - No Next Action and the cadence carries on. No answer / voicemail / other: note saved, task done, status unchanged. Wrong number: the number is marked invalid. The same rules apply when the outcome is recorded on the Tasks page without picking a lead outcome.",
+     "expect": "There is no Other choice. Call [number] dials as before and asks for the outcome afterwards; Record an outcome opens the same box without dialing. Spoke with the customer: a note on the lead, the lead's open call task(s) marked done, the status becomes Contacted - No Next Action and the cadence carries on. No answer / voicemail: note saved, task done, status unchanged. Wrong number: the number is marked invalid. The same rules apply when the outcome is recorded on the Tasks page without picking a lead outcome.",
      "stepParts": [
       [
        "On a test lead with an open call task press Call: the menu shows Call [number] and Record an outcome"
@@ -9664,8 +9664,8 @@
       ]
      ],
      "expectList": [
-      "Call [number] dials as before and asks for the outcome afterwards",
-      "Record an outcome opens the same box without dialing. Spoke with the customer: a note on the lead, the lead's open call task(s) marked done, the status becomes Contacted - No Next Action and the cadence carries on. No answer / voicemail / other: note saved, task done, status unchanged. Wrong number: the number is marked invalid. The same rules apply when the outcome is recorded on the Tasks page without picking a lead outcome"
+      "There is no Other choice. Call [number] dials as before and asks for the outcome afterwards",
+      "Record an outcome opens the same box without dialing. Spoke with the customer: a note on the lead, the lead's open call task(s) marked done, the status becomes Contacted - No Next Action and the cadence carries on. No answer / voicemail: note saved, task done, status unchanged. Wrong number: the number is marked invalid. The same rules apply when the outcome is recorded on the Tasks page without picking a lead outcome"
      ],
      "status": "live",
      "auto": [],
@@ -9937,6 +9937,67 @@
      "code": "TAS-19"
     },
     {
+     "id": "dealer/ai/actions.f.green-dot-unread",
+     "title": "Green dot = a customer message nobody has opened",
+     "about": "User, 6 Dec 2026: every customer in the side list had a green dot.",
+     "steps": [
+      "Send a new test internet lead (ADF) with no reply.",
+      "Have the test customer text in; look at the Customers side list, Leads list badge and AI Messages.",
+      "Open the customer page; then on another test customer reply by text without opening the profile."
+     ],
+     "expect": "A lead file alone never shows a dot. A real text or email from the customer shows the dot (even if the AI answered) in every list. Opening the customer clears it for all their leads, for everyone; a staff reply clears the earlier messages on that lead.",
+     "stepParts": [
+      [
+       "Send a new test internet lead (ADF) with no reply"
+      ],
+      [
+       "Have the test customer text in",
+       "look at the Customers side list, Leads list badge and AI Messages"
+      ],
+      [
+       "Open the customer page",
+       "then on another test customer reply by text without opening the profile"
+      ]
+     ],
+     "expectList": [
+      "A lead file alone never shows a dot. A real text or email from the customer shows the dot (even if the AI answered) in every list. Opening the customer clears it for all their leads, for everyone",
+      "a staff reply clears the earlier messages on that lead"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-20"
+    },
+    {
+     "id": "dealer/ai/actions.f.customer-shows-lead-people",
+     "title": "Customer profile shows the same Sales and BDC Agent as the lead",
+     "about": "User, 6 Dec 2026 (F J Transmissions: profile said Sales: Unassigned, the lead had BDC Agent Tina Carvelli).",
+     "steps": [
+      "Open a test customer with an open lead that has a BDC Agent.",
+      "Change Sales and BDC Agent from the purple customer bar, then open the lead.",
+      "Take over a test lead, use bulk reassign and undo on others, then open their customers."
+     ],
+     "expect": "The customer bar shows Sales and BDC Agent of the customer's open lead (or latest lead) and changing them changes that lead. After take-over, bulk reassign, override or undo, the lead's slots and the customer's owner show the same person everywhere (customer list Assigned filter too).",
+     "stepParts": [
+      [
+       "Open a test customer with an open lead that has a BDC Agent"
+      ],
+      [
+       "Change Sales and BDC Agent from the purple customer bar, then open the lead"
+      ],
+      [
+       "Take over a test lead, use bulk reassign and undo on others, then open their customers"
+      ]
+     ],
+     "expectList": [
+      "The customer bar shows Sales and BDC Agent of the customer's open lead (or latest lead) and changing them changes that lead. After take-over, bulk reassign, override or undo, the lead's slots and the customer's owner show the same person everywhere (customer list Assigned filter too)"
+     ],
+     "status": "live",
+     "auto": [],
+     "access": null,
+     "code": "TAS-21"
+    },
+    {
      "id": "dealer/ai/actions.f.ai-and-team-next",
      "title": "Lead: AI next and Team next are always shown",
      "about": "User, 5 Dec 2026: staff must always see what the AI does next and what the team does next; no lead with no next step.",
@@ -9959,7 +10020,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-20"
+     "code": "TAS-22"
     },
     {
      "id": "dealer/ai/actions.f.progress-unsold",
@@ -9984,7 +10045,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-21"
+     "code": "TAS-23"
     },
     {
      "id": "dealer/ai/actions.f.betsy-unsold-cadence",
@@ -10015,7 +10076,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-22"
+     "code": "TAS-24"
     },
     {
      "id": "dealer/ai/actions.f.tasks",
@@ -10044,7 +10105,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-23"
+     "code": "TAS-25"
     },
     {
      "id": "dealer/ai/actions.f.stuck",
@@ -10065,7 +10126,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-24"
+     "code": "TAS-26"
     },
     {
      "id": "dealer/ai/actions.f.stuck-no-contact",
@@ -10090,7 +10151,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-25"
+     "code": "TAS-27"
     },
     {
      "id": "dealer/ai/actions.f.tasks-match-tile",
@@ -10116,7 +10177,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-26"
+     "code": "TAS-28"
     },
     {
      "id": "dealer/ai/actions.f.task-past-time",
@@ -10140,7 +10201,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-27"
+     "code": "TAS-29"
     },
     {
      "id": "dealer/ai/actions.f.task-owner-default",
@@ -10165,7 +10226,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-28"
+     "code": "TAS-30"
     },
     {
      "id": "dealer/ai/actions.f.task-due-popup",
@@ -10190,7 +10251,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-29"
+     "code": "TAS-31"
     },
     {
      "id": "dealer/ai/actions.f.board",
@@ -10210,7 +10271,7 @@
      "status": "live",
      "auto": [],
      "access": null,
-     "code": "TAS-30"
+     "code": "TAS-32"
     },
     {
      "id": "dealer/ai/actions.t.G-025",
@@ -10224,7 +10285,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-31"
+     "code": "TAS-33"
     },
     {
      "id": "dealer/ai/actions.t.G-028",
@@ -10238,7 +10299,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-32"
+     "code": "TAS-34"
     },
     {
      "id": "dealer/ai/actions.t.M-5.1",
@@ -10252,7 +10313,7 @@
      "status": "live",
      "access": null,
      "auto": [],
-     "code": "TAS-33"
+     "code": "TAS-35"
     }
    ],
    "buttons": [

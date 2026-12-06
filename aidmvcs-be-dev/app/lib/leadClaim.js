@@ -26,6 +26,7 @@ export async function claimIfUnassigned(leadId, user, how) {
     const lead = await Lead.findOneAndUpdate({ _id: leadId, $or: [{ assigned_to: null }, { assigned_to: { $exists: false } }] },
       { $set: { assigned_to: user._id } }, { new: true }).select('dealer_id customer_id name first_name last_name department bdc_agent').lean();
     if (!lead) return false;
+    await moveSlot(lead._id, null, user._id);
     await logActivity({ dealer_id: lead.dealer_id, lead_id: lead._id, customer_id: lead.customer_id || null, actor_type: 'staff',
       actor_id: user._id, actor_name: user.name || null, action: 'lead_reassigned', from: null, to: user.name || null,
       detail: `First contact (${how}) from the Bucket`, to_id: user._id });
@@ -37,4 +38,17 @@ export async function claimIfUnassigned(leadId, user, how) {
     console.error('[claim] failed', error?.message);
     return false;
   }
+}
+
+export async function moveSlot(leadId, from, to) {
+  const lead = await Lead.findById(leadId).select('bdc_agent salesperson department').lean();
+  if (!lead) return;
+  const same = (a, b) => String(a || '') === String(b || '');
+  const set = {};
+  if (from && same(lead.bdc_agent, from)) set.bdc_agent = to;
+  else if (from && same(lead.salesperson, from)) set.salesperson = to;
+  else if (!lead.bdc_agent && !lead.salesperson) set[['service', 'parts'].includes(lead.department) ? 'salesperson' : 'bdc_agent'] = to;
+  if (Object.keys(set).length) await Lead.updateOne({ _id: leadId }, { $set: set });
+  const { syncCustomerOwner } = await import('./customerOwner.js');
+  await syncCustomerOwner(leadId);
 }

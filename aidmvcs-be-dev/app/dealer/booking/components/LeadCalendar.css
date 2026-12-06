@@ -127,8 +127,9 @@
 }
 
 .more-leads {
-  font-size: 10px;
-  color: #6c757d;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary, #1c64c4);
   text-align: center;
   padding: 2px;
   background: #f8f9fa;
